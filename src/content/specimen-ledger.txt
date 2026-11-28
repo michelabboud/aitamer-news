@@ -1564,3 +1564,7 @@
 1561 k8s-from-zero-20-rbac-and-serviceaccounts
 1562 k8s-from-zero-21-troubleshooting-pods
 1563 k8s-from-zero-22-troubleshooting-the-rest
+1564 sap-github-incident-project-granite-agentic-ai-unconfirmed
+1565 deepseek-v4-pro-concordia-risk-assessment-guardrails-shutdown
+1566 malicious-gguf-models-hugging-face-chat-template-malware
+1567 heretic-abliteration-tool-archived-maintainer-steps-away
