@@ -23,6 +23,9 @@ wildness:
   verified: "Every command ran on a kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "Defaults for maxSurge, maxUnavailable, progressDeadlineSeconds and history come from the Kubernetes docs"
 verdict: "Run Pods through a Deployment. Change the Pod template to roll out, watch rollout status, and fix a bad release by applying the last good file."
+corrections:
+  - date: "2026-11-29T23:02:00Z"
+    text: "We said part 8 was coming tomorrow. Part 8, Services, is published, and the end of this lesson links it."
 sources:
   - title: "Deployments (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
@@ -36,6 +39,8 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
   - title: "Kubernetes from Zero, part 6: Namespaces, labels and annotations"
     url: https://aitamer.news/posts/k8s-from-zero-06-namespaces-labels-annotations/
+  - title: "Kubernetes from Zero, part 8: Services"
+    url: https://aitamer.news/posts/k8s-from-zero-08-services/
   - title: "Creative Commons Attribution 4.0 International"
     url: https://creativecommons.org/licenses/by/4.0/
   - title: "Kubernetes documentation"
@@ -551,7 +556,7 @@ spec:
 - `kubectl rollout status` tells you when a rollout is done or stuck, and a stuck rollout leaves the old Pods serving.
 - `rollout undo` brings back an old template as a new revision; then fix the file so `apply` and the cluster agree.
 
-Next: Kubernetes from Zero, part 8, Services, coming tomorrow.
+Next: [Kubernetes from Zero, part 8: Services](https://aitamer.news/posts/k8s-from-zero-08-services/).
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
