@@ -13,6 +13,8 @@ tags:
   - networking
   - tutorial
 draft: false
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-05-two-containers-one-network-d3301bb0.jpg
+heroAlt: "Two paper shipping containers, one cream and one sand, stand on a shared sand platform joined by a coral string, with a separate closed slate-blue shipping container on the shore behind, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-05

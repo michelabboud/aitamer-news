@@ -13,6 +13,8 @@ tags:
   - networking
   - tutorial
 draft: false
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-03-run-one-container-204e0085.jpg
+heroAlt: "A cream paper box with a softly lit window stands on a small raft, a steel-blue paper tube running from its side to a post tied with cream rope, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-03

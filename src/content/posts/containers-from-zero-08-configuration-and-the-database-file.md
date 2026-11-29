@@ -13,6 +13,8 @@ tags:
   - postgresql
   - tutorial
 draft: false
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-08-configuration-and-the-database-file-b92e1174.jpg
+heroAlt: "A cream paper storefront with a blank window stands on a short pier beside a sand paper cabinet, a blank cream envelope, and a second small chest set slightly apart, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-08

@@ -13,6 +13,8 @@ tags:
   - storage
   - tutorial
 draft: false
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-04-files-that-outlive-the-container-0e72ebcc.jpg
+heroAlt: "A sturdy sand paper chest sits on a short pier beside a faint empty paper outline and a blank cream folder tied with a coral rope, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-04

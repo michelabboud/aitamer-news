@@ -13,6 +13,8 @@ tags:
   - containers
   - tutorial
 draft: false
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-06-compose-for-that-pair-e8234632.jpg
+heroAlt: "A slate-blue paper tray on a small raft holds a cream paper container and a sand paper container joined by a coral string, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-06

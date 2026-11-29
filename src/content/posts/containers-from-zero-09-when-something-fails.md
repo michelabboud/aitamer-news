@@ -13,6 +13,8 @@ tags:
   - postgresql
   - tutorial
 draft: false
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-09-when-something-fails-bcffbb13.jpg
+heroAlt: "A cream paper storefront with a dark window and a slightly askew sand paper cabinet stand on a short pier, a slack coral string and a cream paper life-ring on the boards, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-09

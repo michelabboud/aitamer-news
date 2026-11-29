@@ -13,6 +13,8 @@ tags:
   - tutorial
   - linux
 draft: false
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-01-what-a-container-is-24ae6ba4.jpg
+heroAlt: "A cream paper box with a glowing lantern inside stands on a short pier, with a sand paper house of blank windows to the right and a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-01

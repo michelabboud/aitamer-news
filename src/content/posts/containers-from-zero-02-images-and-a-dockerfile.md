@@ -13,6 +13,8 @@ tags:
   - containers
   - tutorial
 draft: false
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-02-images-and-a-dockerfile-965406ba.jpg
+heroAlt: "A stack of torn cream, sand and slate-blue paper sheets with a thin coral sheet on top stands on a sand shore beside a blank cream paper card, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-02

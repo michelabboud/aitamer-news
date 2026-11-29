@@ -13,6 +13,8 @@ tags:
   - postgresql
   - tutorial
 draft: false
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-07-a-small-multi-container-app-5b547ebf.jpg
+heroAlt: "A cream paper storefront with a blank window stands beside a sand paper cabinet on a short pier, joined by a coral string, with blank notes on a tiny table and a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-07

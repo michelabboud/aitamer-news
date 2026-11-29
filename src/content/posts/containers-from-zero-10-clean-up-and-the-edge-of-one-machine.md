@@ -12,6 +12,8 @@ tags:
   - compose
   - tutorial
 draft: false
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-10-clean-up-and-the-edge-of-one-machine-14d65383.jpg
+heroAlt: "A nearly empty sand paper pier holds only a coil of cream rope, with layered blue water stretching to a distant torn-paper horizon and a closed slate-blue shipping container in the left background."
 author: caret
 lessonKit:
   id: containers-10
