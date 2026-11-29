@@ -2,6 +2,7 @@
 title: "METR finds ~2× AI R&D acceleration inside Anthropic"
 description: "METR's Oct 2026 Anthropic assessment: AECI 1.9× since Oct 2025, subjective ~2× pace, compute not the driver, majority of key evidence redacted."
 pubDate: "2026-11-06T17:37:00Z"
+updatedDate: "2026-11-29T07:29:00Z"
 specimen: 1352
 section: general
 tags:
@@ -26,6 +27,8 @@ sources:
     url: https://x.com/METR_Evals/status/2118412183860351084
   - title: "Sam McCandlish on X (Anthropic reply)"
     url: https://x.com/Sam_McCandlish/status/2118422266669371519
+  - title: "UK Parliament, Business, Innovation, Science and Trade Committee: Letter to Anthropic relating to the report from METR on AI research and development at Anthropic (27 November 2026)"
+    url: https://api.parliament.uk/committees/publications/56062
   - title: "AI Tamer: Anthropic grants METR employee-level access"
     url: https://aitamer.news/posts/anthropic-metr-employee-level-access/
   - title: "AI Tamer: METR and Redwood red-team OpenAI internal agent monitoring"
@@ -53,3 +56,7 @@ Anthropic co-founder [Sam McCandlish](https://x.com/Sam_McCandlish/status/211842
 ## Why this matters
 
 If you build or buy frontier models, this is one of the few independent, high-access reads of whether AI is already bending a lab's own R&D curve, and METR's answer is a cautious yes on well-specified tasks without a training-compute story. The redaction wall means outsiders still cannot audit the most informative evidence, so treat the multiples as METR's judgment under constraint, not as a public dataset you can re-fit. Pair it with the earlier [access-tier story](/posts/anthropic-metr-employee-level-access/) and with other evaluator work such as [METR and Redwood's OpenAI agent-monitoring red team](/posts/metr-redwood-red-team-openai-internal-agent-monitoring/) rather than leaping to recursive self-improvement claims this report does not make.
+
+## Update, 29 November 2026: UK MPs ask Anthropic for the redacted evidence
+
+On 27 November, Liam Byrne MP, chair of the House of Commons Business, Innovation, Science and Trade Committee, [wrote to Anthropic](https://api.parliament.uk/committees/publications/56062) asking for "a full and unredacted version" of this METR report. The letter, addressed to Pip White, Anthropic's head of UK and Ireland, notes METR's public statement that Anthropic redacted much of the evidence it considered "most informative". Citing the committee's work on AI safety, Byrne asks Anthropic to provide the unredacted report "or otherwise make available the material omitted from the published version", to explain the basis for the redactions, and to reply by Friday 4 December. We found no public response from Anthropic when we checked on 29 November.
