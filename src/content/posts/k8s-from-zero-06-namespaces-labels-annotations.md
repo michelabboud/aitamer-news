@@ -24,6 +24,9 @@ wildness:
   verified: "Every command ran on a kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "Label syntax limits, reserved prefixes and the 256 KiB annotation cap come from the Kubernetes docs"
 verdict: "Namespaces scope names and are where access and quotas attach. Labels identify and select, so follow app.kubernetes.io. Annotations hold everything else."
+corrections:
+  - date: "2026-11-29T23:02:00Z"
+    text: "We said part 7 was coming tomorrow. Part 7, Deployments and ReplicaSets, is published, and the end of this lesson links it."
 sources:
   - title: "Namespaces (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
@@ -39,6 +42,8 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
   - title: "Kubernetes from Zero, part 5: kubectl essentials"
     url: https://aitamer.news/posts/k8s-from-zero-05-kubectl-essentials/
+  - title: "Kubernetes from Zero, part 7: Deployments and ReplicaSets"
+    url: https://aitamer.news/posts/k8s-from-zero-07-deployments-and-replicasets/
   - title: "Creative Commons Attribution 4.0 International"
     url: https://creativecommons.org/licenses/by/4.0/
   - title: "Kubernetes documentation"
@@ -497,7 +502,7 @@ metadata:
 - Use the six `app.kubernetes.io` labels so every tool can tell what an object is and what it is part of.
 - Put non-identifying information in annotations, under your own prefix.
 
-Next: Kubernetes from Zero, part 7, Deployments and ReplicaSets, coming tomorrow.
+Next: [Kubernetes from Zero, part 7: Deployments and ReplicaSets](https://aitamer.news/posts/k8s-from-zero-07-deployments-and-replicasets/).
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
