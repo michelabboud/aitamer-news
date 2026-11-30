@@ -247,6 +247,12 @@ No frontmatter field marks a post evergreen today, and adding one is a post cont
 - If fewer than four clear the floor, fill from the source Habitat's evergreen list, in a fixed order. Never "the newest posts in the Habitat": that list changes with every new post and would re-render those pages on every deploy.
 - If still fewer than two, show the block with what there is, or hide it when there are none. Never pad with unrelated posts.
 
+### 3.9 Trust signals
+
+- A post whose `sunset.date` has passed (the product it covers is gone, Extinction Watch) is multiplied by 0.5 unless it is evergreen.
+- Corrections do not lower a score: a corrected post is the accurate one.
+- The cache key for each page carries a short hash of its recommended slugs and of each target's entry digest, so a page re-renders when its list or any shown card's title, hero or date changes, and at no other time.
+
 ## 4. Manual overrides: `src/data/related-overrides.json`
 
 The generated lists are **not committed**. They are computed at every build and emitted as `dist/related.json`. Committing them, as the October idea suggested, would make every content pull request conflict on one file, would need a new path in every App lane, and would go stale between merges because scheduled publishes do not commit. Only the hand-picked part is committed:
@@ -368,3 +374,112 @@ A static page cannot vary per reader, and per-reader experiments would need ids.
 3. **By reason code:** click-through by `reason` (`same-story`, `tags`, `text`, `pinned` …) shows which features earn their weight.
 4. **Cadence and floor:** tune at most monthly, and only with at least 1,000 clicks per arm. Each change renames the model.
 5. **Guardrails:** no feature for "clickiness" of a title, and any future popularity signal is capped, so the block cannot drift towards clickbait or towards the same few posts everywhere.
+
+## 7. Upgrade path: static phase 1 to dynamic phase 2
+
+### 7.1 What phase 1 already gives, and what phase 2 adds
+
+A post exists on the site only after the deploy that publishes it, and every such deploy recomputes every list. So **phase 1 already adds new posts to older posts' recommendations as fast as the site publishes them.** Phase 2 does not make new posts appear sooner. What phase 2 adds:
+
+- lists that change **without re-rendering HTML**, so build time stops growing with recommendation churn;
+- **click-tuned weights** and capped popularity signals, refreshed hourly without a deploy;
+- room for later features (for example "readers of this also read") that need data the build does not have.
+
+### 7.2 What stays the same
+
+The component, its markup and CSS, the `related.json` v1 shape, the overrides file and its validation, `src/lib/related.ts` (phase 2 producers import the same scorer, with weights as input), the measurement beacon, and every hard eligibility rule. Phase 1 code that phase 2 replaces: none. Phase 2 only adds a producer and a small client script.
+
+### 7.3 Phase 2 design (recommended: client enhancement over the data host)
+
+```mermaid
+sequenceDiagram
+  participant D as deploy-pages (phase 1, unchanged)
+  participant H as Data host (R2)
+  participant J as Scheduled producer (hourly + after each deploy)
+  participant A as Click aggregates (/rr)
+  participant B as Reader's browser
+  D->>D: build renders static recs (fallback) and dist/live-posts.json
+  J->>D: fetch production /live-posts.json (live slugs, card fields, liveSetDigest)
+  J->>A: read daily click aggregates
+  J->>J: related.ts with tuned weights
+  J->>H: write related/v1/{slug}.json (same v1 items + card fields)
+  B->>B: page shows static list (works without JS)
+  B->>H: when the block is 600 px from view, fetch related/v1/{slug}.json
+  alt valid v1, liveSetDigest matches the page, block not yet visible
+    B->>B: replace list items in place (same count, same markup, no animation)
+  else anything else (error, timeout, mismatch, already visible)
+    B->>B: keep the static list
+  end
+```
+
+- **Live set from production, not from frontmatter.** The build emits `/live-posts.json` (live slugs plus the card fields, one file). The producer reads it from aitamer.news, so it can only recommend posts the live deployment actually serves. A due post that has not deployed yet cannot leak.
+- **Digest check.** Each page carries `data-rr-live="<liveSetDigest>"`. A payload made against a different live set is ignored, so a reader with an old cached page never gets a link to something that page's deploy did not know about, and a payload produced before the latest deploy is ignored until the producer catches up.
+- **No visible change.** The swap happens only before the block is on screen, keeps the same number of cards and reserved height, and never animates. A reader never sees the list change under them.
+- **Per-slug files on the data host**, not in the deploy, so the deploy file budget (ADR 0005) is untouched. The fetch reuses the data-host loader pattern (`src/lib/data-host.ts`: timeout, retry rules, never throws).
+- **Optional: sticky static fallback.** Once phase 2 serves fresh lists, the build can stop recomputing older posts' static lists (keep each post's list unless a target is withdrawn or blocked), which removes recommendation churn from builds entirely.
+
+### 7.4 Alternative: edge Worker with KV or D1
+
+Same producer, writing to KV instead of the data host; a Pages Function at `/related/<slug>.json` serves it with edge caching. Choose this over the data host only if Michel wants server-side logic per request (for example per-country or time-of-day variants). An HTMLRewriter in front of every page is **not** recommended: it adds a Worker to every request and changes the verified-deploy, rollback and smoke-test model.
+
+### 7.5 Triggers for moving to phase 2
+
+Move when **any one** of these holds, measured, not guessed:
+
+1. **Build time:** post pages re-rendered only because recommendations changed take more than a quarter of the build step, or the deploy job approaches 20 minutes of its 30-minute timeout. Measured from the build log's page counts (phase 0 adds the counter).
+2. **Scale:** more than 5,000 live posts.
+3. **Enough data to tune:** at least 2,000 recommendation clicks a month for two consecutive months, and a slug-bucket test or an offline evaluation shows tuned weights beating the static weights by at least 10% relative click-through.
+4. **Product need:** Michel wants popularity, trending or "also read" signals, or wants weight changes live without a deploy.
+
+Not a trigger: wanting new posts to appear in recommendations sooner (see 7.1).
+
+## 8. Machine-readable output
+
+- **Markup:** an `<aside>` (implicit `complementary` landmark) placed outside `div.article__body`, so the story body, the `check:bodies:build` allowlist and the body hash in `/rev/<slug>.json` are unchanged. `data-pagefind-ignore` keeps other posts' titles out of each story's search entry. Reader modes and text extractors generally drop asides.
+- **Feeds:** `/rss.xml`, per-Habitat RSS, `/feed.json`, `/latest.json` and `/llms.txt` are built from post data, not page HTML, so recommendations never reach them. A test asserts that no feed item contains the block's class or heading.
+- **Dates:** sitemap `lastmod`, JSON-LD `dateModified` and `article:modified_time` stay the story's own dates. A changed recommendation is not an update to the story.
+- **Links:** plain internal links, no `rel` value (there is no standard `rel="related"`), no `nofollow`. `check:links` verifies them in every deploy.
+- **JSON-LD `relatedLink`:** schema.org defines `relatedLink` on `WebPage`, not on `NewsArticle`. The option is a small `WebPage` node with `@id` equal to the canonical URL (already the article's `mainEntityOfPage`) and `relatedLink` listing the four URLs. Google documents no search feature that uses it, so the benefit is for other consumers only. Never `citation` or `mentions`: those claim the article itself references the posts, which is false. Recommended: add it in phase 1b behind a flag, or skip it (open decision). It lives in the same page, so it adds no churn beyond the block itself.
+
+## 9. Phased rollout
+
+Effort is described by what changes, not by calendar time.
+
+| Phase | What ships | Components touched | Effort and risk |
+|---|---|---|---|
+| **0. Measure** | Build-time and re-render counters; a scorer prototype with `npm run related -- explain`; a sample of 50 lists across Habitats reviewed by Michel; free-tier limits for the counter confirmed | `scripts/`, build log only; no page changes | Small. Risk: none for readers |
+| **1a. Static end block** | `src/lib/related.ts`, `src/data/related-overrides.json`, `check:related`, `RecommendedReads.astro`, post page wiring with the cache-key mark, `dist/related.json`, tests (determinism, eligibility, series exclusion, no future posts, feeds untouched, Pagefind ignore) | Post page `getStaticPaths` and template, `src/lib/`, `src/data/`, `scripts/`, `package.json` check list, CSS | Medium. The first deploy re-renders all 1,567 post pages once (cold cache, since `src/lib/` is in the cache fingerprint). Later deploys re-render the new posts plus about 3 older pages per new post |
+| **1b. Measure and enrich** | `/rr` Pages Function and click/view beacons; `/privacy/` paragraph; optional local embeddings cache; optional JSON-LD `relatedLink` | `functions/`, one small client module, CSP check, privacy page | Small to medium. Risk: free-tier limits; privacy wording must be exact |
+| **1c. Compact mid-article card** | One content type in the promo slot system | Depends on `docs/plans/promo-cards-plan.md` | Small once the slot system exists; blocked until then |
+| **2a. Dynamic delivery** | `/live-posts.json`, scheduled producer writing `related/v1/{slug}.json` to the data host, client enhancement with digest check | A workflow or Cron Worker, data-host prefix, one client module | Medium. Risk: producer lag (harmless, the static list stays) |
+| **2b. Click-tuned weights** | Producer reads aggregates; slug-bucket tests; monthly tuning | Producer only | Small. Risk: feedback loops, bounded by the caps in 6.3 |
+| **2c. Optional** | Sticky static fallback; Worker and KV variant if needed | Build, producer | Small |
+
+The scorer, the component and the data shape are written once in 1a and reused unchanged by every later phase. An ADR records the decisions when 1a is implemented.
+
+### 9.1 Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| A scheduled or withdrawn post gets linked | Eligibility uses the build's own `getPublishedPosts()`; `check:links` fails the deploy on a dead internal link; phase 2 adds the production live set and digest check |
+| Recommendation churn slows builds | Time-invariant recency (3.6), stable fallback (3.8), the cache-key mark covers only what the block renders; phase 2 trigger 1 |
+| Cache key misses a change and a page shows a stale title | The key includes the target slugs and each target's entry digest, so a retitled or re-imaged target re-renders the pages that show it |
+| Every scorer change re-renders the whole site | Accepted, as for any `src/lib/` change; batch weight changes |
+| Same few posts everywhere | Diversity caps (3.4); measured as "share of all slots held by the top 20 posts" in phase 0 and after each tuning |
+| Outdated post recommended (product gone) | A post whose `sunset.date` has passed is down-weighted by half unless it is evergreen; `blockEverywhere` for the rest |
+| Reader confusion with promo cards | Shared sizes but separate labelling; never adjacent (5.2) |
+| Pagefind or body allowlist breakage | `data-pagefind-ignore` and placement outside `div.article__body`; `check:bodies:build` already runs in every deploy |
+| Publishing workflows disturbed | No change to frontmatter, `specimen`, the ledger, the post contract or any App lane; content PRs never touch the overrides file |
+
+## 10. Open decisions for Michel
+
+1. **Count:** four cards at the end of the post (recommended), or three.
+2. **Placement:** directly below the lesson nav and sign-off, above tags and comments (recommended), or after comments.
+3. **Mid-article card:** adopt it once the promo slot system exists, and decide whether lessons get one and whether a promo or a recommended read wins a contested slot.
+4. **Measurement:** first-party `/rr` counter with sampled views (recommended), or no measurement; storage in Analytics Engine or D1.
+5. **Embeddings:** add in 1b, or wait until measurement shows text similarity missing matches (recommended: wait); if added, cache committed to the repo or on the data host.
+6. **Evergreen marking:** an `evergreen` list in the overrides file (recommended) or a new optional frontmatter field (a post contract change).
+7. **JSON-LD `relatedLink`:** add it on a `WebPage` node, or skip it.
+8. **Who edits overrides:** humans through pull requests only (recommended), or also a narrow desk-editor lane like the pins lane.
+9. **Discovery slot:** keep the last slot for another Habitat when a good candidate exists (recommended), or keep all four in the source's Habitat.
+10. **Phase 2 delivery:** client enhancement over the data host (recommended) or an edge Worker with KV.
