@@ -283,3 +283,88 @@ The generated lists are **not committed**. They are computed at every build and 
 - `npm run related -- explain <slug>` prints the list a build would produce, with each feature's contribution and the reason code. `npm run related -- pin|add|block <source> <target>` edits the file atomically, like `npm run pin`.
 
 Who may change the file is an open decision: by default only humans through ordinary pull requests. A narrow App lane (like the pins lane, ADR 0050) can come later if the desk editor should curate.
+
+## 5. Reader experience
+
+### 5.1 Where it goes
+
+One end-of-post block on every live, not withdrawn post. On series posts the order is fixed by Michel's spec:
+
+```mermaid
+flowchart TD
+  B[Article body] --> V[Verdict, sources, disclaimers]
+  V --> S[Sign-off: written by, published]
+  S --> Q{Series post?}
+  Q -->|yes| N["Lesson navigation (separate, site-rendered)<br/>Previous · Next, next only when published"]
+  Q -->|no| R
+  N --> R["Recommended reads (this plan)<br/>aside, 4 cards, outside-series picks"]
+  R --> T[Tags, share links]
+  T --> C[Corrections ask, reactions, comments]
+```
+
+- The block sits directly below the lesson navigation on series posts, and directly below the sign-off elsewhere, above tags and comments. A reader who finished the story sees it before the comment area.
+- On series posts it never repeats the previous or next lesson, and its scored picks come from outside the series (3.1). The heading stays "Recommended reads"; it does not say "more in this series", because the lesson nav owns that.
+- The lesson navigation component is built separately by another agent. This plan only needs its prev/next ids, which both read from `placementsFor()`, so the two cannot disagree.
+- One optional compact card mid-article (phase 1c), only through the promo-card slot system (5.3).
+
+### 5.2 Card design and shared rules with the promo plan
+
+Recommended-read cards use the **same slot sizes and design tokens** as the promo cards in `docs/plans/promo-cards-plan.md`. That plan was not on `main` when this was written; if its sizes differ from the provisional ones below, the promo plan wins and this block adopts its tokens. Provisional sizes:
+
+| Variant | Desktop | Mobile (under 640 px) |
+|---|---|---|
+| End-of-post block | 2 by 2 grid of cards, 16:9 thumbnail on top, full column width | One column list; each row a 96 by 54 thumbnail on the left and the text on the right |
+| Compact mid-article card (1c) | One row card, full text width, 128 by 72 thumbnail, at most 120 px tall | Same row card, 96 by 54 thumbnail |
+
+Hard rules, shared with promo cards and checked in review and in browser tests:
+
+- **Never animated:** no carousel, no rotation, no autoplay, no fade-in, no hover motion. Focus and hover change colour or underline only.
+- **No sound, no video**, no GIFs in thumbnails.
+- **Not annoying:** no pop-up, no sticky or floating element, no infinite scroll, no "you won't believe" wording, nothing that covers text, nothing that appears after a delay. In phase 1 the HTML is static, so the block causes no layout shift; phase 2 keeps its height reserved (7.3).
+- **Readers feel safe:** every card shows the Habitat and the date so the reader knows what they will open; only internal `/posts/` links, opened in the same tab; no tracking pixels or third-party images (thumbnails come from the site's own media hosts); recommended reads and promo cards are never visually mixed or adjacent, and a recommended read is never paid placement.
+- **Plain wording:** the heading is "Recommended reads". Reader text never describes how the site is made, so no "picked by our algorithm" line.
+
+### 5.3 Compact mid-article card (phase 1c, depends on the promo slot system)
+
+Inserting anything inside the story conflicts with today's gates: `check:bodies:build` requires exactly one `div.article__body` with an exact element chain, and the body is what Pagefind indexes. The promo plan has to solve the same problem for its slots. This plan does not invent a second mechanism: the compact card becomes one content type the promo slot system can place, with the same rules (paragraph boundary only, never inside code, lists, tables or diagrams, not in the first screen, only in long posts). Whether lessons get a mid-article card at all, and who wins when a promo and a recommended read compete for one slot, are open decisions.
+
+### 5.4 Thumbnails
+
+- Reuse `HeroImage.astro` and the responsive hero pipeline (ADR 0043, 0045): `<picture>` with the hero WebP first and the hashed JPEG as fallback, explicit `width` and `height`, `loading="lazy"`, `decoding="async"`, the smallest prepared width that covers the slot.
+- Posts without their own hero would fall back to the Habitat's cover; all 1,567 live posts have one today.
+- Thumbnail `alt=""`: the title next to it is the link text, so a screen reader hears each card once.
+
+### 5.5 Accessibility
+
+- `<aside class="related" aria-labelledby="related-title" data-pagefind-ignore>` with an `<h2 id="related-title">Recommended reads</h2>` and a `<ul>` of cards.
+- One link per card, on the title; the whole card is clickable through a stretched pseudo-element, so there are no nested or duplicate links.
+- Visible focus outline, contrast at least 4.5:1 in both colour schemes, tap targets at least 44 by 44 px, nothing that depends on hover.
+- Series lesson targets show "Lesson N · Series title" as text, not only an icon.
+- Respect `prefers-reduced-motion` and `prefers-contrast` even though nothing moves.
+
+## 6. Measurement
+
+### 6.1 What to avoid
+
+- **No UTM parameters on internal links.** Internal UTMs start new sessions in Google Analytics, create query-string variants of every post URL, and lower edge cache hit rates. The canonical URL would hide the duplicates from search, but not the other effects.
+- **No new third-party tracker.** Google Analytics and Cloudflare Web Analytics already run on the site (ADR 0041); this plan neither extends nor relies on them.
+
+### 6.2 A tiny first-party counter
+
+- A Pages Function at `/rr` (Pages Functions already exist: `functions/videos/`) accepts one small POST: `{ from, to, pos, model, variant, kind }`, where `kind` is `click` or `view`.
+- **Clicks:** `navigator.sendBeacon` on click; it never delays navigation.
+- **Views:** one beacon per page view when the block first enters the viewport, sampled (for example 1 in 10) to stay inside free-tier limits. Click-through rate is clicks divided by views times the sampling factor.
+- **Privacy:** no cookie, no local storage, no user id, no fingerprint; the Function stores no IP address or user agent. Beacons are skipped when Global Privacy Control or Do Not Track is set. Data is aggregated per day and model and kept 90 days. `/privacy/` gains one paragraph saying exactly this.
+- **Storage:** Workers Analytics Engine or D1. KV is unsuitable (its free tier allows only 1,000 writes a day). The free-tier limits are checked in phase 0 before choosing.
+- The prev/next lesson links can carry the same beacon (`variant: "series-nav"`) so the team can confirm that recommended reads do not pull readers away from the next lesson.
+- CSP: `connect-src 'self'` already allows the beacon; the click script is an external module, so the build-derived CSP covers it.
+
+### 6.3 Tuning weights from it
+
+A static page cannot vary per reader, and per-reader experiments would need ids. Experiments vary by **post** instead:
+
+1. **Slug-bucket tests:** a deterministic hash of the source slug puts each post in arm A or arm B for a test, each arm with its own weights and model name. No reader is tracked; the comparison is between two halves of the catalogue.
+2. **Position bias:** slot 1 gets more clicks whatever it holds. Click-through rate is compared per slot, and offline evaluation divides each click by its slot's average rate (inverse propensity) before asking "would the new weights have ranked the clicked item higher?".
+3. **By reason code:** click-through by `reason` (`same-story`, `tags`, `text`, `pinned` …) shows which features earn their weight.
+4. **Cadence and floor:** tune at most monthly, and only with at least 1,000 clicks per arm. Each change renames the model.
+5. **Guardrails:** no feature for "clickiness" of a title, and any future popularity signal is capped, so the block cannot drift towards clickbait or towards the same few posts everywhere.
