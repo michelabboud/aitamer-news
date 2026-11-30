@@ -1,0 +1,233 @@
+{
+  "$comment": "Lesson-kit content for Lesson 33. Every fact and command is copied from the lesson post.",
+  "slug": "k8s-33",
+  "campaign": "k8s-33",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 33,
+    "title": "Kubernetes from Zero, part 33: cluster upgrades",
+    "shortTitle": "Cluster upgrades",
+    "description": "Plan Kubernetes version skew, kubeadm upgrade order, node drains and API deprecation, and learn what is safe on kind versus production.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-33-cluster-upgrades/",
+    "source": "src/content/posts/k8s-from-zero-33-cluster-upgrades.md",
+    "tested": "Every command ran on kind k8s-ep30 (v1.37.0, kubectl v1.37.2) on 30 Nov 2026; kubeadm upgrade apply was not run",
+    "cluster": "k8s-ep30",
+    "rule": "Upgrade one minor at a time: control plane first with kubeadm, then each kubelet after drain, with kubectl and manifests inside the skew window."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-33.jpg",
+    "alt": "A sand-coloured paper shipyard quay where stepped teal hulls rise beside a coral winch and slate-blue crane, suggesting control-plane then worker upgrades on muted water.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 34, etcd backup and restore",
+    "summary": "Back up and restore etcd before control-plane upgrades.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Version skew, kubeadm upgrade phases, drain, API deprecation, and kind versus production from Lesson 33.",
+    "boards": [
+      {
+        "title": "Version skew (API server 1.37)",
+        "hint": "from the recap",
+        "headName": "Component",
+        "headRole": "Allowed versions",
+        "headWhere": "Rule",
+        "rows": [
+          {
+            "name": "kube-apiserver (HA)",
+            "role": "Same minor (1.37) or one older (1.36)",
+            "where": "Never newer than the newest member"
+          },
+          {
+            "name": "controller-manager, scheduler",
+            "role": "Same minor or one older",
+            "where": "On control-plane nodes"
+          },
+          {
+            "name": "kubelet, kube-proxy",
+            "role": "Up to three minors older (1.34 to 1.37)",
+            "where": "Never newer than the API server"
+          },
+          {
+            "name": "kubectl",
+            "role": "1.36, 1.37 or 1.38",
+            "where": "Within one minor of the API server"
+          }
+        ]
+      },
+      {
+        "title": "kubeadm upgrade order",
+        "hint": "production path",
+        "headName": "Step",
+        "headRole": "Action",
+        "headWhere": "Notes",
+        "rows": [
+          {
+            "name": "Prepare",
+            "role": "Release notes, deprecated APIs, etcd backup, PDB check",
+            "where": "Part 18 and part 34"
+          },
+          {
+            "name": "First control plane",
+            "role": "kubeadm upgrade plan; kubeadm upgrade apply",
+            "where": "One minor version only"
+          },
+          {
+            "name": "Other control planes",
+            "role": "kubeadm upgrade node",
+            "where": "HA clusters"
+          },
+          {
+            "name": "Each node",
+            "role": "drain, upgrade kubelet, uncordon",
+            "where": "One node at a time"
+          },
+          {
+            "name": "Clients",
+            "role": "Upgrade kubectl; fix manifests",
+            "where": "After nodes match"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "read-only on k8s-ep30",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Skew check",
+            "role": "kubectl version",
+            "where": "Client v1.37.2, server v1.37.0"
+          },
+          {
+            "name": "Control-plane images",
+            "role": "kubectl -n kube-system get pods -l tier=control-plane",
+            "where": "v1.37.0 static Pods"
+          },
+          {
+            "name": "Deprecated APIs",
+            "role": "kubectl get --raw /metrics | grep apiserver_requested_deprecated_apis",
+            "where": "endpoints v1 on our cluster"
+          },
+          {
+            "name": "Plan only",
+            "role": "docker exec k8s-ep30-control-plane kubeadm upgrade plan",
+            "where": "Health check may fail on kind"
+          },
+          {
+            "name": "Drain practice",
+            "role": "kubectl drain NODE --ignore-daemonsets; kubectl uncordon NODE",
+            "where": "Before kubelet package upgrade"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "cluster k8s-ep30",
+      "items": [
+        {
+          "who": "Versions",
+          "what": "Client 1.37.2 and server 1.37.0; all three nodes on kubelet v1.37.0."
+        },
+        {
+          "who": "Static Pods",
+          "what": "Control-plane images at registry.k8s.io/...:v1.37.0 and etcd:3.7.0-0."
+        },
+        {
+          "who": "Deprecation metric",
+          "what": "apiserver_requested_deprecated_apis reported endpoints v1."
+        },
+        {
+          "who": "kubeadm upgrade plan",
+          "what": "Failed on upgrade-health-check Job timeout; upgrade apply was not run."
+        },
+        {
+          "who": "Drain",
+          "what": "Empty worker cordoned, DaemonSets ignored, then uncordoned."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Versions",
+        "commands": [
+          {
+            "cmd": "kubectl version",
+            "note": "client and server strings"
+          },
+          {
+            "cmd": "kubectl get nodes -o wide",
+            "note": "kubelet version per node"
+          }
+        ]
+      },
+      {
+        "title": "Planning",
+        "commands": [
+          {
+            "cmd": "docker exec k8s-ep30-control-plane kubeadm version -o short",
+            "note": "kubeadm on the control-plane node"
+          },
+          {
+            "cmd": "docker exec k8s-ep30-control-plane kubeadm upgrade plan",
+            "note": "do not run apply on shared kind lab"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses kind cluster k8s-ep30 and namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "How far may kubectl differ from the API server minor version?",
+            "a": "Within one minor version older or newer, per the version skew policy. On our lab, kubectl 1.37.2 against API server 1.37.0 is supported.",
+            "lines": 2
+          },
+          {
+            "q": "In what order does a kubeadm cluster upgrade control plane components and kubelets?",
+            "a": "First control plane with kubeadm upgrade apply on one minor step, then other control planes with kubeadm upgrade node, then each node kubelet after kubectl drain, installing packages and uncordoning, then client kubectl and manifest migrations.",
+            "lines": 3
+          },
+          {
+            "q": "Why does part 18 matter before a node upgrade?",
+            "a": "kubectl drain evicts Pods through the Eviction API and respects PodDisruptionBudgets. A budget with zero allowed disruptions blocks drain and stalls node upgrades.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run kubectl version and kubectl get nodes. Are client, server and kubelet versions inside the skew window?",
+            "a": "You should see client 1.37.2 and server 1.37.0 with all kubelets on 1.37.0, which is a single minor and fully aligned.",
+            "lines": 2
+          },
+          {
+            "q": "Query apiserver_requested_deprecated_apis in /metrics. What does a non-zero value tell you?",
+            "a": "Something in the cluster still calls a deprecated API version at the reported group, version and resource; fix manifests or controllers before upgrading across a removal release.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
