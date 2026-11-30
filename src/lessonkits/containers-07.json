@@ -11,7 +11,7 @@
     "url": "https://aitamer.news/posts/containers-from-zero-07-a-small-multi-container-app/",
     "source": "src/content/posts/containers-from-zero-07-a-small-multi-container-app.md",
     "tested": "Ran the notes app on postgres:18-alpine with Compose v5.8.1 and Engine 29.10.1, 30 Nov 2026",
-    "cluster": "none, one Docker Engine host",
+    "cluster": "one Docker Engine host",
     "rule": "A web service and a database in one compose.yaml is a few lines; keeping the data needs one more, which part 8 adds."
   },
   "series": {

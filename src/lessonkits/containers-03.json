@@ -11,7 +11,7 @@
     "url": "https://aitamer.news/posts/containers-from-zero-03-run-one-container/",
     "source": "src/content/posts/containers-from-zero-03-run-one-container.md",
     "tested": "Ran, logged, stopped, restarted and removed hello-app 1.1 on Engine 29.10.1; timed docker stop, 30 Nov 2026",
-    "cluster": "none, one Docker Engine host",
+    "cluster": "one Docker Engine host",
     "rule": "Publish to 127.0.0.1 unless you mean to share the port, and make PID 1 handle SIGTERM so docker stop is quick."
   },
   "series": {

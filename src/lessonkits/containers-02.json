@@ -11,7 +11,7 @@
     "url": "https://aitamer.news/posts/containers-from-zero-02-images-and-a-dockerfile/",
     "source": "src/content/posts/containers-from-zero-02-images-and-a-dockerfile.md",
     "tested": "Built hello-app 1.0 and 1.1 on Docker Engine 29.10.1 and compared their layers, 30 Nov 2026",
-    "cluster": "none, one Docker Engine host",
+    "cluster": "one Docker Engine host",
     "rule": "An image is a stack of read-only layers. Put the lines that change least at the top of the Dockerfile and rebuilds stay fast."
   },
   "series": {

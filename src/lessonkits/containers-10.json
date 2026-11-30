@@ -11,7 +11,7 @@
     "url": "https://aitamer.news/posts/containers-from-zero-10-clean-up-and-the-edge-of-one-machine/",
     "source": "src/content/posts/containers-from-zero-10-clean-up-and-the-edge-of-one-machine.md",
     "tested": "Removed every object the series made, back to zero in docker system df, Engine 29.10.1, 30 Nov 2026",
-    "cluster": "none, one Docker Engine host",
+    "cluster": "one Docker Engine host",
     "rule": "Project commands clean up a project; prune commands clean up the whole machine, so read their warning before you answer y."
   },
   "series": {

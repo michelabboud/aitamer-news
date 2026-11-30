@@ -11,7 +11,7 @@
     "url": "https://aitamer.news/posts/containers-from-zero-06-compose-for-that-pair/",
     "source": "src/content/posts/containers-from-zero-06-compose-for-that-pair.md",
     "tested": "Ran the web and proxy pair from one compose.yaml with Compose v5.8.1 on Engine 29.10.1, 30 Nov 2026",
-    "cluster": "none, one Docker Engine host",
+    "cluster": "one Docker Engine host",
     "rule": "Write the pair down once in compose.yaml, start it with docker compose up -d, and remember that down -v deletes the data."
   },
   "series": {

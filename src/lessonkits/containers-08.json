@@ -11,7 +11,7 @@
     "url": "https://aitamer.news/posts/containers-from-zero-08-configuration-and-the-database-file/",
     "source": "src/content/posts/containers-from-zero-08-configuration-and-the-database-file.md",
     "tested": "Ran the .env, volume and backup steps with Compose v5.8.1 and Engine 29.10.1, 30 Nov 2026",
-    "cluster": "none, one Docker Engine host",
+    "cluster": "one Docker Engine host",
     "rule": "A named volume keeps the notes; a backup counts once you have restored it into an empty database."
   },
   "series": {

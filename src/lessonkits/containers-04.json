@@ -11,7 +11,7 @@
     "url": "https://aitamer.news/posts/containers-from-zero-04-files-that-outlive-the-container/",
     "source": "src/content/posts/containers-from-zero-04-files-that-outlive-the-container.md",
     "tested": "Kept hello-app 1.2 visit counts in a named volume and a bind mount on Engine 29.10.1, 30 Nov 2026",
-    "cluster": "none, one Docker Engine host",
+    "cluster": "one Docker Engine host",
     "rule": "Put data you keep in a named volume, use a bind mount when you need the files on the host, and check with docker inspect which one you have."
   },
   "series": {

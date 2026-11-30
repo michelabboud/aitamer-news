@@ -11,7 +11,7 @@
     "url": "https://aitamer.news/posts/containers-from-zero-09-when-something-fails/",
     "source": "src/content/posts/containers-from-zero-09-when-something-fails.md",
     "tested": "Caused and read all three failures with Compose v5.8.1 and Engine 29.10.1, 30 Nov 2026",
-    "cluster": "none, one Docker Engine host",
+    "cluster": "one Docker Engine host",
     "rule": "A health check reports; a restart policy reacts to an exit. Neither fixes a wrong setting, and the logs say which one you have."
   },
   "series": {

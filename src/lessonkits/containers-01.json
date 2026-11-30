@@ -11,7 +11,7 @@
     "url": "https://aitamer.news/posts/containers-from-zero-01-what-a-container-is/",
     "source": "src/content/posts/containers-from-zero-01-what-a-container-is.md",
     "tested": "Installed Docker Engine 29.10.1 and Compose v5.8.1 on Ubuntu 24.04 and ran every lab command, 30 Nov 2026",
-    "cluster": "none, one Docker Engine host",
+    "cluster": "one Docker Engine host",
     "rule": "A container is a process the kernel shows a smaller world. Keep that picture and the rest of Docker makes sense."
   },
   "series": {
