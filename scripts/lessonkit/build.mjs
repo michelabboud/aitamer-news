@@ -6,9 +6,9 @@
 //   ... -- --keep-html                                                     # also write the HTML next to the PDFs
 //   ... -- --preview                                                       # stamp PREVIEW on every page (review builds)
 //   ... -- --out-dir /tmp/lessonkit-out k8s-02                             # write PDFs elsewhere (dry runs)
-//   ... -- --no-fetch-art                                                  # use only committed art or .art-cache
+//   ... -- --no-fetch-art                                                  # use only committed art or .cache/lessonkit-art
 //
-// Cover art: see scripts/lessonkit/art.mjs (committed path, gitignored .art-cache, or post heroImage).
+// Cover art: see scripts/lessonkit/art.mjs (committed path, .cache/lessonkit-art, or post heroImage).
 //
 // Runs locally only. The PDFs are committed under public/lessonkits/; the site build never needs Chrome.
 
