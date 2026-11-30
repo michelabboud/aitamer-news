@@ -117,3 +117,48 @@ interface Props {
 ```
 
 The component never computes anything. In phase 1 the page passes cards resolved at build. In phase 2 the same component still renders the build-time list as the HTML fallback, and a small script may replace the list items in place from a fresher payload of the same shape (section 7). Markup, class names, sizes and the measurement attributes are identical in both phases.
+
+## 2. Dynamic approaches and tradeoffs
+
+Three ways to produce the list. They are compared on the properties Michel asked about.
+
+| | A. Build-time scoring | B. Edge Worker with KV or D1 | C. Client fetch of a small index |
+|---|---|---|---|
+| Where it runs | Inside `astro build`, in `getStaticPaths` of the post page | A Worker or Pages Function on each request (or a scheduled Worker that writes KV) | The reader's browser, reading precomputed lists from the data host or the site |
+| Freshness | New posts appear in older posts' recs at the deploy that publishes them. Deploys run on every merge, at every due post (scheduled-publish, every ten minutes, often late) and daily at 22:10 UTC | As fresh as the KV writer: minutes, independent of deploys | As fresh as the uploaded index: minutes, independent of deploys |
+| Never links unpublished posts | Strong: uses the build's own `getPublishedPosts()` and `BUILD_TIME`, and `check:links` verifies every link in `dist` | Needs care: the Worker must know which posts the live deploy actually serves; frontmatter `pubDate` alone is not enough, because a due post is not live until its deploy finishes | Same care as B, plus the browser must check every slug against the page's own live set before showing it |
+| Works without JavaScript, visible to crawlers | Yes, plain HTML | Only if the Worker rewrites HTML (HTMLRewriter), which puts a Worker in front of every page | No: the list appears after a fetch. Needs a static fallback |
+| Build cost | Scoring is cheap (measured below). Cost is in re-rendered pages, controlled by the cache key | None at build | None at build |
+| Runtime cost | None | A Worker invocation per page view (free tier: 100,000 a day), KV reads; a new deploy target and token | One small fetch per post view, cached at the edge |
+| New infrastructure | None | Worker, KV or D1 namespace, deploy workflow, secrets, CSP and smoke tests | A data-host prefix (exists for comments) and a small script with a CSP hash |
+| Fit with this repo | High: same pattern as topic links, series nav and pins | Low today: every page is static; a Worker in front of HTML changes caching, rollback and smoke-test assumptions | Medium-high as a progressive enhancement on top of A |
+| Click-tuned weights | Weights are code; tuning ships with a deploy | Live | Live (index regenerated off-build) |
+
+### 2.1 Measured build cost
+
+A throwaway simulation on the real posts (tag rarity, Habitat, subsection, date proximity; not the final model):
+
+- Scoring all 1,566 live posts with an inverted tag index took **57 ms** in Node 22. Even with text similarity and diversity re-ranking added, scoring stays well under a few seconds at 5,000 posts. Pairwise embedding cosine at 5,000 posts (12.5 million pairs of 384 numbers) is a few seconds in plain JavaScript, so the scorer is never the bottleneck.
+- **Churn is what costs time.** Adding one new post changed the top 4 of **3** older posts. Adding a day's worth (12 posts) changed **53** lists (3.4% of posts). With the incremental build, those are the only post pages that re-render because of recs, on top of the pages a deploy already re-renders.
+- **Recency must not cause churn by itself.** With decay measured from build time, a hyperbolic formula changed 24 lists and an additive bonus changed 28 lists after one day with no new posts at all. A purely multiplicative exponential decay from build time changed **0**, because multiplying every score by the same factor keeps the order. Decay measured between the source post's and the candidate's dates is also time-invariant. Phase 1 uses only these two forms (section 3.6).
+- 28 posts (about 2%) had fewer than 4 candidates sharing any signal; they need a fallback (section 3.8).
+
+Full-build time and per-page render cost were not measured for this plan. Phase 0 measures them (section 9).
+
+### 2.2 Decision
+
+**Phase 1 uses A.** It is the only option that is correct by construction about published posts, needs no new infrastructure, keeps every page complete without JavaScript, and is already refreshed by the scheduled rebuilds. **Phase 2 adds C on top of A** (the static list stays as the fallback and the crawler view), with B kept as an alternative if Michel later wants server-side personalization or live weights without a client script. Section 7 spells out the upgrade path and the triggers.
+
+```mermaid
+sequenceDiagram
+  participant S as scheduled-publish (every 10 min)
+  participant D as deploy-pages
+  participant B as astro build
+  participant R as related.ts scorer
+  participant P as Post pages
+  S->>D: a post became due
+  D->>B: npm run build (BUILD_TIME fixed)
+  B->>R: getPublishedPosts() + overrides
+  R-->>B: lists for every live post (and related.json)
+  B->>P: re-render only pages whose cacheKey changed<br/>(new post + about 3 older posts per new post)
+  D->>D: check:links, check:bodies:build, check:csp, smoke, deploy
