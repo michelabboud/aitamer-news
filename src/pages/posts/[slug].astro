@@ -387,31 +387,33 @@ const breadcrumbs = {
         </p>
 
         {series && seriesNext && (
-          <nav class="series-nav" aria-label={`${series.view.title} parts`}>
-            {series.prev ? (
-              <a href={withBase(`/posts/${series.prev.id}/`)} rel="prev">
-                <span class="series-nav__dir">Previous</span>
-                <span class="series-nav__title">{series.prev.title}</span>
-              </a>
-            ) : <span aria-hidden="true"></span>}
-            {seriesNext.state === 'live' ? (
-              <a class="series-nav__next" href={withBase(`/posts/${seriesNext.id}/`)} rel="next" data-series-next="live">
-                <span class="series-nav__dir">Next {series.view.unit ?? 'part'}</span>
-                <span class="series-nav__title">{seriesNext.title}</span>
-              </a>
-            ) : seriesNext.state === 'scheduled' ? (
-              <p class="series-nav__next" data-series-next="scheduled">
-                <span class="series-nav__dir">Next {series.view.unit ?? 'part'}</span>
-                <span class="series-nav__title">{seriesNext.title}</span>
-                <span class="series-nav__note">Coming soon</span>
-              </p>
-            ) : (
-              <a class="series-nav__next" href={withBase(series.href)} data-series-next="none">
-                <span class="series-nav__dir">Next {series.view.unit ?? 'part'}</span>
-                <span class="series-nav__title">Not out yet. See every {seriesUnitLabel(series.view.unit ?? 'part', 2)} in {series.view.title}</span>
-              </a>
-            )}
-          </nav>
+          <div class="lesson-end">
+            <nav class="series-nav" aria-label={`${series.view.title}: previous and next ${seriesUnitLabel(series.view.unit ?? 'part', 2)}`}>
+              {series.prev ? (
+                <a class="series-nav__prev" href={withBase(`/posts/${series.prev.id}/`)} rel="prev" data-series-prev>
+                  <span class="series-nav__dir">Previous {series.view.unit ?? 'part'}</span>
+                  <span class="series-nav__title">{series.prev.title}</span>
+                </a>
+              ) : <span class="series-nav__prev" aria-hidden="true"></span>}
+              {seriesNext.state === 'live' ? (
+                <a class="series-nav__next" href={withBase(`/posts/${seriesNext.id}/`)} rel="next" data-series-next="live">
+                  <span class="series-nav__dir">Next {series.view.unit ?? 'part'}</span>
+                  <span class="series-nav__title">{seriesNext.title}</span>
+                </a>
+              ) : seriesNext.state === 'scheduled' ? (
+                <p class="series-nav__next" data-series-next="scheduled">
+                  <span class="series-nav__dir">Next {series.view.unit ?? 'part'}</span>
+                  <span class="series-nav__title">{seriesNext.title}</span>
+                  <span class="series-nav__note">Coming soon</span>
+                </p>
+              ) : (
+                <a class="series-nav__next" href={withBase(series.href)} data-series-next="none">
+                  <span class="series-nav__dir">Next {series.view.unit ?? 'part'}</span>
+                  <span class="series-nav__title">None yet. See all {seriesUnitLabel(series.view.unit ?? 'part', 2)} in {series.view.title}</span>
+                </a>
+              )}
+            </nav>
+          </div>
         )}
 
         {data.tags.length > 0 && (
