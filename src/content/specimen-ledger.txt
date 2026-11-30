@@ -1584,3 +1584,9 @@
 1581 k8s-from-zero-27-etcd-deep-dive
 1582 k8s-from-zero-28-scheduler-internals
 1583 k8s-from-zero-29-controllers-and-reconciliation
+1584 llama-cpp-rpc-server-cve-2026-137567-heap-write
+1585 anthropic-pace-the-frontier-part-2-pretraining-delay
+1586 mistral-multimodal-embed-clipstral-open-weights
+1587 aws-quick-docs-sheets-slides-agents
+1588 qwen-audio-3-1-live-full-duplex
+1589 threatbook-discontinues-cyberstrikeai-after-abuse
