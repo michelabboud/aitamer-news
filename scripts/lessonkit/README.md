@@ -12,6 +12,7 @@ CHROME_PATH=/usr/bin/google-chrome npm run build:lesson-kits             # every
 CHROME_PATH=/usr/bin/google-chrome npm run build:lesson-kits -- k8s-02   # one lesson
 CHROME_PATH=... npm run build:lesson-kits -- k8s-02 --keep-html          # also keep the HTML, for debugging
 CHROME_PATH=... npm run build:lesson-kits -- k8s-02 --preview            # stamp PREVIEW on every page; never commit these
+CHROME_PATH=... npm run build:lesson-kits -- k8s-02 --out-dir /tmp/out   # write PDFs elsewhere (dry runs)
 ```
 
 On macOS, `CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`.
@@ -29,7 +30,8 @@ Output, per lesson `<slug>`:
    Copy facts and commands from the post verbatim. If an answer needs something the post does not say, drop the exercise.
    The cheat sheet's control-plane, node and apply sections render only when `cheatsheet.controlPlane` is set (Lesson 2).
    Other lessons use `cheatsheet.boards` (same three-column rows) and `cheatsheet.steps` (same numbered steps). Key commands are shared.
-2. Put the lesson art (1600x900 JPEG, clean, no text) in `src/lessonkits/art/` and point `art.file` at it.
+2. Set `art.file` to a logical path such as `art/art-k8s-02.jpg` (schema unchanged). The builder resolves cover art in order:
+   committed file under `src/lessonkits/`, a gitignored copy in `src/lessonkits/.art-cache/` with the same basename, or a download from the lesson post's `heroImage` (via `lesson.source`). Kits admission rejects new JPEGs under `src/lessonkits/art/`; use the cache or hero fetch instead of committing rasters.
    The build stamps `art.credit` (`© https://aitamer.news`) on the art; do not bake it into the image.
 3. Set `lesson.seriesSlug` and `lesson.number` to the post's `series` and `series_order`. The build looks the
    lesson up in `src/data/series.json` and prints the same label as the site badge, e.g.
@@ -49,6 +51,7 @@ Output, per lesson `<slug>`:
 | File | Job |
 |---|---|
 | `build.mjs` | Reads each `src/lessonkits/*.json`, renders the three documents, paginates them in Chrome, prints A4 PDFs. |
+| `art.mjs` | Resolves cover art (`art.file`): in-repo copy, `src/lessonkits/.art-cache/`, or the post's `heroImage`. |
 | `utm.mjs` | `withUtm(url, { campaign, content })`. Every link back to the site goes through it (`utm_source=lessonkit`, `utm_medium=pdf`, `utm_campaign=<slug>`, `utm_content=cheatsheet\|homework\|answer-key`). Swap in the site's own helper by keeping the same export. |
 | `series.mjs` | `seriesLine(catalog, slug, lesson)`: the series line from `src/data/series.json`, same rules as `seriesLabel()` in `src/lib/series.ts`. |
 | `shellwrap.mjs` | `wrapCommand(cmd, width)`: prints a command with `white-space: pre`, breaking only at spaces outside quotes with a trailing ` \`, so a command copied from the PDF still runs. A cheat-sheet group whose longest word does not fit a column goes full width; a word still too long shrinks that command's font, never splits. |
