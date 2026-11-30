@@ -550,11 +550,12 @@ p.writer-card__latest { font-weight: 400; color: var(--ink-soft); }
   display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px;
   margin-top: 2.5rem; padding-top: 20px; border-top: 1px solid var(--line);
 }
-.series-nav a {
+.series-nav a, .series-nav__next {
   display: flex; flex-direction: column; gap: 4px; min-width: 0;
-  color: var(--bone); text-decoration: none;
+  margin: 0; color: var(--bone); text-decoration: none;
 }
-.series-nav a[rel="next"] { text-align: right; align-items: flex-end; }
+.series-nav__next { grid-column: 2; text-align: right; align-items: flex-end; }
+.series-nav__note { font-size: 0.875rem; color: var(--ink-muted); }
 .series-nav__dir {
   font-family: var(--font-machine); font-size: 0.6875rem; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--ember-text);
