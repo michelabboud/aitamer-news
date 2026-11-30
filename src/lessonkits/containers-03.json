@@ -10,7 +10,7 @@
     "description": "Run hello-app with a published port and an environment variable, read its logs, then stop, start and remove it. See why docker stop sometimes takes ten seconds, and why this series binds ports to 127.0.0.1.",
     "url": "https://aitamer.news/posts/containers-from-zero-03-run-one-container/",
     "source": "src/content/posts/containers-from-zero-03-run-one-container.md",
-    "tested": "Ran, logged, stopped, restarted and removed hello-app 1.1 on Engine 29.10.1; timed docker stop, 25 Nov 2026",
+    "tested": "Ran, logged, stopped, restarted and removed hello-app 1.1 on Engine 29.10.1; timed docker stop, 30 Nov 2026",
     "cluster": "none, one Docker Engine host",
     "rule": "Publish to 127.0.0.1 unless you mean to share the port, and make PID 1 handle SIGTERM so docker stop is quick."
   },

@@ -20,7 +20,7 @@ lessonKit:
   id: containers-05
 wildness:
   rating: 1
-  verified: "Reached hello-app by name through an nginx proxy on a user-defined network, Engine 29.10.1, 25 Nov 2026"
+  verified: "Reached hello-app by name through an nginx proxy on a user-defined network, Engine 29.10.1, 30 Nov 2026"
   claimed: "Network drivers other than bridge, and IPv6 networks, are described from Docker's docs only"
 verdict: "Create a network for containers that talk to each other, call them by name, and publish only the one port people need."
 sources:
@@ -56,7 +56,7 @@ So far every container in this series has worked alone, and you reached it from 
 - **Optional lab:** about 20 minutes, including one step that can wait a minute.
 - **Optional advanced step:** about 5 minutes.
 
-You need the `hello-app:1.2` image from part 4, the `hello` folder, and `curl`. The lab pulls two small public images, `alpine:3.24` and `nginx:1.30-alpine`. The series uses Docker Engine 29.10.1 and Compose v5.8.0, and writes `docker` without `sudo`.
+You need the `hello-app:1.2` image from part 4, the `hello` folder, and `curl`. The lab pulls two small public images, `alpine:3.24` and `nginx:1.30-alpine`. The series uses Docker Engine 29.10.1 and Compose v5.8.1, and writes `docker` without `sudo`.
 
 ## What you will build
 
@@ -88,7 +88,7 @@ The official nginx image reads extra configuration from `/etc/nginx/conf.d/`, an
 
 ## Optional lab: a pair on one network
 
-This lab is optional. Every command ran on 25 November 2026 with Docker Engine 29.10.1 in `/home/ubuntu/hello`; your IDs, addresses and times will differ.
+This lab is optional. Every command ran on 30 November 2026 with Docker Engine 29.10.1 in `/home/ubuntu/hello`; your IDs, addresses and times will differ.
 
 > **Safety: this lab publishes port 8080 on 127.0.0.1 and deletes what it creates.** It creates containers named `web`, `proxy` and `client`, a network named `hello-net`, a volume named `hello-data`, and a file named `proxy.conf` in your `hello` folder. The cleanup step deletes all of them, including the visit count in `hello-data`. If you already have any of those names, check with `docker ps -a`, `docker network ls` and `docker volume ls`, and rename them in the commands. If port 8080 is busy, Docker refuses to start `proxy` and nothing else is affected; remove the half-created container with `docker rm proxy` before trying again. Other containers, networks and volumes keep running and stay untouched. To undo everything, run `docker rm -f web proxy client`, then `docker network rm hello-net`, then `docker volume rm hello-data`, then `rm proxy.conf`.
 

@@ -10,7 +10,7 @@
     "description": "Replace the network, the volume and both docker run commands from part 5 with one compose.yaml. Start, inspect, change and stop the pair with docker compose, and see what it creates and what down removes.",
     "url": "https://aitamer.news/posts/containers-from-zero-06-compose-for-that-pair/",
     "source": "src/content/posts/containers-from-zero-06-compose-for-that-pair.md",
-    "tested": "Ran the web and proxy pair from one compose.yaml with Compose v5.8.0 on Engine 29.10.1, 25 Nov 2026",
+    "tested": "Ran the web and proxy pair from one compose.yaml with Compose v5.8.1 on Engine 29.10.1, 30 Nov 2026",
     "cluster": "none, one Docker Engine host",
     "rule": "Write the pair down once in compose.yaml, start it with docker compose up -d, and remember that down -v deletes the data."
   },
@@ -37,7 +37,7 @@
     "boards": [
       {
         "title": "From docker run to compose.yaml",
-        "hint": "docker compose, with a space; Compose v5.8.0",
+        "hint": "docker compose, with a space; Compose v5.8.1",
         "headName": "Key",
         "headRole": "Replaces",
         "headWhere": "In the lab",

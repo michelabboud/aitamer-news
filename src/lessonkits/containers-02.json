@@ -10,7 +10,7 @@
     "description": "Write a six-line Dockerfile for a small Python web server, build and tag the image, and use docker history to point at the layer your code lives in. Then change one line and watch the build cache.",
     "url": "https://aitamer.news/posts/containers-from-zero-02-images-and-a-dockerfile/",
     "source": "src/content/posts/containers-from-zero-02-images-and-a-dockerfile.md",
-    "tested": "Built hello-app 1.0 and 1.1 on Docker Engine 29.10.1 and compared their layers, 25 Nov 2026",
+    "tested": "Built hello-app 1.0 and 1.1 on Docker Engine 29.10.1 and compared their layers, 30 Nov 2026",
     "cluster": "none, one Docker Engine host",
     "rule": "An image is a stack of read-only layers. Put the lines that change least at the top of the Dockerfile and rebuilds stay fast."
   },
@@ -42,7 +42,7 @@
         "headRole": "What it does",
         "headWhere": "Layer?",
         "rows": [
-          {"name": "FROM python:3.14-slim", "role": "Starts on top of the base image's layers. On 25 Nov 2026 the tag meant Python 3.14.10 on Debian trixie. `3-slim` and `slim` already point at 3.15, so pin the minor version.", "where": "uses the base's layers"},
+          {"name": "FROM python:3.14-slim", "role": "Starts on top of the base image's layers. On 30 Nov 2026 the tag meant Python 3.14.10 on Debian trixie. `3-slim` and `slim` already point at 3.15, so pin the minor version.", "where": "uses the base's layers"},
           {"name": "WORKDIR /app", "role": "Sets the working folder for later instructions and the container's command, creating it if missing.", "where": "8.19kB layer"},
           {"name": "COPY app.py .", "role": "Copies `app.py` from the build context into `/app`. This is the layer your code lives in.", "where": "12.3kB layer"},
           {"name": "ENV GREETING=Hello", "role": "Sets a variable in every container from the image. `docker run -e` overrides it.", "where": "0B, metadata"},

@@ -20,7 +20,7 @@ lessonKit:
   id: containers-09
 wildness:
   rating: 1
-  verified: "Caused and read all three failures with Compose v5.8.0 and Engine 29.10.1, 25 Nov 2026"
+  verified: "Caused and read all three failures with Compose v5.8.1 and Engine 29.10.1, 30 Nov 2026"
   claimed: "Restart policy rules are quoted from the Docker documentation"
 verdict: "A health check reports; a restart policy reacts to an exit. Neither fixes a wrong setting, and the logs say which one you have."
 sources:
@@ -68,7 +68,7 @@ Until now the notes app had one way to handle trouble: `sleep` and hope. [Part 8
 - **Optional lab:** about 20 minutes, including two waits of about half a minute.
 - **Optional advanced step:** about 5 minutes.
 
-You need the `notes` folder from part 8 with its `.env` file, the notes in the `notes_db-data` volume, and `curl`. The series uses Docker Engine 29.10.1 and Compose v5.8.0, and writes `docker` without `sudo`.
+You need the `notes` folder from part 8 with its `.env` file, the notes in the `notes_db-data` volume, and `curl`. The series uses Docker Engine 29.10.1 and Compose v5.8.1, and writes `docker` without `sudo`.
 
 ## What you will build
 
@@ -102,7 +102,7 @@ So an `unhealthy` container that keeps running is not restarted by Docker; somet
 
 ## Optional lab: break it three ways
 
-This lab is optional. Every command ran on 25 November 2026 with Docker Engine 29.10.1 and Compose v5.8.0 in `/home/ubuntu/notes`; your IDs, times and addresses will differ.
+This lab is optional. Every command ran on 30 November 2026 with Docker Engine 29.10.1 and Compose v5.8.1 in `/home/ubuntu/notes`; your IDs, times and addresses will differ.
 
 > **Safety: this lab publishes port 8080 on 127.0.0.1 and stops services on purpose, but deletes no data.** It uses the Compose project `notes` from part 8: the containers `notes-web-1` and `notes-db-1`, the network `notes_default` and the volume `notes_db-data`, which keeps your notes throughout. Step 3 stops the database, so the app answers `database unavailable` until step 3 brings it back. Step 4 adds a small file, `compose.broken.yaml`, that starts `web` with a missing setting; the app is down until the end of step 4. The optional advanced step stops the database's main process, and Docker starts it again within seconds. If port 8080 is busy, `web` fails to start and nothing else is affected. Other containers, networks and volumes keep running and stay untouched. To undo, run `docker compose up -d --wait` in the `notes` folder and delete `compose.broken.yaml`.
 

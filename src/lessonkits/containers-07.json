@@ -10,7 +10,7 @@
     "description": "Build a notes app with a Python web service and a PostgreSQL database, start both with one compose.yaml, add notes with curl and a browser, and read the data inside the database. Then watch the notes vanish after down and up, and find out why.",
     "url": "https://aitamer.news/posts/containers-from-zero-07-a-small-multi-container-app/",
     "source": "src/content/posts/containers-from-zero-07-a-small-multi-container-app.md",
-    "tested": "Ran the notes app on postgres:18-alpine with Compose v5.8.0 and Engine 29.10.1, 25 Nov 2026",
+    "tested": "Ran the notes app on postgres:18-alpine with Compose v5.8.1 and Engine 29.10.1, 30 Nov 2026",
     "cluster": "none, one Docker Engine host",
     "rule": "A web service and a database in one compose.yaml is a few lines; keeping the data needs one more, which part 8 adds."
   },

@@ -20,7 +20,7 @@ lessonKit:
   id: containers-07
 wildness:
   rating: 1
-  verified: "Ran the notes app on postgres:18-alpine with Compose v5.8.0 and Engine 29.10.1, 25 Nov 2026"
+  verified: "Ran the notes app on postgres:18-alpine with Compose v5.8.1 and Engine 29.10.1, 30 Nov 2026"
   claimed: "PostgreSQL initialisation details come from the official image's documentation"
 verdict: "A web service and a database in one compose.yaml is a few lines; keeping the data needs a named volume as well."
 sources:
@@ -62,7 +62,7 @@ sources:
 - **Optional lab:** about 25 minutes, most of it typing the app.
 - **Optional advanced step:** about 5 minutes.
 
-You need `curl` and, if you like, a web browser on the same machine. The lab pulls `postgres:18-alpine` and builds on `python:3.14-slim` from part 2. The series uses Docker Engine 29.10.1 and Compose v5.8.0, and writes `docker` without `sudo`. Stop the part 6 project first with `docker compose down` in the `hello` folder, because this app also uses port 8080.
+You need `curl` and, if you like, a web browser on the same machine. The lab pulls `postgres:18-alpine` and builds on `python:3.14-slim` from part 2. The series uses Docker Engine 29.10.1 and Compose v5.8.1, and writes `docker` without `sudo`. Stop the part 6 project first with `docker compose down` in the `hello` folder, because this app also uses port 8080.
 
 ## What you will build
 
@@ -70,7 +70,7 @@ A folder named `notes` with five files: `requirements.txt`, `app.py`, `Dockerfil
 
 ## The two services
 
-**web** is about a hundred lines of Python. It uses the standard library's HTTP server, as `hello-app` did, plus one package from outside: `psycopg`, a PostgreSQL driver. The image installs it from `requirements.txt` with a pinned version, `psycopg[binary]==3.3.9`, the newest release on [PyPI](https://pypi.org/project/psycopg/3.3.9/) when we tested, on 25 November 2026. The `[binary]` part, in the [psycopg install guide's](https://www.psycopg.org/psycopg3/docs/basic/install.html) words, installs "a self-contained package with all the libraries needed", so the slim image needs no PostgreSQL client of its own. The app reads where the database is from one environment variable, `DATABASE_URL`, and creates its table the first time it connects.
+**web** is about a hundred lines of Python. It uses the standard library's HTTP server, as `hello-app` did, plus one package from outside: `psycopg`, a PostgreSQL driver. The image installs it from `requirements.txt` with a pinned version, `psycopg[binary]==3.3.9`, the newest release on [PyPI](https://pypi.org/project/psycopg/3.3.9/) when we tested, on 30 November 2026. The `[binary]` part, in the [psycopg install guide's](https://www.psycopg.org/psycopg3/docs/basic/install.html) words, installs "a self-contained package with all the libraries needed", so the slim image needs no PostgreSQL client of its own. The app reads where the database is from one environment variable, `DATABASE_URL`, and creates its table the first time it connects.
 
 **db** is the official PostgreSQL image, unchanged. You configure it with environment variables. The [image's documentation](https://hub.docker.com/_/postgres) says `POSTGRES_PASSWORD` "is required for you to use the PostgreSQL image. It must not be empty or undefined." `POSTGRES_USER` and `POSTGRES_DB` set the user and the database to create; the documentation says that user gets "superuser power", which is fine for a lab and more than an app needs in production. They work only once, when the container finds an empty data folder: "the Docker specific variables will only have an effect if you start the container with a data directory that is empty; any pre-existing database will be left untouched on container startup."
 
@@ -92,7 +92,7 @@ PostgreSQL writes its data under `/var/lib/postgresql`. In version 18 the offici
 
 ## Optional lab: the notes app
 
-This lab is optional. Every command ran on 25 November 2026 with Docker Engine 29.10.1 and Compose v5.8.0 in `/home/ubuntu/notes`; your IDs, addresses and times will differ.
+This lab is optional. Every command ran on 30 November 2026 with Docker Engine 29.10.1 and Compose v5.8.1 in `/home/ubuntu/notes`; your IDs, addresses and times will differ.
 
 > **Safety: this lab publishes port 8080 on 127.0.0.1 and deletes what it creates.** It creates a Compose project named `notes`: the network `notes_default`, the image `notes-web`, the containers `notes-web-1` and `notes-db-1`, and anonymous volumes for the database. The cleanup step deletes those volumes and every note in them. If port 8080 is busy, `web` fails to start and nothing else is affected; the part 6 project is the usual cause. The password in `compose.yaml` is for this lab only; do not reuse it anywhere. Other containers, networks and volumes keep running and stay untouched. To undo everything, run `docker compose down -v` in the `notes` folder, then remove the leftover anonymous volume by name as in step 7. The `notes-web` image stays; part 8 builds on it.
 
@@ -302,7 +302,7 @@ curl http://127.0.0.1:8080/
 ```text
 HTTP/1.0 303 See Other
 Server: BaseHTTP/0.6 Python/3.14.10
-Date: Wed, 25 Nov 2026 12:41:29 GMT
+Date: Mon, 30 Nov 2026 07:26:01 GMT
 Location: /
 Content-Length: 0
 

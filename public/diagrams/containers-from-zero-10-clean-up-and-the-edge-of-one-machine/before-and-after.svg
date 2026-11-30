@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" role="img" aria-labelledby="t d">
 <title id="t">docker system df, before and after</title>
-<desc id="d">Two columns from the lab&#x27;s docker system df output. Before: Images 10 using 736.4MB, Containers 2 using 954.4kB, Local Volumes 1 using 65.94MB, Build Cache 24 entries using 76.52MB. After down -v --rmi local in both project folders, docker image rm for the remaining images and docker builder prune: every row is 0 and 0B, highlighted. The networks bridge, host and none stay; they belong to Docker itself.</desc>
+<desc id="d">Two columns from the lab&#x27;s docker system df output. Before: Images 10 using 736.4MB, Containers 2 using 954.4kB, Local Volumes 1 using 65.62MB, Build Cache 24 entries using 211.3MB. After down -v --rmi local in both project folders, docker image rm for the remaining images and docker builder prune: every row is 0 and 0B, highlighted. The networks bridge, host and none stay; they belong to Docker itself.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
@@ -76,12 +76,12 @@
 <text class="tm" x="444" y="170.5" text-anchor="start">Containers: 0, 0B</text>
 <line class="ln" x1="370" y1="166" x2="430" y2="166" marker-end="url(#ah)"/>
 <rect class="box" x="44" y="196" width="324" height="40" rx="10"/>
-<text class="tm" x="56" y="220.5" text-anchor="start">Local Volumes: 1, 65.94MB</text>
+<text class="tm" x="56" y="220.5" text-anchor="start">Local Volumes: 1, 65.62MB</text>
 <rect class="boxs" x="432" y="196" width="324" height="40" rx="10"/>
 <text class="tm" x="444" y="220.5" text-anchor="start">Local Volumes: 0, 0B</text>
 <line class="ln" x1="370" y1="216" x2="430" y2="216" marker-end="url(#ah)"/>
 <rect class="box" x="44" y="246" width="324" height="40" rx="10"/>
-<text class="tm" x="56" y="270.5" text-anchor="start">Build Cache: 24, 76.52MB</text>
+<text class="tm" x="56" y="270.5" text-anchor="start">Build Cache: 24, 211.3MB</text>
 <rect class="boxs" x="432" y="246" width="324" height="40" rx="10"/>
 <text class="tm" x="444" y="270.5" text-anchor="start">Build Cache: 0, 0B</text>
 <line class="ln" x1="370" y1="266" x2="430" y2="266" marker-end="url(#ah)"/>

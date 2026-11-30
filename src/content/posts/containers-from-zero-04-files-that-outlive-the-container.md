@@ -20,7 +20,7 @@ lessonKit:
   id: containers-04
 wildness:
   rating: 1
-  verified: "Kept hello-app 1.2 visit counts in a named volume and a bind mount on Engine 29.10.1, 25 Nov 2026"
+  verified: "Kept hello-app 1.2 visit counts in a named volume and a bind mount on Engine 29.10.1, 30 Nov 2026"
   claimed: "The warning against editing volume data directly is from Docker's docs; we did not test it"
 verdict: "Put data you keep in a named volume, use a bind mount when you need the files on the host, and check with docker inspect which one you have."
 sources:
@@ -56,7 +56,7 @@ In [part 3](https://aitamer.news/posts/containers-from-zero-03-run-one-container
 - **Optional lab:** about 20 minutes.
 - **Optional advanced step:** about 10 minutes.
 
-You need the `hello` folder and the `hello-app` source from part 2, and `curl`. The series uses Docker Engine 29.10.1 and Compose v5.8.0, and writes `docker` without `sudo`. The file owners and paths in this lab come from Docker Engine on Linux with its daemon running as root; on Docker Desktop, or in rootless mode, files can show up as yours, and volumes live inside Docker's own virtual machine or data folder.
+You need the `hello` folder and the `hello-app` source from part 2, and `curl`. The series uses Docker Engine 29.10.1 and Compose v5.8.1, and writes `docker` without `sudo`. The file owners and paths in this lab come from Docker Engine on Linux with its daemon running as root; on Docker Desktop, or in rootless mode, files can show up as yours, and volumes live inside Docker's own virtual machine or data folder.
 
 ## What you will build
 
@@ -104,7 +104,7 @@ The short form packs them into one value separated by colons: `-v hello-data:/da
 
 ## Optional lab: keep the count
 
-This lab is optional. Every command ran on 25 November 2026 with Docker Engine 29.10.1 in `/home/ubuntu/hello`; your IDs, paths and times will differ.
+This lab is optional. Every command ran on 30 November 2026 with Docker Engine 29.10.1 in `/home/ubuntu/hello`; your IDs, paths and times will differ.
 
 > **Safety: this lab deletes data it creates.** It makes and then removes a volume named `hello-data`, and folders named `data` and `missing` inside your `hello` folder. If you already have a volume called `hello-data` (check with `docker volume ls`) or a `data` folder there that matters to you, rename them in the commands below, or the cleanup step will delete them. It also publishes port 8080 on 127.0.0.1; if that port is busy, Docker refuses to start the container and nothing else is affected. Other containers, volumes and images keep running and stay untouched. To undo everything, run `docker rm -f hello`, then `docker volume rm hello-data`, then `rm -rf data` and `rmdir missing` in the `hello` folder.
 

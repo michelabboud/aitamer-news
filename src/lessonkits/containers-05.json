@@ -10,7 +10,7 @@
     "description": "Put hello-app and an nginx proxy on a network you create, so one container reaches the other by name. See why the default network cannot do that, what happens when the app stops, and how networks keep containers apart.",
     "url": "https://aitamer.news/posts/containers-from-zero-05-two-containers-one-network/",
     "source": "src/content/posts/containers-from-zero-05-two-containers-one-network.md",
-    "tested": "Reached hello-app by name through an nginx proxy on a user-defined network, Engine 29.10.1, 25 Nov 2026",
+    "tested": "Reached hello-app by name through an nginx proxy on a user-defined network, Engine 29.10.1, 30 Nov 2026",
     "cluster": "none, one Docker Engine host",
     "rule": "Create a network for containers that talk to each other, call them by name, and publish only the one port people need."
   },

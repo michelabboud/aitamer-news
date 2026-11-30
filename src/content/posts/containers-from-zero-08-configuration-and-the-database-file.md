@@ -20,7 +20,7 @@ lessonKit:
   id: containers-08
 wildness:
   rating: 1
-  verified: "Ran the .env, volume and backup steps with Compose v5.8.0 and Engine 29.10.1, 25 Nov 2026"
+  verified: "Ran the .env, volume and backup steps with Compose v5.8.1 and Engine 29.10.1, 30 Nov 2026"
   claimed: "Secret handling beyond .env is described from the Docker documentation, not run here"
 verdict: "A named volume keeps the notes; a backup counts once you have restored it into an empty database."
 sources:
@@ -68,7 +68,7 @@ sources:
 - **Optional lab:** about 20 minutes.
 - **Optional advanced step:** about 5 minutes.
 
-You need the `notes` folder from part 7, with `app.py`, `requirements.txt`, `Dockerfile` and `.dockerignore`, and `curl`. The series uses Docker Engine 29.10.1 and Compose v5.8.0, and writes `docker` without `sudo`. If part 7's project is still up, run `docker compose down -v` in the `notes` folder first.
+You need the `notes` folder from part 7, with `app.py`, `requirements.txt`, `Dockerfile` and `.dockerignore`, and `curl`. The series uses Docker Engine 29.10.1 and Compose v5.8.1, and writes `docker` without `sudo`. If part 7's project is still up, run `docker compose down -v` in the `notes` folder first.
 
 ## What you will build
 
@@ -103,7 +103,7 @@ One more rule from part 7 now matters. The `POSTGRES_*` variables take effect on
 
 ## Optional lab: settings in .env, data in a volume
 
-This lab is optional. Every command ran on 25 November 2026 with Docker Engine 29.10.1 and Compose v5.8.0 in `/home/ubuntu/notes`; your IDs, times and addresses will differ.
+This lab is optional. Every command ran on 30 November 2026 with Docker Engine 29.10.1 and Compose v5.8.1 in `/home/ubuntu/notes`; your IDs, times and addresses will differ.
 
 > **Safety: this lab publishes port 8080 on 127.0.0.1 and step 6 deletes the database on purpose.** It uses the Compose project `notes` from part 7: the network `notes_default`, the image `notes-web`, the containers `notes-web-1` and `notes-db-1`, and a new volume `notes_db-data`. Step 6 runs `docker compose down -v`, which deletes `notes_db-data` and every note in it; it runs only after step 5 has written `backup.sql`, and it restores from that file. If port 8080 is busy, `web` fails to start and nothing else is affected. The password in `.env` is for this lab only; do not reuse it anywhere. Other containers, networks and volumes keep running and stay untouched. To undo everything, run `docker compose down -v` in the `notes` folder and delete `.env` and `backup.sql`.
 

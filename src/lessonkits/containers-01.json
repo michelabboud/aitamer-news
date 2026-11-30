@@ -10,7 +10,7 @@
     "description": "A container is an ordinary Linux process with its own view of files, processes, network and hostname. Install Docker Engine and Compose, then find one container from inside and from the host.",
     "url": "https://aitamer.news/posts/containers-from-zero-01-what-a-container-is/",
     "source": "src/content/posts/containers-from-zero-01-what-a-container-is.md",
-    "tested": "Installed Docker Engine 29.10.1 and Compose v5.8.0 on Ubuntu 24.04 and ran every lab command, 25 Nov 2026",
+    "tested": "Installed Docker Engine 29.10.1 and Compose v5.8.1 on Ubuntu 24.04 and ran every lab command, 30 Nov 2026",
     "cluster": "none, one Docker Engine host",
     "rule": "A container is a process the kernel shows a smaller world. Keep that picture and the rest of Docker makes sense."
   },
@@ -60,7 +60,7 @@
           {"name": "dockerd", "role": "The daemon. Stores images, containers, networks and volumes, and does the work.", "where": "`docker-ce`"},
           {"name": "containerd", "role": "Manages images and containers on the host.", "where": "`containerd.io`"},
           {"name": "runc", "role": "Asks the kernel for namespaces and a cgroup and starts the process. Docker donated it to the Open Container Initiative.", "where": "`containerd.io`"},
-          {"name": "docker compose", "role": "Compose v5.8.0, used as `docker compose` with a space. v5 is functionally identical to v2. `docker-compose` with a hyphen is the old v1.", "where": "`docker-compose-plugin`"}
+          {"name": "docker compose", "role": "Compose v5.8.1, used as `docker compose` with a space. v5 is functionally identical to v2. `docker-compose` with a hyphen is the old v1.", "where": "`docker-compose-plugin`"}
         ]
       }
     ],
@@ -68,7 +68,7 @@
       "title": "What the lab showed",
       "hint": "IDs, process numbers and times differ on your machine",
       "items": [
-        {"who": "Versions", "what": "`Client 29.10.1 / Server 29.10.1` and `Docker Compose version v5.8.0`. Client and server are two programs and should be the same release."},
+        {"who": "Versions", "what": "`Client 29.10.1 / Server 29.10.1` and `Docker Compose version v5.8.1`. Client and server are two programs and should be the same release."},
         {"who": "hello-world", "what": "The message lists four steps: the client contacted the daemon, the daemon pulled the image, created a container, and streamed its output back."},
         {"who": "Inside", "what": "`docker exec sleeper ps` showed `sleep 600` as PID 1. The hostname was the container ID, and `/etc/os-release` said Alpine Linux v3.24 while the host said Ubuntu 24.04.5."},
         {"who": "Outside", "what": "`docker top sleeper` and the host's own `ps` showed the same process as PID 22381. Nothing about it is hidden from the host."},
@@ -122,7 +122,7 @@
           {"q": "Which two Linux kernel features give a container its view and its limits?", "a": "Namespaces give it its own view (PID, mount, UTS, network and others). Control groups (cgroups) limit and monitor its use of memory and CPU.", "lines": 2},
           {"q": "Give one reason a container starts faster than a virtual machine, and one way a VM isolates more strongly.", "a": "A container is a process that shares the host's kernel, so there is no operating system to boot. A VM is separated by the hypervisor's hardware boundary, while containers are separated only by the shared kernel.", "lines": 3},
           {"q": "Name the four programs between typing `docker run` and your process starting, in order.", "a": "The `docker` client, the `dockerd` daemon, containerd, and runc, which asks the kernel for namespaces and a cgroup and starts the process.", "lines": 2},
-          {"q": "Why does this series type `docker compose` and never `docker-compose`?", "a": "`docker compose` is the Compose plugin (v2 and later; this series uses v5.8.0). `docker-compose` with a hyphen is the old Python Compose v1, which is no longer among the supported versions.", "lines": 2}
+          {"q": "Why does this series type `docker compose` and never `docker-compose`?", "a": "`docker compose` is the Compose plugin (v2 and later; this series uses v5.8.1). `docker-compose` with a hyphen is the old Python Compose v1, which is no longer among the supported versions.", "lines": 2}
         ]
       },
       {

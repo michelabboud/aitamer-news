@@ -19,7 +19,7 @@ lessonKit:
   id: containers-10
 wildness:
   rating: 1
-  verified: "Removed every object the series made, back to zero in docker system df, Engine 29.10.1, 25 Nov 2026"
+  verified: "Removed every object the series made, back to zero in docker system df, Engine 29.10.1, 30 Nov 2026"
   claimed: "What a cluster manager does is described from the Docker Swarm documentation, not run here"
 verdict: "Project commands clean up a project; prune commands clean up the whole machine, so read their warning before you answer y."
 sources:
@@ -67,7 +67,7 @@ Nine parts built up a small app: images, containers, volumes, a network, a Compo
 - **Optional lab:** about 15 minutes.
 - **Optional advanced step:** about 3 minutes.
 
-You need the `hello` and `notes` folders from the earlier parts. The series uses Docker Engine 29.10.1 and Compose v5.8.0, and writes `docker` without `sudo`. If you skipped parts of the lab, some objects below will not exist on your machine; the commands then say so and change nothing.
+You need the `hello` and `notes` folders from the earlier parts. The series uses Docker Engine 29.10.1 and Compose v5.8.1, and writes `docker` without `sudo`. If you skipped parts of the lab, some objects below will not exist on your machine; the commands then say so and change nothing.
 
 ## What you will build
 
@@ -90,7 +90,7 @@ A stopped container you meant to start again counts as unused, and so, for `dock
 
 ## Optional lab: take it all apart
 
-This lab is optional. Every command ran on 25 November 2026 with Docker Engine 29.10.1 and Compose v5.8.0, as the user `ubuntu`; your IDs, sizes and times will differ.
+This lab is optional. Every command ran on 30 November 2026 with Docker Engine 29.10.1 and Compose v5.8.1, as the user `ubuntu`; your IDs, sizes and times will differ.
 
 > **Safety: this lab deletes data on purpose.** It deletes the volume `notes_db-data` and every note in it, after step 2 saves a backup to `~/notes-backup.sql`. It removes the projects `notes` and `hello`, the images listed in step 4, your machine's dangling build cache, and the folders `~/hello` and `~/notes` with the files you typed in. It publishes no port. Images and build cache can be pulled or rebuilt later; the notes come back only from the backup. Containers, volumes and images that belong to other work stay, as long as you remove only the names below; if a name in step 4 is also used by your own work, leave it out. To undo, there is no undo: keep `~/notes-backup.sql`, and copy the folders elsewhere first if you want them.
 
@@ -108,8 +108,8 @@ notes               running(2)          /home/ubuntu/notes/compose.yaml
 TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
 Images          10        2         736.4MB   91.56MB (12%)
 Containers      2         2         954.4kB   0B (0%)
-Local Volumes   1         1         65.94MB   0B (0%)
-Build Cache     24        0         76.52MB   94.21kB
+Local Volumes   1         1         65.62MB   0B (0%)
+Build Cache     24        0         211.3MB   94.21kB
 IMAGE                ID             DISK USAGE   CONTENT SIZE   EXTRA
 alpine:3.24          f59abe656b69         13MB         3.94MB
 hello-app:1.0        fd0ea3351db9        178MB         43.6MB
@@ -118,10 +118,10 @@ hello-app:1.2        e3f7279a6402        178MB         43.6MB
 hello-app:latest     045cf843b4fd        178MB         43.6MB
 hello-web:latest     ffccb8bb8ac1        178MB         43.6MB
 hello-world:latest   1e4c05b897a7       25.9kB         9.49kB
-nginx:1.30-alpine    8eb2b5540eae        102MB         29.4MB
+nginx:1.30-alpine    8eb04fe3b385        102MB         29.4MB
 notes-web:latest     a72a73bd5c5b        211MB         51.9MB   U
 postgres:18-alpine   0115267ab5a5        434MB          121MB   U
-python:3.14-slim     22eafb370920        180MB         45.7MB
+python:3.14-slim     f57c4c23b985        180MB         45.7MB
 ```
 
 [`docker compose ls -a`](https://docs.docker.com/reference/cli/docker/compose/ls/) lists Compose projects; `hello` does not appear because part 6 removed its containers; its image `hello-web` is still there. [`docker system df`](https://docs.docker.com/reference/cli/docker/system/df/) shows "the amount of disk space used by the Docker daemon". `U` marks the two images a container uses. `hello-app:1.1` and `hello-app:latest` share an ID: part 2 gave one image two names.
@@ -185,11 +185,11 @@ Deleted: sha256:e3f7279a6402a8eddb5649881d0b8f5212f15a5560f00ce9c7f49087f379cfcb
 Untagged: hello-app:latest
 Deleted: sha256:045cf843b4fd7236bd2d1a66c8a98713eec96cb682597062fa4889b929770fdd
 Untagged: python:3.14-slim
-Deleted: sha256:22eafb370920ad8b429e0aec3fff433e0669968519f5d60469d83729c138b28b
+Deleted: sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 Untagged: alpine:3.24
 Deleted: sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 Untagged: nginx:1.30-alpine
-Deleted: sha256:8eb2b5540eae779603cc3db84b3986a15ecb5308b54303146eee9837c137b51a
+Deleted: sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
 Untagged: postgres:18-alpine
 Deleted: sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
 Untagged: hello-world:latest
@@ -210,7 +210,7 @@ ID						RECLAIMABLE	SIZE		LAST ACCESSED
 keb1efnuztmwrl5hz8yne4e3h*              	true 		4.096kB   	40 minutes ago
 ...
 lgvgmlcmz5ki4bio7h6g1ycg8               	true 	29.84MB   	47 minutes ago
-Total:	76.52MB
+Total:	211.3MB
 ```
 
 Answer `y` at the question. The list had 24 entries; the middle is cut here. On this machine every entry went, as step 6 shows.
@@ -240,7 +240,7 @@ NAME                STATUS              CONFIG FILES
 
 All zero. The three networks left are Docker's own, from part 5; `docker network rm bridge` answers `bridge is a pre-defined network and cannot be removed`. If your machine has other work on it, your numbers will not reach zero, and that is the point of removing by name.
 
-![Two columns from the lab's docker system df output. Before: Images 10 using 736.4MB, Containers 2 using 954.4kB, Local Volumes 1 using 65.94MB, Build Cache 24 entries using 76.52MB. After down -v --rmi local in both project folders, docker image rm for the remaining images and docker builder prune: every row is 0 and 0B, highlighted. The networks bridge, host and none stay; they belong to Docker itself.](/diagrams/containers-from-zero-10-clean-up-and-the-edge-of-one-machine/before-and-after.svg)
+![Two columns from the lab's docker system df output. Before: Images 10 using 736.4MB, Containers 2 using 954.4kB, Local Volumes 1 using 65.62MB, Build Cache 24 entries using 211.3MB. After down -v --rmi local in both project folders, docker image rm for the remaining images and docker builder prune: every row is 0 and 0B, highlighted. The networks bridge, host and none stay; they belong to Docker itself.](/diagrams/containers-from-zero-10-clean-up-and-the-edge-of-one-machine/before-and-after.svg)
 
 **7. Remove the folders.** This deletes the files you typed in: `app.py`, the Dockerfiles, the Compose files and `.env`.
 

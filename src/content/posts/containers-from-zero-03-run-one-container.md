@@ -20,7 +20,7 @@ lessonKit:
   id: containers-03
 wildness:
   rating: 1
-  verified: "Ran, logged, stopped, restarted and removed hello-app 1.1 on Engine 29.10.1; timed docker stop, 25 Nov 2026"
+  verified: "Ran, logged, stopped, restarted and removed hello-app 1.1 on Engine 29.10.1; timed docker stop, 30 Nov 2026"
   claimed: "Firewall and IPv6 publishing notes come from Docker's docs; we tested IPv4 on 127.0.0.1 only"
 verdict: "Publish to 127.0.0.1 unless you mean to share the port, and make PID 1 handle SIGTERM so docker stop is quick."
 sources:
@@ -58,7 +58,7 @@ In [part 2](https://aitamer.news/posts/containers-from-zero-02-images-and-a-dock
 - **Optional lab:** about 15 minutes.
 - **Optional advanced step:** about 5 minutes.
 
-You need the `hello-app:1.1` image from part 2, and `curl`, which most Linux distributions include. The series uses Docker Engine 29.10.1 and Compose v5.8.0, and writes `docker` without `sudo`.
+You need the `hello-app:1.1` image from part 2, and `curl`, which most Linux distributions include. The series uses Docker Engine 29.10.1 and Compose v5.8.1, and writes `docker` without `sudo`.
 
 ## What you will build
 
@@ -98,7 +98,7 @@ PID 1 is special here. The [run reference](https://docs.docker.com/reference/cli
 
 ## Optional lab: run hello-app
 
-This lab is optional. It creates and removes containers named `hello`, `hello2` and `once`, and leaves your images alone. Every command ran on 25 November 2026 with Docker Engine 29.10.1; IDs, addresses and times will differ on yours.
+This lab is optional. It creates and removes containers named `hello`, `hello2` and `once`, and leaves your images alone. Every command ran on 30 November 2026 with Docker Engine 29.10.1; IDs, addresses and times will differ on yours.
 
 > **Safety: this lab publishes ports 8080 and 8081 on 127.0.0.1.** If another program already listens on one of them, Docker refuses to start the container and nothing else is affected; pick a free port such as `127.0.0.1:8090:8000`. `ss -ltn` lists the ports in use. Because the address is `127.0.0.1`, nothing is opened to your network. Nothing is deleted except the containers this lab creates. To undo everything, run `docker rm -f hello hello2 once`.
 

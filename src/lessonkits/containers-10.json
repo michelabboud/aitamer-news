@@ -10,7 +10,7 @@
     "description": "Remove the notes app and everything the series created, with a last backup first, and check that Docker's disk usage is back to zero. Then see what Compose does on one machine, what it leaves to a cluster, and where Kubernetes from Zero picks up.",
     "url": "https://aitamer.news/posts/containers-from-zero-10-clean-up-and-the-edge-of-one-machine/",
     "source": "src/content/posts/containers-from-zero-10-clean-up-and-the-edge-of-one-machine.md",
-    "tested": "Removed every object the series made, back to zero in docker system df, Engine 29.10.1, 25 Nov 2026",
+    "tested": "Removed every object the series made, back to zero in docker system df, Engine 29.10.1, 30 Nov 2026",
     "cluster": "none, one Docker Engine host",
     "rule": "Project commands clean up a project; prune commands clean up the whole machine, so read their warning before you answer y."
   },
@@ -69,7 +69,7 @@
       "title": "What the lab showed",
       "hint": "sizes and IDs differ on your machine",
       "items": [
-        {"who": "Before", "what": "`docker system df`: Images 10, 736.4MB; Containers 2; Local Volumes 1, 65.94MB; Build Cache 24, 76.52MB."},
+        {"who": "Before", "what": "`docker system df`: Images 10, 736.4MB; Containers 2; Local Volumes 1, 65.62MB; Build Cache 24, 211.3MB."},
         {"who": "notes", "what": "Backup of 98 lines, then `down -v --rmi local` removed containers, network, `notes_db-data` and `notes-web`."},
         {"who": "Images", "what": "`hello-web` via `down --rmi local`; the rest via `docker image rm`. `Untagged` removes a name, `Deleted` the image."},
         {"who": "After", "what": "Every `docker system df` row 0 and 0B; only `bridge`, `host`, `none` networks left."}

@@ -20,7 +20,7 @@ lessonKit:
   id: containers-01
 wildness:
   rating: 1
-  verified: "Installed Docker Engine 29.10.1 and Compose v5.8.0 on Ubuntu 24.04 and ran every lab command, 25 Nov 2026"
+  verified: "Installed Docker Engine 29.10.1 and Compose v5.8.1 on Ubuntu 24.04 and ran every lab command, 30 Nov 2026"
   claimed: "macOS and Windows notes come from Docker's docs; we ran the lab on Linux only"
 verdict: "A container is a process the kernel shows a smaller world. Keep that picture and the rest of Docker makes sense."
 sources:
@@ -32,8 +32,8 @@ sources:
     url: https://docs.docker.com/engine/install/linux-postinstall/
   - title: "Docker Engine 29 release notes (Docker documentation)"
     url: https://docs.docker.com/engine/release-notes/29/
-  - title: "Docker Compose v5.8.0 release (GitHub)"
-    url: https://github.com/docker/compose/releases/tag/v5.8.0
+  - title: "Docker Compose v5.8.1 release (GitHub)"
+    url: https://github.com/docker/compose/releases/tag/v5.8.1
   - title: "History and development of Docker Compose (Docker documentation)"
     url: https://docs.docker.com/compose/intro/history/
   - title: "Docker Desktop license agreement (Docker documentation)"
@@ -64,7 +64,7 @@ The lab needs a Linux machine or virtual machine where you can use `sudo`, and a
 
 On macOS or Windows, Docker runs Linux containers inside a small Linux virtual machine that Docker Desktop manages for you ([Docker docs](https://docs.docker.com/learn/content/what-is-a-container/)). The `docker` commands in this series work there too, but the advanced step reads Linux files under `/proc` on the host and works only on Linux. Check the [Docker Desktop licence](https://docs.docker.com/subscription-billing/desktop-license/) first: it is free for personal use, education, non-commercial open source and small businesses (fewer than 250 employees and less than $10 million in annual revenue), and needs a paid subscription for professional use in larger organizations and for government entities.
 
-**Versions this series uses.** Every lab in this series ran on Docker Engine 29.10.1, released on 24 November 2026 according to the [Engine 29 release notes](https://docs.docker.com/engine/release-notes/29/), with containerd 2.4.2 and runc 1.5.3 as `docker version` reported them on our machine, and the Docker Compose plugin [v5.8.0](https://github.com/docker/compose/releases/tag/v5.8.0). The command is `docker compose`, with a space. Docker's [Compose history page](https://docs.docker.com/compose/intro/history/) says Compose v5 is functionally identical to Compose v2 and uses the same `docker compose` command. The old Python tool `docker-compose`, with a hyphen, is Compose v1; the same page lists only v2 and v5 as supported today.
+**Versions this series uses.** Every lab in this series ran on Docker Engine 29.10.1, released on 24 November 2026 according to the [Engine 29 release notes](https://docs.docker.com/engine/release-notes/29/), with containerd 2.4.2 and runc 1.5.3 as `docker version` reported them on our machine, and the Docker Compose plugin [v5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1). The command is `docker compose`, with a space. Docker's [Compose history page](https://docs.docker.com/compose/intro/history/) says Compose v5 is functionally identical to Compose v2 and uses the same `docker compose` command. The old Python tool `docker-compose`, with a hyphen, is Compose v1; the same page lists only v2 and v5 as supported today.
 
 ## What you will build
 
@@ -107,7 +107,7 @@ Under `dockerd` there are two more programs. Docker's install page says "Docker 
 
 ## Optional lab: install Docker and look inside a container
 
-This lab is optional. The rest of this part, and part 2's reading, make sense without it. Every command ran on our Ubuntu 24.04 machine on 25 November 2026. IDs, process numbers and times will differ on yours.
+This lab is optional. The rest of this part, and part 2's reading, make sense without it. Every command ran on our Ubuntu 24.04 machine on 30 November 2026. IDs, process numbers and times will differ on yours.
 
 > **Safety: this lab installs system packages and offers root-equivalent access.** Step 1 removes conflicting Docker packages your distribution may have installed and adds Docker's apt repository. Step 4 is optional and adds your user to the `docker` group. Docker's docs warn that "the docker group grants root-level privileges to the user" ([post-install steps](https://docs.docker.com/engine/install/linux-postinstall/)). Do this only on a machine you control, such as a personal laptop or a lab VM. If your distribution's `docker.io`, `containerd` or `runc` packages are installed, step 1 removes them, and their daemon and any containers it runs stop; the data in `/var/lib/docker/` stays. If none of them is installed, nothing else on the machine stops. To remove Docker Engine later, follow the Uninstall section of the [install page](https://docs.docker.com/engine/install/ubuntu/). To undo step 4, run `sudo gpasswd -d $USER docker` and log in again. If you skip step 4, put `sudo` in front of every `docker` command in this series. Docker also warns that ports published by containers bypass `ufw` and `firewalld` rules; this part publishes no ports, and part 3 binds them to `127.0.0.1` only.
 
@@ -154,7 +154,7 @@ sudo docker run hello-world
 
 ```text
 Client 29.10.1 / Server 29.10.1
-Docker Compose version v5.8.0
+Docker Compose version v5.8.1
 
 Hello from Docker!
 This message shows that your installation appears to be working correctly.
@@ -330,7 +330,7 @@ sleeper
 - On Linux, namespaces give the process its view and cgroups limit what it can use. Every container shares the host's kernel.
 - A virtual machine boots a whole operating system with its own kernel. It isolates more strongly and starts more slowly.
 - `docker` is a client; `dockerd` does the work, with containerd and runc underneath.
-- This series uses Docker Engine 29.10.1 and Compose v5.8.0, and always types `docker compose`.
+- This series uses Docker Engine 29.10.1 and Compose v5.8.1, and always types `docker compose`.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/) and from the Linux man-pages project ([namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html), [cgroups(7)](https://man7.org/linux/man-pages/man7/cgroups.7.html)). Docker® is a registered trademark of Docker, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc.*
 

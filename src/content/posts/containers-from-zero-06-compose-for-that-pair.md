@@ -20,8 +20,8 @@ lessonKit:
   id: containers-06
 wildness:
   rating: 1
-  verified: "Ran the web and proxy pair from one compose.yaml with Compose v5.8.0 on Engine 29.10.1, 25 Nov 2026"
-  claimed: "Compose v2 and v5 being functionally identical is Docker's statement; we ran v5.8.0 only"
+  verified: "Ran the web and proxy pair from one compose.yaml with Compose v5.8.1 on Engine 29.10.1, 30 Nov 2026"
+  claimed: "Compose v2 and v5 being functionally identical is Docker's statement; we ran v5.8.1 only"
 verdict: "Write the pair down once in compose.yaml, start it with docker compose up -d, and remember that down -v deletes the data."
 sources:
   - title: "How Compose works (Docker documentation)"
@@ -64,7 +64,7 @@ sources:
 - **Optional lab:** about 20 minutes.
 - **Optional advanced step:** about 5 minutes.
 
-You need the `hello` folder with `app.py` (version 1.2), the `Dockerfile` from part 4, and `curl`. The series uses Docker Engine 29.10.1 and Compose v5.8.0, and writes `docker` without `sudo`. Part 1 installed Compose as the `docker compose` plugin; `docker compose version` should print a version.
+You need the `hello` folder with `app.py` (version 1.2), the `Dockerfile` from part 4, and `curl`. The series uses Docker Engine 29.10.1 and Compose v5.8.1, and writes `docker` without `sudo`. Part 1 installed Compose as the `docker compose` plugin; `docker compose version` should print a version.
 
 ## What you will build
 
@@ -111,7 +111,7 @@ The project name comes from the folder name unless the file sets `name:`. This f
 
 ## Optional lab: one file for the pair
 
-This lab is optional. Every command ran on 25 November 2026 with Docker Engine 29.10.1 and Compose v5.8.0 in `/home/ubuntu/hello`; your IDs, addresses and times will differ.
+This lab is optional. Every command ran on 30 November 2026 with Docker Engine 29.10.1 and Compose v5.8.1 in `/home/ubuntu/hello`; your IDs, addresses and times will differ.
 
 > **Safety: this lab publishes port 8080 on 127.0.0.1 and its last step deletes data.** It creates a Compose project named `hello`: the network `hello_default`, the volume `hello_hello-data`, the image `hello-web`, and the containers `hello-web-1` and `hello-proxy-1`. The cleanup step, `docker compose down -v`, deletes the volume and the visit count in it. If you already run another Compose project named `hello`, change `name: hello` in the file first, or the two will share containers and data. If port 8080 is busy, the proxy fails to start and nothing else is affected; stop the part 5 containers if they are still running. Other containers, networks and volumes keep running and stay untouched. To undo everything, run `docker compose down -v --rmi local` in the `hello` folder; `--rmi local` also removes the `hello-web` image that Compose built.
 
@@ -438,7 +438,7 @@ Shalom from container 7b4e44c03eac, visit 2
 | Restart one service | `docker compose restart proxy` | same container |
 | Stop and remove, keep data | `docker compose down` | volumes and images stay |
 | Stop and remove, delete data | `docker compose down -v` | removes named volumes too |
-| Compose version | `docker compose version` | v5.8.0 in this series |
+| Compose version | `docker compose version` | v5.8.1 in this series |
 
 ## Recap
 

@@ -20,7 +20,7 @@ lessonKit:
   id: containers-02
 wildness:
   rating: 1
-  verified: "Built hello-app 1.0 and 1.1 on Docker Engine 29.10.1 and compared their layers, 25 Nov 2026"
+  verified: "Built hello-app 1.0 and 1.1 on Docker Engine 29.10.1 and compared their layers, 30 Nov 2026"
   claimed: "Layer and cache behaviour follows Docker's docs; sizes depend on the base image digest you pull"
 verdict: "An image is a stack of read-only layers. Put the lines that change least at the top of the Dockerfile and rebuilds stay fast."
 sources:
@@ -58,7 +58,7 @@ In [part 1](https://aitamer.news/posts/containers-from-zero-01-what-a-container-
 - **Optional lab:** about 20 minutes.
 - **Optional advanced step:** about 5 minutes.
 
-You need Docker Engine and a terminal, as installed in part 1. No Python is needed on your machine: Python runs inside the image. This series uses Docker Engine 29.10.1 and Compose v5.8.0. The commands write `docker` without `sudo`; add `sudo` if you skipped the `docker` group in part 1.
+You need Docker Engine and a terminal, as installed in part 1. No Python is needed on your machine: Python runs inside the image. This series uses Docker Engine 29.10.1 and Compose v5.8.1. The commands write `docker` without `sudo`; add `sudo` if you skipped the `docker` group in part 1.
 
 ## What you will build
 
@@ -79,7 +79,7 @@ CMD ["python", "app.py"]
 
 Line by line:
 
-- **`FROM python:3.14-slim`** picks the **base image** your image starts from. `python` is a Docker Official Image on [Docker Hub](https://hub.docker.com/_/python); the tag `3.14-slim` is Python 3.14 on a smaller Debian base. On 25 November 2026 that tag pointed at Python 3.14.10 on Debian trixie. Tags such as `3-slim` or `slim` move to new Python versions over time (they already point at 3.15), so this series pins the minor version.
+- **`FROM python:3.14-slim`** picks the **base image** your image starts from. `python` is a Docker Official Image on [Docker Hub](https://hub.docker.com/_/python); the tag `3.14-slim` is Python 3.14 on a smaller Debian base. On 30 November 2026 that tag pointed at Python 3.14.10 on Debian trixie. Tags such as `3-slim` or `slim` move to new Python versions over time (they already point at 3.15), so this series pins the minor version.
 - **`WORKDIR /app`** sets the working directory for the instructions after it, and for the container's command, creating the folder if it does not exist.
 - **`COPY app.py .`** copies `app.py` from your project into the image, into the working directory (`.` is `/app` here).
 - **`ENV GREETING=Hello`** sets an environment variable that will be present in every container started from the image. The app reads it.
@@ -112,7 +112,7 @@ An image reference has the form `[HOST[:PORT]/]NAMESPACE/REPOSITORY[:TAG]` ([doc
 
 ## Optional lab: write and build hello-app
 
-This lab is optional. It creates a project folder and two images, and deletes nothing. Part 3's lab starts from the image `hello-app:1.1` built here; if you skip this lab now, come back to steps 1 to 7 before part 3's lab. Every command ran on 25 November 2026 with Docker Engine 29.10.1; IDs, digests and timings will differ on your machine.
+This lab is optional. It creates a project folder and two images, and deletes nothing. Part 3's lab starts from the image `hello-app:1.1` built here; if you skip this lab now, come back to steps 1 to 7 before part 3's lab. Every command ran on 30 November 2026 with Docker Engine 29.10.1; IDs, digests and timings will differ on your machine.
 
 **1. Create the project folder and the app.** The app uses only Python's standard library ([http.server](https://docs.python.org/3/library/http.server.html)), so the image needs no extra packages. Create a folder and save this as `app.py` inside it:
 
@@ -178,7 +178,7 @@ docker build -t hello-app:1.0 .
 In a terminal, Docker draws a compact progress view. This is the plain form, trimmed:
 
 ```text
-#5 [1/3] FROM docker.io/library/python:3.14-slim@sha256:22eafb370920ad8b429e0aec3fff433e0669968519f5d60469d83729c138b28b
+#5 [1/3] FROM docker.io/library/python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 #5 DONE 0.0s
 
 #6 [2/3] WORKDIR /app
@@ -194,7 +194,7 @@ In a terminal, Docker draws a compact progress view. This is the plain form, tri
 #8 DONE 0.1s
 ```
 
-There are three numbered steps, `[1/3]` to `[3/3]`, for the three instructions that touch files. The first time, step 1 also downloads the Python base image, which takes longer. Note that `FROM` resolved the tag to a digest, `sha256:22eafb...`: the exact base image this build used.
+There are three numbered steps, `[1/3]` to `[3/3]`, for the three instructions that touch files. The first time, step 1 also downloads the Python base image, which takes longer. Note that `FROM` resolved the tag to a digest, `sha256:f57c4c...`: the exact base image this build used.
 
 **4. List the image.**
 
@@ -268,7 +268,7 @@ docker build -t hello-app:1.1 .
 ```
 
 ```text
-#5 [1/3] FROM docker.io/library/python:3.14-slim@sha256:22eafb370920ad8b429e0aec3fff433e0669968519f5d60469d83729c138b28b
+#5 [1/3] FROM docker.io/library/python:3.14-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 #5 DONE 0.0s
 
 #6 [2/3] WORKDIR /app
