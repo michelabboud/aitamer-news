@@ -31,7 +31,7 @@ Output, per lesson `<slug>`:
    The cheat sheet's control-plane, node and apply sections render only when `cheatsheet.controlPlane` is set (Lesson 2).
    Other lessons use `cheatsheet.boards` (same three-column rows) and `cheatsheet.steps` (same numbered steps). Key commands are shared.
 2. Set `art.file` to a logical path such as `art/art-k8s-02.jpg` (schema unchanged). The builder resolves cover art in order:
-   committed file under `src/lessonkits/`, a gitignored copy in `src/lessonkits/.art-cache/` with the same basename, or a download from the lesson post's `heroImage` (via `lesson.source`). Kits admission rejects new JPEGs under `src/lessonkits/art/`; use the cache or hero fetch instead of committing rasters.
+   committed file under `src/lessonkits/`, a gitignored copy in `.cache/lessonkit-art/` with the same basename (the repo already ignores `.cache/`), or a download from the lesson post's `heroImage` (via `lesson.source`). Kits admission rejects new JPEGs under `src/lessonkits/art/`; use the cache or hero fetch instead of committing rasters.
    The build stamps `art.credit` (`© https://aitamer.news`) on the art; do not bake it into the image.
 3. Set `lesson.seriesSlug` and `lesson.number` to the post's `series` and `series_order`. The build looks the
    lesson up in `src/data/series.json` and prints the same label as the site badge, e.g.
@@ -51,7 +51,7 @@ Output, per lesson `<slug>`:
 | File | Job |
 |---|---|
 | `build.mjs` | Reads each `src/lessonkits/*.json`, renders the three documents, paginates them in Chrome, prints A4 PDFs. |
-| `art.mjs` | Resolves cover art (`art.file`): in-repo copy, `src/lessonkits/.art-cache/`, or the post's `heroImage`. |
+| `art.mjs` | Resolves cover art (`art.file`): in-repo copy, `.cache/lessonkit-art/`, or the post's `heroImage`. |
 | `utm.mjs` | `withUtm(url, { campaign, content })`. Every link back to the site goes through it (`utm_source=lessonkit`, `utm_medium=pdf`, `utm_campaign=<slug>`, `utm_content=cheatsheet\|homework\|answer-key`). Swap in the site's own helper by keeping the same export. |
 | `series.mjs` | `seriesLine(catalog, slug, lesson)`: the series line from `src/data/series.json`, same rules as `seriesLabel()` in `src/lib/series.ts`. |
 | `shellwrap.mjs` | `wrapCommand(cmd, width)`: prints a command with `white-space: pre`, breaking only at spaces outside quotes with a trailing ` \`, so a command copied from the PDF still runs. A cheat-sheet group whose longest word does not fit a column goes full width; a word still too long shrinks that command's font, never splits. |

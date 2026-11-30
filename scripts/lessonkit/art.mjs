@@ -2,19 +2,17 @@
 //
 // Priority:
 //   1. src/lessonkits/<art.file> when present (legacy in-repo copies)
-//   2. src/lessonkits/.art-cache/<basename> (gitignored local cache)
-//   3. heroImage URL from the lesson post at lesson.source (downloaded into .art-cache)
+//   2. .cache/lessonkit-art/<basename> (gitignored; .cache/ is in .gitignore)
+//   3. heroImage URL from the lesson post at lesson.source (downloaded into that cache)
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { readFrontmatter } from '../frontmatter.mjs';
 
-export const ART_CACHE_DIR = '.art-cache';
-
 /** @param {string} root repo root */
 export function artCacheDir(root) {
-  return path.join(root, 'src/lessonkits', ART_CACHE_DIR);
+  return path.join(root, '.cache', 'lessonkit-art');
 }
 
 /** @param {string} root @param {string} artFile value of art.file in kit JSON */
@@ -65,7 +63,7 @@ export async function fetchToCache(cachePath, url) {
  */
 export function artResolveError(slug, artFile, root, detail) {
   const base = path.basename(artFile);
-  const cache = path.join('src/lessonkits', ART_CACHE_DIR, base);
+  const cache = path.join('.cache', 'lessonkit-art', base);
   return new Error(
     `${slug}: cover art missing (${detail}).\n`
     + `  Kit JSON art.file is "${artFile}". Supply cover art one of these ways:\n`
