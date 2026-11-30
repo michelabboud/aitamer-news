@@ -404,10 +404,10 @@ items:
     lines:
       - token: "docker network inspect"
         text: "Show the network's details as JSON."
-      - token: "hello-net"
-        text: "The network to show."
       - token: "--format"
         text: "Print one line per attached container, with its name and address."
+      - token: "hello-net"
+        text: "The network to show."
 ```
 
 ```rail
