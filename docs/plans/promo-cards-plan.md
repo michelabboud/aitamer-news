@@ -62,3 +62,121 @@ Every requirement sent for this plan, as a checklist. Each item names where the 
 - **Builds happen often.** The scheduled publisher (`scheduled-publish.yml`, every ten minutes) triggers `deploy-pages.yml` when a post is due, and `deploy-pages.yml` also rebuilds daily at 22:10 UTC (00:10 or 01:10 in Israel) so time-boxed data such as pin end dates takes effect on quiet days. Promo start and end dates can use the same mechanism.
 - **Lanes.** `scripts/check-publisher-paths.mjs` is the required `publisher-paths` check. Grok articles (`grok/*`) and owner-account Cursor publishing (`cursor/*`) go through trusted specimen admission, which accepts articles and listed publishing assets only, not code or new data files. Separate narrow lanes exist for pins (`eic/pins-*`, `src/data/pins.json`), series (`series/*`, `src/data/series.json`), diagrams (`diagrams/<slug>`) and owner-approved images (`images/*`). Promo data would need its own lane or stay maintainer-only (section 3.4).
 - **Series and lessons.** `src/data/series.json` holds series rows; posts carry `series` and `series_order`; lessons may carry `lessonKit`. These are the signals for the quieter tutorial treatment.
+
+## 1. Card sizes and variants
+
+### 1.1 Principle: a slot reserves a fixed box per breakpoint
+
+A **slot** is a named place on the page (section 4 defines it fully). Each slot reserves an exact box at each breakpoint before anything loads, with CSS `width`, `height` or `aspect-ratio` set in the stylesheet, not by the filler. Any filler (a house card, a sponsor image, a Google ad) must fit that box. A filler never grows or shrinks the box, so the cards contribute zero Cumulative Layout Shift whatever fills them. The label row (24px) sits inside the reserved height.
+
+The box sizes are chosen so they match standard IAB sizes. That way a house card and a future ad share the same slot without redesign.
+
+### 1.2 Variants
+
+| Variant | Where | Box at ≤720px (phone) | Box at 721–1099px | Box at ≥1100px | IAB sizes that fit | House design |
+|---|---|---|---|---|---|---|
+| **Inline** (`inline`) | Between body paragraphs | 300×250 ad area, centered; reserved 100%×274px | 336×280 ad area; reserved 100%×304px | Same as 721px, or off when the sidebar slot is used (cap rule, 2.3) | 300×250 Medium Rectangle, 336×280 Large Rectangle (both 6:5) | 6:5 card: art on top (about 60%), one-line title, one-line text, domain |
+| **End of article** (`end`) | After the sign-off and series nav, before tags and share links | 100% wide stacked card: 16:9 art, then title, text, domain; reserved via `aspect-ratio` plus 112px | 780×250 wide card: 16:9 art (444×250) left, text right; reserved 100%×274px | Same as 721px | 300×250 or 336×280 centered in the box; 728×90 Leaderboard fits the width but is not used (too short for honest art) | Wide paper-cut art card |
+| **Sidebar** (`sidebar`), desktop only | Right rail beside the article, top aligned with the body start, scrolls with the page (not sticky) | not rendered | not rendered | 300×600 reserved, or 300×250 for a lighter page | 300×600 Half Page, 300×250 | Tall 1:2 poster: hero art, T-shirt mockup or series cover |
+| **Compact text** (`compact`) | End of article on tutorials and lessons; can also replace `inline` on short posts | 100%×72px | 100%×64px | 100%×64px | 320×50 and 468×60 in spirit only: text only, house and direct sponsors only, never a network ad | One line: label, sentence, domain link. No image |
+| **Sticky mobile bottom** (`anchor`) | Rejected by default | not rendered | not rendered | not rendered | 320×50 Mobile Banner would be the size | None |
+
+Not used: 970×250 Billboard and 728×90 Leaderboard (wider or shorter than the 780px column wants), 160×600 Skyscraper (the rail is 300px wide), interstitials, vignettes, anchors, expandables, in-image and in-video formats. Google AdSense "Auto ads" stay off (they add anchors, side rails and vignettes that break hard rule 3).
+
+The sidebar needs a layout change: today the article is one 780px column. At ≥1100px the post page becomes a two-column grid (article 780px, gap, rail 300px). Below 1100px the rail is not in the DOM, so no hidden slot ever requests an ad.
+
+### 1.3 Mobile breakpoints
+
+The plan uses the breakpoints already in `global.css`, so cards change shape exactly when the rest of the page does:
+
+- **≤720px:** one column, the fixed tab bar takes the bottom 58px plus safe area. Inline is 300×250 centered with side margins; end is a stacked card at full width; no sidebar; no anchor.
+- **721–1099px:** wider column; inline 336×280; end is the side-by-side wide card.
+- **≥1100px:** the optional sidebar appears.
+
+Touch targets are at least 44×44px. Text inside cards uses the site's type scale (no text baked into images except art), so it reflows and zooms.
+
+### 1.4 Images: srcset, WebP, JPEG fallback
+
+House art follows `docs/guides/hero-procedure.md`: JPEG plus same-name WebP, hashed names, create-only upload to `media.aitamer.news/promos/`, public readback before the PR. Each image creative ships at 1× and 2× of its box (for example 336×280 and 672×560 for inline, 300×600 and 600×1200 for the sidebar). Cards use `<picture>` with a WebP `srcset`, a JPEG fallback, explicit `width` and `height`, `loading="lazy"`, `decoding="async"` and no `fetchpriority`. Budgets are in section 7.
+
+T-shirt cards reuse post hero art. A hero is 1600×900 (16:9), which suits the end card directly; the 6:5 inline and 1:2 sidebar crops are prepared as separate files, never cropped by CSS from the hero (so the crop is reviewed art, not an accident).
+
+### 1.5 The sticky mobile bottom card: off, with reasons
+
+Hard rule 3 asks to reconsider it and default to none. The case against is strong on this site:
+
+- Phones already have a fixed 58px tab bar at the bottom. A second fixed strip would cover about a fifth of a small screen with chrome.
+- An anchor stays in view all the time, which is the definition of "sticky elements that block content".
+- It invites accidental taps next to the tab bar's navigation, which is a dark pattern by effect even if not by intent.
+- It needs a dismiss control (an "X") that, on an ad, readers learn to distrust.
+
+Decision proposed: **no anchor variant in any phase.** If Michel ever wants one, it needs a new written exception to hard rule 3.
+
+### 1.6 Dark mode and the house look
+
+The site is dark only. Cards sit on `--night` with a 1px `--line` border, the same as other asides (verdict, sources), with the label in the machine font used by the byline. House art uses the paper-cut collage style (`docs/guides/hero-image-style.txt`). Image creatives must be designed for a dark page: no pure white full-bleed boxes, no bright flashing edges. A third-party ad that renders light (most Google ads do) sits inside the card frame with the label above it, so the page still reads as one design.
+
+## 2. Placement rules
+
+### 2.1 Where a card may go
+
+- **Never in the first screen.** The hero figure (1600×900) and the header already fill the first screen on phones. On top of that, no inline card appears before the fourth top-level paragraph of the body and not before about 250 words of body text, whichever is later.
+- **Inline only at clean paragraph breaks.** Allowed only between two top-level elements where the one before is a `<p>` and the one after is a `<p>` or an `<h2>`/`<h3>`. Never directly after a heading.
+- **Never inside or next to** code blocks (`<pre>`, code rails, `.code-box`), tables, lists, blockquotes, figures, diagrams, embedded video, the lesson-kit block, the verdict, sources or corrections. "Next to" means the element immediately before or after the slot.
+- **Room after it.** At least two paragraphs (or 150 words) of body text must follow an inline card, so it never sits at the bottom of the body as a pseudo end card.
+- **Never on** withdrawn posts, the 404 page, search, contract and feed routes, author and listing pages (this plan covers post pages only; listings could come later under the same rules).
+
+### 2.2 How many
+
+| Page type | Inline | End | Sidebar (≥1100px) | Max per page |
+|---|---|---|---|---|
+| News and analysis, body ≥ 700 words | 1 | 1 | replaces inline at ≥1100px | **2** |
+| Short post, body < 700 words | 0 | 1 | 0 | **1** |
+| Tutorial or series lesson (`series` set, `lessonKit` set, or `tutorial` tag) | 0 | 1 compact text card | 0 | **1** |
+| Withdrawn, opted out, sensitive story | 0 | 0 | 0 | **0** |
+
+At most **one Sponsored card per page**; a second card on the same page is always house. The same campaign never fills two slots on one page.
+
+### 2.3 Quieter treatment for tutorials and series lessons
+
+A reader working through a lesson needs focus. Tutorials get one compact text card at the end, and its first choice is relevant to the lesson itself: the lesson kit download, the next lesson, or the series page. Third-party fillers are off for these posts unless a campaign is explicitly targeted to that series and approved.
+
+### 2.4 Opt-out per post or section
+
+Opt-outs live in the promo data file, not in posts, so no post body or frontmatter changes when promos change:
+
+```json
+"exclusions": {
+  "posts": ["slug-of-a-sensitive-story"],
+  "sections": [],
+  "series": [],
+  "tags": ["layoffs", "obituary"]
+}
+```
+
+An optional additive frontmatter field (`promos: { off: true }`) is a possible later convenience for writers. It is not needed for phase 0, and it would change the post contract, so it stays a decision for Michel (section 10).
+
+### 2.5 Inserting cards without editing post bodies
+
+Cards are injected by the post layout at build time. Markdown never contains a card or a placeholder, so changing promos never touches a post.
+
+```mermaid
+flowchart LR
+  MD[Post Markdown] --> R[Astro render: rendered HTML]
+  R --> CB{Code rails?}
+  CB -->|yes| D[decorateCodeBoxes]
+  CB -->|no| P
+  D --> P[placePromoSlots: parse5 walk of top-level body nodes]
+  DATA[src/data/promos.json] --> SEL[selectFillers: targeting, dates, weights, caps]
+  SEL --> P
+  P --> HTML[Body split into segments with aside slots between]
+  HTML --> PAGE[posts/slug page]
+  SEL --> KEY[promoCacheMark joins cacheKey]
+```
+
+Implementation sketch for phase 0:
+
+1. A pure function `placePromoSlots(html, rules)` in `src/lib/promo-placement.ts` parses the rendered body with parse5 (already a dependency, used by the CSP script and the body gate), counts top-level blocks and words, and returns body segments plus the chosen insertion index, or none. It never edits nodes, it only chooses a split point between top-level siblings.
+2. `[slug].astro` renders the segments as `<div class="article__body">…</div><aside class="promo-slot">…</aside><div class="article__body article__body--cont">…</div>`. Posts that render `<Content />` move to the rendered-HTML path when a slot applies. MDX posts (which may import components) get end and sidebar cards only, no inline.
+3. `selectFillers(post, promos, buildTime)` picks the filler for each slot (section 3.5). The result's identity (`slot:campaign:creative` per slot) becomes `promoCacheMark`, added to the page's `cacheKey`, the same way `pinCacheMark` is today.
+4. Unit tests cover the placement rules on fixtures (code rails, tables, short posts, MDX, headings), so a rule cannot regress silently.
