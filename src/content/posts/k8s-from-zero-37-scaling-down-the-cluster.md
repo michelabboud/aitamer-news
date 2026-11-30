@@ -11,7 +11,8 @@ tags:
   - kubernetes
   - tutorial
   - drain
-  - scale-down
+  - nodes
+  - cluster-autoscaler
 draft: false
 heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-37-scaling-down-the-cluster-a1b2c3d4.jpg
 heroAlt: "A sand-coloured pier shows a worker node being untied from a three-raft cluster while coral crates move to the remaining rafts, with a rust-red pulley marked cordon and a slate-blue crane line for drain."
@@ -20,10 +21,12 @@ lessonKit:
   id: k8s-37
 wildness:
   rating: 1
-  verified: "Cordon, drain, kind node removal and PDB dry-run on kind v0.33.0 (v1.37.0, kubectl v1.37.2), 30 Nov 2026"
+  verified: "Lab on kind v0.33.0 (v1.37.0, kubectl v1.37.2, containerd 2.3.4): cordon, drain, remove node, 30 Nov 2026"
   claimed: "Cluster Autoscaler defaults come from kubernetes.io and the Cluster Autoscaler FAQ on GitHub"
 verdict: "Scaling down is voluntary disruption: cordon so nothing new lands, drain so workloads move with respect to PDBs, then delete the Node and the machine behind it."
 sources:
+  - title: "Nodes (Kubernetes documentation)"
+    url: https://kubernetes.io/docs/concepts/architecture/nodes/
   - title: "Safely Drain a Node (Kubernetes documentation)"
     url: https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/
   - title: "Delete a Worker Node (Kubernetes documentation)"
@@ -42,7 +45,7 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-In [part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) you met **voluntary disruption**: an action someone chooses on purpose, such as draining a node for an upgrade or **scaling down the cluster**. That is different from a crash or a cloud VM that disappears. In the Under the Hood arc you have traced etcd, the scheduler, controllers and the node stack. This part closes the shrink side of node life: how to remove a worker without surprising the apps on it. By the end you can cordon a node, drain it with the Eviction API, see a PodDisruptionBudget block an unsafe drain, remove a kind worker container, and explain what Cluster Autoscaler does on AKS or EKS when a node has been empty too long. You need kind v0.33.0, kubectl v1.37.2, and Docker so you can delete a kind node container. We tested on a three-node cluster named `k8s-ep37` (one control plane, two workers) and the namespace `k8s-from-zero`.
+In [part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) you met **voluntary disruption**: an action someone chooses on purpose, such as draining a node for an upgrade or **scaling down the cluster**. That is different from a crash or a cloud VM that disappears. In the Under the Hood arc you have traced etcd, the scheduler, controllers, and the kubelet; this is lesson 11 of 12 in that arc. This part closes the shrink side of node life: how to remove a worker without surprising the apps on it. By the end you can cordon a node, drain it with the Eviction API, see a PodDisruptionBudget block an unsafe drain, remove a kind worker container, and explain what Cluster Autoscaler does on AKS or EKS when a node has been empty too long. You need kind v0.33.0, kubectl v1.37.2, and Docker so you can delete a kind node container. We tested on a three-node cluster named `k8s-ep37` (one control plane, two workers) and the namespace `k8s-from-zero`.
 
 ## What you will build
 
@@ -201,3 +204,115 @@ Managed clusters often run the **Cluster Autoscaler** (CA). The [overview page](
 - On kind, deleting the worker container and the Node object shrinks the cluster; Cluster Autoscaler does the same pattern in the cloud after an unneeded timer.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+
+```rail
+id: "kind-config-ep37"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "cat"
+        text: "Shell. Read a file and print it to stdout."
+      - token: "<<'EOF'"
+        text: "A here document: everything until EOF on its own line is stdin for the command on the left."
+      - token: "kind"
+        text: "The kind CLI for local Kubernetes clusters in Docker."
+      - token: "create"
+        text: "Create a new kind cluster from the config on stdin."
+      - token: "cluster"
+        text: "The subcommand that creates or deletes a full cluster."
+      - token: "--name"
+        text: "Names the cluster k8s-ep37 in Docker and in kubectl context."
+      - token: "k8s-ep37"
+        text: "The cluster name used throughout this lesson."
+      - token: "--config"
+        text: "Read cluster topology from the YAML on stdin instead of the default single-node cluster."
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "The Kubernetes command-line client. Subcommands and flags are documented under kubernetes.io/docs/reference/kubectl/."
+      - token: "create"
+        text: "Create a resource using a subcommand such as namespace or deployment."
+      - token: "namespace"
+        text: "The resource type for a namespace."
+      - token: "k8s-from-zero"
+        text: "The namespace the series uses for lab objects."
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "The Kubernetes command-line client."
+      - token: "-n"
+        text: "Short form of --namespace. Limits the command to k8s-from-zero."
+      - token: "k8s-from-zero"
+        text: "The namespace name."
+      - token: "create"
+        text: "Create a resource."
+      - token: "deployment"
+        text: "Create a Deployment, which owns a ReplicaSet and keeps Pod count steady."
+      - token: "web"
+        text: "The Deployment name."
+      - token: "--image=registry.k8s.io/pause:3.10"
+        text: "The pause sandbox image kind nodes already use; minimal Pods that sleep."
+      - token: "--replicas=4"
+        text: "Ask for four Pods so drain moves two at a time across workers."
+```
+
+```rail
+id: "drain-worker2"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "The Kubernetes command-line client."
+      - token: "cordon"
+        text: "Mark the node unschedulable. The Nodes doc says new Pods do not land; running Pods stay."
+      - token: "k8s-ep37-worker2"
+        text: "The worker node this lesson removes."
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "The Kubernetes command-line client."
+      - token: "drain"
+        text: "Cordon if needed and evict Pods through the Eviction API."
+      - token: "k8s-ep37-worker2"
+        text: "The node to empty."
+      - token: "--ignore-daemonsets"
+        text: "Skip DaemonSet Pods that would return immediately on the same node."
+      - token: "--delete-emptydir-data"
+        text: "Allow evictions that delete emptyDir data."
+      - token: "--grace-period=30"
+        text: "Seconds each Pod has to terminate after eviction."
+      - token: "--timeout=120s"
+        text: "Stop retrying blocked evictions after 120 seconds."
+```
+
+```rail
+id: "delete-kind-node"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "docker"
+        text: "The Docker CLI; kind runs each node as a container."
+      - token: "rm"
+        text: "Remove a container."
+      - token: "-f"
+        text: "Force removal while running."
+      - token: "k8s-ep37-worker2"
+        text: "Container name matching the Node name."
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "The Kubernetes command-line client."
+      - token: "delete"
+        text: "Delete a resource."
+      - token: "node"
+        text: "The Node API object."
+      - token: "k8s-ep37-worker2"
+        text: "The drained worker to remove from the API."
+```

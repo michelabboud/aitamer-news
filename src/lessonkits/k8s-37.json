@@ -10,7 +10,7 @@
     "description": "Shrink a cluster safely: cordon and drain a node, respect PodDisruptionBudgets, remove a kind worker, and read how Cluster Autoscaler scale-down works in the cloud.",
     "url": "https://aitamer.news/posts/k8s-from-zero-37-scaling-down-the-cluster/",
     "source": "src/content/posts/k8s-from-zero-37-scaling-down-the-cluster.md",
-    "tested": "Cordon, drain, docker node removal and PDB dry-run on kind v0.33.0 (node v1.37.0, kubectl v1.37.2), 30 Nov 2026",
+    "tested": "Lab on kind v0.33.0 (v1.37.0, kubectl v1.37.2, containerd 2.3.4): cordon, drain, remove node, 30 Nov 2026",
     "cluster": "k8s-ep37",
     "rule": "Voluntary scale-down is cordon, then drain, then delete the Node and the machine behind it."
   },
@@ -20,15 +20,15 @@
   },
   "art": {
     "file": "art/art-k8s-37.jpg",
-    "alt": "A sand-colored pier shows a worker node being untied from a three-raft cluster while coral crates move to the remaining rafts, with a rust-red pulley marked cordon and a slate-blue crane line for drain.",
+    "alt": "A sand-coloured pier shows a worker node being untied from a three-raft cluster while coral crates move to the remaining rafts, with a rust-red pulley marked cordon and a slate-blue crane line for drain.",
     "credit": "© https://aitamer.news",
     "focus": "50% 45%"
   },
   "share": "Free to share with credit: © aitamer.news",
   "next": {
-    "label": "Next in the series",
-    "title": "Next: Lesson 38, Under the Hood checkpoint lab 3",
-    "summary": "A timed lab that ties together etcd, scheduling, controllers and node drain.",
+    "label": "Lesson 38",
+    "title": "Next in the series",
+    "summary": "Continue on the Kubernetes from Zero series page.",
     "url": "https://aitamer.news/series/k8s-from-zero/",
     "urlLabel": "Series page"
   },
