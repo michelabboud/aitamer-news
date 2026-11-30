@@ -1582,3 +1582,4 @@
 1579 k8s-from-zero-25-autoscaling-pods
 1580 k8s-from-zero-26-checkpoint-lab-2
 1581 k8s-from-zero-27-etcd-deep-dive
+1582 k8s-from-zero-28-scheduler-internals
