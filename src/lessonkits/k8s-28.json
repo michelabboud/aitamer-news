@@ -1,0 +1,246 @@
+{
+  "$comment": "Lesson-kit content for Lesson 28. Every fact and command is copied from the lesson post. The post is prepared on a separate branch.",
+  "slug": "k8s-28",
+  "campaign": "k8s-28",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 28,
+    "title": "Kubernetes from Zero, part 28: inside the scheduler, from queue to bind",
+    "shortTitle": "Inside the scheduler, from queue to bind",
+    "description": "Follow a Pod through kube-scheduler: the queue, filter and score plugins, binding, a second profile that packs nodes, and priority with preemption, on kind.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-28-scheduler-internals/",
+    "source": "src/content/posts/k8s-from-zero-28-scheduler-internals.md",
+    "tested": "Every lab step ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026",
+    "cluster": "k8s-ep28",
+    "rule": "The scheduler filters out nodes that cannot run a Pod, scores the rest, and writes the winner into nodeName. Profiles change the scoring; priority decides who waits and who gets preempted."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-28.jpg",
+    "alt": "Five cream paper sailboats wait in a channel while a sand-colored pilot boat with a navy ship's wheel heads for teal docks, where a rust-red barge leaves a berth marked by a yellow buoy.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 29, controllers and reconcile loops",
+    "summary": "Controllers, reconcile loops and garbage collection.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "The scheduling queue, filter and score plugins, profiles, priority and preemption, and the commands from Lesson 28.",
+    "boards": [
+      {
+        "title": "How a Pod gets a node",
+        "hint": "from the recap",
+        "headName": "Step",
+        "headRole": "What the lesson says",
+        "headWhere": "Where to see it",
+        "rows": [
+          {
+            "name": "Queue",
+            "role": "QueueSort (the default is PrioritySort) orders the active queue, so higher-priority Pods are tried first.",
+            "where": "spec.priority"
+          },
+          {
+            "name": "Filter",
+            "role": "Removes nodes that cannot run the Pod. NodeResourcesFit checks requests against free capacity, TaintToleration checks taints.",
+            "where": "FailedScheduling event"
+          },
+          {
+            "name": "Score",
+            "role": "Ranks the feasible nodes. NodeResourcesFit uses the LeastAllocated strategy by default, so emptier nodes score higher.",
+            "where": "scoringStrategy in KubeSchedulerConfiguration"
+          },
+          {
+            "name": "Bind",
+            "role": "The scheduler tells the API server which node, which sets spec.nodeName. The kubelet on that node starts the containers.",
+            "where": "Scheduled event, spec.nodeName"
+          },
+          {
+            "name": "Profiles",
+            "role": "One scheduler can run several profiles from a KubeSchedulerConfiguration v1 file; Pods pick one with schedulerName.",
+            "where": "reportingController of Scheduled events"
+          },
+          {
+            "name": "Preemption",
+            "role": "The PostFilter step. DefaultPreemption looks for lower-priority Pods to remove; the victims get their normal grace period.",
+            "where": "status.nominatedNodeName, Preempted events"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Why is it Pending",
+            "role": "kubectl describe pod <name>",
+            "where": "read FailedScheduling per plugin"
+          },
+          {
+            "name": "Who is the active scheduler",
+            "role": "kubectl get lease -n kube-system kube-scheduler",
+            "where": "holder identity"
+          },
+          {
+            "name": "List priority classes",
+            "role": "kubectl get priorityclass",
+            "where": "cluster-scoped"
+          },
+          {
+            "name": "Find preemptions",
+            "role": "kubectl get events -A --field-selector reason=Preempted",
+            "where": "victim side"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "cluster k8s-ep28, two workers",
+      "items": [
+        {
+          "who": "too-big",
+          "what": "A Pod asking for 9 CPUs: 0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. Preemption was not helpful, because no node has 9 CPUs at all."
+        },
+        {
+          "who": "pinned and lost",
+          "what": "pinned, with nodeName set, ran with no Scheduled event: only the kubelet spoke. lost, naming a scheduler nobody runs, stayed Pending with no events at all."
+        },
+        {
+          "who": "urgent",
+          "what": "Two seconds in, urgent was Pending with a nominated node. filler-5fb9bd9b79-qm9q5 was preempted, and about six seconds after the first attempt urgent was bound to k8s-ep28-worker."
+        },
+        {
+          "who": "bin-packing",
+          "what": "All four packed Pods went to k8s-ep28-worker, the node that already held three spread Pods. Their Scheduled events name bin-packing as the reportingController."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Read the scheduler",
+        "commands": [
+          {
+            "cmd": "kubectl get pods -n kube-system -l component=kube-scheduler -o wide",
+            "note": "the scheduler static Pod"
+          },
+          {
+            "cmd": "kubectl describe pod too-big | sed -n \"/Events:/,\\$p\"",
+            "note": "FailedScheduling per plugin"
+          },
+          {
+            "cmd": "kubectl get pod too-big -o jsonpath=\"{.status.conditions[0]}\" | python3 -m json.tool",
+            "note": "PodScheduled False, Unschedulable"
+          }
+        ]
+      },
+      {
+        "title": "Priority and preemption",
+        "commands": [
+          {
+            "cmd": "kubectl get priorityclass",
+            "note": "values and preemption policy"
+          },
+          {
+            "cmd": "kubectl apply -f urgent.yaml; sleep 2; kubectl get pod urgent -o wide",
+            "note": "watch NOMINATED NODE"
+          },
+          {
+            "cmd": "kubectl describe pod urgent | sed -n \"/Events:/,\\$p\"",
+            "note": "preempting 1 victims, then Scheduled"
+          }
+        ]
+      },
+      {
+        "title": "Profiles",
+        "commands": [
+          {
+            "cmd": "kubectl get pods -n kube-system -l component=kube-scheduler",
+            "note": "check the restart"
+          },
+          {
+            "cmd": "kubectl get events.events.k8s.io --field-selector reason=Scheduled -o custom-columns=POD:.regarding.name,CONTROLLER:.reportingController | grep -E \"packed|spread\"",
+            "note": "which profile placed each Pod"
+          },
+          {
+            "cmd": "kubectl -n kube-system get lease kube-scheduler -o custom-columns=HOLDER:.spec.holderIdentity,DURATION:.spec.leaseDurationSeconds,TRANSITIONS:.spec.leaseTransitions",
+            "note": "new holder after the restart"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses a three-node kind cluster (lab name k8s-ep28) and the namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What are the two steps kube-scheduler uses to choose a node, and what happens after it picks one?",
+            "a": "Filtering removes nodes that cannot run the Pod, and scoring ranks the feasible nodes; the node with the highest total wins, and ties are broken at random. Then binding: the scheduler tells the API server which node, which sets spec.nodeName. The kubelet on that node starts the containers.",
+            "lines": 3
+          },
+          {
+            "q": "Does the scheduler look at a node's actual CPU usage?",
+            "a": "No. The scheduler only counts requests, never actual usage. A node with 8 CPUs that has 7.9 CPUs requested is full to the scheduler even if it sits idle.",
+            "lines": 2
+          },
+          {
+            "q": "Name the three rules the configuration reference gives for profiles.",
+            "a": "If a Pod sets no schedulerName, the API server fills in default-scheduler, so a profile with that name must exist. Each profile needs a unique name. All profiles must use the same QueueSort plugin, because they share the queue.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Apply too-big.yaml (a Pod requesting 9 CPUs) and read its FailedScheduling event. Which plugins rejected which nodes, and why did preemption not help?",
+            "a": "Filter: one node, the control plane, was rejected by TaintToleration, and two workers by NodeResourcesFit (Insufficient cpu). PostFilter looked for preemption and found that removing Pods would not help, because no node has 9 CPUs at all.",
+            "lines": 3
+          },
+          {
+            "q": "Apply pinned.yaml and lost.yaml, then list each Pod's events. What is different, and what does it tell you?",
+            "a": "pinned has no Scheduled event: only the kubelet spoke, because nodeName skips the scheduler. lost has no events at all. A Pod stuck in Pending with a FailedScheduling event has a scheduler that tried; a Pod with nothing has no scheduler.",
+            "lines": 3
+          },
+          {
+            "q": "After adding the bin-packing profile, run the events.events.k8s.io command with the reportingController column. What does it show?",
+            "a": "The four packed Pods show bin-packing and the four spread Pods show default-scheduler. Scheduling events carry the profile's name as their reportingController, which proves which profile placed each Pod.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "Both workers are full of batch-low Pods (priority 1000). You create a shop-critical Pod (priority 100000) that needs the same CPU as one filler. What happens to it and to the filler Deployment?",
+            "a": "The urgent Pod first fails Filter, PostFilter nominates a node and preempts one filler, which gets its grace period; then urgent is bound there. The Deployment's replacement filler stays Pending, because it has priority 1000 too and nothing below 1000 is left to remove.",
+            "lines": 3
+          },
+          {
+            "q": "You apply a Deployment with schedulerName: bin-packing before any profile with that name exists. What do you see?",
+            "a": "All its Pods stay Pending with no scheduler, like lost. Once kube-scheduler restarts with a configuration that has the bin-packing profile, they are scheduled.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

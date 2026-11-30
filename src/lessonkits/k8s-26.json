@@ -1,0 +1,246 @@
+{
+  "$comment": "Lesson-kit content for Lesson 26. Every fact and command is copied from the lesson post. The post is prepared on a separate branch.",
+  "slug": "k8s-26",
+  "campaign": "k8s-26",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 26,
+    "title": "Kubernetes from Zero, part 26: checkpoint lab 2, ten broken apps to fix",
+    "shortTitle": "Checkpoint lab 2: ten broken apps",
+    "description": "A timed troubleshooting lab: apply ten broken apps to one namespace, find each fault from its status, events and logs, fix it, and grade with a script.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-26-checkpoint-lab-2/",
+    "source": "src/content/posts/k8s-from-zero-26-checkpoint-lab-2.md",
+    "tested": "Broke, diagnosed, fixed and graded all ten apps on kind v0.33.0, node v1.37.0, kubectl v1.37.2, 10 Nov 2026",
+    "cluster": "k8s-ep25",
+    "rule": "Read the STATUS column first, then describe and events, then logs; most broken apps tell you exactly what is wrong if you look in the right object."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-26.jpg",
+    "alt": "A deep-navy cut-paper sailboat sits in a wooden dry dock with three cream patches on its hull and a rust-red patch being hammered on, beside a navy toolbox, with a slate-blue ship's wheel in the upper left.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 27, etcd deep dive",
+    "summary": "Inside the database under the API server: Raft leaders and quorum on a three-member etcd, then a full snapshot backup and restore of a kind cluster.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Ten broken apps, the triage order, and the commands from Lesson 26.",
+    "boards": [
+      {
+        "title": "Where each fault shows",
+        "hint": "from the solutions",
+        "headName": "Symptom",
+        "headRole": "What the lesson says",
+        "headWhere": "What to read",
+        "rows": [
+          {
+            "name": "ImagePullBackOff",
+            "role": "The tag is misspelt: 1.29-alpne. The image name is the first thing to check.",
+            "where": "kubectl describe pod (Events)"
+          },
+          {
+            "name": "CrashLoopBackOff, Error",
+            "role": "The app said QUEUE_URL is not set. If one form of kubectl logs returns nothing, try the other.",
+            "where": "kubectl logs, --previous"
+          },
+          {
+            "name": "CreateContainerConfigError",
+            "role": "The file creates api-settings and the Pod asks for api-config.",
+            "where": "kubectl describe pod (Events)"
+          },
+          {
+            "name": "OOMKilled, exit code 137",
+            "role": "The app holds about 48 MB, and its memory limit is 32Mi. We used limits.memory: 128Mi.",
+            "where": "kubectl describe pod (Last State)"
+          },
+          {
+            "name": "Pending",
+            "role": "Insufficient cpu for a request of 64 CPUs, or a claim that asks for the StorageClass fast-ssd, which does not exist.",
+            "where": "kubectl describe pod, kubectl describe pvc"
+          },
+          {
+            "name": "Running but still broken",
+            "role": "Four of the ten faults were invisible in the STATUS column: check readiness, the Service path and the HPA.",
+            "where": "EndpointSlice, Unhealthy events, describe hpa"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Diagnose a Service with no endpoints",
+            "role": "kubectl get endpointslice -l kubernetes.io/service-name=S",
+            "where": "usual cause: selector does not match Pod labels"
+          },
+          {
+            "name": "Diagnose Connection refused on a Service",
+            "role": "same EndpointSlice: check PORTS",
+            "where": "usual cause: wrong targetPort"
+          },
+          {
+            "name": "Diagnose HPA cpu: <unknown>",
+            "role": "kubectl describe hpa",
+            "where": "usual cause: no CPU request, or no metrics-server"
+          },
+          {
+            "name": "Get past field is immutable",
+            "role": "kubectl delete then kubectl apply",
+            "where": "Job template, PVC spec"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "cluster k8s-ep25, one node",
+      "items": [
+        {
+          "who": "STATUS",
+          "what": "Four faults showed in the STATUS column of kubectl get pods, and two left a Pod Pending."
+        },
+        {
+          "who": "Service",
+          "what": "blog had an empty EndpointSlice because the selector said blog-web. docs had an endpoint on port 8080, and nginx listens on 80."
+        },
+        {
+          "who": "Readiness and HPA",
+          "what": "The status probe asked for /healthz and got a 404. The search HPA said missing request for cpu until the Pod had cpu: 50m."
+        },
+        {
+          "who": "Immutable",
+          "what": "Applying the fixed folder printed field is immutable for the Job and spec is immutable after creation for the claim, so both were deleted and recreated."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Start and grade",
+        "commands": [
+          {
+            "cmd": "kubectl version | head -2; kubectl get apiservice v1beta1.metrics.k8s.io",
+            "note": "metrics API must be available"
+          },
+          {
+            "cmd": "kubectl apply -f broken/",
+            "note": "start the clock"
+          },
+          {
+            "cmd": "./check.sh",
+            "note": "one PASS or FAIL line per check"
+          }
+        ]
+      },
+      {
+        "title": "Read the evidence",
+        "commands": [
+          {
+            "cmd": "kubectl -n k8s-from-zero describe pod -l app.kubernetes.io/name=shop | sed -n '/^Events/,$p' | tail -n 6",
+            "note": "the Events part of describe"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero describe pvc uploads | sed -n '/^Events/,$p'",
+            "note": "why a claim is Pending"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero describe hpa search | sed -n '/^Events/,$p'",
+            "note": "why the HPA cannot read CPU"
+          }
+        ]
+      },
+      {
+        "title": "Service path and fixes",
+        "commands": [
+          {
+            "cmd": "kubectl -n k8s-from-zero get endpointslice -l kubernetes.io/service-name=blog",
+            "note": "empty means the selector matched no Pod"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero get pods --show-labels -l app.kubernetes.io/name=blog",
+            "note": "compare with the Service selector"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero delete job report && kubectl apply -f fixed/05-report.yaml",
+            "note": "a Job's Pod template cannot be changed"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses a single-node kind cluster (lab name k8s-ep25), the namespace k8s-from-zero and metrics-server from Lesson 25. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "In what order does the lesson's method ask its questions?",
+            "a": "STATUS first with kubectl get pods. Then the object's own story with kubectl describe and its Events. Then the app's words with kubectl logs, and --previous for the run before a restart. Then the path: for a Service, the EndpointSlice.",
+            "lines": 3
+          },
+          {
+            "q": "Which four of the ten faults are a single wrong name?",
+            "a": "An image tag (1.29-alpne), a ConfigMap (api-config), a StorageClass (fast-ssd) and a label (the Service selector blog-web).",
+            "lines": 3
+          },
+          {
+            "q": "Why does a CPU utilization target need a CPU request?",
+            "a": "A CPU utilization target is a percentage of the CPU request. The search Pod had none, so the HPA showed cpu: <unknown>/60% and its events said missing request for cpu.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "kubectl -n k8s-from-zero get endpointslice -l kubernetes.io/service-name=blog shows ENDPOINTS <unset> while both blog Pods are Running and ready. What is wrong, and what is the fix?",
+            "a": "No endpoints means the selector matched no Pod. The Service selects app.kubernetes.io/name: blog-web; the Pods are labelled blog. Fix the Service selector to blog.",
+            "lines": 3
+          },
+          {
+            "q": "wget to http://docs/ prints Connection refused, and the docs EndpointSlice lists port 8080 with one endpoint. What is wrong?",
+            "a": "The Service found the Pod but sends traffic to port 8080, and nginx listens on 80. Fix: targetPort: 80.",
+            "lines": 3
+          },
+          {
+            "q": "kubectl apply -f fixed/ prints field is immutable for the report Job and spec is immutable after creation for the uploads claim. What do you do?",
+            "a": "Delete and recreate them: kubectl -n k8s-from-zero delete job report && kubectl apply -f fixed/05-report.yaml, and kubectl -n k8s-from-zero delete pod uploads && kubectl -n k8s-from-zero delete pvc uploads && kubectl apply -f fixed/06-uploads.yaml.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "A Pod is Running with READY 0/1, and its readiness probe asks a stock nginx for /healthz. What happens, and what is the fix?",
+            "a": "The probe gets a 404 forever and the Pod never joins a Service. Fix: probe a path that exists, path: /.",
+            "lines": 2
+          },
+          {
+            "q": "You fix the file of a Deployment and apply it, but kubectl get pods still shows the old error. Why?",
+            "a": "The Deployment rolled out a new ReplicaSet, and you are still reading the old Pod. Use kubectl get pods again, or kubectl rollout status deploy/NAME, and look at the new Pod's age.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
