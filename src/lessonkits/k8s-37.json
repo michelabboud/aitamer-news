@@ -1,0 +1,120 @@
+{
+  "$comment": "Lesson-kit content for Lesson 37. Every fact and command is copied from the lesson post.",
+  "slug": "k8s-37",
+  "campaign": "k8s-37",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 37,
+    "title": "Kubernetes from Zero, part 37: scaling down the cluster, drains and node removal",
+    "shortTitle": "Scaling down the cluster, drains and node removal",
+    "description": "Shrink a cluster safely: cordon and drain a node, respect PodDisruptionBudgets, remove a kind worker, and read how Cluster Autoscaler scale-down works in the cloud.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-37-scaling-down-the-cluster/",
+    "source": "src/content/posts/k8s-from-zero-37-scaling-down-the-cluster.md",
+    "tested": "Cordon, drain, docker node removal and PDB dry-run on kind v0.33.0 (node v1.37.0, kubectl v1.37.2), 30 Nov 2026",
+    "cluster": "k8s-ep37",
+    "rule": "Voluntary scale-down is cordon, then drain, then delete the Node and the machine behind it."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-37.jpg",
+    "alt": "A sand-colored pier shows a worker node being untied from a three-raft cluster while coral crates move to the remaining rafts, with a rust-red pulley marked cordon and a slate-blue crane line for drain.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 38, Under the Hood checkpoint lab 3",
+    "summary": "A timed lab that ties together etcd, scheduling, controllers and node drain.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Cordon, drain, PDBs, kind node removal, and Cluster Autoscaler scale-down from Lesson 37.",
+    "boards": [
+      {
+        "title": "Voluntary scale-down",
+        "hint": "from the recap",
+        "headName": "Step",
+        "headRole": "What happens",
+        "headWhere": "Command",
+        "rows": [
+          {
+            "name": "Cordon",
+            "role": "No new Pods are scheduled on the node; running Pods stay.",
+            "where": "kubectl cordon <node>"
+          },
+          {
+            "name": "Drain",
+            "role": "Evicts Pods through the Eviction API; respects PDBs.",
+            "where": "kubectl drain <node> --ignore-daemonsets --delete-emptydir-data"
+          },
+          {
+            "name": "Delete Node",
+            "role": "Removes the machine from the API after it is empty.",
+            "where": "kubectl delete node <node>"
+          },
+          {
+            "name": "kind worker",
+            "role": "Remove the Docker container that backs the node.",
+            "where": "docker rm -f <node-name>"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Lab on k8s-ep37",
+        "commands": [
+          {
+            "cmd": "kubectl cordon k8s-ep37-worker2 && kubectl drain k8s-ep37-worker2 --ignore-daemonsets --delete-emptydir-data",
+            "note": "evict web Pods to the other worker"
+          },
+          {
+            "cmd": "docker rm -f k8s-ep37-worker2 && kubectl delete node k8s-ep37-worker2",
+            "note": "shrink to two nodes"
+          },
+          {
+            "cmd": "kubectl drain k8s-ep37-worker --ignore-daemonsets --delete-emptydir-data --dry-run=server",
+            "note": "PDB minAvailable 4 blocks eviction"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use kind cluster k8s-ep37 and namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Name the three steps of voluntary node removal in order.",
+            "a": "Cordon the node so nothing new schedules there, drain to evict workloads with PDB checks, then delete the Node object and remove the machine (docker rm on kind).",
+            "lines": 2
+          },
+          {
+            "q": "Why does kubectl drain retry when a PDB blocks eviction?",
+            "a": "Eviction is voluntary disruption. The Eviction API returns an error when the PDB would be violated, and drain retries until the timeout unless you change the budget or add capacity.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "After draining worker2, where do the four web Pods run?",
+            "a": "All four on k8s-ep37-worker. The Deployment recreates evicted Pods on the surviving worker.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
