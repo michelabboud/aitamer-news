@@ -386,9 +386,9 @@ docker compose down -v
 
 ```text
 ...
-Hello from container baa441d304fc, visit 1
+Shalom from container 7b4e44c03eac, visit 1
 ...
-ab80061e71b3fe90a79245a5812d52cf4ff349c436d85732d3ca443697be5a7e
+51e41674232b04756f561b2f0aabcb3b885669d263e0b7d4365b3cbd46cefafc
  Container hello-web-1 Starting
  Container hello-web-1 Started
 172.18.0.2
@@ -400,10 +400,10 @@ ab80061e71b3fe90a79245a5812d52cf4ff349c436d85732d3ca443697be5a7e
 <hr><center>nginx/1.30.8</center>
 </body>
 </html>
-proxy-1  | 2026/11/25 12:37:16 [error] 23#23: *3 connect() failed (111: Connection refused) while connecting to upstream, client: 172.18.0.1, server: , request: "GET / HTTP/1.1", upstream: "http://172.18.0.2:8000/", host: "127.0.0.1:8080"
+proxy-1  | 2026/11/30 07:25:18 [error] 21#21: *3 connect() failed (111: Connection refused) while connecting to upstream, client: 172.18.0.1, server: , request: "GET / HTTP/1.1", upstream: "http://172.18.0.2:8000/", host: "127.0.0.1:8080"
  Container hello-proxy-1 Restarting
  Container hello-proxy-1 Started
-Hello from container baa441d304fc, visit 2
+Shalom from container 7b4e44c03eac, visit 2
 ...
 ```
 
