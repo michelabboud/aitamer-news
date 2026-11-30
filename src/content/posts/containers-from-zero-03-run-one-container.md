@@ -1,7 +1,7 @@
 ---
 title: "Containers from Zero, part 3: run one container"
 description: "Run hello-app with a published port and an environment variable, read its logs, then stop, start and remove it. See why docker stop sometimes takes ten seconds, and why this series binds ports to 127.0.0.1."
-pubDate: "2026-12-16T22:00:00Z"
+pubDate: "2026-12-04T23:00:00Z"
 series: containers-from-zero
 series_order: 3
 section: devops

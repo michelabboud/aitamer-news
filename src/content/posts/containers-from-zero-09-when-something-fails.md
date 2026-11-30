@@ -1,7 +1,7 @@
 ---
 title: "Containers from Zero, part 9: when something fails"
 description: "Add health checks and restart policies to the notes app, then break it three ways on purpose: stop the database, drop a setting, end the database process. Match each failure to the state, the logs and what Docker did."
-pubDate: "2027-01-27T22:00:00Z"
+pubDate: "2026-12-10T23:00:00Z"
 series: containers-from-zero
 series_order: 9
 section: devops

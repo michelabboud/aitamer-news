@@ -1,7 +1,7 @@
 ---
 title: "Containers from Zero, part 5: two containers, one network"
 description: "Put hello-app and an nginx proxy on a network you create, so one container reaches the other by name. See why the default network cannot do that, what happens when the app stops, and how networks keep containers apart."
-pubDate: "2026-12-30T22:00:00Z"
+pubDate: "2026-12-06T23:00:00Z"
 series: containers-from-zero
 series_order: 5
 section: devops

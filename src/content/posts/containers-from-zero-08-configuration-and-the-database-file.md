@@ -1,7 +1,7 @@
 ---
 title: "Containers from Zero, part 8: configuration and the database file"
 description: "Move the notes app's settings into a .env file, give PostgreSQL a named volume so notes survive down and up, change configuration without rebuilding, and make a backup that you restore into an empty database to prove it works."
-pubDate: "2027-01-20T22:00:00Z"
+pubDate: "2026-12-09T23:00:00Z"
 series: containers-from-zero
 series_order: 8
 section: devops

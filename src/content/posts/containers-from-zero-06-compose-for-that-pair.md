@@ -1,7 +1,7 @@
 ---
 title: "Containers from Zero, part 6: Compose for that pair"
 description: "Replace the network, the volume and both docker run commands from part 5 with one compose.yaml. Start, inspect, change and stop the pair with docker compose, and see what it creates and what down removes."
-pubDate: "2027-01-06T22:00:00Z"
+pubDate: "2026-12-07T23:00:00Z"
 series: containers-from-zero
 series_order: 6
 section: devops

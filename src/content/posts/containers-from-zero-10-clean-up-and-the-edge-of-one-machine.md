@@ -1,7 +1,7 @@
 ---
 title: "Containers from Zero, part 10: clean up, and the edge of one machine"
 description: "Remove the notes app and everything the series created, with a last backup first, and check that Docker's disk usage is back to zero. Then see what Compose does on one machine, what it leaves to a cluster, and where Kubernetes from Zero picks up."
-pubDate: "2027-02-03T22:00:00Z"
+pubDate: "2026-12-11T23:00:00Z"
 series: containers-from-zero
 series_order: 10
 section: devops

@@ -1,7 +1,7 @@
 ---
 title: "Containers from Zero, part 4: files that outlive the container"
 description: "Give hello-app a visit counter, watch the count vanish with the container, then keep it with a named volume and share it with a bind mount. Learn to tell which mount a container uses, and who owns the files it writes."
-pubDate: "2026-12-23T22:00:00Z"
+pubDate: "2026-12-05T23:00:00Z"
 series: containers-from-zero
 series_order: 4
 section: devops

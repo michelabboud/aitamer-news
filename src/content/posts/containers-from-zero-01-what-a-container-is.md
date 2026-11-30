@@ -1,7 +1,7 @@
 ---
 title: "Containers from Zero, part 1: what a container is"
 description: "A container is an ordinary Linux process with its own view of files, processes, network and hostname. Install Docker Engine and Compose, then find one container from inside and from the host."
-pubDate: "2026-12-02T22:00:00Z"
+pubDate: "2026-12-02T23:00:00Z"
 series: containers-from-zero
 series_order: 1
 section: devops

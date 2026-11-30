@@ -1,7 +1,7 @@
 ---
 title: "Containers from Zero, part 7: a small multi-container app"
 description: "Build a notes app with a Python web service and a PostgreSQL database, start both with one compose.yaml, add notes with curl and a browser, and read the data inside the database. Then watch the notes vanish after down and up, and find out why."
-pubDate: "2027-01-13T22:00:00Z"
+pubDate: "2026-12-08T23:00:00Z"
 series: containers-from-zero
 series_order: 7
 section: devops

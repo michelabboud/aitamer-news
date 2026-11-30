@@ -1,7 +1,7 @@
 ---
 title: "Containers from Zero, part 2: images and a Dockerfile"
 description: "Write a six-line Dockerfile for a small Python web server, build and tag the image, and use docker history to point at the layer your code lives in. Then change one line and watch the build cache."
-pubDate: "2026-12-09T22:00:00Z"
+pubDate: "2026-12-03T23:00:00Z"
 series: containers-from-zero
 series_order: 2
 section: devops
