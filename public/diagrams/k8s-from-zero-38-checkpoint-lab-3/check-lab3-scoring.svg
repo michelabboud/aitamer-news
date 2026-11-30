@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-labelledby="t d">
+<title id="t">check-lab3.sh scoring</title>
+<desc id="d">The grading script prints PASS for each of five stations when grep and jsonpath checks succeed, then Score out of five.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .box { fill: #2a3a2c; stroke: #9bb693; }
+}
+</style>
+<rect class="bg" width="640" height="240"/>
+<rect class="box" x="40" y="40" width="560" height="160" rx="6"/>
+<text class="t" x="55" y="70">PASS station 1 etcd</text>
+<text class="t" x="55" y="95">PASS station 2 scheduler lease</text>
+<text class="t" x="55" y="120">PASS station 3 owner</text>
+<text class="t" x="55" y="145">PASS station 4 drain dry-run</text>
+<text class="t" x="55" y="170">PASS station 5 static manifests</text>
+<text class="t" x="55" y="195">Score: 5 / 5</text>
+</svg>

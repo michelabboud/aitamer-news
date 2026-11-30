@@ -1,0 +1,69 @@
+{
+  "$comment": "Lesson-kit for Lesson 38.",
+  "slug": "k8s-38",
+  "campaign": "k8s-38",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 38,
+    "title": "Kubernetes from Zero, part 38: Under the Hood checkpoint lab 3",
+    "shortTitle": "Under the Hood checkpoint lab 3",
+    "description": "A timed lab on your kind cluster: etcd health, scheduler leader, owner references, a PDB-aware drain dry-run, and control-plane static Pods.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-38-checkpoint-lab-3/",
+    "source": "src/content/posts/k8s-from-zero-38-checkpoint-lab-3.md",
+    "tested": "All five stations on kind v0.33.0 (v1.37.0, kubectl v1.37.2), 30 Nov 2026",
+    "cluster": "k8s-ep37",
+    "rule": "Five quick checks prove you can read control-plane health, scheduler leadership, ownership, voluntary disruption, and static manifests."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-38.jpg",
+    "alt": "A slate-blue cut-paper engine room with five brass gauges for etcd, scheduler, ownership, drain and static Pods, each with a coral needle, and a sand-colored timing wheel.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 39, AKS in context",
+    "summary": "What AKS adds on Azure and how to prepare the CLI.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "The five stations and grading script from Lesson 38.",
+    "boards": [
+      {
+        "title": "Stations",
+        "hint": "check-lab3.sh",
+        "headName": "#",
+        "headRole": "Check",
+        "headWhere": "Command",
+        "rows": [
+          {"name": "1", "role": "etcd ok in readyz", "where": "kubectl get --raw /readyz?verbose"},
+          {"name": "2", "role": "scheduler lease holder", "where": "kubectl -n kube-system get lease kube-scheduler"},
+          {"name": "3", "role": "ReplicaSet controller owner", "where": "jsonpath ownerReferences"},
+          {"name": "4", "role": "drain dry-run output", "where": "kubectl drain --dry-run=server"},
+          {"name": "5", "role": "four static manifests", "where": "docker exec ls manifests"}
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Cluster k8s-ep37. Answers in the answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          {
+            "q": "Why does station 4 use --dry-run=server?",
+            "a": "The apiserver simulates eviction and PDB enforcement without evicting Pods.",
+            "lines": 1
+          }
+        ]
+      }
+    ]
+  }
+}
