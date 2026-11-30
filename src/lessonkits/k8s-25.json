@@ -1,0 +1,251 @@
+{
+  "$comment": "Lesson-kit content for Lesson 25. Every fact and command is copied from the lesson draft. The post is prepared on a separate branch.",
+  "slug": "k8s-25",
+  "campaign": "k8s-25",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 25,
+    "title": "Kubernetes from Zero, part 25: autoscaling Pods with the HPA, VPA and in-place resize",
+    "shortTitle": "Autoscaling Pods with HPA, VPA and in-place resize",
+    "description": "Install metrics-server on kind, let a HorizontalPodAutoscaler add and remove Pods under real load, get VPA advice and resize a running Pod in place.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-25-autoscaling-pods/",
+    "source": "src/content/posts/k8s-from-zero-25-autoscaling-pods.md",
+    "tested": "Ran metrics-server v0.9.1, HPA, VPA 1.8.1 recommender and in-place resize on kind, node v1.37.0, 10 Nov 2026",
+    "cluster": "k8s-ep25",
+    "rule": "Set CPU requests first, add metrics-server, then let an HPA change the replica count; it scales up within seconds and scales down slowly on purpose, and VPA is best started in Off mode as an advisor."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-25.jpg",
+    "alt": "Five teal cut-paper rowing boats float in a row on layered blue paper waves beside a wooden tide post with a yellow band, while two more boats wait on a sand-coloured jetty and a steel-blue ship's wheel sits in the upper left.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 26, checkpoint lab 2",
+    "summary": "A timed troubleshooting lab: apply ten broken apps, find each fault, fix it, and grade with a script.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "HPA, VPA, metrics-server and in-place resize from Lesson 25.",
+    "boards": [
+      {
+        "title": "What the lesson showed",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where to look",
+        "rows": [
+          {
+            "name": "metrics-server turns kubelet measurements into the Metrics A",
+            "role": "metrics-server turns kubelet measurements into the Metrics API; on kind it needs `--kubelet-insecure-tls`.",
+            "where": "lesson recap"
+          },
+          {
+            "name": "The HPA computes `ceil(replicas x current / target)` every 1",
+            "role": "The HPA computes `ceil(replicas x current / target)` every 15 seconds, with CPU measured as a percentage of the request, so requests come first.",
+            "where": "lesson recap"
+          },
+          {
+            "name": "It scales up within seconds and down slowly on purpose; `beh",
+            "role": "It scales up within seconds and down slowly on purpose; `behavior` sets both speeds.",
+            "where": "lesson recap"
+          },
+          {
+            "name": "VPA in `Off` mode advises on requests; in-place resize (stab",
+            "role": "VPA in `Off` mode advises on requests; in-place resize (stable since v1.35) changes a running Pod's CPU without a restart.",
+            "where": "lesson recap"
+          },
+          {
+            "name": "KEDA adds event-driven scaling from queues and other externa",
+            "role": "KEDA adds event-driven scaling from queues and other external sources, down to zero, through an HPA it manages.",
+            "where": "lesson recap"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Install metrics-server",
+            "role": "kubectl apply -f .../v0.9.1/components.yaml",
+            "where": "add `--kubelet-insecure-tls` on kind only"
+          },
+          {
+            "name": "Check the Metrics API",
+            "role": "kubectl get apiservice v1beta1.metrics.k8s.io",
+            "where": "`AVAILABLE True`"
+          },
+          {
+            "name": "Node and Pod usage",
+            "role": "kubectl top nodes, kubectl top pods -n NS",
+            "where": "needs metrics-server"
+          },
+          {
+            "name": "Create an HPA quickly",
+            "role": "kubectl autoscale deploy NAME --cpu=50% --min=1 --max=6",
+            "where": "`--cpu-percent` is deprecated"
+          },
+          {
+            "name": "Watch an HPA",
+            "role": "kubectl get hpa NAME -w",
+            "where": "TARGETS shows current/target"
+          },
+          {
+            "name": "Why it did or did not scale",
+            "role": "kubectl describe hpa NAME",
+            "where": "Conditions and Events"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "cluster k8s-ep25",
+      "items": [
+        {
+          "who": "metrics-server",
+          "what": "On kind, metrics-server needs --kubelet-insecure-tls before kubectl top works."
+        },
+        {
+          "who": "HPA",
+          "what": "Under load the HPA added Pods within seconds; after load stopped it scaled down slowly on purpose."
+        },
+        {
+          "who": "VPA",
+          "what": "VPA in Off mode wrote recommendations without changing the Pods."
+        },
+        {
+          "who": "In-place resize",
+          "what": "A running Pod's CPU request changed without a restart (stable since v1.35)."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "metrics-server and top",
+        "commands": [
+          {
+            "cmd": "kubectl top nodes",
+            "note": "fails until metrics-server is ready"
+          },
+          {
+            "cmd": "kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.1/components.yaml",
+            "note": "metrics-server v0.9.1"
+          },
+          {
+            "cmd": "kubectl -n kube-system patch deployment metrics-server --type=json -p '[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--kubelet-insecure-tls\"}]'",
+            "note": "kind needs this flag"
+          }
+        ]
+      },
+      {
+        "title": "HPA under load",
+        "commands": [
+          {
+            "cmd": "kubectl apply -f burner.yaml",
+            "note": "CPU-burning web app"
+          },
+          {
+            "cmd": "kubectl apply -f hpa.yaml",
+            "note": "HorizontalPodAutoscaler"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero delete pod load --wait=false",
+            "note": "stop the load so scale-down can start"
+          }
+        ]
+      },
+      {
+        "title": "VPA and in-place resize",
+        "commands": [
+          {
+            "cmd": "kubectl apply -f vpa.yaml",
+            "note": "VPA in Off mode"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero get vpa burner -o jsonpath='{.status.recommendation.containerRecommendations[0]}' | python3 -m json.tool",
+            "note": "read the recommendation"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero patch pod resize-demo --subresource resize --patch '{\"spec\":{\"containers\":[{\"name\":\"app\",\"resources\":{\"requests\":{\"cpu\":\"300m\"},\"limits\":{\"cpu\":\"400m\"}}}]}}'",
+            "note": "change CPU without a restart"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses kind cluster k8s-ep25 and namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Why does the HPA care about CPU requests, and what formula does it use?",
+            "a": "CPU is measured as a percentage of the request. The HPA computes ceil(replicas x current / target) about every 15 seconds.",
+            "lines": 3
+          },
+          {
+            "q": "What did the lab observe about scale-up versus scale-down speed?",
+            "a": "Scale-up happened within seconds under load. Scale-down was slow on purpose; behavior can change both speeds.",
+            "lines": 3
+          },
+          {
+            "q": "What does VPA Off mode do, and what did in-place resize change?",
+            "a": "Off mode only writes recommendations. In-place resize changed a running Pod's CPU without a restart (stable since v1.35).",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "kubectl top nodes fails before metrics-server. What did the lesson change for kind?",
+            "a": "It installed metrics-server v0.9.1 with --kubelet-insecure-tls so the Metrics API works on kind.",
+            "lines": 3
+          },
+          {
+            "q": "You apply the burner, HPA and load. What should you watch, and what happens when you delete the load Pod?",
+            "a": "Watch the HPA: replicas rise under load. After deleting the load Pod, replicas fall slowly according to the scale-down policy.",
+            "lines": 3
+          },
+          {
+            "q": "How do you read a VPA recommendation without letting it change Pods?",
+            "a": "Set updateMode to Off, apply the VPA, then describe it and read the recommendation fields.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "An HPA targets 50 percent CPU, but the Pod has no CPU request. What goes wrong?",
+            "a": "The HPA cannot compute a percentage of an unset request, so it cannot scale on CPU until requests are set.",
+            "lines": 2
+          },
+          {
+            "q": "KEDA is described but not installed in the lab. What does the lesson say it adds?",
+            "a": "Event-driven scaling from queues and other external sources, including down to zero, through an HPA it manages.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

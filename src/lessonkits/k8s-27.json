@@ -1,0 +1,256 @@
+{
+  "$comment": "Lesson-kit content for Lesson 27. Every fact and command is copied from the lesson draft. The post is prepared on a separate branch.",
+  "slug": "k8s-27",
+  "campaign": "k8s-27",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 27,
+    "title": "Kubernetes from Zero, part 27: etcd deep dive, Raft, quorum, backup and restore",
+    "shortTitle": "etcd deep dive, Raft, quorum, backup and restore",
+    "description": "Look inside the database under the API server: Raft leaders and quorum on a three-member etcd, then a full snapshot backup and restore of a kind cluster.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-27-etcd-deep-dive/",
+    "source": "src/content/posts/k8s-from-zero-27-etcd-deep-dive.md",
+    "tested": "Ran a 3-member etcd v3.7.3 and a snapshot save and restore of kind (node v1.37.0, etcd 3.7.0), 10 Nov 2026",
+    "cluster": "k8s-ep25",
+    "rule": "etcd holds the whole cluster and needs a majority of members to accept writes; take snapshots with etcdctl, restore them with etcdutl into a new data directory, and practise the restore before you need it."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-27.jpg",
+    "alt": "Three cut-paper log rafts tied together with rope float on layered blue paper water, the middle one carrying a glowing coral lantern, beside a corked bottle holding a rolled scroll, with a slate-blue ship's wheel in the upper left.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 28, inside the scheduler",
+    "summary": "Follow a Pod through kube-scheduler: the queue, filter and score plugins, binding, a packing profile, and priority with preemption.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "etcd, Raft, quorum, snapshot save and restore from Lesson 27.",
+    "boards": [
+      {
+        "title": "What the lesson showed",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where to look",
+        "rows": [
+          {
+            "name": "etcd stores every Kubernetes object as one key und",
+            "role": "etcd stores every Kubernetes object as one key under `/registry`, and only the API server talks to it.",
+            "where": "lesson recap"
+          },
+          {
+            "name": "Raft makes members agree: a leader replicates each",
+            "role": "Raft makes members agree: a leader replicates each write and commits it once a majority has it.",
+            "where": "lesson recap"
+          },
+          {
+            "name": "Lose the majority and writes stop",
+            "role": "Lose the majority and writes stop; run three or five members, never an even number.",
+            "where": "lesson recap"
+          },
+          {
+            "name": "Back up with `etcdctl snapshot save`, restore with",
+            "role": "Back up with `etcdctl snapshot save`, restore with `etcdutl snapshot restore` into a new directory, with the API server stopped.",
+            "where": "lesson recap"
+          },
+          {
+            "name": "Practise the restore",
+            "role": "Practise the restore; on kind ours took under three minutes from stopping the API server to a Ready node.",
+            "where": "lesson recap"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Where etcd runs on kubeadm and kind",
+            "role": "/etc/kubernetes/manifests/etcd.yaml",
+            "where": "a static Pod"
+          },
+          {
+            "name": "Client certificates",
+            "role": "/etc/kubernetes/pki/etcd/{ca.crt,server.crt,server.key}",
+            "where": "set the `ETCDCTL_` variables"
+          },
+          {
+            "name": "Members",
+            "role": "etcdctl member list -w table",
+            "where": "2380 peers, 2379 clients"
+          },
+          {
+            "name": "Health",
+            "role": "etcdctl endpoint health",
+            "where": "one line per endpoint"
+          },
+          {
+            "name": "Leader and term",
+            "role": "etcdctl endpoint status -w table",
+            "where": "IS LEADER, RAFT TERM"
+          },
+          {
+            "name": "List Kubernetes keys",
+            "role": "etcdctl get /registry --prefix --keys-only",
+            "where": "one key per object"
+          },
+          {
+            "name": "Snapshot",
+            "role": "etcdctl snapshot save FILE",
+            "where": "safe on a live member"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "cluster k8s-ep25, etcd 3.7.0",
+      "items": [
+        {
+          "who": "Keys",
+          "what": "680 keys under /registry; a ConfigMap value started with the k8s protobuf marker."
+        },
+        {
+          "who": "Quorum",
+          "what": "With one of three members left, puts and linearizable gets timed out; a serializable get still answered."
+        },
+        {
+          "who": "Snapshot",
+          "what": "etcdctl snapshot save wrote snap-1.db; etcdutl status showed hash, revision 3238, 681 keys, 5.1 MB."
+        },
+        {
+          "who": "Restore",
+          "what": "After restore with bump-revision, before-backup returned, after-backup was gone, and new writes worked."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Inspect etcd",
+        "commands": [
+          {
+            "cmd": "etcdctl member list -w table",
+            "note": "one member on kind"
+          },
+          {
+            "cmd": "etcdctl endpoint health",
+            "note": "one line per endpoint"
+          },
+          {
+            "cmd": "etcdctl get /registry --prefix --keys-only | grep -v '^$' | wc -l",
+            "note": "how many Kubernetes keys"
+          }
+        ]
+      },
+      {
+        "title": "Quorum lab",
+        "commands": [
+          {
+            "cmd": "./three-members.sh > /tmp/raft-lab/pids.txt; sleep 5; cat /tmp/raft-lab/pids.txt",
+            "note": "three members on 127.0.0.1"
+          },
+          {
+            "cmd": "etcdctl put greeting hello && etcdctl get greeting",
+            "note": "write while you have a majority"
+          },
+          {
+            "cmd": "kill 2481155",
+            "note": "stop the leader; use your own pid"
+          }
+        ]
+      },
+      {
+        "title": "Backup and restore",
+        "commands": [
+          {
+            "cmd": "mkdir -p /var/backups/etcd && etcdctl snapshot save /var/backups/etcd/snap-1.db",
+            "note": "safe on a live member"
+          },
+          {
+            "cmd": "etcdutl snapshot status /var/backups/etcd/snap-1.db -w table",
+            "note": "hash, revision, keys, size"
+          },
+          {
+            "cmd": "etcdutl snapshot restore /var/backups/etcd/snap-1.db --name k8s-ep25-control-plane --initial-cluster k8s-ep25-control-plane=https://172.18.0.10:2380 --initial-advertise-peer-urls https://172.18.0.10:2380 --data-dir /var/lib/etcd-restored --bump-revision 1000000000 --mark-compacted",
+            "note": "into a new data directory"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses kind cluster k8s-ep25. Node commands run inside the control-plane container. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Why do etcd clusters usually have three or five members, not four?",
+            "a": "A majority is floor(n/2)+1. Four members still tolerate only one failure, the same as three, so the extra member adds cost without more tolerance.",
+            "lines": 3
+          },
+          {
+            "q": "What is the difference between etcdctl snapshot save and etcdutl snapshot restore?",
+            "a": "save talks to a live member and writes a snapshot file. restore is offline: it builds a new data directory from that file, then you point etcd at it.",
+            "lines": 3
+          },
+          {
+            "q": "What did --bump-revision and --mark-compacted do in the restore?",
+            "a": "They advance the revision after restore and mark earlier revisions compacted, as the recovery guide describes, so watchers see a clear break.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "You stop two of three Raft-lab members. What fails, and what still works?",
+            "a": "Puts and linearizable gets time out without a majority. A serializable (--consistency=s) get can still answer from the remaining member.",
+            "lines": 3
+          },
+          {
+            "q": "After a snapshot, you create after-backup and delete before-backup, then restore. What is present?",
+            "a": "before-backup returns from the snapshot. after-backup is gone because it was created after the snapshot.",
+            "lines": 3
+          },
+          {
+            "q": "How do you stop the API server and etcd on kind for the restore?",
+            "a": "Move their manifests out of /etc/kubernetes/manifests; the kubelet stops the static Pods. Move them back after the restore.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You restore a snapshot but leave the hostPath pointing at the old /var/lib/etcd. What happens?",
+            "a": "etcd starts with the old data, not the restored directory. The lesson edits the hostPath to /var/lib/etcd-restored before moving the manifest back.",
+            "lines": 2
+          },
+          {
+            "q": "A snapshot file is copied off the node without a checksum. What risk remains?",
+            "a": "You cannot tell whether the copy was corrupted. The lesson records sha256sum of the snapshot so a later copy can be checked.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
