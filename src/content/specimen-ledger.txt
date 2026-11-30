@@ -1578,3 +1578,4 @@
 1575 antigravity-custom-agents-quota-rate-4x-default-agent
 1576 left-to-solve-ai-agents-open-math-problems-lean-oeis
 1577 k8s-from-zero-23-kubectl-power-tools
+1578 k8s-from-zero-24-k9s
