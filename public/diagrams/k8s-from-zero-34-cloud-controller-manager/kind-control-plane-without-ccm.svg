@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">kind control plane static Pods without cloud-controller-manager</title>
+<desc id="d">On k8s-ep34-control-plane, /etc/kubernetes/manifests holds etcd, kube-apiserver, kube-controller-manager and kube-scheduler. No cloud-controller-manager Pod runs on kind because there is no cloud API to call.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ghost { fill: #efe8da; stroke: #b6bcc8; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+  .ghost { fill: #232a38; stroke: #6b7385; }
+  .panel { fill: #232a38; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">kind control-plane node</text>
+<rect class="panel" x="24" y="52" width="752" height="348" rx="10"/>
+<text class="tm" x="40" y="78">/etc/kubernetes/manifests/</text>
+<rect class="boxg" x="40" y="92" width="168" height="44" rx="8"/>
+<text class="tm" x="124" y="120" text-anchor="middle">etcd.yaml</text>
+<rect class="boxb" x="224" y="92" width="168" height="44" rx="8"/>
+<text class="tm" x="308" y="120" text-anchor="middle">kube-apiserver.yaml</text>
+<rect class="boxb" x="408" y="92" width="168" height="44" rx="8"/>
+<text class="tm" x="492" y="120" text-anchor="middle">kube-controller-manager.yaml</text>
+<rect class="boxb" x="592" y="92" width="168" height="44" rx="8"/>
+<text class="tm" x="676" y="120" text-anchor="middle">kube-scheduler.yaml</text>
+<rect class="ghost" x="224" y="160" width="352" height="56" rx="8"/>
+<text class="ts" x="400" y="192" text-anchor="middle">no cloud-controller-manager.yaml</text>
+<text class="ts" x="40" y="240">kubectl get pods -n kube-system (mirror Pods)</text>
+<rect class="box" x="40" y="256" width="336" height="36" rx="6"/>
+<text class="tm" x="208" y="278" text-anchor="middle">kube-apiserver-k8s-ep34-control-plane</text>
+<rect class="box" x="40" y="300" width="336" height="36" rx="6"/>
+<text class="tm" x="208" y="322" text-anchor="middle">kube-controller-manager-...</text>
+<rect class="box" x="424" y="256" width="336" height="36" rx="6"/>
+<text class="tm" x="592" y="278" text-anchor="middle">kube-scheduler-...</text>
+<rect class="box" x="424" y="300" width="336" height="36" rx="6"/>
+<text class="tm" x="592" y="322" text-anchor="middle">etcd-k8s-ep34-control-plane</text>
+<text class="ts" x="40" y="372">Nodes have no spec.providerID and no cloud routes or load balancers.</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
+<title id="t">In-tree cloud loops moved out to cloud-controller-manager</title>
+<desc id="d">Before the split, kube-controller-manager ran node, route, service and volume cloud loops beside ReplicaSet and Deployment controllers. After Kubernetes 1.24 those cloud loops live in cloud-controller-manager as provider plugins, while kube-controller-manager keeps only cluster-local controllers.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; stroke-dasharray: 6 5; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #3a3424; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#6b7385" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="480" rx="12"/>
+<text class="th" x="24" y="32">Two managers, one API</text>
+<rect class="panel" x="24" y="52" width="360" height="400" rx="10"/>
+<text class="tm" x="40" y="78">Earlier layout (simplified)</text>
+<rect class="boxb" x="40" y="92" width="328" height="56" rx="8"/>
+<text class="tm" x="56" y="124">kube-controller-manager</text>
+<rect class="box" x="48" y="168" width="140" height="40" rx="6"/>
+<text class="t" x="118" y="193" text-anchor="middle">Deployment</text>
+<rect class="box" x="208" y="168" width="140" height="40" rx="6"/>
+<text class="t" x="278" y="193" text-anchor="middle">ReplicaSet</text>
+<rect class="boxc" x="48" y="224" width="300" height="40" rx="6"/>
+<text class="t" x="198" y="249" text-anchor="middle">In-tree cloud loops (removed)</text>
+<text class="ts" x="56" y="282">node, route, service, volume</text>
+<rect class="panel" x="416" y="52" width="360" height="400" rx="10"/>
+<text class="tm" x="432" y="78">Current split</text>
+<rect class="boxb" x="432" y="92" width="328" height="56" rx="8"/>
+<text class="tm" x="448" y="124">kube-controller-manager</text>
+<rect class="box" x="440" y="168" width="296" height="88" rx="6"/>
+<text class="t" x="588" y="196" text-anchor="middle">Cluster-local controllers only</text>
+<rect class="boxs" x="432" y="280" width="328" height="56" rx="8"/>
+<text class="tm" x="448" y="314">cloud-controller-manager</text>
+<rect class="boxc" x="440" y="348" width="296" height="72" rx="6"/>
+<text class="t" x="588" y="376" text-anchor="middle">Cloud provider plugin</text>
+<line class="lnc" x1="384" y1="244" x2="416" y2="308" marker-end="url(#ah)"/>
+<rect class="box" x="280" y="420" width="240" height="44" rx="8"/>
+<text class="tm" x="400" y="448" text-anchor="middle">kube-apiserver</text>
+<line class="ln" x1="200" y1="420" x2="200" y2="148" marker-end="url(#ah)"/>
+<line class="ln" x1="596" y1="420" x2="596" y2="336" marker-end="url(#ah)"/>
+</svg>
