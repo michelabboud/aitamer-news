@@ -593,8 +593,6 @@ spec:
 - Claims survive scale downs and deletion by default; `persistentVolumeClaimRetentionPolicy` changes that.
 - Running a database this way works for learning. Production needs replication, backups and tested restores, which later episodes cover.
 
-Next: Kubernetes from Zero, part 15, DaemonSets, Jobs and CronJobs, coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail

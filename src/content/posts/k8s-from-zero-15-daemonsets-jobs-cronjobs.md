@@ -592,8 +592,6 @@ spec:
 - `ttlSecondsAfterFinished` and history limits keep finished work from piling up.
 - A CronJob creates a Job per schedule tick; set `timeZone`, pick a `concurrencyPolicy`, and test with `--from=cronjob/`.
 
-Next: Kubernetes from Zero, part 16, init containers, sidecars and debugging a Pod with no shell, coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail

@@ -157,7 +157,3 @@ Not always. A few honest rules of thumb:
 - The model defines the space. You choose the model, the chunking, the metadata and the metric; you never design the dimensions.
 - Only vectors from the same model are comparable. Changing models means re-embedding everything.
 - The vector doesn't hold the text, but it can leak it.
-
----
-
-**Next: part 2 of 6, "Inside the index": how HNSW, IVF and product quantization make nearest-neighbour search fast, and how filtering, hybrid search and reranking shape what comes back. It publishes tomorrow, 29 September.**

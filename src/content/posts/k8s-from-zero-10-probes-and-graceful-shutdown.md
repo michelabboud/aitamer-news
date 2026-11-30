@@ -522,8 +522,6 @@ spec:
 - A process that ignores SIGTERM turns every delete and every liveness restart into a 30-second wait.
 - Keep liveness checks about the process itself, and give slow starters a startup probe.
 
-Next: part 11, requests, limits and QoS, where you give each container a CPU and memory budget and watch what happens when it goes over. Coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail

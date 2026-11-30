@@ -120,7 +120,3 @@ The most useful shift is to stop choosing one level for everybody. Most products
 - **Regulated or contractual tenants**: their own collection or cluster, with their own keys, their own backups and a deletion story you can demonstrate.
 
 Deletion is the question to ask of every design before you ship it. "Delete everything for this customer" should be one operation (drop a namespace, a tenant, a partition or a collection), not a filtered delete across a shared graph that leaves tombstones behind. Part 6 returns to why that matters for erasure requests.
-
----
-
-**Next: part 4 of 6, "Getting quality right": choosing an embedding model, dimensions and chunking, measuring recall instead of guessing, and the use cases where vector search earns its place. It publishes tomorrow, 1 October.**

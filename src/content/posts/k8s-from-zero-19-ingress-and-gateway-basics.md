@@ -675,8 +675,6 @@ spec:
 - Route status tells you why traffic does not flow: `Accepted=False` means the Gateway refused the route, `ResolvedRefs=False` means a backend is wrong.
 - The most specific match wins, and a longer path prefix beats a header match.
 
-Next: part 20, RBAC and ServiceAccounts, where the ClusterRole you just applied for Traefik gets explained line by line. Coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation®.
 
 ```rail

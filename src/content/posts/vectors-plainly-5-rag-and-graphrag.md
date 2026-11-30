@@ -133,7 +133,3 @@ For most teams the pragmatic default is to compose: a vector database for simila
 - **Code assistants over a private codebase**, retrieving the files that matter instead of relying on what the model saw in training.
 - **Anything after the model's knowledge cutoff**, refreshed by re-indexing instead of retraining.
 - **Personal assistants over one user's data** (mail, notes, documents), where the corpus is unique per user and could never live in model weights. Part 3's per-tenant isolation applies here with full force.
-
----
-
-**Next: part 6 of 6, "Production": sharding and freshness, memory and disk-based indexes, where a GPU is worth it, security and compliance, and where to go next. It publishes tomorrow, 3 October.**

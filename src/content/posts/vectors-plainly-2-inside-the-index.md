@@ -151,7 +151,3 @@ The first-pass search compares a query vector with document vectors that were co
 - **Watch filter selectivity.** A query that is fast for a big tenant can return too few results for a small one under post-filtering.
 - **Budget memory before choosing HNSW** for a large collection, and plan quantization with rescoring from the start.
 - **Add hybrid search** as soon as users type identifiers.
-
----
-
-**Next: part 3 of 6, "Multi-tenancy": how to keep one customer's vectors out of another's results, and the namespaces, partitions and filters that organise data inside a vector database. It publishes tomorrow, 30 September.**

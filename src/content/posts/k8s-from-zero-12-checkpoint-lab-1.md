@@ -508,8 +508,6 @@ These are failures we hit or caused on purpose while building the lab.
 - Readiness and graceful shutdown together gave zero failed requests during a full rolling restart in our lab.
 - The counter vanished when Redis restarted, because nothing in arc 1 keeps data outside a container.
 
-Next: part 13, volumes, PersistentVolumes and StorageClasses, the start of arc 2, where your Pods get storage that outlives them. Coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail

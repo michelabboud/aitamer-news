@@ -150,7 +150,3 @@ The metrics worth putting on a dashboard: index recall@k against the exact basel
 - **Multimodal search:** text-to-image and image-to-text with models that embed both into one space.
 - **Agent memory:** long-term recall for agents, retrieved by relevance instead of kept in a growing context window.
 - **Classification by similarity:** a nearest-neighbour vote against labelled examples instead of a trained classifier.
-
----
-
-**Next: part 5 of 6, "RAG end to end": where the vector database sits in retrieval-augmented generation, the variants from naive RAG to agentic RAG, reranking, and GraphRAG with knowledge graphs beside the vectors. It publishes tomorrow, 2 October.**

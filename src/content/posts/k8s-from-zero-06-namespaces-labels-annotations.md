@@ -497,8 +497,6 @@ metadata:
 - Use the six `app.kubernetes.io` labels so every tool can tell what an object is and what it is part of.
 - Put non-identifying information in annotations, under your own prefix.
 
-Next: Kubernetes from Zero, part 7, Deployments and ReplicaSets, coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail

@@ -478,8 +478,6 @@ spec:
 - Pod affinity and anti-affinity place Pods near or away from other Pods, per node or per zone.
 - Topology spread constraints keep replicas balanced within `maxSkew` across zones or nodes.
 
-Next: Kubernetes from Zero, part 18, taints, priority and disruption, coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation®.
 
 ```rail

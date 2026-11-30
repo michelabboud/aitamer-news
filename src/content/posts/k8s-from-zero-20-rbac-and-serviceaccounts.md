@@ -486,8 +486,6 @@ roleRef:
 - A ServiceAccount is a Pod's identity. Its token is mounted by the kubelet, bound to the Pod, and rotated; turn it off with `automountServiceAccountToken: false` when the app does not call the API.
 - Read a 403 message as who, what, which, where, and reproduce it with `kubectl auth can-i --as`.
 
-Next: part 21, troubleshooting Pods, where you will break Pods in six common ways and fix each one. Coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation®.
 
 ```rail

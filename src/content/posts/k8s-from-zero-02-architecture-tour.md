@@ -430,8 +430,6 @@ status:
 - One `kubectl apply` becomes a chain: Deployment, ReplicaSet, Pods, a scheduler binding, a kubelet start. Events and `-v=6` let you watch it.
 - When one component stops, only its job stops: no scheduler means new Pods wait, and running Pods keep running.
 
-Next: [Kubernetes from Zero, part 3: your local lab with kind, kubectl and kubeconfig](https://aitamer.news/posts/k8s-from-zero-03-your-local-lab/).
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail

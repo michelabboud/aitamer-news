@@ -517,8 +517,6 @@ spec:
 - Sidecar, ambassador and adapter are three ways to add a helper that shares the Pod's network and volumes.
 - `kubectl debug --target` adds an ephemeral container with tools to a Pod that has none.
 
-Next: Kubernetes from Zero, part 17, scheduling basics, coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation®.
 
 ```rail

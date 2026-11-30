@@ -551,8 +551,6 @@ spec:
 - `kubectl rollout status` tells you when a rollout is done or stuck, and a stuck rollout leaves the old Pods serving.
 - `rollout undo` brings back an old template as a new revision; then fix the file so `apply` and the cluster agree.
 
-Next: Kubernetes from Zero, part 8, Services, coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail

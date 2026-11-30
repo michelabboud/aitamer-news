@@ -561,8 +561,6 @@ Run `kubectl get pods -l ...` before any `delete -l ...` with the same selector.
 - `-o wide`, `name`, `yaml`, `json`, `jsonpath` and `custom-columns` shape output for people and scripts.
 - Labels describe objects and selectors pick them; a comma is AND, and `!=` also matches missing keys.
 
-Next: [Kubernetes from Zero, part 6: Namespaces, labels and annotations](https://aitamer.news/posts/k8s-from-zero-06-namespaces-labels-annotations/).
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail
