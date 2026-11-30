@@ -88,7 +88,7 @@ Line by line:
 
 ## Layers: an image is a stack
 
-Docker's guide on [layers and the build cache](https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/) describes an image as a stack of layers rather than a single blob: each layer records filesystem changes (files added, changed or deleted). Each Dockerfile instruction that changes files produces one layer, and once a layer is created it never changes. Instructions such as `ENV`, `EXPOSE` and `CMD` change no files. They set metadata, and appear as 0-byte rows.
+Docker's guide on [layers and the build cache](https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/) describes an image as a stack of layers rather than a single blob: each layer records filesystem changes (files added, changed or deleted). Every Dockerfile instruction that touches files adds a new layer, and a finished layer is read-only. Instructions such as `ENV`, `EXPOSE` and `CMD` change no files. They set metadata, and appear as 0-byte rows.
 
 `FROM` does not copy Python into your image either. Your image starts on top of the base image's own layers, and every image built from the same base shares those layers on disk, because each layer is stored by a digest of its contents.
 
