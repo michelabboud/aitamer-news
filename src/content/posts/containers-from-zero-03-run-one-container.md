@@ -144,7 +144,7 @@ docker logs --timestamps -n 1 hello
 listening on port 8000
 172.17.0.1 "GET / HTTP/1.1" 200 -
 172.17.0.1 "GET /about HTTP/1.1" 200 -
-2026-11-25T12:18:35.156514606Z 172.17.0.1 "GET /about HTTP/1.1" 200 -
+2026-11-30T07:15:17.216663128Z 172.17.0.1 "GET /about HTTP/1.1" 200 -
 ```
 
 The first line is the app's start-up message; the others are your two requests. They come from `172.17.0.1`, the host's side of Docker's default network, because the published port forwards them. `-n 1` shows only the last line and `--timestamps` adds Docker's own time stamp, in UTC. `docker logs -f hello` follows new lines as they arrive until you press Ctrl+C.
@@ -460,10 +460,10 @@ items:
         text: "Time how long docker stop takes. Here it waits the full 10-second grace period."
       - token: "docker ps -a --filter name=plain --format '{{.Names}} {{.Status}}'"
         text: "Show the exit status. 137 means the process was killed by SIGKILL."
-      - token: "--init"
-        text: "Run an init process as PID 1 that passes signals on to your command and reaps zombie processes."
       - token: "docker run -d --init --name withinit python:3.14-slim python -m http.server 8000"
         text: "The same server, started under docker-init."
+      - token: "--init"
+        text: "Run an init process as PID 1 that passes signals on to your command and reaps zombie processes."
       - token: "time docker stop withinit"
         text: "Now SIGTERM reaches Python and the container stops at once."
       - token: "docker rm plain withinit"

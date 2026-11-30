@@ -346,7 +346,7 @@ items:
         text: "Ubuntu's package manager."
       - token: "remove"
         text: "Removes the packages that follow. Their configuration files stay on disk."
-      - token: "$( … )"
+      - token: "$("
         text: "Shell command substitution. The shell runs the command inside and pastes its output here, so apt receives a list of package names."
       - token: "dpkg --get-selections"
         text: "Prints each named package that dpkg knows about, followed by a tab and its state. For a name it does not know, it prints a warning instead."

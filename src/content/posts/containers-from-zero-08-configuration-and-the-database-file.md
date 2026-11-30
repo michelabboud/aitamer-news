@@ -281,8 +281,8 @@ grep -A3 '^COPY' backup.sql
 ```text
 98 backup.sql
 COPY public.notes (id, body, created_at) FROM stdin;
-1	First note	2026-11-25 12:46:05.48205+00
-2	Buy coffee beans	2026-11-25 12:46:05.499968+00
+1	First note	2026-11-30 07:28:03.179932+00
+2	Buy coffee beans	2026-11-30 07:28:03.196404+00
 \.
 ```
 

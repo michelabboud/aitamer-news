@@ -222,7 +222,7 @@ docker inspect --format '{{range .State.Health.Log}}{{.Output}}{{end}}' notes-we
 database unavailable
 web-1  | database error: failed to resolve host 'db': [Errno -2] Name or service not known
 web-1  | 172.18.0.1 "GET /notes.txt HTTP/1.1" 503 -
-db-1  | 2026-11-25 12:57:10.080 UTC [1] LOG:  database system is shut down
+db-1  | 2026-11-30 07:28:52.133 UTC [1] LOG:  database system is shut down
 NAME          IMAGE                COMMAND                  SERVICE   CREATED          STATUS                      PORTS
 notes-db-1    postgres:18-alpine   "docker-entrypoint.s…"   db        47 seconds ago   Exited (0) 35 seconds ago
 notes-web-1   notes-web            "python app.py"          web       47 seconds ago   Up 41 seconds (unhealthy)   127.0.0.1:8080->8000/tcp
@@ -335,9 +335,9 @@ docker compose ps
 ```
 
 ```text
-db-1  | 2026-11-25 12:58:33.099 UTC [1] LOG:  received smart shutdown request
+db-1  | 2026-11-30 07:30:18.942 UTC [1] LOG:  received smart shutdown request
 running exit=0 restarts=1
-db-1  | 2026-11-25 12:58:33.364 UTC [1] LOG:  database system is ready to accept connections
+db-1  | 2026-11-30 07:30:19.236 UTC [1] LOG:  database system is ready to accept connections
 NAME          IMAGE                COMMAND                  SERVICE   CREATED              STATUS                    PORTS
 notes-db-1    postgres:18-alpine   "docker-entrypoint.s…"   db        About a minute ago   Up 11 seconds (healthy)   5432/tcp
 notes-web-1   notes-web            "python app.py"          web       17 seconds ago       Up 16 seconds (healthy)   127.0.0.1:8080->8000/tcp

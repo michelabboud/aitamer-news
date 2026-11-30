@@ -240,7 +240,7 @@ NAME                STATUS              CONFIG FILES
 
 All zero. The three networks left are Docker's own, from part 5; `docker network rm bridge` answers `bridge is a pre-defined network and cannot be removed`. If your machine has other work on it, your numbers will not reach zero, and that is the point of removing by name.
 
-![Two columns from the lab's docker system df output. Before: Images 10 using 736.4MB, Containers 2 using 954.4kB, Local Volumes 1 using 65.62MB, Build Cache 24 entries using 211.3MB. After down -v --rmi local in both project folders, docker image rm for the remaining images and docker builder prune: every row is 0 and 0B, highlighted. The networks bridge, host and none stay; they belong to Docker itself.](/diagrams/containers-from-zero-10-clean-up-and-the-edge-of-one-machine/before-and-after.svg)
+![Two columns from the lab's docker system df output. Before: Images 10 using 736.4MB, Containers 2 using 954.4kB, Local Volumes 1 using 65.62MB, Build Cache 24 entries using 211.3MB. After docker compose down -v --rmi local in notes and docker compose down --rmi local in hello, docker image rm for the remaining images and docker builder prune: every row is 0 and 0B, highlighted. The networks bridge, host and none stay; they belong to Docker itself.](/diagrams/containers-from-zero-10-clean-up-and-the-edge-of-one-machine/before-and-after.svg)
 
 **7. Remove the folders.** This deletes the files you typed in: `app.py`, the Dockerfiles, the Compose files and `.env`.
 

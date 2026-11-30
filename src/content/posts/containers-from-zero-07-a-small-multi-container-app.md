@@ -325,10 +325,10 @@ docker compose logs web
 NAME          IMAGE                COMMAND                  SERVICE   CREATED         STATUS         PORTS
 notes-db-1    postgres:18-alpine   "docker-entrypoint.s…"   db        4 seconds ago   Up 3 seconds   5432/tcp
 notes-web-1   notes-web            "python app.py"          web       4 seconds ago   Up 3 seconds   127.0.0.1:8080->8000/tcp
-db-1  | 2026-11-25 12:41:26.958 UTC [1] LOG:  listening on IPv6 address "::", port 5432
-db-1  | 2026-11-25 12:41:26.960 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
-db-1  | 2026-11-25 12:41:26.963 UTC [68] LOG:  database system was shut down at 2026-11-25 12:41:26 UTC
-db-1  | 2026-11-25 12:41:26.965 UTC [1] LOG:  database system is ready to accept connections
+db-1  | 2026-11-30 07:25:59.098 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+db-1  | 2026-11-30 07:25:59.101 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1  | 2026-11-30 07:25:59.106 UTC [69] LOG:  database system was shut down at 2026-11-30 07:25:58 UTC
+db-1  | 2026-11-30 07:25:59.109 UTC [1] LOG:  database system is ready to accept connections
 web-1  | listening on port 8000
 web-1  | 172.18.0.1 "GET /notes.txt HTTP/1.1" 200 -
 web-1  | 172.18.0.1 "POST /notes HTTP/1.1" 303 -

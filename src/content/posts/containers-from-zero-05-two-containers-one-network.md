@@ -221,7 +221,7 @@ web
 <hr><center>nginx/1.30.8</center>
 </body>
 </html>
-172.18.0.1 - - [25/Nov/2026:12:31:57 +0000] "GET / HTTP/1.1" 504 167 "-" "curl/8.5.0" "-"
+172.18.0.1 - - [30/Nov/2026:07:24:36 +0000] "GET / HTTP/1.1" 504 167 "-" "curl/8.5.0" "-"
 web
 Hello from container 080f5f53068e, visit 4
 ```
@@ -243,7 +243,7 @@ proxy
 web
 61681b0860b06e3711e466693cbe0095c531cf62ca970f766376fb9ba23d86d4
 proxy Exited (1) 1 second ago
-2026/11/25 12:31:59 [emerg] 1#1: host not found in upstream "web" in /etc/nginx/conf.d/default.conf:5
+2026/11/30 07:24:38 [emerg] 1#1: host not found in upstream "web" in /etc/nginx/conf.d/default.conf:5
 nginx: [emerg] host not found in upstream "web" in /etc/nginx/conf.d/default.conf:5
 ```
 
@@ -402,8 +402,10 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "docker network inspect hello-net"
+      - token: "docker network inspect"
         text: "Show the network's details as JSON."
+      - token: "hello-net"
+        text: "The network to show."
       - token: "--format"
         text: "Print one line per attached container, with its name and address."
 ```

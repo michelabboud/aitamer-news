@@ -211,7 +211,7 @@ DRIVER    VOLUME NAME
 local     hello-data
 [
     {
-        "CreatedAt": "2026-11-25T12:25:15Z",
+        "CreatedAt": "2026-11-30T07:51:34Z",
         "Driver": "local",
         "Labels": null,
         "Mountpoint": "/var/lib/docker/volumes/hello-data/_data",
@@ -247,7 +247,7 @@ Hello from container 39f4628d2de4, visit 42
 42
 Hello from container 39f4628d2de4, visit 100
 total 4
--rw-r--r-- 1 ubuntu ubuntu 4 Nov 25 12:25 visits.txt
+-rw-rw-r-- 1 ubuntu ubuntu 4 Nov 30 07:51 visits.txt
 bind /home/ubuntu/hello/data -> /data
 hello
 ```
@@ -269,7 +269,7 @@ docker: Error response from daemon: invalid mount config for type "bind": bind s
 
 Run 'docker run --help' for more information
 b7b0057b389873461a0d9aa27dd4f21207c4159c3e6d6992360c5d9ad0f22b9f
-drwxr-xr-x 2 root root 4096 Nov 25 12:25 missing
+drwxr-xr-x 2 root root 4096 Nov 30 07:51 missing
 hello
 ```
 
@@ -314,13 +314,13 @@ docker rm -f hello
 f97435a236b7a268b13e5fbe590e00090d78da1c055bd447ccec6b78fb2ffc70
 Hello from container f97435a236b7, visit 1
 total 4
--rw-r--r-- 1 root root 2 Nov 25 12:25 visits.txt
+-rw-r--r-- 1 root root 2 Nov 30 07:51 visits.txt
 bash: data/visits.txt: Permission denied
 hello
 e31be1158bfc77db8f24e0d17b7b1a2dc2c357e56d5bb3a811ac8c96ec19b890
 Hello from container e31be1158bfc, visit 1
 total 4
--rw-r--r-- 1 ubuntu ubuntu 2 Nov 25 12:25 visits.txt
+-rw-r--r-- 1 ubuntu ubuntu 2 Nov 30 07:51 visits.txt
 Hello from container e31be1158bfc, visit 6
 hello
 ```
