@@ -76,6 +76,7 @@ export const PROTECTED_IDS = Object.freeze(
     'sunset-title',
     'sources-title',
     'lesson-kit-title',
+  'related-title',
     // src/components/PostNarration.astro
     'narration-label',
     // src/components/Comments.astro and CommentForm.astro (`COMMENT_HELD_ANCHOR` is `comment-held`)

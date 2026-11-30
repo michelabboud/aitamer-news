@@ -64,6 +64,9 @@ async function postPaths(root: string) {
     'pin-mark': 'export const pinCacheMark=()=>"no-pins";',
     series: 'export const seriesCacheMark=()=>"no-series";',
     'series-live': 'export const assertSeriesCollection=async()=>{}; export const placementsFor=()=>new Map();',
+    'related-data': `export const RELATED_DATA={model:'fixture',overrides:{},generatedAt:'',posts:{}}; export const relatedPicksFor=()=>[];`,
+    'related-cards': `export const resolveRecommendedCards=()=>[];`,
+    related: `export const relatedCacheMark=()=>'related:none';`,
   };
   const result = await build({
     stdin: { contents: frontmatter.slice(0, stop), loader: 'ts', resolveDir: dirname(fileURLToPath(route)) },
@@ -78,7 +81,10 @@ async function postPaths(root: string) {
           : path.endsWith('/shown-pins.ts') ? 'pins'
           : path.endsWith('/home-pins.ts') ? 'pin-mark'
           : path.endsWith('/series.ts') ? 'series'
-          : path.endsWith('/series-live.ts') ? 'series-live' : 'render-only';
+          : path.endsWith('/series-live.ts') ? 'series-live'
+          : path.endsWith('/related-data.ts') ? 'related-data'
+          : path.endsWith('/related-cards.ts') ? 'related-cards'
+          : path.endsWith('/related.ts') ? 'related' : 'render-only';
         return { path: key, namespace: 'post-fixture' };
       });
       builder.onLoad({ filter: /.*/, namespace: 'post-fixture' }, ({ path }: { path: string }) => ({ contents: modules[path] ?? '', loader: 'js' }));

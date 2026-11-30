@@ -63,6 +63,9 @@ async function loadKeyBuilder(path: string) {
         catalog: `export const SERIES=globalThis.__seriesCacheFixture().catalog;`,
         'pins-file': `export default {mode:'approve',pins:[...globalThis.__seriesCacheFixture().pins].map(slug=>({slug,source:'manual',state:'active',pinnedBy:'fixture',pinnedAt:'2026-10-31T00:00:00Z',until:'2026-11-04T00:00:00Z'}))};`,
         topics: `export const getTopicIndex=async()=>({slugByKey:new Map()});`,
+        'related-data': `export const RELATED_DATA={model:'fixture',overrides:{},generatedAt:'',posts:{}}; export const relatedPicksFor=()=>[];`,
+        'related-cards': `export const resolveRecommendedCards=()=>[];`,
+        related: `export const relatedCacheMark=()=>'related:none';`,
         config: `export const root=new URL(${JSON.stringify(pathToFileURL(process.cwd() + '/').href)});`,
       };
       builder.onResolve({ filter: /(?:^|\/)site(?:\.ts)?$/ }, () => ({ path: 'site', namespace: 'series-fixture' }));
@@ -75,6 +78,9 @@ async function loadKeyBuilder(path: string) {
       // Rail parsing runs after getStaticPaths; do not bundle its native renderer into a data URL.
       builder.onResolve({ filter: /code-rail\.ts$/ }, () => ({ path: 'render-only', namespace: 'series-fixture' }));
       builder.onResolve({ filter: /topics-data\.ts$/ }, () => ({ path: 'topics', namespace: 'series-fixture' }));
+      builder.onResolve({ filter: /related-data\.ts$/ }, () => ({ path: 'related-data', namespace: 'series-fixture' }));
+      builder.onResolve({ filter: /related-cards\.ts$/ }, () => ({ path: 'related-cards', namespace: 'series-fixture' }));
+      builder.onResolve({ filter: /related\.ts$/ }, () => ({ path: 'related', namespace: 'series-fixture' }));
       builder.onLoad({ filter: /.*/, namespace: 'series-fixture' }, ({ path }: { path: string }) => ({ contents: fixtureModules[path] ?? '', loader: 'js' }));
       builder.onLoad({ filter: /\.astro$/ }, ({ path: resolved }: { path: string }) => {
         if (resolved !== join(process.cwd(), path)) return { contents: 'export default undefined;', loader: 'js' };
