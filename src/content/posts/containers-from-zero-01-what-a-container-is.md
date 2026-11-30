@@ -68,7 +68,7 @@ On macOS or Windows, Docker runs Linux containers inside a small Linux virtual m
 
 ## What you will build
 
-Nothing permanent yet. You will install Docker, run the `hello-world` test image, start one small Alpine Linux container that sleeps, and inspect it from the inside and from the host. Then you will delete it. Part 2 builds your first image, and the rest of the series grows that image into a small web app with a database.
+Nothing permanent yet. You will install Docker, run the `hello-world` test image, start one small Alpine Linux container that sleeps, and inspect it from the inside and from the host. Then you will delete it.
 
 ## A container is a process with its own view
 
@@ -96,7 +96,7 @@ The same page names the trade-off: a VM's isolation is stronger. Containers that
 
 Four words come up in every lesson:
 
-- An **image** is the package a container starts from: operating system files, a language runtime, your app and its dependencies, plus settings such as which command to run. Docker's guide calls images immutable: once built, an image never changes. Part 2 builds one.
+- An **image** is the package a container starts from: operating system files, a language runtime, your app and its dependencies, plus settings such as which command to run. Docker's guide calls images immutable: once built, an image never changes.
 - A **container** is a running (or stopped) instance of an image. You can start many containers from one image.
 - **Docker Engine** is the server side. Its daemon, `dockerd`, stores images, containers, networks and volumes, and does the work.
 - The **`docker` command** is a client. It sends your request to `dockerd` over a Unix socket, `/var/run/docker.sock`, and prints the answer.
@@ -250,7 +250,7 @@ CONTAINER ID   IMAGE         COMMAND    CREATED         STATUS                  
 7869c26536aa   hello-world   "/hello"   6 seconds ago   Exited (0) 6 seconds ago             vibrant_feistel
 ```
 
-`docker rm -f` stops and removes the container in one step. `docker ps -a` also lists stopped containers. Each `hello-world` run left one behind, with a name Docker made up, such as `vibrant_feistel` here. Our capture shows one because the test had run once on that machine just before; if you ran both step 3 and step 4, you see two. Remove each by its name: `docker rm vibrant_feistel`. The `alpine:3.24` and `hello-world` images stay on disk, so the next container starts without a download. Part 10 shows how to clean everything up.
+`docker rm -f` stops and removes the container in one step. `docker ps -a` also lists stopped containers. Each `hello-world` run left one behind, with a name Docker made up, such as `vibrant_feistel` here. Our capture shows one because the test had run once on that machine just before; if you ran both step 3 and step 4, you see two. Remove each by its name: `docker rm vibrant_feistel`. The `alpine:3.24` and `hello-world` images stay on disk, so the next container starts without a download.
 
 ## Optional advanced: namespaces and a cgroup from the host
 
@@ -324,15 +324,13 @@ sleeper
 | Remove when done | `--rm` on `docker run` | deletes the container on exit |
 | Stop and remove | `docker rm -f sleeper` | `-f` stops it first |
 
-## Recap and what is next
+## Recap
 
 - A container is an ordinary process with its own filesystem, its own view of processes, network and hostname, and optional resource limits.
 - On Linux, namespaces give the process its view and cgroups limit what it can use. Every container shares the host's kernel.
 - A virtual machine boots a whole operating system with its own kernel. It isolates more strongly and starts more slowly.
 - `docker` is a client; `dockerd` does the work, with containerd and runc underneath.
 - This series uses Docker Engine 29.10.1 and Compose v5.8.0, and always types `docker compose`.
-
-Next: Containers from Zero, part 2: images and a Dockerfile, where you write a six-line Dockerfile for a small Python web server and see which layer each line adds. The [series page](https://aitamer.news/series/containers-from-zero/) lists each part as it is published.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/) and from the Linux man-pages project ([namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html), [cgroups(7)](https://man7.org/linux/man-pages/man7/cgroups.7.html)). Docker® is a registered trademark of Docker, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc.*
 

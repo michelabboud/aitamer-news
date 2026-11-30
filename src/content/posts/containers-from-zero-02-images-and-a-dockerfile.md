@@ -62,7 +62,7 @@ You need Docker Engine and a terminal, as installed in part 1. No Python is need
 
 ## What you will build
 
-An image called `hello-app`, in two versions. Version `1.0` is a web server that answers every request with a greeting and the container's hostname. Version `1.1` changes the greeting text. You will tag `1.1` as `latest` too. Part 3 runs it and publishes its port.
+An image called `hello-app`, in two versions. Version `1.0` is a web server that answers every request with a greeting and the container's hostname. Version `1.1` changes the greeting text. You will tag `1.1` as `latest` too.
 
 ## A Dockerfile is a recipe for an image
 
@@ -83,8 +83,8 @@ Line by line:
 - **`WORKDIR /app`** sets the working directory for the instructions after it, and for the container's command, creating the folder if it does not exist.
 - **`COPY app.py .`** copies `app.py` from your project into the image, into the working directory (`.` is `/app` here).
 - **`ENV GREETING=Hello`** sets an environment variable that will be present in every container started from the image. The app reads it.
-- **`EXPOSE 8000`** records that the app listens on port 8000. The reference is explicit: "The EXPOSE instruction doesn't actually publish the port." It is documentation for whoever runs the image. Part 3 publishes the port.
-- **`CMD ["python", "app.py"]`** sets the default command a container runs. This is the **exec form**, a JSON array with double quotes. It runs `python` directly, without a shell in between. The reference also has a shell form (`CMD python app.py`); part 3 shows why the exec form matters when you stop a container.
+- **`EXPOSE 8000`** records that the app listens on port 8000. The reference is explicit: "The EXPOSE instruction doesn't actually publish the port." It is documentation for whoever runs the image.
+- **`CMD ["python", "app.py"]`** sets the default command a container runs. This is the **exec form**, a JSON array with double quotes. It runs `python` directly, without a shell in between. The reference also has a shell form (`CMD python app.py`), which runs the command through a shell.
 
 ## Layers: an image is a stack
 
@@ -102,7 +102,7 @@ Because layers never change, Docker keeps the result of each build step and reus
 
 ## A running container adds one writable layer
 
-Image layers are read-only. When Docker starts a container, the guide explains, "it adds a thin writable layer on top of the image's layers and presents the whole stack as one filesystem." Anything the container writes lands in that layer. `docker diff` lists what the container changed. Removing the container deletes its writable layer, and the image stays as it was. This matters for part 4: data written inside a container is gone when the container is removed, unless you store it somewhere else.
+Image layers are read-only. When Docker starts a container, the guide explains, "it adds a thin writable layer on top of the image's layers and presents the whole stack as one filesystem." Anything the container writes lands in that layer. `docker diff` lists what the container changed. Removing the container deletes its writable layer, and the image stays as it was. So data written inside a container is gone when the container is removed, unless you store it somewhere else.
 
 ![Container try: a highlighted writable layer holding /app/note.txt sits on top of the read-only COPY, WORKDIR and python:3.14-slim layers; docker diff try reports C /app and A /app/note.txt. A second container from the same image has its own empty writable layer over the same shared layers and sees only app.py.](/diagrams/containers-from-zero-02-images-and-a-dockerfile/container-writable-layer.svg)
 
@@ -154,7 +154,7 @@ print(f"listening on port {PORT}", flush=True)
 HTTPServer(("", PORT), Handler).serve_forever()
 ```
 
-The server answers every `GET` with the greeting and the hostname, and prints one log line per request. The `stop` function handles `SIGTERM`, the signal `docker stop` sends; part 3 shows why that matters.
+The server answers every `GET` with the greeting and the hostname, and prints one log line per request. The `stop` function handles `SIGTERM`, the signal `docker stop` sends.
 
 **2. Write the Dockerfile and a `.dockerignore`.** Save the six lines from the start of this part as `Dockerfile` (no extension) in the same folder. Then create a `.dockerignore`. The `.` at the end of `docker build` is the **build context**: the folder whose files `COPY` can reach. A `.dockerignore` file keeps files out of it, which the [build context docs](https://docs.docker.com/build/concepts/context/) say avoids sending unwanted files to the builder:
 
@@ -235,7 +235,7 @@ ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B
 
 Read it from the bottom up. The bottom nine rows are `python:3.14-slim`, built by the Python image's own Dockerfile: a Debian trixie base, some packages, Python 3.14.10, and a default command of `python3`. The top five rows are your Dockerfile. **`COPY app.py .`, at 12.3kB, is the layer your code lives in.** `ENV`, `EXPOSE` and `CMD` are 0B because they only set metadata. Your `CMD` replaced the base image's `python3`.
 
-**6. Check that it runs.** Part 3 covers running properly. For now, start it in the background, read its first log line, ask it for a page from inside the container, and remove it:
+**6. Check that it runs.** Start it in the background, read its first log line, ask it for a page from inside the container, and remove it:
 
 ```bash rail=try-10
 docker run -d --name try hello-app:1.0
@@ -362,7 +362,7 @@ PYTHON_SHA256=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032
 GREETING=Hello
 ```
 
-Your image inherited `PATH`, `LANG` and the Python variables from the base, and added `GREETING`. `docker run -e GREETING=...` overrides it for one container without rebuilding, which part 3 does.
+Your image inherited `PATH`, `LANG` and the Python variables from the base, and added `GREETING`. `docker run -e GREETING=...` overrides it for one container without rebuilding.
 
 ## When it goes wrong
 
@@ -374,7 +374,7 @@ Your image inherited `PATH`, `LANG` and the Python variables from the base, and 
 
 **A code change does not show up.** You probably ran the old tag. Rebuild with a new tag, as in step 7, and run that tag.
 
-**Every build reinstalls everything.** A step near the top changes on every build, so the cache stops there. Move rarely changing steps up and your code down. Part 7 does this with Python dependencies.
+**Every build reinstalls everything.** A step near the top changes on every build, so the cache stops there. Move rarely changing steps up and your code down.
 
 ## Cheat sheet
 
@@ -393,15 +393,13 @@ Your image inherited `PATH`, `LANG` and the Python variables from the base, and 
 | Another name | `docker tag hello-app:1.1 hello-app:latest` | same image ID |
 | What a container wrote | `docker diff try` | `A` added, `C` changed, `D` deleted |
 
-## Recap and what is next
+## Recap
 
 - A Dockerfile is a list of instructions. `FROM` picks a base, `WORKDIR`, `COPY` and `RUN` change files, and `ENV`, `EXPOSE` and `CMD` set metadata.
 - An image is a stack of read-only layers. `docker history` shows them, and the `COPY` layer is where your code lives.
 - The build cache reuses unchanged steps; order the Dockerfile from least to most often changed.
 - A tag is a name for an image ID. `latest` is only the default name.
 - A container adds one writable layer, and removing the container deletes it.
-
-Next: Containers from Zero, part 3: run one container, where you publish `hello-app`'s port, set its greeting from the command line, read its logs, and stop and remove it. The [series page](https://aitamer.news/series/containers-from-zero/) lists each part as it is published.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/). Docker® is a registered trademark of Docker, Inc. Python® is a registered trademark of the Python Software Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc. or the Python Software Foundation.*
 

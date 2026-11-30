@@ -22,7 +22,7 @@ wildness:
   rating: 1
   verified: "Ran the notes app on postgres:18-alpine with Compose v5.8.0 and Engine 29.10.1, 25 Nov 2026"
   claimed: "PostgreSQL initialisation details come from the official image's documentation"
-verdict: "A web service and a database in one compose.yaml is a few lines; keeping the data needs one more, which part 8 adds."
+verdict: "A web service and a database in one compose.yaml is a few lines; keeping the data needs a named volume as well."
 sources:
   - title: "postgres official image (Docker Hub)"
     url: https://hub.docker.com/_/postgres
@@ -54,7 +54,7 @@ sources:
     url: https://docs.docker.com/
 ---
 
-[Part 6](https://aitamer.news/posts/containers-from-zero-06-compose-for-that-pair/) ran two containers from one file, but `hello-app` only counted visits. This part builds something closer to a real application: a small notes app. A Python web service shows a list of notes and accepts new ones, and a PostgreSQL database stores them. Compose starts both, the web service finds the database by its service name, and you can add notes from `curl` or a browser. At the end you take the app down and bring it back, and the notes are gone. Finding out why sets up part 8.
+[Part 6](https://aitamer.news/posts/containers-from-zero-06-compose-for-that-pair/) ran two containers from one file, but `hello-app` only counted visits. This part builds something closer to a real application: a small notes app. A Python web service shows a list of notes and accepts new ones, and a PostgreSQL database stores them. Compose starts both, the web service finds the database by its service name, and you can add notes from `curl` or a browser. At the end you take the app down and bring it back, and the notes are gone.
 
 ## Time and setup
 
@@ -72,7 +72,7 @@ A folder named `notes` with five files: `requirements.txt`, `app.py`, `Dockerfil
 
 **web** is about a hundred lines of Python. It uses the standard library's HTTP server, as `hello-app` did, plus one package from outside: `psycopg`, a PostgreSQL driver. The image installs it from `requirements.txt` with a pinned version, `psycopg[binary]==3.3.9`, the newest release on [PyPI](https://pypi.org/project/psycopg/3.3.9/) when we tested, on 25 November 2026. The `[binary]` part, in the [psycopg install guide's](https://www.psycopg.org/psycopg3/docs/basic/install.html) words, installs "a self-contained package with all the libraries needed", so the slim image needs no PostgreSQL client of its own. The app reads where the database is from one environment variable, `DATABASE_URL`, and creates its table the first time it connects.
 
-**db** is the official PostgreSQL image, unchanged. You configure it with environment variables. The [image's documentation](https://hub.docker.com/_/postgres) says `POSTGRES_PASSWORD` "is required for you to use the PostgreSQL image. It must not be empty or undefined." `POSTGRES_USER` and `POSTGRES_DB` set the user and the database to create; the documentation says that user gets "superuser power", which is fine for a lab and more than an app needs in production. They work only once, when the container finds an empty data folder: "the Docker specific variables will only have an effect if you start the container with a data directory that is empty; any pre-existing database will be left untouched on container startup." Part 8 runs into that.
+**db** is the official PostgreSQL image, unchanged. You configure it with environment variables. The [image's documentation](https://hub.docker.com/_/postgres) says `POSTGRES_PASSWORD` "is required for you to use the PostgreSQL image. It must not be empty or undefined." `POSTGRES_USER` and `POSTGRES_DB` set the user and the database to create; the documentation says that user gets "superuser power", which is fine for a lab and more than an app needs in production. They work only once, when the container finds an empty data folder: "the Docker specific variables will only have an effect if you start the container with a data directory that is empty; any pre-existing database will be left untouched on container startup."
 
 The database publishes no port. `web` reaches it as `db:5432` on the project network, as part 6's proxy reached `web`, and nothing outside that network can connect to it. Only `web` publishes `127.0.0.1:8080`.
 
@@ -82,7 +82,7 @@ The database publishes no port. `web` reaches it as `db:5432` on the project net
 
 When you add a note, the browser sends `POST /notes` with the text. `web` inserts a row and answers `303 See Other` with `Location: /`. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#name-303-see-other) says 303 is "primarily used to allow the output of a POST action to redirect the user agent to a selected resource", so the browser loads the list again with a plain `GET`, and reloading the page does not add the note twice. `GET /` runs a `SELECT` and returns the page; `GET /notes.txt` returns the same list as text, which is easier to read in a terminal.
 
-If the database cannot be reached, each request catches the error, logs it, and answers `503` with `database unavailable` instead of crashing the app. That matters right after start-up, and again in part 9.
+If the database cannot be reached, each request catches the error, logs it, and answers `503` with `database unavailable` instead of crashing the app. That matters right after start-up.
 
 ![A sequence between curl or a browser, web and the database. 1: POST /notes with body=First note. 2: web runs INSERT INTO notes (body) in PostgreSQL, highlighted. 3: web answers 303 See Other, Location: /. 4: GET / or GET /notes.txt; web runs SELECT id, body FROM notes and answers 200 with the list, 1. First note.](/diagrams/containers-from-zero-07-a-small-multi-container-app/add-a-note.svg)
 
@@ -94,7 +94,7 @@ PostgreSQL writes its data under `/var/lib/postgresql`. In version 18 the offici
 
 This lab is optional. Every command ran on 25 November 2026 with Docker Engine 29.10.1 and Compose v5.8.0 in `/home/ubuntu/notes`; your IDs, addresses and times will differ.
 
-> **Safety: this lab publishes port 8080 on 127.0.0.1 and deletes what it creates.** It creates a Compose project named `notes`: the network `notes_default`, the image `notes-web`, the containers `notes-web-1` and `notes-db-1`, and anonymous volumes for the database. The cleanup step deletes those volumes and every note in them. If port 8080 is busy, `web` fails to start and nothing else is affected; the part 6 project is the usual cause. The password in `compose.yaml` is for this lab only; do not reuse it anywhere. Other containers, networks and volumes keep running and stay untouched. To undo everything, run `docker compose down -v` in the `notes` folder, then remove the leftover anonymous volume by name as in step 7. The `notes-web` image stays; part 8 builds on it and part 10 removes it.
+> **Safety: this lab publishes port 8080 on 127.0.0.1 and deletes what it creates.** It creates a Compose project named `notes`: the network `notes_default`, the image `notes-web`, the containers `notes-web-1` and `notes-db-1`, and anonymous volumes for the database. The cleanup step deletes those volumes and every note in them. If port 8080 is busy, `web` fails to start and nothing else is affected; the part 6 project is the usual cause. The password in `compose.yaml` is for this lab only; do not reuse it anywhere. Other containers, networks and volumes keep running and stay untouched. To undo everything, run `docker compose down -v` in the `notes` folder, then remove the leftover anonymous volume by name as in step 7. The `notes-web` image stays; part 8 builds on it.
 
 **1. Write the app.** Make the folder and the first file:
 
@@ -227,9 +227,9 @@ EXPOSE 8000
 CMD ["python", "app.py"]
 ```
 
-Every request opens a new database connection, and `connect()` runs `CREATE TABLE IF NOT EXISTS` each time, so the table appears with the first request and a restarted database is picked up on the next one. `/healthz` answers `ok` only when a `SELECT 1` succeeds; part 9 uses it.
+Every request opens a new database connection, and `connect()` runs `CREATE TABLE IF NOT EXISTS` each time, so the table appears with the first request and a restarted database is picked up on the next one. `/healthz` answers `ok` only when a `SELECT 1` succeeds.
 
-`.dockerignore` keeps Python's cache files out of the build, and `.env`, which part 8 adds:
+`.dockerignore` keeps Python's cache files and any `.env` file out of the build:
 
 ```text
 __pycache__
@@ -396,7 +396,7 @@ local     e75b303efcf55d64d8ff48bdb2c0949da43fac0994310397c4fc8eb60faabada
 
 The notes are gone. Before `down`, one volume with a long random name held the database: the anonymous volume for `/var/lib/postgresql`. `down` removed the container and left the volume. The new `db` container got a new anonymous volume, found an empty data folder, and created a fresh database. The [down reference](https://docs.docker.com/reference/cli/docker/compose/down/) describes exactly this: anonymous volumes stay after `down` by default, and "as they don't have a stable name, they are not automatically mounted by a subsequent up." Your notes still sit in the first volume, with nothing using them.
 
-![Three moments. After the first up, notes-db-1 keeps two notes in volume 0b0882cc.... After down, the container is removed and the volume, highlighted, still holds the two notes, orphaned. After the next up, a new notes-db-1 has a new volume e75b303e... that is empty: no notes yet. Part 8 gives the database a named volume; step 7 removes the orphan by name.](/diagrams/containers-from-zero-07-a-small-multi-container-app/anonymous-volume-left-behind.svg)
+![Three moments. After the first up, notes-db-1 keeps two notes in volume 0b0882cc.... After down, the container is removed and the volume, highlighted, still holds the two notes, orphaned. After the next up, a new notes-db-1 has a new volume e75b303e... that is empty: no notes yet. Step 7 removes the orphan by name.](/diagrams/containers-from-zero-07-a-small-multi-container-app/anonymous-volume-left-behind.svg)
 
 **7. Clean up.** This deletes both volumes and the notes in them. Do the advanced step first if you want to try it.
 
@@ -445,17 +445,17 @@ A second container from the `db` service image ran `psql`, connected to the host
 
 ## When it goes wrong
 
-**`database unavailable`, or `503`, right after `up`.** PostgreSQL is still starting. Wait a few seconds; `docker compose logs db` shows `database system is ready to accept connections` when it is ready. Part 9 makes Compose wait for it.
+**`database unavailable`, or `503`, right after `up`.** PostgreSQL is still starting. Wait a few seconds; `docker compose logs db` shows `database system is ready to accept connections` when it is ready.
 
 **`web` exits at once with `DATABASE_URL is not set`.** The variable is missing or misspelled in `compose.yaml`. `docker compose config` shows what `web` receives.
 
-**`password authentication failed for user "notes"`.** The password in `DATABASE_URL` does not match `POSTGRES_PASSWORD`, or the database was created earlier with another password, which changing the variable does not update. Part 8 covers that case.
+**`password authentication failed for user "notes"`.** The password in `DATABASE_URL` does not match `POSTGRES_PASSWORD`, or the database was created earlier with another password, which changing the variable does not update.
 
 **`failed to resolve host 'db'`.** The host name in `DATABASE_URL` does not match the service name, or `web` is not on the same project network.
 
 **`ModuleNotFoundError: No module named 'psycopg'`.** The image was built before `requirements.txt` was right. Run `docker compose up -d --build`.
 
-**The notes are gone after `down` and `up`.** Expected in this part. Part 8 fixes it.
+**The notes are gone after `down` and `up`.** Expected in this part.
 
 ## Cheat sheet
 
@@ -470,14 +470,12 @@ A second container from the `db` service image ran `psql`, connected to the host
 | List volumes | `docker volume ls` | anonymous ones have long random names |
 | Remove an orphan | `docker volume rm <name>` | permanent |
 
-## Recap and what is next
+## Recap
 
 - `web` finds the database at `db:5432` from `DATABASE_URL`; the database publishes no port.
 - The PostgreSQL image is configured with `POSTGRES_*` variables, which take effect only on an empty data folder.
 - `depends_on` starts `db` first, but the app must cope with a database that is not ready yet.
 - Without a mount, the database writes to an anonymous volume, which `down` leaves behind and the next `up` does not reuse.
-
-Next: Containers from Zero, part 8: configuration and the database file, where the password moves to a `.env` file and the database gets a named volume, so notes survive `down` and `up`. The [series page](https://aitamer.news/series/containers-from-zero/) lists each part as it is published.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/), the [postgres image documentation](https://hub.docker.com/_/postgres) and [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html). Docker® is a registered trademark of Docker, Inc. PostgreSQL is a registered trademark of the PostgreSQL Community Association of Canada. "Python" is a registered trademark of the Python Software Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc., the PostgreSQL Global Development Group or the Python Software Foundation.*
 

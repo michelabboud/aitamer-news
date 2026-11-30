@@ -79,7 +79,7 @@ A named volume is a directory that Docker creates and tracks. You create one wit
 
 On Linux the files sit under `/var/lib/docker/volumes/`, but you should treat that path as Docker's. The [storage overview](https://docs.docker.com/engine/storage/) warns: "Directly accessing or interacting with the volume data is unsupported, undefined behavior, and may result in the volume or its data breaking in unexpected ways." To read a volume, mount it into a container.
 
-Two more details from the volumes page matter later in the series. If you mount an empty volume over a directory that already has files in the image, Docker copies those files into the volume first. And a volume can also be **anonymous**: it gets a random name instead of one you chose, and is not shared between containers automatically. Removing a container leaves its anonymous volumes behind, unless the container ran with `--rm`. The PostgreSQL image used from part 7 declares a volume at `/var/lib/postgresql`, so a container started from it without a mount there gets an anonymous one; part 10 cleans those up.
+The volumes page adds two more details. If you mount an empty volume over a directory that already has files in the image, Docker copies those files into the volume first. And a volume can also be **anonymous**: it gets a random name instead of one you chose, and is not shared between containers automatically. Removing a container leaves its anonymous volumes behind, unless the container ran with `--rm`. The PostgreSQL image, for example, declares a volume at `/var/lib/postgresql`, so a container started from it without a mount there gets an anonymous one.
 
 ![A timeline. The first container, with the volume hello-data mounted at /data, answers visit 1 and visit 2. docker rm -f removes it, and docker run starts a new container with the same volume, which answers visit 3. The volume, highlighted, runs underneath both containers. Without a volume, the new container answered visit 1, because the count was in the deleted writable layer.](/diagrams/containers-from-zero-04-files-that-outlive-the-container/volume-outlives-container.svg)
 
@@ -100,7 +100,7 @@ There are two ways to write a mount on `docker run`. The long form names every p
 --mount type=bind,src="$PWD"/data,dst=/data
 ```
 
-The short form packs them into one value separated by colons: `-v hello-data:/data` for a volume, `-v "$PWD"/data:/data` for a bind mount. `-v` decides which type you meant from the first part: a name means a volume, a path means a bind mount. The bind mounts page says "In general, --mount is preferred", because it is explicit and supports every option. They also behave differently when the host path does not exist: `-v` creates it, always as a directory, while `--mount` stops with an error. You will see both in the lab. This series uses `--mount` with `docker run`; Compose files from part 6 use a short form of their own.
+The short form packs them into one value separated by colons: `-v hello-data:/data` for a volume, `-v "$PWD"/data:/data` for a bind mount. `-v` decides which type you meant from the first part: a name means a volume, a path means a bind mount. The bind mounts page says "In general, --mount is preferred", because it is explicit and supports every option. They also behave differently when the host path does not exist: `-v` creates it, always as a directory, while `--mount` stops with an error. You will see both in the lab. This series uses `--mount` with `docker run`; Compose files use a short form of their own.
 
 ## Optional lab: keep the count
 
@@ -378,15 +378,13 @@ The app could not write its count, Python raised an error, and the request got n
 | Run as your user | `--user "$(id -u):$(id -g)"` | files in bind mounts stay yours |
 | Remove a volume | `docker volume rm hello-data` | permanent; fails while in use |
 
-## Recap and what is next
+## Recap
 
 - Files written to a container's writable layer are deleted by `docker rm`.
 - A named volume is storage Docker manages. It survives `docker rm` until you run `docker volume rm`.
 - A bind mount shares a host folder with the container. Both sides see the same files, with the same numeric owners.
 - `--mount` is explicit and refuses a missing host path; `-v` is shorter and creates one.
 - `docker inspect` on a container shows each mount's type, source and destination.
-
-Next: Containers from Zero, part 5: two containers, one network, where a second container reaches `hello-app` by its name. The [series page](https://aitamer.news/series/containers-from-zero/) lists each part as it is published.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/). Docker® is a registered trademark of Docker, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc.*
 

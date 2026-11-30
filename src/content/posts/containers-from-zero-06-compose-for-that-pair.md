@@ -97,7 +97,7 @@ The project name comes from the folder name unless the file sets `name:`. This f
 
 ## Started is not ready
 
-`depends_on` decides the order in which Compose starts containers. It does not wait for the program inside to be ready. The [startup order page](https://docs.docker.com/compose/how-tos/startup-order/) says it plainly: "On startup, Compose does not wait until a container is "ready", only until it's running." The lab shows what that looks like. Part 9 adds health checks so Compose can wait properly.
+`depends_on` decides the order in which Compose starts containers. It does not wait for the program inside to be ready. The [startup order page](https://docs.docker.com/compose/how-tos/startup-order/) says it plainly: "On startup, Compose does not wait until a container is "ready", only until it's running." The lab shows what that looks like.
 
 ![Inside project hello: the image hello-web, built from build: ., and the volume hello_hello-data. Inside the dashed network hello_default, highlighted, hello-web-1 (service web, 8000/tcp, /data from hello_hello-data) and hello-proxy-1 (service proxy, 127.0.0.1:8080 to 80/tcp). An arrow labelled web:8000 goes from proxy to web. They started in order, hello-web-1 then hello-proxy-1, because of depends_on.](/diagrams/containers-from-zero-06-compose-for-that-pair/what-compose-up-creates.svg)
 
@@ -417,7 +417,7 @@ Hello from container baa441d304fc, visit 2
 
 **`Bind for 127.0.0.1:8080 failed: port is already allocated`.** The part 5 `proxy` container, or another program, still holds the port. `docker ps` shows which; `docker rm -f proxy web` removes the part 5 pair.
 
-**The first request fails right after `up`.** `depends_on` waits for the container to be running, not for the program to be ready. Wait a second; part 9 makes Compose wait for a health check.
+**The first request fails right after `up`.** `depends_on` waits for the container to be running, not for the program to be ready. Wait a second and try again.
 
 **`502 Bad Gateway` after `web` was recreated.** The proxy may hold an old address. `docker compose restart proxy`.
 
@@ -440,15 +440,13 @@ Hello from container baa441d304fc, visit 2
 | Stop and remove, delete data | `docker compose down -v` | removes named volumes too |
 | Compose version | `docker compose version` | v5.8.0 in this series |
 
-## Recap and what is next
+## Recap
 
 - `compose.yaml` describes services, volumes and networks once; `docker compose` makes Docker match it.
 - Compose creates a `<project>_default` network where services find each other by name, and prefixes names with the project.
 - `depends_on` sets start order. Running is not ready.
 - `up -d` recreates only what changed; `down` keeps named volumes; `down -v` deletes them.
 - Compose builds ordinary containers, networks, volumes and images, and labels them so it can find them again.
-
-Next: Containers from Zero, part 7: a small multi-container app, where a web process stores notes in a PostgreSQL database, both started by one `compose.yaml`. The [series page](https://aitamer.news/series/containers-from-zero/) lists each part as it is published.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/) and the [nginx documentation](https://nginx.org/en/docs/). Docker® is a registered trademark of Docker, Inc. NGINX is a registered trademark of F5, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc. or F5, Inc.*
 

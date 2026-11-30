@@ -371,14 +371,12 @@ PostgreSQL shut down cleanly and its process exited with code 0. Nobody ran `doc
 | Override one value | `docker compose -f compose.yaml -f other.yaml up -d` | later files win |
 | Both services' logs | `docker compose logs --timestamps` | match the times |
 
-## Recap and what is next
+## Recap
 
 - A health check runs a command inside the container and reports `healthy` or `unhealthy`; it never restarts anything.
 - A restart policy acts when the main process exits: `on-failure` after errors, `unless-stopped` after any exit except a manual stop.
 - `depends_on` with `service_healthy` and `up --wait` replace `sleep` at start-up.
 - Read the state and both services' logs together: a missing database shows in `web`'s log, a crash loop shows as repeated lines and a restart count.
-
-Next: Containers from Zero, part 10: clean up, and the edge of one machine, where you remove the app and everything it created, see what Docker keeps on disk, and look at what Compose does not do. The [series page](https://aitamer.news/series/containers-from-zero/) lists each part as it is published.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/) and the [PostgreSQL documentation](https://www.postgresql.org/docs/18/). Docker® is a registered trademark of Docker, Inc. PostgreSQL is a registered trademark of the PostgreSQL Community Association of Canada. "Python" is a registered trademark of the Python Software Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc., the PostgreSQL Global Development Group or the Python Software Foundation.*
 

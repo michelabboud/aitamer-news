@@ -320,8 +320,6 @@ Kubernetes is a cluster manager built around the same idea of desired state; its
 - **Parts 8 and 9:** settings live in `.env`, the database in a named volume with a tested backup; health checks report and restart policies react to exits.
 - **Part 10:** project commands clean up a project, prune commands the whole machine, and Compose works on one machine.
 
-Next: [Kubernetes from Zero, part 1: what Kubernetes is and why it exists](https://aitamer.news/posts/k8s-from-zero-01-what-kubernetes-is/), for running containers on more than one machine. The [Containers from Zero series page](https://aitamer.news/series/containers-from-zero/) lists all ten parts.
-
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/) and the [Kubernetes documentation](https://kubernetes.io/docs/). Docker® is a registered trademark of Docker, Inc. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc., The Linux Foundation or the CNCF.*
 
 ```rail

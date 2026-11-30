@@ -76,7 +76,7 @@ The host port must be free. Two containers, or a container and a program on your
 
 ## Environment variables: configuration without a rebuild
 
-`-e NAME=value` sets an environment variable in the container ([docker run](https://docs.docker.com/reference/cli/docker/container/run/)). It overrides a value baked into the image with `ENV`. `hello-app` reads `GREETING`, which the Dockerfile set to `Hello`; `-e GREETING=Shalom` changes it for one container. The image stays the same. Part 8 takes this further with Compose and a `.env` file.
+`-e NAME=value` sets an environment variable in the container ([docker run](https://docs.docker.com/reference/cli/docker/container/run/)). It overrides a value baked into the image with `ENV`. `hello-app` reads `GREETING`, which the Dockerfile set to `Hello`; `-e GREETING=Shalom` changes it for one container. The image stays the same.
 
 ## Logs are standard output
 
@@ -285,7 +285,7 @@ withinit
 
 **`docker stop` takes ten seconds.** PID 1 does not handle `SIGTERM`. See the advanced step.
 
-**The container exits at once.** `docker ps -a` shows `Exited` with a code; `docker logs <name>` shows why. Part 9 covers failures in depth.
+**The container exits at once.** `docker ps -a` shows `Exited` with a code; `docker logs <name>` shows why.
 
 ## Cheat sheet
 
@@ -304,15 +304,13 @@ withinit
 | Remove on exit | `docker run --rm ...` | no logs after it stops |
 | Init process as PID 1 | `docker run --init ...` | passes signals on |
 
-## Recap and what is next
+## Recap
 
 - `-p HOST_IP:HOST_PORT:CONTAINER_PORT` publishes a port. Without a host IP it is open on every address, and it bypasses `ufw` and `firewalld`; this series uses `127.0.0.1`.
 - `-e` sets an environment variable for one container and overrides the image's `ENV`.
 - `docker logs` shows what PID 1 writes to stdout and stderr, until the container is removed.
 - A stopped container keeps its settings and writable layer; `docker start` reuses it and `docker rm` deletes it.
 - `docker stop` sends `SIGTERM`, waits 10 seconds, then sends `SIGKILL`. PID 1 must handle `SIGTERM` itself, or run under `--init`.
-
-Next: Containers from Zero, part 4: files that outlive the container, where `hello-app` counts its visits in a file and you keep that file with a named volume and a bind mount. The [series page](https://aitamer.news/series/containers-from-zero/) lists each part as it is published.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/). Docker® is a registered trademark of Docker, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc.*
 

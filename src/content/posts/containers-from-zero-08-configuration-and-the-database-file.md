@@ -203,7 +203,7 @@ curl -s http://127.0.0.1:8080/ | grep -o '<h1>[^<]*</h1>'
 <h1>Kitchen notes</h1>
 ```
 
-`Volume notes_db-data Created` is new. The `sleep` gives PostgreSQL time to set up the empty volume; part 9 replaces it with a proper wait. The image `notes-web` from part 7 is reused: `up` builds only when the image is missing or you pass `--build`.
+`Volume notes_db-data Created` is new. The `sleep` gives PostgreSQL time to set up the empty volume. The image `notes-web` from part 7 is reused: `up` builds only when the image is missing or you pass `--build`.
 
 **3. Change a setting without a build.** Edit `.env` so the title reads `Shared notes`, then apply it:
 
@@ -411,15 +411,13 @@ psql asks twice, `Enter new password for user "notes":`; type the value from you
 | Wait for the database | `until docker compose exec db pg_isready -h 127.0.0.1 -U notes -d notes; do sleep 1; done` | exit 0 when ready |
 | Restore | `docker compose exec -T db psql -q -U notes -d notes < backup.sql` | into an empty database |
 
-## Recap and what is next
+## Recap
 
 - `${VAR:-default}` and `${VAR:?message}` fill `compose.yaml` from `.env`, your shell or `--env-file`; the shell wins.
 - Changing a value and running `up -d` recreates only the affected container from the same image.
 - A named volume at `/var/lib/postgresql` keeps the database across `down` and `up`; `down -v` deletes it.
 - `POSTGRES_*` variables only set up an empty database; later changes need SQL.
 - A backup is proven once it has been restored into an empty database.
-
-Next: Containers from Zero, part 9: when something fails, where Compose checks that each service is healthy, waits for the database instead of sleeping, and restarts a service that crashes. The [series page](https://aitamer.news/series/containers-from-zero/) lists each part as it is published.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/), the [postgres image documentation](https://hub.docker.com/_/postgres) and the [PostgreSQL documentation](https://www.postgresql.org/docs/18/). Docker® is a registered trademark of Docker, Inc. PostgreSQL is a registered trademark of the PostgreSQL Community Association of Canada. aitamer.news is not affiliated with or endorsed by Docker, Inc. or the PostgreSQL Global Development Group.*
 

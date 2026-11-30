@@ -74,13 +74,13 @@ The fix is a network you create yourself, a **user-defined bridge network**. The
 
 Second, scope. "All containers without a --network specified, are attached to the default bridge network. This can be a risk, as unrelated stacks/services/containers are then able to communicate." A user-defined network holds only the containers you attach to it. The same page adds that by default Docker sets rules so containers on different bridge networks "can only communicate with each other using published ports". The advanced step shows that.
 
-Inside one network, nothing needs publishing. "Containers connected to the same user-defined bridge network effectively expose all ports to each other." `-p` is only for traffic from outside, such as your browser or `curl`. So the pattern in this lab, and in most of the rest of the series, is one published port on the container people talk to, and none on the containers behind it.
+Inside one network, nothing needs publishing. "Containers connected to the same user-defined bridge network effectively expose all ports to each other." `-p` is only for traffic from outside, such as your browser or `curl`. So the pattern in this lab is one published port on the container people talk to, and none on the containers behind it.
 
 ![Two panels. On the default bridge network, the container web is at 172.17.0.2. An alpine container asking for http://web:8000/ gets bad address 'web:8000', because there is no name lookup; asking for http://172.17.0.2:8000/ works and answers visit 1. On the user-defined network hello-net, highlighted, an alpine container asks the embedded DNS server at 127.0.0.11 for web, learns that web is 172.18.0.2, and gets Hello from container 080f5f53068e, visit 1.](/diagrams/containers-from-zero-05-two-containers-one-network/default-bridge-vs-user-network.svg)
 
 ## Why a proxy
 
-The second container in this lab is nginx acting as a **reverse proxy**: it accepts requests and passes them on to another server. Part 6 runs this same pair from one file, and part 7 keeps the shape with a database: one published port in front, nothing published behind it. Here it is simply the smallest useful program that has to find another container by name. Its whole configuration is one `server` block. The line that matters is `proxy_pass http://web:8000;`, which the [nginx proxy module documentation](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) describes as setting "the protocol and address of a proxied server". `web` is a container name, and Docker's DNS turns it into an address.
+The second container in this lab is nginx acting as a **reverse proxy**: it accepts requests and passes them on to another server. Here it is simply the smallest useful program that has to find another container by name. Its whole configuration is one `server` block. The line that matters is `proxy_pass http://web:8000;`, which the [nginx proxy module documentation](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) describes as setting "the protocol and address of a proxied server". `web` is a container name, and Docker's DNS turns it into an address.
 
 The official nginx image reads extra configuration from `/etc/nginx/conf.d/`, and its default site lives in `/etc/nginx/conf.d/default.conf`. A read-only bind mount from part 4 replaces that file with yours, without building a new image.
 
@@ -247,7 +247,7 @@ proxy Exited (1) 1 second ago
 nginx: [emerg] host not found in upstream "web" in /etc/nginx/conf.d/default.conf:5
 ```
 
-nginx looks up `web` when it starts. With no container named `web` on the network, it stopped with `host not found in upstream`. Order matters: start `web` first, then `proxy`. Part 6 hands that order to Compose, and its advanced section shows the opposite problem: nginx keeps the address it looked up, even after `web` moves. `2>&1` sends nginx's error output into the pipe as well, so `tail` sees it.
+nginx looks up `web` when it starts. With no container named `web` on the network, it stopped with `host not found in upstream`. Order matters: start `web` first, then `proxy`. `2>&1` sends nginx's error output into the pipe as well, so `tail` sees it.
 
 **7. Clean up.** This deletes the network, the volume and its count, and `proxy.conf`.
 
@@ -322,15 +322,13 @@ From the default network, even the right address timed out after three seconds: 
 | Quick request from inside | `docker run --rm --network hello-net alpine:3.24 wget -qO- http://web:8000/` | |
 | Remove a network | `docker network rm hello-net` | only with no containers attached |
 
-## Recap and what is next
+## Recap
 
 - Containers start on the default bridge network, where they reach each other only by address.
 - On a network you create, Docker's DNS server at `127.0.0.11` resolves container names.
 - Containers on the same network reach every port on each other; publish only the port people outside need.
 - A reverse proxy in front of an app needs the app to exist when it starts, and answers `502` or `504` when the app is down.
 - Separate networks keep containers apart until you connect them.
-
-Next: Containers from Zero, part 6: Compose for that pair, where one file replaces the network, volume and both `docker run` commands from this lab. The [series page](https://aitamer.news/series/containers-from-zero/) lists each part as it is published.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/) and the [nginx documentation](https://nginx.org/en/docs/). Docker® is a registered trademark of Docker, Inc. NGINX is a registered trademark of F5, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc. or F5, Inc.*
 
