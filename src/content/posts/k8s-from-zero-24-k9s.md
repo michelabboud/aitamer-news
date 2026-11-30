@@ -190,14 +190,17 @@ This is the first screen we got, copied from the terminal (120 columns wide, emp
 │ 10.244.1.11 - - [10/Nov/2026:21:40:28 +0000] "GET / HTTP/1.1" 200 896 "-" "Wget" "-"                                 │
 ```
 
-6. Esc went back, and `d` showed the same text as `kubectl describe pod`:
+6. Esc went back, and `d` showed the same text as `kubectl describe pod` (trimmed):
 
 ```text
 ┌──────────────────────────────────── Describe(k8s-from-zero/web-854c556f4-2mnfl) ─────────────────────────────────────┐
 │ Name:             web-854c556f4-2mnfl                                                                                │
 │ Namespace:        k8s-from-zero                                                                                      │
+...
 │ Node:             k8s-ep22-worker/172.18.0.11                                                                        │
+...
 │ Labels:           app.kubernetes.io/name=web                                                                         │
+...
 │ Controlled By:  ReplicaSet/web-854c556f4                                                                             │
 ```
 
