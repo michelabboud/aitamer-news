@@ -59,13 +59,14 @@ import { parseCodeRails, sourceHasCodeRail } from '../../lib/code-rail.ts';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { root } from 'astro:config/server';
-import { seriesCacheMark } from '../../lib/series.ts';
-import { assertSeriesCollection, placementsFor } from '../../lib/series-live.ts';
+import { seriesCacheMark, seriesNextCacheMark, seriesUnitLabel } from '../../lib/series.ts';
+import { assertSeriesCollection, nextPartsFor, placementsFor } from '../../lib/series-live.ts';
 
 export async function getStaticPaths() {
   // Withdrawn posts keep their page (and URL); they only leave lists and feeds.
   await assertSeriesCollection();
   const seriesById = placementsFor(await getPublishedPosts());
+  const seriesNextById = await nextPartsFor(seriesById);
   const posts = await getPostPages();
   const pinCard = await loadHomepagePins();
   // Loaded once for every post. Each page's key carries its own thread's and reactions file's
@@ -82,11 +83,12 @@ export async function getStaticPaths() {
       const thread = threads.get(post.id);
       const reactions = reactionFiles?.get(post.id);
       const series = seriesById.get(post.id) ?? null;
+      const seriesNext = seriesNextById.get(post.id) ?? null;
       // Resolve once: the inventory in the key must be the inventory rendered below.
       const lessonKitLinks = post.data.lessonKit ? resolveLessonKitLinks(post.data.lessonKit.id, lessonKitDir) : [];
       return {
         params: { slug: post.id },
-        props: { post, series, lessonKitLinks, comments: thread?.data.comments ?? [], ...(reactionFiles ? { reactions: reactions?.data } : {}) },
+        props: { post, series, seriesNext, lessonKitLinks, comments: thread?.data.comments ?? [], ...(reactionFiles ? { reactions: reactions?.data } : {}) },
         cacheKey: [
           entryStamp(post),
           author ? entryStamp(author) : 'missing-author',
@@ -97,6 +99,8 @@ export async function getStaticPaths() {
           pinCacheMark([post.id], pinCard.ids),
           // Previous and next change when another live part arrives or leaves.
           seriesCacheMark([post.id], seriesById),
+          // The next part can be scheduled, so it is outside the live siblings above.
+          seriesNextCacheMark(seriesNextById.get(post.id)),
           // Public assets are not content entries. Adding or removing a download changes HTML.
           `lessonkit:${lessonKitLinks.map(({ filename }) => filename).join(',')}`,
         ].join('|'),
@@ -105,7 +109,7 @@ export async function getStaticPaths() {
   );
 }
 
-const { post, comments, reactions, series, lessonKitLinks } = Astro.props;
+const { post, comments, reactions, series, seriesNext, lessonKitLinks } = Astro.props;
 const pinned = (await loadHomepagePins()).ids.has(post.id);
 const rev = revDocument(post);
 const author = await resolveAuthor(post);
@@ -382,7 +386,7 @@ const breadcrumbs = {
           )}.
         </p>
 
-        {series && (series.prev || series.next) && (
+        {series && seriesNext && (
           <nav class="series-nav" aria-label={`${series.view.title} parts`}>
             {series.prev ? (
               <a href={withBase(`/posts/${series.prev.id}/`)} rel="prev">
@@ -390,12 +394,23 @@ const breadcrumbs = {
                 <span class="series-nav__title">{series.prev.title}</span>
               </a>
             ) : <span aria-hidden="true"></span>}
-            {series.next ? (
-              <a href={withBase(`/posts/${series.next.id}/`)} rel="next">
-                <span class="series-nav__dir">Next</span>
-                <span class="series-nav__title">{series.next.title}</span>
+            {seriesNext.state === 'live' ? (
+              <a class="series-nav__next" href={withBase(`/posts/${seriesNext.id}/`)} rel="next" data-series-next="live">
+                <span class="series-nav__dir">Next {series.view.unit ?? 'part'}</span>
+                <span class="series-nav__title">{seriesNext.title}</span>
               </a>
-            ) : <span aria-hidden="true"></span>}
+            ) : seriesNext.state === 'scheduled' ? (
+              <p class="series-nav__next" data-series-next="scheduled">
+                <span class="series-nav__dir">Next {series.view.unit ?? 'part'}</span>
+                <span class="series-nav__title">{seriesNext.title}</span>
+                <span class="series-nav__note">Coming soon</span>
+              </p>
+            ) : (
+              <a class="series-nav__next" href={withBase(series.href)} data-series-next="none">
+                <span class="series-nav__dir">Next {series.view.unit ?? 'part'}</span>
+                <span class="series-nav__title">Not out yet. See every {seriesUnitLabel(series.view.unit ?? 'part', 2)} in {series.view.title}</span>
+              </a>
+            )}
           </nav>
         )}
 
