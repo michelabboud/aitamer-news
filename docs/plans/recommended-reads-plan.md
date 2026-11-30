@@ -162,3 +162,124 @@ sequenceDiagram
   R-->>B: lists for every live post (and related.json)
   B->>P: re-render only pages whose cacheKey changed<br/>(new post + about 3 older posts per new post)
   D->>D: check:links, check:bodies:build, check:csp, smoke, deploy
+
+## 3. Scoring model
+
+Pure code in `src/lib/related.ts` (no `astro:content` import, so `node:test` covers it, like `topics.ts` and `series.ts`). Input: the live posts' frontmatter and body text, the overrides file, the series placements and `BUILD_TIME`. Output: `related.json` v1. Deterministic: scores rounded to four decimals, ties broken by slug in code-point order, so two builds of the same tree give byte-identical output.
+
+```mermaid
+flowchart TD
+  A[All posts in the build] --> E{Eligible target?}
+  E -->|draft, scheduled, withdrawn,<br/>self, series prev/next,<br/>already linked in body, blocked| X[Dropped]
+  E -->|yes| F[Feature scores<br/>Habitat, subsection, rare tags,<br/>title entities, text, optional embeddings]
+  F --> G[Recency and evergreen multiplier]
+  G --> H[Series rule:<br/>in-series candidates removed on series posts]
+  H --> I[Diversity re-rank<br/>MMR, caps, near-duplicate removal]
+  I --> J[Apply pins and adds]
+  J --> K{Fewer than 4 above the floor?}
+  K -->|yes| L[Stable fallback:<br/>Habitat evergreen picks]
+  K -->|no| M[Top 4]
+  L --> M
+  M --> N[related.json v1]
+```
+
+### 3.1 Hard eligibility rules (never weighed, always applied)
+
+1. The target is in this build's `getPublishedPosts()`: live (`pubDate` at or before `BUILD_TIME`), not a draft, not withdrawn. This is the same list feeds and listings use, so a scheduled post can never be linked early, and a withdrawn post leaves every list at its next deploy.
+2. A withdrawn source page shows no block.
+3. Not the source itself.
+4. **Series posts:** never the source's previous or next part (the ids come from the same `placementsFor()` result the prev/next nav renders from), and no other part of the same series in the scored list. The series nav and `/series/<slug>/` already cover in-series reading. A manual `add` may still place a same-series part deliberately (for example, a capstone lesson), but never the prev/next pair.
+5. Not a post the source body already links to (`/posts/<slug>/` hrefs in the rendered body). Repeating an inline link wastes a slot.
+6. Not blocked for this source or globally in the overrides file.
+
+### 3.2 Features
+
+Each feature yields a number in [0, 1]. The score is the weighted sum, then multiplied by recency (3.6).
+
+| Feature | How | Starting weight |
+|---|---|---|
+| Same Habitat | 1 when `section` matches | 0.10 |
+| Same subsection | 1 when both have a `subsection` and they match (half the posts have none, so absence is neutral, never a penalty) | 0.15 |
+| Shared rare tags | Tags normalized with the existing `topicKey()` plus the alias map in the overrides file (`ai-agents` to `agents`). Each shared tag counts `idf = ln(N / df)`; tags on one post (1,898 of 2,857) carry nothing; tags on more than 10% of posts are capped at a low weight. Sum normalized by `sqrt(|tags_source| * |tags_candidate|)` so long tag lists gain no advantage | 0.35 |
+| Title entities | Tokens in the title that match a known topic key (tags with two or more posts) or look like a product or version name (`GPT-6`, `Qwen4-Max`, `CVE-2026-…`), weighed by rarity like tags. Catches related stories that were tagged differently | 0.15 |
+| Text similarity | TF-IDF cosine over title, description and the first 300 words of the body, English stop words removed. No model, no dependency, deterministic | 0.25 |
+| Embedding similarity (optional, phase 1b) | Cosine of cached local embeddings (3.5). When present it takes most of the text weight (0.20 embedding, 0.05 TF-IDF) | 0 until enabled |
+
+The weights live in one exported constant with the model name (`rr-2026-12-a`). Changing them is a code change with a test, and renames the model so measurement can tell models apart.
+
+### 3.3 Same story, follow-ups and near-duplicates
+
+The desk often publishes an update to an earlier story ("METR update"). A follow-up is valuable once, harmful three times.
+
+- **Same story:** title-entity overlap of at least 0.6 (Jaccard) and dates within 21 days marks a candidate `same-story`. At most one per list, and it takes the first slot when present, because it is the most likely next read.
+- **Near-duplicates among the picks:** two candidates whose own similarity exceeds 0.8 cannot both be picked; the higher score stays.
+
+### 3.4 Diversity
+
+Greedy maximal marginal relevance: each next pick maximizes `0.75 * score - 0.25 * (highest similarity to an already chosen pick)`. Then hard caps:
+
+- At most one post from any one series (on non-series posts), labelled with its lesson number.
+- At most two posts from the same subsection.
+- The last slot prefers a different Habitat from the source when a candidate clears the floor (a discovery slot). If none does, it stays in Habitat.
+
+### 3.5 Optional embeddings: local, cheap, cached
+
+- **Model:** a small open sentence-embedding model (MiniLM class, 384 dimensions, permissive license), run on CPU with an ONNX runtime from Node. No paid API, no key, no network at deploy time.
+- **When it runs:** never inside the deploy build. A separate script (`npm run related:embed`) embeds only posts whose entry digest changed and writes an int8-quantized cache keyed by slug and digest (about 400 bytes a post: 0.6 MB at 1,567 posts, 2 MB at 5,000).
+- **Where the cache lives** is an open decision (section 10): committed under `src/data/` (reproducible, reviewable, grows a few hundred KB a month) or uploaded to the data host and fetched at build (no repo growth, but the build depends on a network file).
+- **Missing vectors never fail a build.** A post without a vector is scored on the other features; the deploy never downloads a model.
+- Embeddings are worth adding only if measurement shows text similarity missing obvious matches (section 6).
+
+### 3.6 Recency without churn
+
+- **Candidate freshness:** `0.5 ^ (ageDays / 180)` from `BUILD_TIME`, multiplied into the whole score. A pure multiplier keeps the order between builds (measured: 0 lists changed after a day with no new posts), so freshness costs no re-renders by itself.
+- **Mixing with evergreen:** evergreen candidates (3.7) are exempt from decay, which does reorder slowly over time. To bound that, the decay's "now" is `BUILD_TIME` rounded down to the start of its ISO week, so mixed lists can shift at most once a week, at a predictable deploy.
+- **Never additive recency bonuses and never hyperbolic decay**: both reordered 24 to 28 lists a day in the simulation with no new posts.
+
+### 3.7 Evergreen boost
+
+No frontmatter field marks a post evergreen today, and adding one is a post contract change. Phase 1 treats as evergreen: series lessons, and slugs listed in the overrides file's `evergreen` array. Evergreen posts get decay exemption and a 1.15 multiplier. Whether to add a contract field later is an open decision.
+
+### 3.8 Count, floor and fallback
+
+- **Four** recommendations in the end-of-post block, **one** in the compact mid-article card (phase 1c).
+- A candidate needs a score of at least 0.12 (tuned in phase 0 so that weak matches are dropped).
+- If fewer than four clear the floor, fill from the source Habitat's evergreen list, in a fixed order. Never "the newest posts in the Habitat": that list changes with every new post and would re-render those pages on every deploy.
+- If still fewer than two, show the block with what there is, or hide it when there are none. Never pad with unrelated posts.
+
+## 4. Manual overrides: `src/data/related-overrides.json`
+
+The generated lists are **not committed**. They are computed at every build and emitted as `dist/related.json`. Committing them, as the October idea suggested, would make every content pull request conflict on one file, would need a new path in every App lane, and would go stale between merges because scheduled publishes do not commit. Only the hand-picked part is committed:
+
+```json
+{
+  "version": 1,
+  "aliases": { "ai-agents": "agents", "opensource": "open-source" },
+  "evergreen": ["kubernetes-from-zero-lesson-1", "what-an-mcp-server-is"],
+  "blockEverywhere": [{ "slug": "an-old-superseded-post", "reason": "Superseded by the 2026-11 guide" }],
+  "posts": {
+    "a-bind-mount-can-hide-files-already-in-an-image": {
+      "pin": ["docker-volumes-explained"],
+      "add": ["rootless-podman-guide"],
+      "block": ["an-unrelated-docker-pricing-story"]
+    }
+  }
+}
+```
+
+- **pin:** always shown, first, in the order given.
+- **add:** always shown; placed by score among the scored picks (it bypasses the floor, not the near-duplicate rule against a pin).
+- **block:** never shown for that source. **blockEverywhere** removes a post from every list (it keeps its own block).
+- `pin` plus `add` at most four per source. The file is small by design: overrides fix exceptions; the scorer does the work.
+
+### 4.1 Validation
+
+`npm run check:related` (pure, no install beyond the repo), run in `check:posts`, in `npm test` fixtures and in the PR checks:
+
+- Strict schema: unknown keys, duplicates, a non-slug, a slug in both `pin` and `block`, a self-reference, or more than four pins plus adds fail, naming the entry.
+- Every slug, source or target, must be an existing post file. A typo fails.
+- A pin or add whose target is scheduled is allowed: it is dropped at build with a warning until the post is live, then appears by itself (same rule as `pins.json`). A pin naming the source's series prev/next is dropped with a warning.
+- Alias targets must be tags used by at least two posts.
+- `npm run related -- explain <slug>` prints the list a build would produce, with each feature's contribution and the reason code. `npm run related -- pin|add|block <source> <target>` edits the file atomically, like `npm run pin`.
+
+Who may change the file is an open decision: by default only humans through ordinary pull requests. A narrow App lane (like the pins lane, ADR 0050) can come later if the desk editor should curate.
