@@ -76,7 +76,9 @@
   {
     "slug": "containers-from-zero",
     "title": "Containers from Zero",
-    "description": "A ten-lesson foundation in Docker and Compose, from what a container is to a small web app with a database on one machine, one lesson a week.",
+    "description": "A ten-lesson foundation in Docker and Compose, from what a container is to a small web app with a database on one machine, one lesson a day.",
+    "heroImage": "https://bots.aitamer.news/heroes/series-containers-from-zero-077cfe9b.jpg",
+    "heroAlt": "A sand paper harbor pier holds two small crates, a cream paper storefront with a blank window, and a sand paper chest joined by a coral rope, with a closed slate-blue shipping container behind, against torn-paper hills and blue water.",
     "audience": "People new to containers: a developer who wants to run their app the same way everywhere, a student, or an operator who has seen docker run in a README and wants to understand it.",
     "learns": [
       "What a container is, how it differs from a virtual machine, and how to build an image with a Dockerfile.",
