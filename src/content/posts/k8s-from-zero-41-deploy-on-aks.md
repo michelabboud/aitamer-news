@@ -54,6 +54,10 @@ After `kubectl apply -f service.yaml`, watch `EXTERNAL-IP` in `kubectl get svc w
 
 ![Deployment Pods behind a LoadBalancer Service with external IP on Azure.](/diagrams/k8s-from-zero-41-deploy-on-aks/loadbalancer-on-aks.svg)
 
+![kind NodePort labs versus AKS public load balancer.](/diagrams/k8s-from-zero-41-deploy-on-aks/kind-vs-aks.svg)
+
+![Watch EXTERNAL-IP on kubectl get svc.](/diagrams/k8s-from-zero-41-deploy-on-aks/service-watch.svg)
+
 ## Compare to kind
 
 | kind lab | AKS |
@@ -66,6 +70,5 @@ After `kubectl apply -f service.yaml`, watch `EXTERNAL-IP` in `kubectl get svc w
 
 - Manifests from earlier lessons apply unchanged.
 - LoadBalancer is the Service type that triggers Azure networking resources.
-- The next part compares Azure CNI and kubenet before you lock in networking.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*

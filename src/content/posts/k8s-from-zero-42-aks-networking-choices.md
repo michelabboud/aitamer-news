@@ -40,6 +40,10 @@ Before production traffic, decide how **pods get IP addresses**. Microsoft docum
 
 ![Azure CNI pods with VNet addresses versus kubenet pods behind node NAT.](/diagrams/k8s-from-zero-42-aks-networking-choices/cni-vs-kubenet.svg)
 
+![CNI overlay can reduce address consumption.](/diagrams/k8s-from-zero-42-aks-networking-choices/overlay-note.svg)
+
+![Plan subnet size for peak pod count under CNI.](/diagrams/k8s-from-zero-42-aks-networking-choices/ip-planning.svg)
+
 ## Picking one
 
 | Need | Lean toward |
@@ -52,6 +56,5 @@ Before production traffic, decide how **pods get IP addresses**. Microsoft docum
 
 - Networking is a create-time decision with migration cost later.
 - CNI integrates with Azure policy and monitoring you enable in part 40.
-- The next part covers upgrade channels and node image maintenance.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*

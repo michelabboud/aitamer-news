@@ -47,6 +47,10 @@ The [upgrade cluster](https://learn.microsoft.com/en-us/azure/aks/upgrade-cluste
 
 ![Control plane version bump, then node pool surge, drain, and recycle.](/diagrams/k8s-from-zero-43-aks-upgrades-and-maintenance/aks-upgrade-surge.svg)
 
+![Upgrade channel choices for Kubernetes and node images.](/diagrams/k8s-from-zero-43-aks-upgrades-and-maintenance/channel-table.svg)
+
+![Surge adds nodes before cordon and drain.](/diagrams/k8s-from-zero-43-aks-upgrades-and-maintenance/surge-drain.svg)
+
 ## Commands (when you are ready)
 
 ```bash
@@ -60,6 +64,6 @@ List available versions before you upgrade. Expect node pools to roll sequential
 
 - Channels trade agility for control.
 - Plan maintenance windows and PDBs before you upgrade production.
-- The AKS arc continues with operations add-ons after part 43.
+- Surge settings mirror voluntary drain patterns from shrinking a kind cluster.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*

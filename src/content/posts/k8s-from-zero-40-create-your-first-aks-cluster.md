@@ -48,6 +48,10 @@ kubectl get nodes
 
 ![Resource group, then az aks create, then get-credentials wiring kubectl to the cluster API.](/diagrams/k8s-from-zero-40-create-your-first-aks-cluster/aks-create-flow.svg)
 
+![Node pool context for system and user pools.](/diagrams/k8s-from-zero-40-create-your-first-aks-cluster/node-pool-context.svg)
+
+![get-credentials merges admin kubeconfig for kubectl.](/diagrams/k8s-from-zero-40-create-your-first-aks-cluster/get-credentials.svg)
+
 ## Node pools (preview)
 
 Standard AKS clusters can have multiple **node pools** (system versus user, Windows versus Linux) with different VM SKUs. Automatic mode uses **node auto-provisioning** instead, described on the What is AKS page. You choose pools when you create the cluster or with `az aks nodepool add` later.
@@ -71,7 +75,5 @@ Standard AKS clusters can have multiple **node pools** (system versus user, Wind
 
 - `az aks create` allocates Azure-managed control plane plus nodes.
 - `az aks get-credentials` is how kubectl learns the API server endpoint.
-- The next part deploys the familiar `web` workload and exposes it with a LoadBalancer Service.
 
-*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*![Node pool context.](/diagrams/k8s-from-zero-40-create-your-first-aks-cluster/node-pool-context.svg)
-![get-credentials.](/diagrams/k8s-from-zero-40-create-your-first-aks-cluster/get-credentials.svg)
+*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
