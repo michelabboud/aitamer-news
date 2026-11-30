@@ -1,5 +1,5 @@
 {
-  "$comment": "Lesson-kit content for Lesson 23. Every fact and command is copied from the lesson draft. The post is prepared on a separate branch. PDFs not built in this pass.",
+  "$comment": "Lesson-kit content for Lesson 23. Every fact and command is copied from the lesson draft. The post is prepared on a separate branch.",
   "slug": "k8s-23",
   "campaign": "k8s-23",
   "lesson": {
