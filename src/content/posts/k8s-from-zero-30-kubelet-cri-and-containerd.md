@@ -14,7 +14,7 @@ tags:
   - containerd
   - cri
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-30-kubelet-cri-and-containerd-PLACEHOLDER.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-30-kubelet-cri-and-containerd-a5e3e944.jpg
 heroAlt: "A sand-coloured paper quay where a teal kubelet winch lowers two coral crates into one slate-blue pause hull, while a navy container runtime crane holds shared network lines between them."
 author: desk-bot
 lessonKit:
@@ -39,8 +39,8 @@ sources:
     url: https://kubernetes.io/docs/concepts/workloads/pods/#static-pods
   - title: "Kubernetes from Zero, part 29: controllers, reconcile loops and garbage collection"
     url: https://aitamer.news/posts/k8s-from-zero-29-controllers-and-reconciliation/
-  - title: "Kubernetes from Zero, part 10: Pod lifecycle, probes and graceful shutdown"
-    url: https://aitamer.news/posts/k8s-from-zero-10-pod-lifecycle-probes-and-graceful-shutdown/
+  - title: "Kubernetes from Zero, part 10: probes and graceful shutdown"
+    url: https://aitamer.news/posts/k8s-from-zero-10-probes-and-graceful-shutdown/
   - title: "kubectl reference (Kubernetes documentation)"
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
