@@ -15,7 +15,7 @@ Readers must feel safe and at ease with every card. Concretely:
 - Links go only to reputable destinations, and every card shows its destination domain in plain text.
 - Every card carries a plain label: **From aitamer.news** (house) or **Sponsored** (anyone else). Nothing in between, no "Recommended" or "Partner content" euphemisms.
 - Readers can learn why they are seeing a card ("Why this card?" disclosure, see section 6).
-- A written ad policy lists banned categories (scams, crypto schemes, gambling, adult, malware-adjacent and more, see section 8), and a review gate checks every advertiser and every landing page before a card can ship.
+- A written ad policy lists banned categories (scams, crypto schemes, gambling, adult, malware-adjacent and more, see section 7.2), and a review gate checks every advertiser and every landing page before a card can ship.
 
 ## Non-negotiable hard rules
 
@@ -31,19 +31,19 @@ These are Michel's rules. Every design choice in this plan is checked against th
 
 Every requirement sent for this plan, as a checklist. Each item names where the plan covers it.
 
-- [x] "Promotional cards inside aitamer.news posts. At first they carry our own promotions (for example the print-on-demand T-shirt shop using post hero art, our series and lesson kits, the YouTube channel @AITamerNews, newsletter or RSS). Later they carry third-party ads." (sections 3, 5, 9)
+- [x] "Promotional cards inside aitamer.news posts. At first they carry our own promotions (for example the print-on-demand T-shirt shop using post hero art, our series and lesson kits, the YouTube channel @AITamerNews, newsletter or RSS). Later they carry third-party ads." (sections 3, 4, 8)
 - [x] "Several sizes, solid mobile support, and a system to manage them." (sections 1, 3)
-- [x] "Readers must feel SAFE and at ease with every card. No dark patterns, no fake buttons or anything that looks like site UI or a download, and no clickbait or urgency copy. Third-party trackers stay off by default. Links go only to reputable destinations, with the destination domain shown. The labels say plainly whether a card is 'From aitamer.news' or 'Sponsored'. Readers can learn why they're seeing a card. There's an ad policy listing banned categories (scams, crypto schemes, gambling, adult, malware-adjacent) and a review gate that checks every advertiser and landing page." (guiding principle, sections 6, 8)
-- [x] "Never animated: no motion, autoplay, video, GIFs, carousels, auto-rotation in view, or blinking." (hard rule 1, sections 1, 4, 8)
-- [x] "No sound ever. No SFX, audio, autoplay sound or hover sounds in any card or creative. The validation script should reject any creative with audio or media elements." (hard rule 2, section 8)
+- [x] "Readers must feel SAFE and at ease with every card. No dark patterns, no fake buttons or anything that looks like site UI or a download, and no clickbait or urgency copy. Third-party trackers stay off by default. Links go only to reputable destinations, with the destination domain shown. The labels say plainly whether a card is 'From aitamer.news' or 'Sponsored'. Readers can learn why they're seeing a card. There's an ad policy listing banned categories (scams, crypto schemes, gambling, adult, malware-adjacent) and a review gate that checks every advertiser and landing page." (guiding principle, sections 6, 7)
+- [x] "Never animated: no motion, autoplay, video, GIFs, carousels, auto-rotation in view, or blinking." (hard rule 1, sections 1, 3.5, 4, 7)
+- [x] "No sound ever. No SFX, audio, autoplay sound or hover sounds in any card or creative. The validation script should reject any creative with audio or media elements." (hard rule 2, section 7.1)
 - [x] "Never too much or annoying: strict per-post caps, no popups, interstitials, overlays, or sticky elements that block content, no layout shift. Reconsider the sticky mobile card; default to none." (hard rule 3, sections 1.5, 2)
 - [x] "User friendly: clearly labeled, easy to skip, accessible, and fast." (hard rule 4, section 6)
 - [x] "Relevance: every ad or teaser must relate to the post's topic, or at least fit the site's vibe (AI tools, dev, the paper-cut house art style). Relevance targeting by section, tag or series, plus a fallback to on-vibe house promos, and an ad-network policy that can enforce these rules or else isn't used." (hard rule 5, sections 3.3, 4.4)
-- [x] "An enforcement section covering a validation script that rejects animated or off-rule creatives and a review gate." (section 8)
+- [x] "An enforcement section covering a validation script that rejects animated or off-rule creatives and a review gate." (section 7)
 - [x] "Every card slot must be filler-agnostic. The same slot (size, placement, label) can be filled with our own content (house promos, any HTML/image/text card we design) OR Google ads (AdSense, or Google Ad Manager/GPT), chosen per slot, campaign or post from the management system. A slot abstraction with pluggable providers (house, google-adsense, google-ad-manager, direct-sponsor), with fallback to house when an ad doesn't fill, and reserved dimensions so there's no layout shift." (section 4)
 - [x] "Be honest about the tension with the hard rules: Google ads can be animated, and we don't control their creatives. Which Google settings can enforce our rules, what can't be guaranteed, and a recommendation." (section 4.4)
 - [x] "The consent requirements Google imposes (a certified CMP for EEA/UK, ads.txt) and what the safe default is when consent is missing." (section 5)
-- [x] Plan coverage: sizes and variants with IAB mapping, mobile breakpoints, srcset/WebP, dark mode (section 1); placement rules and layout-level injection (section 2); management system, storage tradeoffs, editing, scheduling, rotation (section 3); ads later, Core Web Vitals, labels, `rel="sponsored nofollow"`, privacy, consent, ads.txt (sections 4, 5); measurement (section 6.4); accessibility, performance and machine-readable impact (section 6, 7); phased rollout, effort, risks, open questions and decisions (sections 9, 10).
+- [x] Plan coverage: sizes and variants with IAB mapping, mobile breakpoints, srcset/WebP, dark mode (section 1); placement rules and layout-level injection (section 2); management system, storage tradeoffs, editing, scheduling, rotation (section 3); ads later, Core Web Vitals, labels, `rel="sponsored nofollow"`, privacy, consent, ads.txt (sections 4, 5); accessibility, measurement, performance and machine-readable impact (section 6); enforcement (section 7); phased rollout, effort, risks, open questions and decisions (sections 8, 9, 10).
 - [x] Process: planning only, one doc, one ready-for-review PR on a `cursor/` branch, no merging. Commit and push early and after each major section.
 
 ## What the repo looks like today (context this plan relies on)
@@ -75,7 +75,7 @@ The box sizes are chosen so they match standard IAB sizes. That way a house card
 
 | Variant | Where | Box at ≤720px (phone) | Box at 721–1099px | Box at ≥1100px | IAB sizes that fit | House design |
 |---|---|---|---|---|---|---|
-| **Inline** (`inline`) | Between body paragraphs | 300×250 ad area, centered; reserved 100%×274px | 336×280 ad area; reserved 100%×304px | Same as 721px, or off when the sidebar slot is used (cap rule, 2.3) | 300×250 Medium Rectangle, 336×280 Large Rectangle (both 6:5) | 6:5 card: art on top (about 60%), one-line title, one-line text, domain |
+| **Inline** (`inline`) | Between body paragraphs | 300×250 ad area, centered; reserved 100%×274px | 336×280 ad area; reserved 100%×304px | Same as 721px, or off when the sidebar slot is used (cap rule, 2.2) | 300×250 Medium Rectangle, 336×280 Large Rectangle (both 6:5) | 6:5 card: art on top (about 60%), one-line title, one-line text, domain |
 | **End of article** (`end`) | After the sign-off and series nav, before tags and share links | 100% wide stacked card: 16:9 art, then title, text, domain; reserved via `aspect-ratio` plus 112px | 780×250 wide card: 16:9 art (444×250) left, text right; reserved 100%×274px | Same as 721px | 300×250 or 336×280 centered in the box; 728×90 Leaderboard fits the width but is not used (too short for honest art) | Wide paper-cut art card |
 | **Sidebar** (`sidebar`), desktop only | Right rail beside the article, top aligned with the body start, scrolls with the page (not sticky) | not rendered | not rendered | 300×600 reserved, or 300×250 for a lighter page | 300×600 Half Page, 300×250 | Tall 1:2 poster: hero art, T-shirt mockup or series cover |
 | **Compact text** (`compact`) | End of article on tutorials and lessons; can also replace `inline` on short posts | 100%×72px | 100%×64px | 100%×64px | 320×50 and 468×60 in spirit only: text only, house and direct sponsors only, never a network ad | One line: label, sentence, domain link. No image |
@@ -265,11 +265,11 @@ One file, `src/data/promos.json`, validated by a zod schema in `src/content/prom
 Field notes:
 
 - **Campaign** groups creatives with dates, weight, priority, allowed slots, targeting and a provider choice. `label` is `house` or `sponsored` and decides the visible label; it is never free text.
-- **Creative** is one filler for one size: `image-card` (art plus text), `text-card` (compact) or `network` (a provider placeholder with no content of ours). Creatives never contain raw HTML in phase 0 and 1; card markup is ours, written once in components. A later `html-card` kind, if Michel wants one, is restricted to an allowlisted subset (section 8).
+- **Creative** is one filler for one size: `image-card` (art plus text), `text-card` (compact) or `network` (a provider placeholder with no content of ours). Creatives never contain raw HTML in phase 0 and 1; card markup is ours, written once in components. A later `html-card` kind, if Michel wants one, is restricted to an allowlisted subset (section 7.1).
 - **Targeting** matches by `sections` (habitats), `tags`, `series` or explicit `posts`. Empty lists mean "no constraint on that axis". `vibe: true` means the campaign may also run as an on-vibe fallback on posts it does not match.
 - **Fallback** is an ordered list of house creatives that fit every post (RSS, YouTube channel, series index, newsletter). It guarantees that a slot is never empty because nothing matched, and that the fallback is always on-vibe (hard rule 5).
 - **Exclusions** and **caps** are global and override everything.
-- **Advertiser** records the reviewed identity and the domains a creative may link to (section 8).
+- **Advertiser** records the reviewed identity and the domains a creative may link to (section 7.3).
 
 ### 3.2 Where it lives: repo file versus Cloudflare storage
 
@@ -307,7 +307,7 @@ The most specific match wins: post, then series, then tag, then section, then on
 ### 3.4 How Michel or bots edit it
 
 - **CLI.** `npm run promo -- add-campaign|add-creative|end|pause|exclude` writes the file atomically and prints what will show where, like `npm run pin` does today.
-- **Validation.** `npm run check:promos` (section 8) runs in `npm test`/`check` and fails the build on any rule breach.
+- **Validation.** `npm run check:promos` (section 7) runs in `npm test`/`check` and fails the build on any rule breach.
 - **Preview.** `npm run promo:preview -- --post <slug>` prints the chosen filler per slot and why (the tier that matched). Every PR also gets a Cloudflare Pages preview deployment (already noindex), where Michel can look at real pages. A `--date` flag previews a future build day.
 - **Who may change it.**
   - Phase 0 and 1: Michel's own PRs only (maintainer). `cursor/*` PRs that touch `src/data/promos.json` are code-lane PRs Michel reviews and merges; they do not enter trusted publishing admission because promo data is not a publishing asset under ADR 0055.
@@ -455,3 +455,191 @@ flowchart TD
 ```
 
 Default: **no consent means a house card, and the Google script is never loaded.** That keeps the page fast and tracker-free for anyone who did not say yes, and it avoids relying on Google's limited-ads behavior. A consent banner itself is a kind of overlay, which pushes against hard rule 3, so the CMP must be configured as a non-blocking bottom notice with equal-weight "Accept" and "Reject" buttons (no pre-ticked boxes, no "reject" hidden in a second layer), and it appears only when a page actually has a slot that could use Google. That tradeoff is one of Michel's decisions (section 10).
+
+## 6. Labels, accessibility, user friendliness and measurement
+
+### 6.1 Card anatomy
+
+```html
+<aside class="promo-slot promo-slot--end" aria-label="From aitamer.news"
+       data-pagefind-ignore data-nosnippet data-slot="end">
+  <p class="promo-slot__label">From aitamer.news</p>
+  <a class="promo-card" href="https://shop.example/…?utm_source=aitamer&…">
+    <picture>…</picture>
+    <span class="promo-card__title">The Kubernetes lesson art, on a shirt</span>
+    <span class="promo-card__text">Paper-cut cover art from the series, printed on demand.</span>
+    <span class="promo-card__domain">shop.example</span>
+  </a>
+  <details class="promo-slot__why">
+    <summary>Why this card?</summary>
+    <p>This post is in Dev and part of Kubernetes from Zero. House promotions are chosen
+       by topic, not by who you are. <a href="/about/#promotions">How promotions work</a>.</p>
+  </details>
+</aside>
+```
+
+- **Label** is the first thing in the card, in text, not an image: "From aitamer.news" or "Sponsored". The `aria-label` repeats it, so screen-reader landmark lists say "From aitamer.news, complementary".
+- **Destination domain** is printed on every card and must equal the link's registrable domain (validated).
+- **One link per card.** The whole card is a single link, so it is one tab stop. No secondary buttons. The CTA is never styled like the site's `.button` classes, share buttons, tabs or comment controls, and never says "Download", "Play", "Install", "Close" or uses an "X" or arrow glyph that imitates navigation.
+- **"Why this card?"** is a native `<details>` element: no script, no animation, keyboard accessible. It says which targeting matched (built from the selection tier in 3.3) and links to a short public policy section on the About page.
+- **Easy to skip.** A card is one tab stop plus the disclosure, and sits in its own landmark, so screen-reader and keyboard users pass it in one step. No focus traps, nothing grabs focus.
+- **Accessibility checks.** Text contrast at least 4.5:1 on the night background; image `alt` describes the art, not the pitch; no information only in the image; targets at least 44×44px; the card works with images off and at 200% zoom; `prefers-reduced-motion` is irrelevant because nothing moves, and no transition is allowed even on hover.
+
+### 6.2 Machine-readable impact
+
+- Cards are `<aside>` elements outside `.article__body` segments, never inside a paragraph.
+- `data-pagefind-ignore` keeps them out of site search; `data-nosnippet` keeps them out of Google snippets.
+- Not in RSS, JSON Feed, `llms.txt`, JSON-LD or the narration audio, because those are built from frontmatter and source, not from the page. A test in `src/lib/feeds.test.ts` and `json-ld.test.ts` locks this in, and a dist check asserts no promo creative text appears in `dist/rss.xml`, `dist/feed.json` or any JSON-LD block.
+- `wordCount` in JSON-LD uses the Markdown body, so cards do not change it.
+- Reader-mode and LLM extractors: the `<aside>` element and a class name that common extractors treat as non-content (for example `promo` plus `sponsor` for sponsored cards) keep cards out of extracted article text. A test runs Mozilla Readability over a built page and asserts the card text is absent.
+
+### 6.3 Performance budgets
+
+| Budget | House and direct-sponsor | Google provider (if ever enabled) |
+|---|---|---|
+| Card JavaScript | 0 bytes in phase 0; under 1.5 KB for the optional picker and beacon | Provider script loaded only after consent and only when a slot is near; not counted in our budget but measured and reported |
+| Image weight per card | WebP ≤ 45 KB at 1×, ≤ 110 KB at 2× | n/a |
+| Total promo bytes per page | ≤ 160 KB | Measured; alarm above 400 KB |
+| CLS from cards | 0.00 | 0.00 (fixed boxes) |
+| LCP impact | none: cards are below the first screen and lazy | none expected; verified |
+| INP impact | none: no handlers in phase 0 | measured |
+| Requests to third parties | 0 | only after consent |
+
+`scripts/check-promos.mjs --dist` checks sizes of referenced images and that each card has explicit dimensions; Lighthouse runs on three fixture posts in the browser test harness (`src/lib/browser-cdp-harness.ts`) to measure CLS with and without cards.
+
+### 6.4 Measurement without third-party trackers
+
+- **UTM tags** on every house link to our other properties: `utm_source=aitamer&utm_medium=promo&utm_campaign=<campaign>&utm_content=<slot>`. The lesson-kit PDFs already use the same convention (`scripts/lessonkit/utm.mjs`). This is free and works for the shop and newsletter tools.
+- **Cloudflare Web Analytics** (already allowed by the CSP) gives page views per post, which is the denominator for rates. It does not count card events.
+- **A tiny first-party counter Worker** (`workers/promo-counter/`, modeled on `workers/contact/`), writing to Workers Analytics Engine:
+  - **Impression:** the card was at least 50% in view for one second (`IntersectionObserver`), sent once per card per page view with `navigator.sendBeacon`.
+  - **Click:** a `sendBeacon` on click. The link's `href` stays the real destination, so hovering shows the true domain (a redirect URL would hide it, which is unsafe by the guiding principle).
+  - **Payload:** `{ slot, campaign, creative, post, provider }` only. No cookie, no storage, no IP or user agent stored, no fingerprinting. Counts are aggregates.
+  - The CSP gains the counter's origin in `connect-src`. The privacy page describes it.
+- **Not used for house promos:** Google Analytics events, pixels, or any third-party tag. Sponsors get aggregate reports from the counter, not access to readers.
+
+## 7. Enforcement: validation script and review gate
+
+### 7.1 `scripts/check-promos.mjs`
+
+Runs in `npm test`, in the `check` workflow and in the deploy, against `src/data/promos.json`, every referenced creative file and, with `--dist`, the built site. It fails closed: anything it cannot read or decide is a finding.
+
+**Data rules**
+
+- Schema valid (zod, strict). Ids unique. Every campaign references a known advertiser and creatives; every creative fits a slot size listed for its campaign.
+- Dates valid, `start < end`, no campaign without a fallback path. `label` agrees with the advertiser kind (`house` only for the `aitamer` advertiser).
+- Provider allowed for the current phase switches (a Google provider requires consent, CSP and `ads.txt` switches on; AdSense requires an explicit `allowAnimatedRisk` exception flag that Michel alone sets).
+- Caps within the hard limits (`perPage ≤ 2`, `sponsoredPerPage ≤ 1`); no `anchor`, `interstitial`, `vignette`, `expandable` or `popup` slot can be declared.
+- Sponsored campaigns have a complete `review` record (7.3) for the exact creative file hashes and landing URLs.
+
+**Never animated (hard rule 1)**
+
+- Image formats: JPEG, PNG and WebP only. GIF is rejected outright (even single-frame), as are APNG (PNG with an `acTL` chunk), animated WebP (`VP8X` animation flag or `ANIM`/`ANMF` chunks), AVIF image sequences, and any multi-frame file.
+- SVG creatives: rejected if they contain `<animate>`, `<animateMotion>`, `<animateTransform>`, `<set>`, `<script>`, `<foreignObject>`, event attributes, external references, or `<style>` with `animation`, `transition` or `@keyframes`. The existing diagram SVG checker's parser is reused.
+- Card CSS: a stylelint-style rule in the check rejects `animation`, `transition`, `@keyframes`, `marquee` and `text-decoration: blink` in any `promo` selector in `global.css`.
+
+**No sound and no media (hard rule 2)**
+
+- Any creative or `html-card` containing `<audio>`, `<video>`, `<source>` of audio or video type, `<object>`, `<embed>`, `<iframe>`, `<canvas>`, `<track>`, `<bgsound>`, or any `autoplay`, `muted`, `loop` or media-related attribute is rejected.
+- Any file with an audio or video MIME type or extension (`.mp3`, `.wav`, `.ogg`, `.m4a`, `.mp4`, `.webm`, `.mov`) referenced by a creative is rejected.
+- No JavaScript in creatives at all (no `<script>`, no `on*` attributes, no `javascript:` URLs), which also rules out hover sounds.
+
+**Not annoying, user friendly, safe (rules 3 and 4, guiding principle)**
+
+- Copy lint on `headline` and `text`: length limits (headline ≤ 60 characters, text ≤ 120); the site's reader-text rules (`scripts/check-reader-text.mjs`: no em-dashes, no hype words, no "not X, but Y" framing); a banned-phrase list for urgency and clickbait ("act now", "hurry", "last chance", "only today", "limited time", "you won't believe", countdowns, "!!" and all-caps words beyond acronyms); a banned list for fake UI words ("Download", "Install", "Play", "Close", "Continue", "Next", "Update now", "Your device").
+- `href` is `https:` only, not a URL shortener, not an IP address, its registrable domain is in the advertiser's reviewed `domains`, and `displayDomain` equals that registrable domain.
+- Image `alt` present and non-empty; `alt` does not repeat the headline word for word.
+- Image dimensions exactly the slot's 1× and 2× sizes; byte budgets from 6.3.
+
+**Relevance (rule 5)**
+
+- Every campaign has at least one targeting axis or `vibe: true` and a house advertiser; sponsored campaigns must have at least one non-empty targeting axis (no run-of-site sponsors), and their `category` must be on the allowed list (7.2).
+- Every targeted section, tag or series exists (sections from `habitats.ts`, series from `series.json`, tags from the posts).
+
+**Built-site rules (`--dist`)**
+
+- Per page: count of `.promo-slot` ≤ cap, at most one "Sponsored".
+- No slot inside or adjacent to `pre`, `table`, `ul`, `ol`, `blockquote`, `figure`, `.code-box`, `.lesson-kit`, `.verdict`, `.sources`; no inline slot before the fourth body paragraph.
+- Every slot has the label as its first child, `aria-label`, `data-pagefind-ignore`, `data-nosnippet` and reserved dimensions.
+- No promo text in feeds or JSON-LD; no slot on withdrawn posts; no third-party script in a house-only build.
+
+### 7.2 Ad policy (public summary on the About page; full text in the repo)
+
+Allowed: AI tools and models, developer tools and services, cloud and infrastructure, learning resources, books, conferences, open-source projects, hardware relevant to the site's topics, and our own properties.
+
+Banned categories: scams and get-rich-quick offers; crypto tokens, NFTs, trading signals, "AI trading bots" and other speculative financial schemes; gambling and betting; adult and dating; weapons; tobacco, vaping and recreational drugs; payday and predatory lending; political and issue advertising; health claims, supplements and miracle cures; malware-adjacent products (cracks, keygens, "PC cleaners", VPNs or browser extensions with injected ads, download managers, fake security alerts); surveillance and stalkerware; data brokers; essay mills and academic cheating; anything that impersonates a brand, a person or the site.
+
+Banned creative techniques: anything that breaks the hard rules, fake UI, fake system alerts, fake close buttons, misleading claims, unverifiable numbers, before-and-after imagery, countdown timers.
+
+Landing pages must: be HTTPS, load without a forced download, popup, redirect chain or paywall-wall interstitial, match what the card says, show who the advertiser is, and have a privacy policy.
+
+### 7.3 Review gate
+
+```mermaid
+flowchart LR
+  P[PR changes promos.json or creative files] --> V[check-promos: data, files, copy, links]
+  V -->|fail| X[Blocked]
+  V -->|pass, house only| M[Michel reviews preview deployment and merges]
+  V -->|pass, sponsored or new advertiser| R[Review record required]
+  R --> A[Advertiser check: identity, domain age and reputation, category, policy fit]
+  A --> L[Landing page check: HTTPS, no downloads or popups, matches claims, Safe Browsing clean]
+  L --> O[Owner approval of the exact head SHA, workflow on main]
+  O --> M2[Merge; live at next build]
+```
+
+- **House:** validator plus Michel's PR review on the Pages preview.
+- **Sponsored:** a `review` record per advertiser and per creative: who checked, when, the advertiser's legal name and contact, the category, a Google Safe Browsing lookup result for each landing URL, and the hashes of the creative files approved. The record is re-done when the creative, the landing URL or the advertiser's domain changes. An owner approval workflow (same shape as **Actions → Approve image PR**) binds Michel's approval to the exact PR head SHA; a new commit needs a new approval.
+- **Ongoing:** the daily rebuild re-runs the landing-page checks for live sponsored campaigns (HTTPS reachable, no redirect to a different registrable domain). A failure switches that campaign to house fallback in that build and opens an issue.
+- **Google providers (if ever enabled):** the Ad review center is checked on a fixed rhythm, every reported or off-rule creative is blocked there, and the advertiser URL is added to the block list. Readers can report a card through the existing contact form (`/about/?topic=promo#contact`).
+
+## 8. Phased rollout
+
+```mermaid
+flowchart LR
+  P0[Phase 0: house cards, build-time] --> P1[Phase 1: managed rotation and measurement]
+  P1 --> P2[Phase 2: direct sponsors]
+  P2 --> P3[Phase 3, optional: Google Ad Manager direct line items]
+  P3 -.->|separate decision, breaks hard rule 1| P4[Programmatic backfill]
+```
+
+| Phase | Scope | Components touched | Effort (technical size) | Main risks |
+|---|---|---|---|---|
+| **0. House cards, build-time** | `end` and `compact` slots, then `inline`; house provider only; data file, schema, validator, placement function, cards, About policy section, privacy paragraph | `src/data/promos.json`, `src/content/promo-schema.ts`, `src/lib/promo-placement.ts`, `src/lib/promo-select.ts`, `src/components/PromoSlot.astro`, `src/pages/posts/[slug].astro` (body segmentation, cacheKey), `global.css`, `scripts/check-promos.mjs`, tests | Medium: one new layout seam in the post page, one pure placement function, one validator, no runtime service | Body segmentation changes how every post renders (code rails, MDX); cache key mistakes leave stale cards; visual fit with the dark design |
+| **1. Managed rotation and measurement** | `sidebar` slot and two-column layout at ≥1100px; CLI (`npm run promo`), preview command; optional client picker; counter Worker and beacon; reports | `workers/promo-counter/`, CSP `connect-src`, deploy workflow for the Worker, layout grid | Medium: a new Worker like the contact Worker, a small hashed inline script, a layout change at one breakpoint | CSP regressions; the sidebar grid affecting other article elements; counting accuracy |
+| **2. Direct sponsors** | `direct-sponsor` provider, Sponsored label, review records, owner approval workflow, landing checks in the daily build, ad policy page, rate card (outside the repo) | `check-promos` sponsor rules, a new approval workflow, `scripts/check-promos.mjs --landing` | Medium: mostly process and validation; rendering is the same as house | Review workload; a landing page changing after approval (mitigated by daily checks); legal terms with sponsors |
+| **3. Google Ad Manager, direct line items only** | GPT provider behind consent, certified CMP, `ads.txt`, CSP origins, Permissions-Policy hardening, privacy page rewrite | `BaseLayout.astro` (CMP), `csp-headers.mjs`, `public/ads.txt`, `public/_headers`, provider runtime | Large: consent and CSP are cross-cutting; the CMP is a new third-party dependency on every page | Consent banner versus hard rule 3; CSP loosening; page weight; Google policy compliance; GA consent gap must be fixed at the same time |
+| **4. Programmatic backfill** | Only by explicit decision that accepts breaking hard rule 1 | Ad Manager settings, monitoring | Small in code, large in ongoing review | Animated or off-vibe creatives, slower pages, reader trust |
+
+Recommended order inside phase 0: ship `end` first on a handful of posts, then `compact` for lessons, then `inline` once the placement tests are green on every existing post (`check-promos --dist` over the full build).
+
+## 9. Risks
+
+- **Rendering risk.** Splitting the body touches every post. Mitigation: placement as a pure, tested function; the rendered-body gate and `check:bodies:build` still run on the body segments; a feature flag in `promos.json` (`slots.inline.enabled`) turns inline off in one line.
+- **Incremental build staleness.** The page `cacheKey` must include `promoCacheMark`; the deploy's Astro cache key should add `src/data/promos.json` or rely on the per-page mark, with a test like `workflow-cache.test.mjs`.
+- **Trust risk.** One bad sponsor costs more than a year of revenue. Mitigation: the policy, the review gate, the one-sponsor-per-page cap, and the house fallback kill switch.
+- **Google mismatch.** Google programmatic demand cannot meet hard rules 1 and 2 with certainty; the plan keeps it off.
+- **Consent banner.** Any Google phase brings a banner, which readers experience as an overlay. Keeping Google off keeps the site banner-free, if the separate GA question is also resolved.
+- **Copy drift.** House copy must follow the same reader-text rules as articles; the validator reuses that checker.
+
+## 10. Open questions and decisions for Michel
+
+Top decisions, in the order they block work:
+
+1. **Approve the slot set and caps:** `end`, `compact`, `inline` (phase 0) and `sidebar` (phase 1), at most 2 cards per page, 1 for short posts and lessons, 0 for opted-out or sensitive posts, and **no sticky mobile card ever**.
+2. **AdSense: confirm "not used"** because it cannot enforce "never animated". Or write an explicit exception.
+3. **Google Ad Manager:** direct line items with our static creatives only, programmatic backfill off. Or defer Google entirely and stay with direct sponsors.
+4. **Consent:** when Google ads come, accept a non-blocking consent notice (certified CMP), with "no consent means house card". And decide now whether the existing Google Analytics cookie should move behind consent or be replaced by Cloudflare Web Analytics, which sets no cookie.
+5. **Who may edit promos:** maintainer-only, or a narrow `promos/*` bot lane for house campaigns (new ADR).
+6. **Opt-out mechanism:** data-file exclusions only (recommended), or also an additive `promos: { off: true }` frontmatter field.
+7. **Rotation:** build-time only (recommended for phase 0 and 1), or add the small client picker.
+8. **Measurement:** approve the first-party counter Worker and its privacy wording.
+9. **Ad policy:** confirm the banned-category list and the allowed-category list, and whether the public policy lives on the About page or its own page.
+
+Open questions:
+
+- Which shop platform hosts the T-shirts, and on which domain? (It becomes a house advertiser domain; its own tracking must be checked against the guiding principle.)
+- Is there a newsletter today, and on which service? If not, the newsletter card waits and RSS takes its place.
+- Should sponsors ever appear on lessons or series, or are those house-only forever?
+- Which tags count as "sensitive story" defaults (for example layoffs, security incidents with victims, deaths)?
+- Does Michel want listing pages (home, sections, topics) to get cards later under the same rules, or post pages only?
+- For direct sponsors: flat weekly sponsorship of a section or series, or per-impression pricing? Flat sponsorship fits build-time selection without pacing.
