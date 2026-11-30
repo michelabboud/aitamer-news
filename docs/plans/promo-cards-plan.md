@@ -321,3 +321,137 @@ The most specific match wins: post, then series, then tag, then section, then on
 - **Exact end times (sponsors only).** When a contract needs an exact end, the card carries `data-ends="<ISO time>"` and the slot also carries a house fallback in a `<template>`. A tiny hashed inline script checks the time once at page load and swaps to the fallback before the slot comes near the viewport (it only acts on slots more than one viewport away). No swap ever happens in view.
 - **Rotation is never in view** (hard rule 1). A card, once shown, does not change while the reader is on the page. Rotation means "different readers or different builds see different cards", never "the card changes".
 - **Frequency** is managed by spread, not by tracking: weights and the per-post seed spread campaigns across posts. No cookie or storage-based frequency capping for house promos.
+
+## 4. Filler-agnostic slots and pluggable providers
+
+### 4.1 The slot abstraction
+
+A slot is the contract; a provider is how the slot gets filled. The slot owns everything readers can see around the filler, so it looks and behaves the same whoever fills it.
+
+| The slot owns | The provider owns |
+|---|---|
+| Name and position (`inline`, `end`, `sidebar`, `compact`) | The content inside the reserved box |
+| Reserved box per breakpoint (section 1.2) | Whether it filled (`filled`, `empty`, `error`) |
+| The label row: "From aitamer.news" or "Sponsored" | Its own loading code, if any |
+| The `<aside>` wrapper, `aria-label`, `data-pagefind-ignore`, `data-nosnippet` | Nothing outside the box |
+| The "Why this card?" disclosure | |
+| The house fallback, always present in the HTML | |
+
+```ts
+type SlotName = 'inline' | 'end' | 'sidebar' | 'compact';
+type ProviderId = 'house' | 'direct-sponsor' | 'google-ad-manager' | 'google-adsense';
+
+interface SlotFill {
+  slot: SlotName;
+  provider: ProviderId;
+  label: 'house' | 'sponsored';      // derived, never free text
+  campaign: string;
+  creative: string;
+  why: string;                        // "This post is in Dev and tagged kubernetes"
+  fallback: HouseCreative;            // always rendered or templated
+}
+
+interface Provider {
+  id: ProviderId;
+  // build time: returns static HTML that fits the box, or a placeholder for a runtime provider
+  render(fill: SlotFill, box: SlotBox): string;
+  // runtime providers only: what must be allowed before this provider may load at all
+  requires?: { consent: boolean; cspOrigins: string[]; adsTxt?: string };
+}
+```
+
+Choice of provider is made in the data file at three levels, most specific first: **campaign** (`provider` on the campaign), **post** (a campaign targeted at one post), and **slot** (the slot default in `slots`). A provider that needs consent or a CSP change cannot be selected until that phase's switches are on; `check:promos` refuses the file otherwise.
+
+### 4.2 The four providers
+
+- **`house`.** Our cards: image cards, text cards, and any card we design in components. Static HTML at build time, zero JS, zero third-party requests. Always available and always the fallback.
+- **`direct-sponsor`.** A sponsor we sell directly. Technically identical to `house` (static, first-party, our markup, our hosting of their art on `media.aitamer.news`), with the label "Sponsored", `rel="sponsored nofollow noopener"` and the full review gate. This is the provider that can meet every hard rule by construction, because we hold and validate the creative.
+- **`google-ad-manager`.** Google Publisher Tag (GPT) loads at runtime into the reserved box. Used with fixed sizes only (no fluid), `sizeMapping` per breakpoint, lazy loading, and `slotRenderEnded` to detect `isEmpty`.
+- **`google-adsense`.** An AdSense fixed-size display unit (`<ins class="adsbygoogle">` with explicit width and height, `data-full-width-responsive="false"`), Auto ads off. AdSense marks unfilled units with `data-ad-status="unfilled"`, which the slot uses to show the house fallback.
+
+### 4.3 Fallback to house, without layout shift and without swapping in view
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant S as Slot (reserved box)
+  participant G as Google provider
+  B->>S: Page HTML: box reserved, house card rendered, label set
+  Note over S: House card is the default content
+  B->>S: Slot is more than one viewport away?
+  alt consent present and slot still far from view
+    S->>G: Request ad for fixed size
+    G-->>S: filled or empty
+    alt filled and slot still out of view
+      S->>S: Replace house card with ad inside the same box, label becomes Sponsored
+    else empty, error, timeout, or slot already in view
+      S->>S: Keep house card
+    end
+  else no consent, or near view, or provider disabled
+    S->>S: Keep house card, Google never loads
+  end
+```
+
+Rules: the box size never changes; the house card is in the HTML from the start, so a failed or blocked ad (ad blockers included) shows a real card, not a hole; a swap happens only while the slot is out of view (an `IntersectionObserver` with a one-viewport margin), so no reader ever sees a card change (hard rule 1); a request that has not returned when the slot is about to enter view is abandoned for that page view.
+
+### 4.4 The honest tension: Google ads and the hard rules
+
+We do not author Google's programmatic creatives. Google's own display ad policies allow animation (with limits on length) and allow user-initiated audio and video in some formats. That means:
+
+| Hard rule | House and direct sponsor | Google Ad Manager, direct line items with our own static image creatives | Google Ad Manager or AdSense with programmatic demand (open auction, AdX, AdSense backfill) |
+|---|---|---|---|
+| 1. Never animated | Guaranteed (validated) | Guaranteed for those line items (we upload and validate the image) | **Cannot be guaranteed** |
+| 2. No sound | Guaranteed | Guaranteed for those line items | **Cannot be guaranteed** by settings alone; mitigated by browser permissions (below) |
+| 3. Not annoying, no shift | Guaranteed | Guaranteed with fixed sizes, no anchors or interstitials | Mostly controllable (fixed sizes, formats off), creatives can still be loud in style |
+| 4. Labeled, fast | Guaranteed | Label ours; GPT adds roughly a hundred KB or more of script and third-party requests | Label ours; heavy and slow |
+| 5. Relevant | Guaranteed by targeting | Guaranteed by our targeting | Partly: category blocks and contextual signals, no guarantee |
+| Readers feel safe, no trackers by default | Guaranteed | Third-party script and cookies unless limited ads | Third-party cookies, consent banner required in EEA/UK/CH |
+
+Google settings that help (verify each in the live account at setup; the names move):
+
+- **AdSense:** turn Auto ads off entirely (no anchors, vignettes, side rails); use fixed-size manual units only; Brand safety blocking controls for **advertiser URLs**, **general categories** and **sensitive categories**; the **Ad review center** to review and block individual creatives after they run; privacy and messaging settings for EEA/UK consent and for non-personalized or limited ads. AdSense does not offer a reliable switch to exclude animated or rich-media creatives on a display unit today, so it cannot enforce hard rule 1.
+- **Google Ad Manager:** everything above in **Protections** (advertiser, category and sensitive category blocks), plus full control of direct-sold **line items** where we upload the creative (image creatives only, which we pass through our validator first), creative **size** control per slot, per-slot targeting with key-values (`section`, `tags`, `series`), and for programmatic demand the Ad Exchange controls the account exposes (for example blocking by creative attributes or ad technologies, where available). Even with these, an open-auction HTML5 creative can animate within Google's policy, so hard rule 1 is still not guaranteed for programmatic demand.
+- **Browser-level defence (ours, not Google's).** A `Permissions-Policy` that disallows `autoplay` for cross-origin frames blocks autoplaying media in ad iframes, and the CSP limits which origins may run. The YouTube embed's current delegation has to be kept intact, so this needs a careful test. It reduces the risk of sound; it does not prevent animation.
+
+Recommendation:
+
+1. **Direct-sold first.** Sell sponsorships ourselves through the `direct-sponsor` provider: static, first-party, validated, labeled, no consent banner needed. It meets every rule.
+2. **AdSense: not used.** Its controls cannot enforce "never animated", which by hard rule 5 means it is not used. If Michel ever wants it, it needs a written exception to hard rule 1.
+3. **Google Ad Manager only when direct volume justifies a trafficking tool,** and then only with **direct line items carrying our validated static image creatives**, programmatic backfill **off**. In that mode the house fallback fills every unsold slot. Turning programmatic backfill on is a separate decision that knowingly breaks hard rule 1; if ever taken, it comes with Ad review center monitoring and a kill switch (`provider: house` in one line of `promos.json`, live at the next build).
+
+### 4.5 Ads later without rework
+
+What phase 0 builds that later phases reuse unchanged: the slot boxes, the label row, the `<aside>` wrapper, the disclosure, the placement rules, the data file and its schema (providers already in the enum), the validator, and the measurement beacon. What a later phase adds: the provider's runtime code, CSP origins, consent gating, `ads.txt`, privacy page text and the sponsor review records. No post and no placement code changes.
+
+Every non-house link carries `rel="sponsored nofollow noopener"` and `target="_blank"` (the existing external-link script already adds `noopener noreferrer`). House links to our own properties (YouTube, shop, RSS) are not "sponsored" but carry UTM tags (section 6.4).
+
+## 5. Privacy, consent, cookies and ads.txt
+
+### 5.1 Where Michel and readers are
+
+Michel is in Israel and readers are global. The relevant regimes for this plan are the EU GDPR and ePrivacy rules for EEA readers, the UK GDPR and PECR, Swiss law, US state privacy laws (for example California), and Israel's Privacy Protection Law, which was substantially amended in 2025. This plan is not legal advice; Michel should confirm the final setup with counsel before any third-party ad phase.
+
+### 5.2 House and direct-sponsor phases: no banner needed for the cards
+
+House and direct-sponsor cards set no cookies, use no local storage, load nothing from third parties, and the counters in section 6.4 store no identifiers. The cards themselves therefore add no consent requirement. The privacy page gains a short "Promotions and sponsors" paragraph describing exactly that.
+
+Separate existing issue for Michel: Google Analytics already loads on every page and sets a cookie, with no consent banner. In the EEA and UK that usually needs consent. That is outside this plan's scope but becomes unavoidable the moment Google ads arrive, because both would sit behind the same consent decision.
+
+### 5.3 What Google requires before serving ads
+
+- **EEA, UK and Switzerland:** Google's EU user consent policy requires publishers using AdSense or Ad Manager to use a **Google-certified consent management platform (CMP) integrated with the IAB Transparency and Consent Framework (TCF v2.2)** for traffic from those regions. Google's own "Privacy & messaging" CMP is one certified option.
+- **Without consent** in those regions, Google serves non-personalized ads only when the reader consents to storage, or "limited ads" without cookies, or no ad at all, depending on the TCF signals.
+- **US states:** Google's restricted data processing settings, or a GPP-based message, for state privacy laws.
+- **ads.txt:** a `public/ads.txt` file listing the authorized seller line (`google.com, pub-…, DIRECT, f08c47fec0942fa0`), and later direct sellers. Without it, much programmatic demand will not buy, and spoofing is easier. It is a plain text file at the site root and must be served exactly at `https://aitamer.news/ads.txt`.
+
+### 5.4 Safe default when consent is missing
+
+```mermaid
+flowchart TD
+  A[Slot chooses a Google provider] --> B{Consent signal present and allows ads?}
+  B -->|no or unknown| H[House card. Google script never loads]
+  B -->|yes, personalized not allowed| H2[House card by default; non-personalized only if Michel opts in]
+  B -->|yes| G[Load provider for this slot, fixed size, swap only out of view]
+```
+
+Default: **no consent means a house card, and the Google script is never loaded.** That keeps the page fast and tracker-free for anyone who did not say yes, and it avoids relying on Google's limited-ads behavior. A consent banner itself is a kind of overlay, which pushes against hard rule 3, so the CMP must be configured as a non-blocking bottom notice with equal-weight "Accept" and "Reject" buttons (no pre-ticked boxes, no "reject" hidden in a second layer), and it appears only when a page actually has a slot that could use Google. That tradeoff is one of Michel's decisions (section 10).
