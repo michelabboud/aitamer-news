@@ -29,8 +29,8 @@
     "label": "Next in the series",
     "title": "Next: Lesson 9, ConfigMaps and Secrets",
     "summary": "Kubernetes from Zero, part 9, ConfigMaps and Secrets.",
-    "url": "https://aitamer.news/series/k8s-from-zero/",
-    "urlLabel": "Series page"
+    "url": "https://aitamer.news/posts/k8s-from-zero-09-configmaps-and-secrets/",
+    "urlLabel": "Lesson page"
   },
   "cheatsheet": {
     "intro": "The five Service types, DNS, and the commands from Lesson 8.",
