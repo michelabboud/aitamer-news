@@ -180,3 +180,144 @@ Implementation sketch for phase 0:
 2. `[slug].astro` renders the segments as `<div class="article__body">…</div><aside class="promo-slot">…</aside><div class="article__body article__body--cont">…</div>`. Posts that render `<Content />` move to the rendered-HTML path when a slot applies. MDX posts (which may import components) get end and sidebar cards only, no inline.
 3. `selectFillers(post, promos, buildTime)` picks the filler for each slot (section 3.5). The result's identity (`slot:campaign:creative` per slot) becomes `promoCacheMark`, added to the page's `cacheKey`, the same way `pinCacheMark` is today.
 4. Unit tests cover the placement rules on fixtures (code rails, tables, short posts, MDX, headings), so a rule cannot regress silently.
+
+## 3. The management system
+
+### 3.1 Data model
+
+```mermaid
+erDiagram
+  CAMPAIGN ||--o{ CREATIVE : has
+  CAMPAIGN }o--|| ADVERTISER : "belongs to"
+  CAMPAIGN ||--|| TARGETING : uses
+  CREATIVE }o--o{ SLOT_SIZE : "fits"
+  SLOT ||--o{ SLOT_SIZE : reserves
+  SLOT ||--|| PROVIDER_CHOICE : "filled by"
+  ADVERTISER ||--o{ REVIEW : "checked by"
+  CREATIVE ||--o{ REVIEW : "checked by"
+```
+
+One file, `src/data/promos.json`, validated by a zod schema in `src/content/promo-schema.ts` (the same pattern as `post-schema.ts` and `pins.json`). Every object is `.strict()`, so an unknown key fails the build.
+
+```json
+{
+  "version": 1,
+  "slots": {
+    "inline":  { "enabled": true,  "provider": "house" },
+    "end":     { "enabled": true,  "provider": "house" },
+    "sidebar": { "enabled": false, "provider": "house" },
+    "compact": { "enabled": true,  "provider": "house" }
+  },
+  "advertisers": [
+    {
+      "id": "aitamer",
+      "name": "aitamer.news",
+      "kind": "house",
+      "domains": ["aitamer.news", "youtube.com", "shop.example"]
+    }
+  ],
+  "campaigns": [
+    {
+      "id": "tees-hero-art",
+      "advertiser": "aitamer",
+      "label": "house",
+      "title": "Hero art T-shirts",
+      "start": "2026-12-01",
+      "end": null,
+      "weight": 3,
+      "priority": 10,
+      "slots": ["end", "inline", "sidebar"],
+      "targeting": {
+        "sections": ["dev", "tools"],
+        "tags": [],
+        "series": [],
+        "posts": [],
+        "vibe": true
+      },
+      "provider": "house",
+      "creatives": ["tees-k8s-end", "tees-k8s-inline"]
+    }
+  ],
+  "creatives": [
+    {
+      "id": "tees-k8s-end",
+      "kind": "image-card",
+      "size": "end",
+      "headline": "The Kubernetes lesson art, on a shirt",
+      "text": "Paper-cut cover art from the series, printed on demand.",
+      "href": "https://shop.example/k8s-art?utm_source=aitamer&utm_medium=promo&utm_campaign=tees-hero-art&utm_content=end",
+      "displayDomain": "shop.example",
+      "image": {
+        "jpeg": "https://media.aitamer.news/promos/tees-k8s-end-1a2b3c4d.jpg",
+        "webp": "https://media.aitamer.news/promos/tees-k8s-end-1a2b3c4d.webp",
+        "width": 888, "height": 500,
+        "alt": "A paper-cut ship's wheel printed on a dark T-shirt."
+      },
+      "review": { "by": "michel", "on": "2026-11-30", "landingChecked": true }
+    }
+  ],
+  "fallback": ["rss-follow", "youtube-channel", "series-index"],
+  "exclusions": { "posts": [], "sections": [], "series": [], "tags": [] },
+  "caps": { "perPage": 2, "sponsoredPerPage": 1 }
+}
+```
+
+Field notes:
+
+- **Campaign** groups creatives with dates, weight, priority, allowed slots, targeting and a provider choice. `label` is `house` or `sponsored` and decides the visible label; it is never free text.
+- **Creative** is one filler for one size: `image-card` (art plus text), `text-card` (compact) or `network` (a provider placeholder with no content of ours). Creatives never contain raw HTML in phase 0 and 1; card markup is ours, written once in components. A later `html-card` kind, if Michel wants one, is restricted to an allowlisted subset (section 8).
+- **Targeting** matches by `sections` (habitats), `tags`, `series` or explicit `posts`. Empty lists mean "no constraint on that axis". `vibe: true` means the campaign may also run as an on-vibe fallback on posts it does not match.
+- **Fallback** is an ordered list of house creatives that fit every post (RSS, YouTube channel, series index, newsletter). It guarantees that a slot is never empty because nothing matched, and that the fallback is always on-vibe (hard rule 5).
+- **Exclusions** and **caps** are global and override everything.
+- **Advertiser** records the reviewed identity and the domains a creative may link to (section 8).
+
+### 3.2 Where it lives: repo file versus Cloudflare storage
+
+| Option | How rotation works | Pros | Cons |
+|---|---|---|---|
+| **A. JSON file in the repo** (`src/data/promos.json`), chosen at build | Build picks one filler per slot per post | No runtime, zero JS, no new service, reviewed by PR with full history, works with the strict CSP and incremental build, cards are in the HTML (no shift, no flash) | Changes ship at the next build; the same reader sees the same card on a page until the next build; per-page cache key churn when campaigns change |
+| **B. Repo file plus a small client picker** | Build writes 2 to 4 eligible fillers into the slot as `<template>`s; a hashed inline script picks one by weight before the slot nears the viewport | Some rotation without a server; still no third party | Adds a small script; must never swap a card that is in view; all candidates' HTML ships in the page |
+| **C. KV or R2 manifest, read by a Worker or Pages Function** | Edge picks the filler per request (HTMLRewriter or a JSON endpoint) | Changes without a rebuild, true per-request rotation and exact start/end | New moving part, `/posts/*` would leave pure static serving, cost and failure modes, two sources of truth, CSP and caching rework |
+| **D. D1 database with an admin UI** | Worker queries D1 | Rich management, reporting joins | The most code to build and secure; overkill for house promos |
+
+Recommendation: **A for phase 0 and 1, adding B only if rotation is actually needed.** Option C becomes worth it only when direct sponsors need exact start and end times or per-impression pacing. If it comes, the manifest is generated from the same repo file by the deploy (repo stays the source of truth) and published to the existing data host (`data.aitamer.news`), the same pattern comments already use.
+
+### 3.3 Relevance and selection
+
+```mermaid
+flowchart TD
+  S[Slot on a post] --> X{Excluded post, section, tag, series or withdrawn?}
+  X -->|yes| NONE[No card]
+  X -->|no| CAP{Cap reached?}
+  CAP -->|yes| NONE
+  CAP -->|no| E[Eligible campaigns: date window, slot, size]
+  E --> T1[Exact post or series match]
+  T1 -->|none| T2[Tag match]
+  T2 -->|none| T3[Section match]
+  T3 -->|none| T4[On-vibe campaigns, vibe true]
+  T4 -->|none| FB[House fallback list]
+  T1 & T2 & T3 & T4 --> W[Highest priority tier, then weighted pick]
+  W --> PR{Provider}
+  FB --> PR
+  PR --> OUT[Filler rendered in reserved box]
+```
+
+The most specific match wins: post, then series, then tag, then section, then on-vibe, then house fallback. Within a tier, priority decides, then weight. The weighted pick at build time is deterministic: a hash of `post id + slot + build date` seeds it, so one build is reproducible and tests are stable, and different posts show different cards.
+
+### 3.4 How Michel or bots edit it
+
+- **CLI.** `npm run promo -- add-campaign|add-creative|end|pause|exclude` writes the file atomically and prints what will show where, like `npm run pin` does today.
+- **Validation.** `npm run check:promos` (section 8) runs in `npm test`/`check` and fails the build on any rule breach.
+- **Preview.** `npm run promo:preview -- --post <slug>` prints the chosen filler per slot and why (the tier that matched). Every PR also gets a Cloudflare Pages preview deployment (already noindex), where Michel can look at real pages. A `--date` flag previews a future build day.
+- **Who may change it.**
+  - Phase 0 and 1: Michel's own PRs only (maintainer). `cursor/*` PRs that touch `src/data/promos.json` are code-lane PRs Michel reviews and merges; they do not enter trusted publishing admission because promo data is not a publishing asset under ADR 0055.
+  - Optional later: a narrow `promos/<suffix>` lane for a desk bot, modeled on the pins lane (exactly one path, `src/data/promos.json`, modified only, numeric App identity, new ADR). Bots could propose house campaigns but never `label: sponsored` or a `provider` other than `house`; `check-publisher-paths` and `check:promos --lane` enforce that.
+  - Sponsored campaigns and any new advertiser always need Michel's exact-head approval, the same idea as the owner image approval workflow (`docs/guides/owner-image-approval.md`).
+- Promo changes never ride along with article PRs (`grok/*`, `quill/*`, article `cursor/*`), which keeps admission and promos independent.
+
+### 3.5 Scheduling and rotation
+
+- **Dates are build-time.** A campaign is live in a build when `start ≤ build time < end`. Builds happen on every due post and on the daily 22:10 UTC rebuild, so a start or end takes effect within a day at worst, usually within minutes on publishing days. Bare dates are read in Israel time, like pin end dates.
+- **Exact end times (sponsors only).** When a contract needs an exact end, the card carries `data-ends="<ISO time>"` and the slot also carries a house fallback in a `<template>`. A tiny hashed inline script checks the time once at page load and swaps to the fallback before the slot comes near the viewport (it only acts on slots more than one viewport away). No swap ever happens in view.
+- **Rotation is never in view** (hard rule 1). A card, once shown, does not change while the reader is on the page. Rotation means "different readers or different builds see different cards", never "the card changes".
+- **Frequency** is managed by spread, not by tracking: weights and the per-post seed spread campaigns across posts. No cookie or storage-based frequency capping for house promos.
