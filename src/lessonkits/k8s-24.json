@@ -1,0 +1,241 @@
+{
+  "$comment": "Lesson-kit content for Lesson 24. Every fact and command is copied from the lesson draft. The post is prepared on a separate branch. PDFs not built in this pass.",
+  "slug": "k8s-24",
+  "campaign": "k8s-24",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 24,
+    "title": "Kubernetes from Zero, part 24: k9s, a terminal UI for your cluster",
+    "shortTitle": "k9s, a terminal UI for your cluster",
+    "description": "Install k9s with a checksum, move between Pods, Deployments and logs with single keys, add your own plugins, and lock it to read-only for clusters you fear.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-24-k9s/",
+    "source": "src/content/posts/k8s-from-zero-24-k9s.md",
+    "tested": "Ran k9s v0.51.0 on kind v0.33.0 (node v1.37.0), 10 Nov 2026: views, logs, xray, plugins, read-only",
+    "cluster": "k8s-ep22",
+    "rule": "k9s puts the kubectl commands from this series behind single keys and live tables; learn them in kubectl first, then turn on read-only for any cluster you are afraid of."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-24.jpg",
+    "alt": "A cut-paper ship's dog with dusty-blue and ivory fur and a coral collar keeps watch beside a brass-rimmed porthole that shows a calm grid of blank cream and teal panels, with a slate-blue wheel nearby.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 25, autoscaling Pods",
+    "summary": "metrics-server, a HorizontalPodAutoscaler under load, VPA advice, and in-place resize.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "k9s keys, read-only mode, and the commands from Lesson 24.",
+    "boards": [
+      {
+        "title": "What k9s is",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where you see it",
+        "rows": [
+          {
+            "name": "Same API as kubectl",
+            "role": "k9s is a live, keyboard-driven view over the same API and permissions kubectl uses.",
+            "where": "the header shows the context and [RW] or [R]"
+          },
+          {
+            "name": "Keys that match kubectl",
+            "role": ": switches resources, / filters, and d, l, y and s match describe, logs, YAML and exec.",
+            "where": "press ? for the help list in that view"
+          },
+          {
+            "name": "Overview screens",
+            "role": ":xray shows ownership trees, and :pulses gives a quick count per resource kind.",
+            "where": ":xray deploy, :pulses"
+          },
+          {
+            "name": "Plugins",
+            "role": "Plugins turn your own commands into keys. Use confirm: true and dangerous: true for anything that writes.",
+            "where": "plugins.yaml; dangerous plugins are hidden in read-only"
+          },
+          {
+            "name": "Read-only",
+            "role": "Read-only in the context config is a good default for shared clusters. RBAC is what actually enforces it.",
+            "where": "k9s --readonly, or readOnly: true in the context config"
+          }
+        ]
+      },
+      {
+        "title": "Commands and keys from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command or key",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Start in a namespace",
+            "role": "k9s -n k8s-from-zero --splashless",
+            "where": "-c deploy opens another view"
+          },
+          {
+            "name": "Find config files",
+            "role": "k9s info",
+            "where": "paths follow XDG directories"
+          },
+          {
+            "name": "Delete vs kill",
+            "role": "ctrl-d asks first; ctrl-k does not",
+            "where": "from the help screen and README"
+          },
+          {
+            "name": "Read-only for one run",
+            "role": "k9s --readonly",
+            "where": "header shows [R]; --write overrides a context setting"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "k9s v0.51.0",
+      "items": [
+        {
+          "who": "Install",
+          "what": "Downloaded k9s v0.51.0, checked the checksum, and ran k9s info."
+        },
+        {
+          "who": "Views",
+          "what": "Opened the k8s-from-zero namespace with --splashless, and a read-only Deployment view."
+        },
+        {
+          "who": "Keys",
+          "what": "The lesson maps :, /, d, l, y and s to the same work kubectl describe, logs, YAML and exec do."
+        },
+        {
+          "who": "Read-only",
+          "what": "Header shows [R] with --readonly; RBAC is what actually enforces limits."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Install and start",
+        "commands": [
+          {
+            "cmd": "curl -sSLO https://github.com/derailed/k9s/releases/download/v0.51.0/k9s_Linux_amd64.tar.gz",
+            "note": "k9s v0.51.0 release archive"
+          },
+          {
+            "cmd": "k9s info",
+            "note": "config paths and version"
+          },
+          {
+            "cmd": "k9s -n k8s-from-zero --splashless",
+            "note": "start in the lab namespace"
+          }
+        ]
+      },
+      {
+        "title": "Views and keys",
+        "commands": [
+          {
+            "cmd": "k9s -n k8s-from-zero --splashless -c deploy --readonly",
+            "note": "Deployments view, read-only"
+          },
+          {
+            "cmd": ":pods",
+            "note": "switch resource view (typed inside k9s)"
+          },
+          {
+            "cmd": "/web",
+            "note": "filter by name (typed inside k9s)"
+          }
+        ]
+      },
+      {
+        "title": "Safety",
+        "commands": [
+          {
+            "cmd": "k9s --readonly",
+            "note": "header shows [R]"
+          },
+          {
+            "cmd": ":xray deploy",
+            "note": "ownership tree"
+          },
+          {
+            "cmd": ":q",
+            "note": "quit"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses the kind cluster from part 22 (lab name k8s-ep22) and the namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What is k9s, and which keys match describe, logs, YAML and exec?",
+            "a": "k9s is a live, keyboard-driven view over the same API and permissions kubectl uses. d, l, y and s match describe, logs, YAML and exec.",
+            "lines": 2
+          },
+          {
+            "q": "What do :xray and :pulses show?",
+            "a": ":xray shows ownership trees, and :pulses gives a quick count per resource kind.",
+            "lines": 2
+          },
+          {
+            "q": "How should you protect a write plugin, and what actually enforces read-only access?",
+            "a": "Use confirm: true and dangerous: true for anything that writes. dangerous plugins are hidden in read-only mode. Read-only in the context config is a good default for shared clusters, and RBAC is what actually enforces it. k9s cannot override RBAC.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "You start k9s -n k8s-from-zero --splashless. What do [RW], CPU and MEM tell you in the lab?",
+            "a": "[RW] after the context name means k9s may change things. CPU and MEM showed n/a because the lab cluster has no metrics-server. Part 25 installs it.",
+            "lines": 2
+          },
+          {
+            "q": "You add a restart plugin with confirm: true, background: true and dangerous: true. What did the lab do with it?",
+            "a": "The restart plugin (Shift-R) showed its confirm dialog and was cancelled. It did not restart the Deployment.",
+            "lines": 2
+          },
+          {
+            "q": "You start k9s with --readonly, then later set readOnly: true in the context config. What is hidden, and what flag turns [R] back into [RW]?",
+            "a": "The header shows [R]. Delete, Edit, Restart and the dangerous plugin are hidden; ctrl-d and shift-r did nothing in the lab. Describe, logs, YAML and a safe plugin still work. --write overrides a context read-only setting and showed [RW].",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You press ctrl-d and ctrl-k on a Pod. What is the difference?",
+            "a": "ctrl-d is Delete and asks first. ctrl-k is Kill and does not ask. The cheat sheet records that difference from the help screen and the README.",
+            "lines": 2
+          },
+          {
+            "q": "You try to port-forward from the k9s dialog. Can you rely on this lesson's lab for that path?",
+            "a": "No. The lab opened the dialog and did not complete a working forward. The post sends readers to kubectl port-forward, and the claimed line says port-forward was not completed in the test.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

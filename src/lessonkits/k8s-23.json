@@ -1,0 +1,246 @@
+{
+  "$comment": "Lesson-kit content for Lesson 23. Every fact and command is copied from the lesson draft. The post is prepared on a separate branch. PDFs not built in this pass.",
+  "slug": "k8s-23",
+  "campaign": "k8s-23",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 23,
+    "title": "Kubernetes from Zero, part 23: kubectl power tools for contexts, logs and plugins",
+    "shortTitle": "kubectl power tools",
+    "description": "Switch contexts and namespaces with kubectx and kubens, tail many Pods with stern, add plugins with krew, and set up completion, aliases and kuberc.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-23-kubectl-power-tools/",
+    "source": "src/content/posts/k8s-from-zero-23-kubectl-power-tools.md",
+    "tested": "Installed and ran kubectx 0.11.0, stern 1.35.0, krew 0.5.0 and kubectl 1.37.2 on kind, 10 Nov 2026",
+    "cluster": "k8s-ep22",
+    "rule": "A few small tools remove most of the typing: kubectx and kubens for where you are, stern for logs from many Pods, krew for plugins, and completion plus kuberc for everything else."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-23.jpg",
+    "alt": "An unrolled cut-paper canvas tool roll holds a steel-blue spike, a folded knife, a brass spyglass, a coil of cord and a rust-red handled fid on a sand-coloured deck, with a slate-blue ship's wheel behind it.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 24, k9s",
+    "summary": "k9s, a terminal UI that puts most kubectl commands behind single keys, with plugins and read-only mode.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Contexts, logs, plugins, and the commands from Lesson 23.",
+    "boards": [
+      {
+        "title": "The small tools",
+        "hint": "from the recap",
+        "headName": "Tool",
+        "headRole": "What the lesson says",
+        "headWhere": "Command",
+        "rows": [
+          {
+            "name": "kubectx and kubens",
+            "role": "They change two fields in your kubeconfig. kubectx -r starts a read-only shell for looking around. Writes are refused on your side only.",
+            "where": "kubectx, kubectx -, kubectx -r, kubens, kubens -c"
+          },
+          {
+            "name": "stern",
+            "role": "Follows every Pod that matches a name or a label, and picks up new Pods during a rollout.",
+            "where": "stern web, stern -l app.kubernetes.io/name=web"
+          },
+          {
+            "name": "Plugins and krew",
+            "role": "Any executable named kubectl-<name> on PATH is a plugin. krew installs community plugins and warns that they are not audited.",
+            "where": "kubectl plugin list, kubectl krew install"
+          },
+          {
+            "name": "Completion, alias, kuberc",
+            "role": "These cut typing. KUBERC=off keeps scripts predictable. A flag you type takes precedence over a kuberc default.",
+            "where": "source <(kubectl completion bash), KUBERC=off"
+          },
+          {
+            "name": "kubectl explain",
+            "role": "Answers field questions from your own cluster's schema.",
+            "where": "kubectl explain deployment.spec.strategy --recursive"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Switch context and go back",
+            "role": "kubectx lab; kubectx -",
+            "where": "kubectx -c prints the current name"
+          },
+          {
+            "name": "Read-only shell",
+            "role": "kubectx -r <context>",
+            "where": "in the lab, delete was refused with a kubectx readonly mode error"
+          },
+          {
+            "name": "Set and show namespace",
+            "role": "kubens k8s-from-zero; kubens -c",
+            "where": "edits the current context only"
+          },
+          {
+            "name": "Tail new web lines",
+            "role": "stern web --tail 0",
+            "where": "--since 10s for recent ones; -o raw for bare lines"
+          },
+          {
+            "name": "Clean YAML",
+            "role": "kubectl get pod x -o yaml | kubectl neat",
+            "where": "krew plugin; tree prints ownership"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "cluster k8s-ep22",
+      "items": [
+        {
+          "who": "kubectx -r",
+          "what": "get worked; delete was refused with [kubectx] readonly mode: DELETE requests are not allowed."
+        },
+        {
+          "who": "stern",
+          "what": "Followed every web Pod, including new ones during a rollout restart."
+        },
+        {
+          "who": "krew plugins",
+          "what": "kubectl tree deployment web printed the ownership tree; kubectl neat cleaned YAML."
+        },
+        {
+          "who": "kuberc",
+          "what": "KUBERC=$PWD/kuberc.yaml kubectl pods used a defaults file; KUBERC=off keeps scripts predictable."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Contexts and namespaces",
+        "commands": [
+          {
+            "cmd": "kubectx lab-system",
+            "note": "switch context"
+          },
+          {
+            "cmd": "kubens k8s-from-zero",
+            "note": "set namespace on the current context"
+          },
+          {
+            "cmd": "kubectx -r kind-k8s-ep22",
+            "note": "read-only shell for looking around"
+          }
+        ]
+      },
+      {
+        "title": "stern and plugins",
+        "commands": [
+          {
+            "cmd": "stern web --since 10s --no-follow --color never",
+            "note": "recent lines from every web Pod"
+          },
+          {
+            "cmd": "kubectl krew install tree neat",
+            "note": "community plugins; not audited"
+          },
+          {
+            "cmd": "kubectl tree deployment web",
+            "note": "ownership tree"
+          }
+        ]
+      },
+      {
+        "title": "Completion and explain",
+        "commands": [
+          {
+            "cmd": "source <(kubectl completion bash)",
+            "note": "tab completion for kubectl"
+          },
+          {
+            "cmd": "KUBERC=$PWD/kuberc.yaml kubectl pods",
+            "note": "defaults from a kuberc file"
+          },
+          {
+            "cmd": "kubectl explain deployment.spec.strategy --recursive",
+            "note": "from your cluster's schema"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses the kind cluster from Lesson 22 (lab name k8s-ep22) and the namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What do kubectx and kubens change, and what does kubectx -r do?",
+            "a": "They change two fields in your kubeconfig: the current context, and the namespace on that context. kubectx -r starts a read-only shell for looking around. Writes are refused on your side only. In the lab, get worked and delete was refused with [kubectx] readonly mode: DELETE requests are not allowed.",
+            "lines": 3
+          },
+          {
+            "q": "How does stern choose which Pods to follow, and what happens during a rollout?",
+            "a": "It follows every Pod that matches a name (a regex) or a label, and it picks up new Pods during a rollout.",
+            "lines": 2
+          },
+          {
+            "q": "What makes a kubectl plugin, and what does krew warn about community plugins?",
+            "a": "Any executable named kubectl-<name> on your PATH is a plugin. kubectl plugin list shows what it found. krew installs community plugins from its index and warns that they are not audited for security.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "You run kubectx lab-system, then kubectl get pods, then kubectx -. What did those commands do?",
+            "a": "The first command switches to the lab-system context. The get lists pods in that context's namespace (kube-system in the lesson). kubectx - switches back to the previous context.",
+            "lines": 3
+          },
+          {
+            "q": "You start stern web --tail 0 and then restart the web Deployment. What should you see?",
+            "a": "stern starts with no existing log lines, then follows web Pods. When the Deployment rolls, it picks up the new Pods. In the lab, lines starting with + or - showed Pods appearing and disappearing.",
+            "lines": 3
+          },
+          {
+            "q": "You run KUBERC=$PWD/kuberc.yaml kubectl pods, cancel an interactive delete with echo n, then KUBERC=off kubectl pods. What changes?",
+            "a": "With the lesson's kuberc, pods is an alias for get pods with wide output, and delete asks before it deletes. echo n cancelled the noshell delete. With KUBERC=off, kubectl does not load that file and prints error: unknown command \"pods\" for \"kubectl\".",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "Inside a kubectx -r shell, you run kubectl delete pod noshell. Does the Pod go away?",
+            "a": "No. kubectx blocks the write in that shell. The lab recorded a MethodNotAllowed error with [kubectx] readonly mode: DELETE requests are not allowed. The cluster is unchanged. exit leaves the read-only shell.",
+            "lines": 2
+          },
+          {
+            "q": "Your plugin file is named kubectl-whoami-ns. What happens if you type kubectl whoami-ns, and what works instead?",
+            "a": "kubectl whoami-ns failed in the lab with error: unknown command \"whoami-ns\" for \"kubectl\". kubectl whoami ns worked, because a dash in the file name separates subcommands. The docs say an underscore in the file name (kubectl-whoami_ns) gives you a dash in the command. The lesson renamed the script to kubectl-here.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
