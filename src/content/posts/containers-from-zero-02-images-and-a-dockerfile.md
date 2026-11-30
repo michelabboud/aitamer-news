@@ -88,7 +88,7 @@ Line by line:
 
 ## Layers: an image is a stack
 
-Docker's guide on [layers and the build cache](https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/) says: "An image isn't one big file. It's an ordered stack of layers, each one a set of filesystem changes: files added, changed, or deleted." Each Dockerfile instruction that changes files produces one layer, and once a layer is created it never changes. Instructions such as `ENV`, `EXPOSE` and `CMD` change no files. They set metadata, and appear as 0-byte rows.
+Docker's guide on [layers and the build cache](https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/) describes an image as a stack of layers rather than a single blob: each layer records filesystem changes (files added, changed or deleted). Each Dockerfile instruction that changes files produces one layer, and once a layer is created it never changes. Instructions such as `ENV`, `EXPOSE` and `CMD` change no files. They set metadata, and appear as 0-byte rows.
 
 `FROM` does not copy Python into your image either. Your image starts on top of the base image's own layers, and every image built from the same base shares those layers on disk, because each layer is stored by a digest of its contents.
 
@@ -401,7 +401,7 @@ Your image inherited `PATH`, `LANG` and the Python variables from the base, and 
 - A tag is a name for an image ID. `latest` is only the default name.
 - A container adds one writable layer, and removing the container deletes it.
 
-*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/). Docker® is a registered trademark of Docker, Inc. Python® is a registered trademark of the Python Software Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc. or the Python Software Foundation.*
+*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/). Docker documentation is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Docker Official Image READMEs and the hello-world image are licensed under the [MIT License](https://opensource.org/licenses/MIT), © Docker, Inc., where this lesson uses them. Docker® is a registered trademark of Docker, Inc. Python® is a registered trademark of the Python Software Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc. or the Python Software Foundation.*
 
 ```rail
 id: "make-folder"

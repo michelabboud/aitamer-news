@@ -386,7 +386,7 @@ The app could not write its count, Python raised an error, and the request got n
 - `--mount` is explicit and refuses a missing host path; `-v` is shorter and creates one.
 - `docker inspect` on a container shows each mount's type, source and destination.
 
-*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/). Docker® is a registered trademark of Docker, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc.*
+*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/). Docker documentation is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Docker Official Image READMEs and the hello-world image are licensed under the [MIT License](https://opensource.org/licenses/MIT), © Docker, Inc., where this lesson uses them. Docker® is a registered trademark of Docker, Inc. Python® is a registered trademark of the Python Software Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc. or the Python Software Foundation.*
 
 ```rail
 id: "build-12"

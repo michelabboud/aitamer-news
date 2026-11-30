@@ -80,7 +80,7 @@ The database publishes no port. `web` reaches it as `db:5432` on the project net
 
 ## What a request does
 
-When you add a note, the browser sends `POST /notes` with the text. `web` inserts a row and answers `303 See Other` with `Location: /`. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#name-303-see-other) says 303 is "primarily used to allow the output of a POST action to redirect the user agent to a selected resource", so the browser loads the list again with a plain `GET`, and reloading the page does not add the note twice. `GET /` runs a `SELECT` and returns the page; `GET /notes.txt` returns the same list as text, which is easier to read in a terminal.
+When you add a note, the browser sends `POST /notes` with the text. `web` inserts a row and answers `303 See Other` with `Location: /`. [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#name-303-see-other) says a 303 means the server is "redirecting the user agent to a different resource", pointed to by `Location`, so the browser loads the list again with a plain `GET`, and reloading the page does not add the note twice. `GET /` runs a `SELECT` and returns the page; `GET /notes.txt` returns the same list as text, which is easier to read in a terminal.
 
 If the database cannot be reached, each request catches the error, logs it, and answers `503` with `database unavailable` instead of crashing the app. That matters right after start-up.
 
@@ -477,7 +477,7 @@ A second container from the `db` service image ran `psql`, connected to the host
 - `depends_on` starts `db` first, but the app must cope with a database that is not ready yet.
 - Without a mount, the database writes to an anonymous volume, which `down` leaves behind and the next `up` does not reuse.
 
-*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/), the [postgres image documentation](https://hub.docker.com/_/postgres) and [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html). Docker® is a registered trademark of Docker, Inc. PostgreSQL is a registered trademark of the PostgreSQL Community Association of Canada. "Python" is a registered trademark of the Python Software Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc., the PostgreSQL Global Development Group or the Python Software Foundation.*
+*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/), the [postgres image documentation](https://hub.docker.com/_/postgres), the [psycopg install guide](https://www.psycopg.org/psycopg3/docs/basic/install.html) and [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html). Docker documentation is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Docker Official Image READMEs and the hello-world image are licensed under the [MIT License](https://opensource.org/licenses/MIT), © Docker, Inc., where this lesson uses them. Docker® is a registered trademark of Docker, Inc. PostgreSQL® is a registered trademark of the PostgreSQL Community Association of Canada. Python® is a registered trademark of the Python Software Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc., the PostgreSQL Community Association of Canada or the Python Software Foundation.*
 
 ```rail
 id: "mkdir-notes"

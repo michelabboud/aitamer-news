@@ -86,11 +86,11 @@ The diagram uses the container's numbers from our lab; the host's other processe
 
 ## Containers and virtual machines
 
-A virtual machine pretends to be a whole computer. Docker's guide explains that every VM "boots its own complete operating system, including its own kernel". A container does not boot anything. "It's still a process, so every container on a machine shares that machine's kernel", which is why a container starts in about a second and why one machine can run many of them ([Docker docs](https://docs.docker.com/learn/content/what-is-a-container/)).
+A virtual machine pretends to be a whole computer: it boots a guest operating system with its own kernel. A container does not. It is one process on the host, so every container on that machine shares the host's kernel. That is why a container starts in about a second and why one machine can run many of them ([Docker docs](https://docs.docker.com/learn/content/what-is-a-container/)).
 
 ![Two stacks side by side. Virtual machines: hardware, a hypervisor, then two VMs, each with its own guest operating system and kernel under its app. Containers: hardware, one host operating system with one shared kernel, Docker Engine, then three containers holding only an app, its libraries and files. The shared kernel is highlighted.](/diagrams/containers-from-zero-01-what-a-container-is/containers-and-vms.svg)
 
-The same page names the trade-off: a VM's isolation is stronger. Containers that share a kernel are separated by that kernel, while VMs are separated by the hardware boundary the hypervisor creates. In practice you use both. Cloud servers are usually VMs that run many containers each, and Docker Desktop on macOS and Windows runs your Linux containers inside a small Linux VM, because Linux containers need a Linux kernel to share.
+The same page names the trade-off. A VM keeps a harder wall between workloads, because the hypervisor draws a hardware boundary between guests. Containers only have what the shared kernel can keep apart. In practice you use both. Cloud servers are usually VMs that run many containers each, and Docker Desktop on macOS and Windows runs your Linux containers inside a small Linux VM, because Linux containers need a Linux kernel to share.
 
 ## Images, containers and the engine
 
@@ -332,7 +332,7 @@ sleeper
 - `docker` is a client; `dockerd` does the work, with containerd and runc underneath.
 - This series uses Docker Engine 29.10.1 and Compose v5.8.1, and always types `docker compose`.
 
-*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/) and from the Linux man-pages project ([namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html), [cgroups(7)](https://man7.org/linux/man-pages/man7/cgroups.7.html)). Docker® is a registered trademark of Docker, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc.*
+*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/) and from the Linux man-pages project ([namespaces(7)](https://man7.org/linux/man-pages/man7/namespaces.7.html), [cgroups(7)](https://man7.org/linux/man-pages/man7/cgroups.7.html)). Docker documentation is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Docker Official Image READMEs and the hello-world image are licensed under the [MIT License](https://opensource.org/licenses/MIT), © Docker, Inc., where this lesson uses them. Docker® is a registered trademark of Docker, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc.*
 
 ```rail
 id: "remove-old"

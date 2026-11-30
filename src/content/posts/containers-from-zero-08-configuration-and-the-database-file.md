@@ -419,7 +419,7 @@ psql asks twice, `Enter new password for user "notes":`; type the value from you
 - `POSTGRES_*` variables only set up an empty database; later changes need SQL.
 - A backup is proven once it has been restored into an empty database.
 
-*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/), the [postgres image documentation](https://hub.docker.com/_/postgres) and the [PostgreSQL documentation](https://www.postgresql.org/docs/18/). Docker® is a registered trademark of Docker, Inc. PostgreSQL is a registered trademark of the PostgreSQL Community Association of Canada. aitamer.news is not affiliated with or endorsed by Docker, Inc. or the PostgreSQL Global Development Group.*
+*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/), the [postgres image documentation](https://hub.docker.com/_/postgres) and the [PostgreSQL documentation](https://www.postgresql.org/docs/18/). Docker documentation is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Docker Official Image READMEs and the hello-world image are licensed under the [MIT License](https://opensource.org/licenses/MIT), © Docker, Inc., where this lesson uses them. Docker® is a registered trademark of Docker, Inc. PostgreSQL® is a registered trademark of the PostgreSQL Community Association of Canada. Python® is a registered trademark of the Python Software Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc., the PostgreSQL Community Association of Canada or the Python Software Foundation.*
 
 ```rail
 id: "config-no-env"

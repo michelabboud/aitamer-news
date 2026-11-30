@@ -330,7 +330,7 @@ From the default network, even the right address timed out after three seconds: 
 - A reverse proxy in front of an app needs the app to exist when it starts, and answers `502` or `504` when the app is down.
 - Separate networks keep containers apart until you connect them.
 
-*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/) and the [nginx documentation](https://nginx.org/en/docs/). Docker® is a registered trademark of Docker, Inc. NGINX is a registered trademark of F5, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc. or F5, Inc.*
+*Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/) and the [nginx documentation](https://nginx.org/en/docs/). Docker documentation is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Docker Official Image READMEs and the hello-world image are licensed under the [MIT License](https://opensource.org/licenses/MIT), © Docker, Inc., where this lesson uses them. Docker® is a registered trademark of Docker, Inc. NGINX® is a registered trademark of F5, Inc. aitamer.news is not affiliated with or endorsed by Docker, Inc. or F5, Inc.*
 
 ```rail
 id: "default-bridge"
