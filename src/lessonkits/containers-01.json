@@ -1,5 +1,5 @@
 {
-  "$comment": "Lesson-kit content for Containers from Zero, Lesson 1. Every fact and command is copied from the lesson post. art.file is a placeholder until Art Desk delivers the image.",
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 1. Every fact and command is copied from the lesson post.",
   "slug": "containers-01",
   "campaign": "containers-01",
   "lesson": {
@@ -63,7 +63,7 @@
             "where": "the host kernel"
           }
         ],
-        "note": "A VM's isolation is stronger: containers that share a kernel are separated by that kernel, VMs by the hypervisor's hardware boundary. On macOS and Windows, Docker Desktop runs Linux containers inside a small Linux VM."
+        "note": "A VM keeps a harder wall between workloads, because the hypervisor draws a hardware boundary between guests. Containers only have what the shared kernel can keep apart. Docker Desktop on macOS and Windows runs Linux containers inside a small Linux VM."
       },
       {
         "title": "The programs behind docker run",
@@ -232,7 +232,7 @@
           },
           {
             "q": "Give one reason a container starts faster than a virtual machine, and one way a VM isolates more strongly.",
-            "a": "A container is a process that shares the host's kernel, so there is no operating system to boot. A VM is separated by the hypervisor's hardware boundary, while containers are separated only by the shared kernel.",
+            "a": "A container is a process that shares the host's kernel, so there is no operating system to boot. A VM keeps a harder wall because the hypervisor draws a hardware boundary between guests; containers only have what the shared kernel can keep apart.",
             "lines": 3
           },
           {
