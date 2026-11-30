@@ -216,7 +216,7 @@ The majority, called **quorum**, is the number to remember. The [etcd FAQ](https
 
 ![A table of cluster sizes 1 to 7 with majority and failures tolerated: 1 tolerates 0, 3 tolerates 1, 5 tolerates 2, 7 tolerates 3, and each even size tolerates no more than the odd size below it; the 3-member row is highlighted as our lab.](/diagrams/k8s-from-zero-27-etcd-deep-dive/quorum-table.svg)
 
-Even sizes buy nothing: 4 members still tolerate only 1 failure, like 3. That is why the Kubernetes docs ask for an odd number of members and recommend five for production, and why the etcd FAQ advises no more than seven: larger clusters tolerate more failures, but write performance suffers because data must be replicated across more machines.
+An even count does not buy extra tolerance: four members still survive only one loss, the same as three. The Kubernetes docs therefore ask for an odd number of members and recommend five in production. The [etcd FAQ](https://etcd.io/docs/v3.7/faq/) also caps the useful size at about seven: more members can lose more machines before quorum fails, but every write has to reach more of them, so writes get slower.
 
 ## Try it: elect, lose and regain quorum
 
@@ -631,7 +631,7 @@ configmap/after-restore created
 - Back up with `etcdctl snapshot save`, restore with `etcdutl snapshot restore` into a new directory, with the API server stopped.
 - Practise the restore; on kind ours took under three minutes from stopping the API server to a Ready node.
 
-*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation®.
+*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail
 id: "get-etcd-command"
