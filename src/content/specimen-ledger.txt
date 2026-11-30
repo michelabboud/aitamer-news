@@ -1580,3 +1580,4 @@
 1577 k8s-from-zero-23-kubectl-power-tools
 1578 k8s-from-zero-24-k9s
 1579 k8s-from-zero-25-autoscaling-pods
+1580 k8s-from-zero-26-checkpoint-lab-2
