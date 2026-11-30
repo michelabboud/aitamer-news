@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" role="img" aria-labelledby="t d">
+<title id="t">az login then pick a subscription</title>
+<desc id="d">az login opens browser authentication, then az account set selects the subscription for later aks commands.</desc>
+<style>.bg{fill:#f7f3ea}.t{font-family:ui-monospace,monospace;font-size:12px;fill:#2b3445}.box{fill:#e5ede2;stroke:#6f8f68;stroke-width:1.5}</style>
+<rect class="bg" width="640" height="200"/>
+<rect class="box" x="40" y="50" width="560" height="100" rx="6"/>
+<text class="t" x="55" y="85">az login</text>
+<text class="t" x="55" y="110">az account set --subscription ...</text>
+</svg>
