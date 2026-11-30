@@ -47,6 +47,9 @@ blob-report/
 # Offline hero images for PUBLIC_MEDIA_BASE=/media-local (never committed; see README)
 public/media-local/
 
+# Lesson-kit cover art cache (fetched from post heroImage or dropped in manually)
+src/lessonkits/.art-cache/
+
 # Wrangler local state
 .wrangler/
 
