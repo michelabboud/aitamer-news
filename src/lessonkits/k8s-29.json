@@ -1,0 +1,241 @@
+{
+  "$comment": "Lesson-kit content for Lesson 29. Every fact and command is copied from the lesson post. The post is prepared on a separate branch.",
+  "slug": "k8s-29",
+  "campaign": "k8s-29",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 29,
+    "title": "Kubernetes from Zero, part 29: controllers, reconcile loops and garbage collection",
+    "shortTitle": "Controllers, reconcile loops and garbage collection",
+    "description": "See how controllers watch the API and reconcile desired with actual state, how owner references drive garbage collection, and how finalizers hold deletes.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-29-controllers-and-reconciliation/",
+    "source": "src/content/posts/k8s-from-zero-29-controllers-and-reconciliation.md",
+    "tested": "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026",
+    "cluster": "k8s-ep28",
+    "rule": "A controller compares what you asked for with what exists and closes the gap, over and over. Owner references tell the garbage collector what to clean up; finalizers make a delete wait."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-29.jpg",
+    "alt": "A slate-blue paper lighthouse sweeps its beam over a dusk harbor while a small blue tugboat with a ship's wheel pushes a sand-colored barge toward a dashed mooring outline between two coral buoys.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 30, the kubelet, CRI and containerd",
+    "summary": "The kubelet, CRI and containerd, the parts of each node that run your Pods.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Controllers, watches, owner references, garbage collection, finalizers, and the commands from Lesson 29.",
+    "boards": [
+      {
+        "title": "How controllers work",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "What to read",
+        "rows": [
+          {
+            "name": "Reconcile loop",
+            "role": "A controller reads desired state from a spec, observes actual state, and acts through the API server, every pass, from the whole current state.",
+            "where": "spec, status"
+          },
+          {
+            "name": "Caught up",
+            "role": "metadata.generation increases each time the spec changes. status.observedGeneration is the generation the controller last acted on. When the two are equal, the controller has seen your latest change.",
+            "where": "metadata.generation, status.observedGeneration"
+          },
+          {
+            "name": "List and watch",
+            "role": "Controllers list once and then watch from a resourceVersion; client-go wraps that in informers with a local cache and a work queue.",
+            "where": "metadata.resourceVersion"
+          },
+          {
+            "name": "Owner references",
+            "role": "ownerReferences record who owns what; the garbage collector deletes dependents in the background by default, or foreground, or not at all with orphan.",
+            "where": "metadata.ownerReferences"
+          },
+          {
+            "name": "Finalizer",
+            "role": "A finalizer turns a delete into mark, clean up, then remove; an orphaned finalizer leaves an object Terminating until someone removes the key.",
+            "where": "metadata.finalizers, deletionTimestamp"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Who owns this object",
+            "role": "kubectl get pod <p> -o jsonpath='{.metadata.ownerReferences}'",
+            "where": "kind, name, uid, controller"
+          },
+          {
+            "name": "Owner last",
+            "role": "kubectl delete deploy <name> --cascade=foreground",
+            "where": "foregroundDeletion finalizer"
+          },
+          {
+            "name": "Keep the dependents",
+            "role": "kubectl delete rs <name> --cascade=orphan",
+            "where": "a new owner can adopt them"
+          },
+          {
+            "name": "Remove all finalizers",
+            "role": "kubectl patch <kind> <name> --type=json -p '[{\"op\":\"remove\",\"path\":\"/metadata/finalizers\"}]'",
+            "where": "skips their cleanup"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "cluster k8s-ep28, three nodes",
+      "items": [
+        {
+          "who": "Watch",
+          "what": "A raw watch from resourceVersion 2118 showed the deleted Pod marked deleting, its replacement ADDED at 2124, and the old Pod DELETED last, after it ended Failed."
+        },
+        {
+          "who": "Two controllers",
+          "what": "Scaling the ReplicaSet to 5 by hand was undone within two seconds: the Deployment controller scaled it back to 3 and the ReplicaSet controller deleted the two new Pods."
+        },
+        {
+          "who": "Orphan and adopt",
+          "what": "Deleting ReplicaSet solo with --cascade=orphan left its two Pods with no owner. Recreating solo adopted the same two Pods under the new uid; no new Pods were made."
+        },
+        {
+          "who": "Toy controller",
+          "what": "The shell loop never heard that a Pod was deleted; at 21:41:53 it only saw two where three were wanted, and created one."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Ownership and controllers",
+        "commands": [
+          {
+            "cmd": "kubectl get pods -l app.kubernetes.io/name=web -o custom-columns=POD:.metadata.name,OWNER_KIND:.metadata.ownerReferences[0].kind,OWNER:.metadata.ownerReferences[0].name,CONTROLLER:.metadata.ownerReferences[0].controller",
+            "note": "each Pod's owner"
+          },
+          {
+            "cmd": "kubectl scale deployment web --replicas=4 && kubectl get deploy web -o custom-columns=GENERATION:.metadata.generation,OBSERVED:.status.observedGeneration,REPLICAS:.status.replicas",
+            "note": "change the owner, check it caught up"
+          },
+          {
+            "cmd": "kubectl get events --field-selector involvedObject.name=web -o custom-columns=REASON:.reason,FROM:.source.component,MESSAGE:.message",
+            "note": "which controller acted"
+          }
+        ]
+      },
+      {
+        "title": "Watch the API",
+        "commands": [
+          {
+            "cmd": "kubectl get --raw /api/v1/namespaces/k8s-from-zero/pods | python3 -c \"import json,sys; print(json.load(sys.stdin)[\\\"metadata\\\"][\\\"resourceVersion\\\"])\"",
+            "note": "collection resourceVersion"
+          },
+          {
+            "cmd": "timeout 15 kubectl get --raw \"/api/v1/namespaces/k8s-from-zero/pods?watch=1&resourceVersion=2118\" | python3 summarize.py",
+            "note": "one line per watch event"
+          },
+          {
+            "cmd": "kubectl -n kube-system get lease kube-controller-manager -o custom-columns=HOLDER:.spec.holderIdentity,DURATION:.spec.leaseDurationSeconds,RENEWED:.spec.renewTime",
+            "note": "controller manager leader"
+          }
+        ]
+      },
+      {
+        "title": "Deletes and finalizers",
+        "commands": [
+          {
+            "cmd": "kubectl delete rs solo --cascade=orphan && kubectl get rs solo; kubectl get pods -l app.kubernetes.io/name=solo -o custom-columns=POD:.metadata.name,OWNER:.metadata.ownerReferences[0].name,STATUS:.status.phase",
+            "note": "Pods stay with no owner"
+          },
+          {
+            "cmd": "kubectl delete deployment web --cascade=foreground --wait=false; sleep 1; kubectl get deploy web -o custom-columns=NAME:.metadata.name,DELETING:.metadata.deletionTimestamp,FINALIZERS:.metadata.finalizers; kubectl get rs,pods -l app.kubernetes.io/name=web",
+            "note": "owner waits for its dependents"
+          },
+          {
+            "cmd": "kubectl patch configmap keep-me --type=json -p '[{\"op\":\"remove\",\"path\":\"/metadata/finalizers\"}]'; kubectl get configmap keep-me",
+            "note": "play the missing controller"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses a three-node kind cluster (lab name k8s-ep28) and the namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does level-triggered mean for a controller, and why does it undo a manual change to an owned object?",
+            "a": "On each pass it looks at the whole current state and computes what is missing. If it misses events, the next pass still sees the right gap. A manual change to an owned object is a difference from the owner's spec, so the owner's controller closes it.",
+            "lines": 3
+          },
+          {
+            "q": "Name the three cascade modes for a delete and what each does with the owner and its dependents.",
+            "a": "Background, the default: the API server deletes the owner at once and the garbage collector removes the dependents afterwards. Foreground: the owner gets a deletionTimestamp and the foregroundDeletion finalizer and stays visible while its dependents are deleted. Orphan: the owner goes and the dependents stay, with that owner reference removed.",
+            "lines": 3
+          },
+          {
+            "q": "What happens when you delete an object that has finalizers?",
+            "a": "It is not removed. The API server sets deletionTimestamp, returns HTTP 202, and the object stays. The controller that owns each finalizer does its cleanup and removes its key; when the list is empty, the object is deleted. After deletion starts you can remove finalizers but not add new ones, and you cannot undo the delete.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run kubectl scale rs web-54b4c486f7 --replicas=5 (with your ReplicaSet's name), wait two seconds and list the ReplicaSet. Why is it back to 3?",
+            "a": "Two controllers raced. The ReplicaSet controller saw 5 wanted and created two Pods. The Deployment controller saw its ReplicaSet differ from the Deployment's replicas: 3 and scaled it back, and the ReplicaSet controller deleted the two new Pods. Change the owner instead.",
+            "lines": 3
+          },
+          {
+            "q": "Delete ReplicaSet solo with --cascade=orphan, then apply solo.yaml again and read the Pods' owner uid. What happened?",
+            "a": "The orphan delete left the two Pods running with no owner. The new ReplicaSet adopted the same two Pods because its selector matched and they had no controller; their owner uid is the new ReplicaSet's uid. No new Pods were made.",
+            "lines": 3
+          },
+          {
+            "q": "Apply keep.yaml and delete the ConfigMap with --wait=false. Why is it still there five seconds later, and how do you remove it?",
+            "a": "Its finalizer example.com/cleanup has no controller, so the ConfigMap would wait forever with a deletionTimestamp. Play the missing controller: kubectl patch configmap keep-me --type=json -p '[{\"op\":\"remove\",\"path\":\"/metadata/finalizers\"}]'.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You delete a Deployment with --cascade=foreground --wait=false and list it one second later. What do you see?",
+            "a": "The Deployment is still there, with a deletion timestamp and the foregroundDeletion finalizer, while its Pods are Terminating. In the lab all of it was gone fourteen seconds later.",
+            "lines": 2
+          },
+          {
+            "q": "The toy controller wants 3 Pods and has 3. You delete one of them by hand. What does its next pass print?",
+            "a": "It sees two where three are wanted and creates one, for example want=3 have=2: create one. It never hears that a Pod was deleted; it only compares desired with actual.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
