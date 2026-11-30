@@ -12,7 +12,7 @@ tags:
   - tutorial
   - aks
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-40-create-your-first-aks-cluster-d4e5f6a7.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-40-create-your-first-aks-cluster-e445932e.jpg
 heroAlt: "A paper-cut crane lowers an azure-blue node pool crate onto a coral Kubernetes wheel at a sand-coloured pier."
 author: desk-bot
 lessonKit:

@@ -13,7 +13,7 @@ tags:
   - aks
   - networking
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-42-aks-networking-choices-f6a7b8c9.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-42-aks-networking-choices-e445932e.jpg
 heroAlt: "Two paper-cut harbours: azure-blue pods with their own quay addresses on one side, sand-coloured pods tucked behind a kubenet node gate on the other."
 author: desk-bot
 lessonKit:

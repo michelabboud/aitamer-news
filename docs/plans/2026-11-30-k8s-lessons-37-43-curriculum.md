@@ -1,8 +1,8 @@
-# Kubernetes from Zero: lessons 37–43 curriculum (draft)
+# Kubernetes from Zero: lessons 37–43 curriculum
 
 **Date:** 2026-11-30  
 **Branch:** `cursor/k8s-lessons-37-43`  
-**Status:** Draft PR only. Lessons 30–36 are not on `main` or any remote `cursor/k8s-*` branch at plan time; another agent is expected to draft them.
+**Lessons 30–36:** drafted by a sibling agent (topics below assumed until that branch lands on `main`).
 
 ## Series arcs (`src/data/series.json`)
 
@@ -11,28 +11,33 @@
 | 27–38 | Under the Hood |
 | 39–44 | AKS |
 
-## Assumed lessons 30–36 (coordinate; do not duplicate)
+## Assumed lessons 30–36 (do not duplicate)
 
-| Lesson | pubDate (22:00Z) | Topic | Evidence |
+| Lesson | pubDate (22:00Z) | Topic |
+|---|---|---|
+| 30 | 2026-12-11 | Kubelet, CRI and containerd |
+| 31 | 2026-12-12 | kube-proxy and node networking |
+| 32 | 2026-12-13 | Node metrics and cAdvisor |
+| 33 | 2026-12-14 | Drain for upgrade (safe maintenance) |
+| 34 | 2026-12-15 | API server admission chain |
+| 35 | 2026-12-16 | Runtime class and cgroup hints |
+| 36 | 2026-12-17 | CRI troubleshooting lab |
+
+## Lessons 37–43 (this branch)
+
+| Lesson | pubDate (22:00Z) | Topic | Cluster / evidence |
 |---|---|---|---|
-| 30 | 2026-12-11 | Kubelet, CRI and containerd | `src/lessonkits/k8s-29.json` next teaser |
-| 31 | 2026-12-12 | kube-proxy and node networking | Completes node path after CRI |
-| 32 | 2026-12-13 | Node metrics and cAdvisor | Feeds autoscaling / capacity story |
-| 33 | 2026-12-14 | Safe drain for upgrade | Forward ref in lesson 18 ("part 33") |
-| 34 | 2026-12-15 | API server admission chain | Under the Hood depth |
-| 35 | 2026-12-16 | Runtime class and cgroup hints | Paired with lesson 30 |
-| 36 | 2026-12-17 | CRI troubleshooting lab | Bridge to scale-down |
+| 37 | 2026-12-18 | Scaling down: cordon, drain, PDB, kind node removal, Cluster Autoscaler scale-down (docs) | `k8s-ep37` (three nodes) |
+| 38 | 2026-12-19 | Under the Hood checkpoint lab 3: etcd health, scheduler FailedScheduling, ownerReferences, drain `--dry-run=server`, static Pod manifests | Timed five-station lab on `k8s-ep38` |
+| 39 | 2026-12-20 | AKS arc 1/6: what AKS is, Azure CLI install, `az login`, resource groups, naming; no `az aks create` (cost) | wildness 2 unless `az` run |
+| 40 | 2026-12-21 | AKS arc 2/6: `az aks create` parameters, node pools, `az aks get-credentials`; outputs from Microsoft Learn / `az --help` only | no live cluster claimed |
+| 41 | 2026-12-22 | AKS arc 3/6: series web app with `LoadBalancer` Service; contrast kind NodePort; same `kubectl apply` manifests | wildness 2 without AKS |
+| 42 | 2026-12-23 | AKS arc 4/6: Azure CNI vs kubenet (Microsoft docs); network policy mention | wildness 2 |
+| 43 | 2026-12-24 | AKS arc 5/6: planned channel, node image upgrade, surge settings (Microsoft docs) | wildness 2; lesson 44 finishes AKS arc |
 
-**Uncertainty:** 31–36 topics are inferred from arc pacing and lesson 18; change when the 30–36 branch lands.
+**Pins for kind labs:** kind v0.33.0, Kubernetes v1.37.0, kubectl v1.37.2.
 
-## Lessons 37–43 (this PR)
+## Uncertainties
 
-| Lesson | pubDate (22:00Z) | Topic | Notes |
-|---|---|---|---|
-| 37 | 2026-12-18 | Scaling down: cordon, drain, PDB, kind node removal, CA scale-down (docs) | Honours lesson 18 "part 37"; lab on `k8s-ep37` |
-| 38 | 2026-12-19 | Under the Hood checkpoint lab 3 | Closes arc 27–38 |
-| 39 | 2026-12-20 | AKS introduction: CLI, RG, what AKS owns | AKS arc 1 of 6 |
-| 40 | 2026-12-21 | Create an AKS cluster (parameters, credentials) | May be doc-verified without live Azure |
-| 41 | 2026-12-22 | Deploy the series web app on AKS | LoadBalancer |
-| 42 | 2026-12-23 | AKS networking: Azure CNI vs kubenet | Microsoft Learn sources |
-| 43 | 2026-12-24 | AKS upgrades and maintenance | Lesson 44 (not in scope) finishes AKS arc |
+- Lessons 30–36 titles may change when the parallel branch merges.
+- Hero JPEG/WebP pairs on `bots.aitamer.news` must exist before publication (`check:media`).

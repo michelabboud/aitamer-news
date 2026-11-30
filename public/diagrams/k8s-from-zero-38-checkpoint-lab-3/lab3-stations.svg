@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" role="img" aria-labelledby="t d">
 <title id="t">Checkpoint lab 3: five Under the Hood stations</title>
-<desc id="d">Five numbered stations around a slate-blue hub: readyz for etcd health, kube-scheduler Lease holderIdentity, Pod ownerReferences, drain with dry-run server against a PDB, and four static Pod manifests in /etc/kubernetes/manifests on the control-plane node.</desc>
+<desc id="d">Five numbered stations around a slate-blue hub on cluster k8s-ep38: readyz for etcd health, a Pending Pod with FailedScheduling events, Pod ownerReferences on a ReplicaSet, drain with dry-run server on the worker, and four static Pod manifest files in /etc/kubernetes/manifests on the control-plane node.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }

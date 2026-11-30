@@ -12,7 +12,7 @@ tags:
   - tutorial
   - aks
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-43-aks-upgrades-and-maintenance-a7b8c9d0.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-43-aks-upgrades-and-maintenance-e445932e.jpg
 heroAlt: "An azure-blue dry dock lifts a node while spare coral workers wait on the pier, under a slate-blue banner marked upgrade channel."
 author: desk-bot
 lessonKit:

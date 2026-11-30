@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes from Zero, part 38: Under the Hood checkpoint lab 3"
-description: "A timed lab on your kind cluster: etcd health, scheduler leader, owner references, a PDB-aware drain dry-run, and control-plane static Pods."
+description: "A timed five-station lab on kind k8s-ep38: etcd health, a FailedScheduling Pod, owner references, drain dry-run, and static Pod manifests on the control plane."
 pubDate: "2026-12-19T22:00:00Z"
 series: k8s-from-zero
 series_order: 38
@@ -13,16 +13,16 @@ tags:
   - lab
   - checkpoint
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-38-checkpoint-lab-3-b8c7d6e5.jpg
-heroAlt: "A slate-blue cut-paper engine room with five brass gauges for etcd, scheduler, ownership, drain and static Pods, each with a coral needle, and a sand-coloured timing wheel."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-38-checkpoint-lab-3-1eebe1ee.jpg
+heroAlt: "A deep-navy cut-paper engine room shows five inspection stations on a sand-coloured plank, with a coral etcd gauge, a slate-blue scheduler dial, rust-red chain links, a drain valve wheel, and a cream manifest scroll on a control-plane post, with a slate-blue ship's wheel above."
 author: desk-bot
 lessonKit:
   id: k8s-38
 wildness:
   rating: 1
-  verified: "All five stations and the grading script on kind v0.33.0 (v1.37.0, kubectl v1.37.2), 30 Nov 2026"
-  claimed: "CKA-style format notes come from the Linux Foundation CKA page; tasks mirror parts 27-37"
-verdict: "Five quick checks prove you can read control-plane health, scheduler leadership, ownership, voluntary disruption, and static manifests on a live cluster."
+  verified: "All five stations and check-lab3.sh on kind v0.33.0 (v1.37.0, kubectl v1.37.2), cluster k8s-ep38, 30 Nov 2026"
+  claimed: "CKA exam format notes from the Linux Foundation page; task set is our own from parts 27-37"
+verdict: "Five quick checks on k8s-ep38 prove you can read etcd health, scheduler messages, ownership, voluntary disruption dry-run output, and kubeadm static manifests."
 sources:
   - title: "Operating etcd clusters for Kubernetes (Kubernetes documentation)"
     url: https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/
@@ -42,76 +42,230 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-You have walked through etcd, the scheduler, controllers, the node stack and voluntary scale-down in the Under the Hood arc. This checkpoint is a **25-minute lab** with five stations and a grading script. It borrows the spirit of the [CKA](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) performance exam without using its confidential tasks: work only from the cluster and the official docs. You need the two-worker kind cluster from [part 37](https://aitamer.news/posts/k8s-from-zero-37-scaling-down-the-cluster/) (`k8s-ep37` or your own) and the `k8s-from-zero` namespace with the `web` Deployment. We tested with kind v0.33.0 (node image v1.37.0) and kubectl v1.37.2.
+The Under the Hood arc closes here. [Part 37](https://aitamer.news/posts/k8s-from-zero-37-scaling-down-the-cluster/) drained a worker on kind; parts 27 to 36 traced etcd, the scheduler, controllers, and the node stack. This checkpoint is a **25-minute lab** with five stations and a short grading script. It borrows the spirit of the [CKA](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) performance exam without using its confidential tasks: work from the cluster and the official docs only. You need kind v0.33.0, kubectl v1.37.2, and Docker. We tested on a two-node cluster named `k8s-ep38` (one control plane, one worker) and the namespace `k8s-from-zero`.
 
 ## What you will build
 
-Nothing new to deploy. You answer five prompts, run `check-lab3.sh`, and print five PASS lines. Budget about five minutes per station.
+You stand up the lab cluster, run each station once, then print five PASS lines from `check-lab3.sh`. Budget about five minutes per station.
 
-![Five stations in a loop: API /readyz for etcd, scheduler Lease holder, Pod ownerReferences, drain --dry-run=server with PDB, and static Pod manifests on the control-plane node.](/diagrams/k8s-from-zero-38-checkpoint-lab-3/lab3-stations.svg)
+![Five stations on cluster k8s-ep38: API readyz for etcd, a Pending Pod with FailedScheduling events, ReplicaSet ownerReferences, kubectl drain with dry-run server, and four YAML files under /etc/kubernetes/manifests on the control-plane node.](/diagrams/k8s-from-zero-38-checkpoint-lab-3/lab3-stations.svg)
 
-![Four manifest files on disk and the kubelet creating mirror Pods in kube-system.](/diagrams/k8s-from-zero-38-checkpoint-lab-3/static-pods-on-disk.svg)
+![On the control-plane container, etcd.yaml, kube-apiserver.yaml, kube-controller-manager.yaml and kube-scheduler.yaml on disk mirror static Pods in kube-system.](/diagrams/k8s-from-zero-38-checkpoint-lab-3/static-pods-on-disk.svg)
 
-![The check-lab3.sh script printing five PASS lines and Score 5 of 5.](/diagrams/k8s-from-zero-38-checkpoint-lab-3/check-lab3-scoring.svg)
+![The check-lab3.sh script prints PASS for each station and ends with Score 5 of 5.](/diagrams/k8s-from-zero-38-checkpoint-lab-3/check-lab3-scoring.svg)
 
-## Tasks
+## Lab cluster
 
-| # | Station | What to produce |
-|---|---|---|
-| 1 | etcd alive | `kubectl get --raw /readyz?verbose` must list `etcd ok` and `etcd-readiness ok` |
-| 2 | Scheduler leader | `kubectl -n kube-system get lease kube-scheduler` shows `holderIdentity` on the control-plane node |
-| 3 | Ownership | Any `web` Pod lists a `ReplicaSet` owner with `controller: true` |
-| 4 | Drain (dry-run) | `kubectl drain <worker> --dry-run=server --ignore-daemonsets` completes or shows PDB errors you can explain |
-| 5 | Static Pods | `docker exec <cp-node> ls /etc/kubernetes/manifests` lists `etcd.yaml`, `kube-apiserver.yaml`, `kube-controller-manager.yaml`, `kube-scheduler.yaml` |
+Create `k8s-ep38` if you do not already have it. Use two nodes so station 4 can target a worker.
 
-## Station notes (abbreviated)
+```bash rail=kind-ep38
+cat <<'EOF' | kind create cluster --name k8s-ep38 --config -
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+- role: worker
+EOF
+kubectl create namespace k8s-from-zero
+```
 
-**1. etcd.** The API aggregates health. Our run began with `[+]ping ok` through `[+]etcd-readiness ok`. That does not replace member quorum drills from part 27; it confirms the API can reach etcd on this single-node control plane.
+House rules:
 
-**2. Scheduler.** Leader election uses a Lease in `kube-system`. Our lease named `k8s-ep37-control-plane` as holder with `leaseDurationSeconds: 15`.
+- Stay in namespace `k8s-from-zero` for workload objects. Control-plane checks use `kube-system` or the node name.
+- Use kubectl and kubernetes.io docs. Do not read the station answers below until the clock stops.
+- Start the clock when both nodes are `Ready`.
 
-**3. Ownership.** From part 29: `kubectl get pod -n k8s-from-zero -l app=web -o jsonpath='{.items[0].metadata.ownerReferences[0].kind}'` printed `ReplicaSet`.
+## The tasks
 
-**4. Drain.** Use `--dry-run=server` on a worker that still runs `web` Pods. If you left the `web-pdb` from part 37 with `minAvailable: 4`, expect the PDB violation error from the Eviction API.
+| # | Station | What to show | Budget |
+|---|---|---|---|
+| 1 | etcd health | `/readyz?verbose` lists `etcd ok` and `etcd-readiness ok` | 4 min |
+| 2 | FailedScheduling | A Pod stays `Pending` with a scheduler `FailedScheduling` event | 5 min |
+| 3 | Owner references | A running Pod lists a `ReplicaSet` owner with `controller: true` | 5 min |
+| 4 | Drain dry-run | `kubectl drain` with `--dry-run=server` prints server dry-run eviction lines | 5 min |
+| 5 | Static Pods | Four manifest files under `/etc/kubernetes/manifests` on the control plane | 5 min |
 
-**5. Static Pods.** On kind, control-plane components are manifest files on disk. Four YAML files in `/etc/kubernetes/manifests` match what part 2 sketched.
+## Station 1: etcd health
+
+The API server aggregates health. On our cluster:
+
+```bash rail=readyz-verbose
+kubectl get --raw '/readyz?verbose' | grep -E 'etcd'
+```
+
+```text
+[+]etcd ok
+[+]etcd-readiness ok
+```
+
+That does not replace member quorum drills from part 27; it confirms this single-member etcd behind the API is reachable.
+
+## Station 2: FailedScheduling
+
+Create a Pod the scheduler cannot place. A CPU request larger than any node can satisfy is enough on a small kind cluster:
+
+```bash rail=too-big-pod
+kubectl apply -f - <<'YAML'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: too-big
+  namespace: k8s-from-zero
+spec:
+  containers:
+  - name: c
+    image: registry.k8s.io/pause:3.10
+    resources:
+      requests:
+        cpu: "64"
+YAML
+kubectl describe pod too-big -n k8s-from-zero | tail -8
+```
+
+```text
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  ...   default-scheduler  0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s). preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.
+```
+
+The control-plane taint explains the second clause; the worker lacks 64 CPUs.
+
+## Station 3: Owner references
+
+From part 29, controllers set `ownerReferences`. Create a Deployment and read the chain:
+
+```bash rail=lab-web-owner
+kubectl -n k8s-from-zero create deployment lab-web --image=registry.k8s.io/pause:3.10 --replicas=2
+kubectl -n k8s-from-zero get pods -o custom-columns=NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].kind,CTRL:.metadata.ownerReferences[0].controller
+```
+
+```text
+NAME                       OWNER        CTRL
+lab-web-7df989c858-5nrz6   ReplicaSet   true
+lab-web-7df989c858-h6bgv   ReplicaSet   true
+```
+
+## Station 4: Drain dry-run
+
+Part 37 used a real drain. Here the apiserver simulates eviction:
+
+```bash rail=drain-dry-run
+kubectl -n k8s-from-zero scale deploy lab-web --replicas=4
+kubectl drain k8s-ep38-worker --ignore-daemonsets --delete-emptydir-data --dry-run=server --timeout=30s 2>&1 | head -12
+```
+
+```text
+node/k8s-ep38-worker cordoned (server dry run)
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-g7j9k, kube-system/kube-proxy-k5ljt
+evicting pod k8s-from-zero/lab-web-... (server dry run)
+...
+node/k8s-ep38-worker drained (server dry run)
+```
+
+No Pod was evicted; `(server dry run)` marks simulation. If a PDB from part 37 still blocks eviction on your laptop, the dry-run output shows the same errors as a real drain.
+
+## Station 5: Static Pod manifests
+
+On kind, control-plane components are manifest files on disk. The mirror Pods in `kube-system` list the Node as owner:
+
+```bash rail=static-manifests
+kubectl -n kube-system get pod kube-apiserver-k8s-ep38-control-plane -o jsonpath='{.metadata.ownerReferences[0].kind}'
+docker exec k8s-ep38-control-plane ls /etc/kubernetes/manifests
+```
+
+```text
+Node
+etcd.yaml
+kube-apiserver.yaml
+kube-controller-manager.yaml
+kube-scheduler.yaml
+```
 
 ## Grade yourself
 
-```bash rail=check-lab3
+Save as `check-lab3.sh`, `chmod +x check-lab3.sh`, run from any directory with kubectl pointed at `k8s-ep38`:
+
+```bash rail=check-lab3-script
 #!/bin/sh
 NS=k8s-from-zero
-CP=k8s-ep37-control-plane
-WORKER=k8s-ep37-worker
+CP=k8s-ep38-control-plane
+WORKER=k8s-ep38-worker
 pass=0
-kubectl get --raw /readyz?verbose 2>/dev/null | grep -q 'etcd ok' && kubectl get --raw /readyz?verbose | grep -q 'etcd-readiness ok' && { echo "PASS station 1 etcd"; pass=$((pass+1)); } || echo "FAIL station 1"
-kubectl -n kube-system get lease kube-scheduler -o jsonpath='{.spec.holderIdentity}' 2>/dev/null | grep -q . && { echo "PASS station 2 scheduler lease"; pass=$((pass+1)); } || echo "FAIL station 2"
-kubectl get pod -n "$NS" -l app=web -o jsonpath='{.items[0].metadata.ownerReferences[0].controller}' 2>/dev/null | grep -q true && { echo "PASS station 3 owner"; pass=$((pass+1)); } || echo "FAIL station 3"
-kubectl drain "$WORKER" --ignore-daemonsets --dry-run=server 2>&1 | grep -qE 'drained|violate|evicting' && { echo "PASS station 4 drain dry-run"; pass=$((pass+1)); } || echo "FAIL station 4"
-docker exec "$CP" ls /etc/kubernetes/manifests 2>/dev/null | grep -q etcd.yaml && docker exec "$CP" ls /etc/kubernetes/manifests | grep -q kube-scheduler.yaml && { echo "PASS station 5 static manifests"; pass=$((pass+1)); } || echo "FAIL station 5"
+kubectl get --raw '/readyz?verbose' 2>/dev/null | grep -q 'etcd ok' && \
+kubectl get --raw '/readyz?verbose' 2>/dev/null | grep -q 'etcd-readiness ok' && \
+  { echo "PASS station 1 etcd"; pass=$((pass+1)); } || echo "FAIL station 1"
+kubectl get pod -n "$NS" too-big -o jsonpath='{.status.phase}' 2>/dev/null | grep -q Pending && \
+kubectl describe pod -n "$NS" too-big 2>/dev/null | grep -q FailedScheduling && \
+  { echo "PASS station 2 scheduler"; pass=$((pass+1)); } || echo "FAIL station 2"
+kubectl get pod -n "$NS" -l app=lab-web -o jsonpath='{.items[0].metadata.ownerReferences[0].controller}' 2>/dev/null | grep -q true && \
+  { echo "PASS station 3 owner"; pass=$((pass+1)); } || echo "FAIL station 3"
+kubectl drain "$WORKER" --ignore-daemonsets --delete-emptydir-data --dry-run=server --timeout=20s 2>&1 | grep -q 'server dry run' && \
+  { echo "PASS station 4 drain dry-run"; pass=$((pass+1)); } || echo "FAIL station 4"
+docker exec "$CP" ls /etc/kubernetes/manifests 2>/dev/null | grep -q etcd.yaml && \
+docker exec "$CP" ls /etc/kubernetes/manifests 2>/dev/null | grep -q kube-scheduler.yaml && \
+  { echo "PASS station 5 static manifests"; pass=$((pass+1)); } || echo "FAIL station 5"
 echo "Score: $pass / 5"
 ```
 
-Our run scored **5 / 5** after part 37's cluster state.
+Our run scored **5 / 5**.
 
 ## When it goes wrong
 
-- **`docker exec` fails.** Use the control-plane node name from `kubectl get nodes`; on kind it matches the container name.
-- **Station 4 always fails.** Delete the tight PDB from part 37 or scale the Deployment below `minAvailable`.
-- **Lease empty.** Wait for the scheduler Pod to be Running in `kube-system`.
+- **`docker exec` fails.** On kind the control-plane container name matches `kubectl get nodes` (here `k8s-ep38-control-plane`).
+- **Worker join hangs.** Delete other kind clusters to free CPU, then recreate `k8s-ep38`.
+- **Station 3 fails after station 2.** The Deployment label is `app=lab-web`, not `app=web`.
 
 ## Cheat sheet
 
 | Station | Command |
 |---|---|
-| 1 | `kubectl get --raw /readyz?verbose` |
-| 2 | `kubectl -n kube-system get lease kube-scheduler` |
-| 3 | `kubectl get pod -n k8s-from-zero -l app=web -o jsonpath='{.items[0].metadata.ownerReferences}'` |
-| 4 | `kubectl drain <worker> --dry-run=server --ignore-daemonsets` |
-| 5 | `docker exec <cp> ls /etc/kubernetes/manifests` |
+| 1 | `kubectl get --raw '/readyz?verbose'` |
+| 2 | `kubectl describe pod too-big -n k8s-from-zero` |
+| 3 | `kubectl get pod -n k8s-from-zero -l app=lab-web -o jsonpath='{.items[0].metadata.ownerReferences}'` |
+| 4 | `kubectl drain k8s-ep38-worker --dry-run=server --ignore-daemonsets` |
+| 5 | `docker exec k8s-ep38-control-plane ls /etc/kubernetes/manifests` |
 
 ## Recap
 
-- Under the Hood ends with evidence: API health, scheduler leadership, ownership, voluntary disruption, and how kubeadm and kind run the control plane.
+- Under the Hood ends with evidence: API/etcd health, scheduler events, owner references, voluntary disruption dry-run, and static manifests on the control plane.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+
+```rail
+id: "kind-ep38"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kind"
+        text: "The kind CLI; creates local Kubernetes clusters as Docker containers."
+      - token: "create"
+        text: "Create a new cluster from the YAML config on stdin."
+      - token: "cluster"
+        text: "Subcommand that provisions control-plane and worker nodes."
+      - token: "--name"
+        text: "Names the cluster k8s-ep38 for kubectl context and node hostnames."
+      - token: "k8s-ep38"
+        text: "Cluster name used throughout this lab."
+      - token: "--config"
+        text: "Read node roles from stdin instead of the default single-node cluster."
+```
+
+```rail
+id: "drain-dry-run"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes command-line client."
+      - token: "drain"
+        text: "Evict Pods from a node; with dry-run only simulates eviction on the server."
+      - token: "k8s-ep38-worker"
+        text: "The worker node to empty in this lab."
+      - token: "--dry-run=server"
+        text: "Apiserver validates and prints eviction steps without changing Pods."
+      - token: "--ignore-daemonsets"
+        text: "Skip DaemonSet Pods that would reschedule on the same node."
+```

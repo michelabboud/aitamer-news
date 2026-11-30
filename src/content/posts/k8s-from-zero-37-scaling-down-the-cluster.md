@@ -14,7 +14,7 @@ tags:
   - nodes
   - cluster-autoscaler
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-37-scaling-down-the-cluster-a1b2c3d4.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-37-scaling-down-the-cluster-e445932e.jpg
 heroAlt: "A sand-coloured pier shows a worker node being untied from a three-raft cluster while coral crates move to the remaining rafts, with a rust-red pulley marked cordon and a slate-blue crane line for drain."
 author: desk-bot
 lessonKit:

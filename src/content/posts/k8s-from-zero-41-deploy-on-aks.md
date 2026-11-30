@@ -12,7 +12,7 @@ tags:
   - tutorial
   - aks
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-41-deploy-on-aks-e5f6a7b8.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-41-deploy-on-aks-e445932e.jpg
 heroAlt: "Coral cargo web Pods roll onto an azure-blue LoadBalancer pier while a slate-blue crane prints an external IP ticket."
 author: desk-bot
 lessonKit:

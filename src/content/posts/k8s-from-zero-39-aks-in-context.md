@@ -13,7 +13,7 @@ tags:
   - aks
   - azure
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-39-aks-in-context-c3d4e5f6.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-39-aks-in-context-e445932e.jpg
 heroAlt: "An azure-blue paper harbour office beside a coral Kubernetes wheel, with stacks labelled resource group, subscription and region on sand-coloured ledgers."
 author: desk-bot
 lessonKit:
