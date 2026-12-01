@@ -13,6 +13,19 @@
 .dc { fill: #d9674f; }
 .dg { fill: #a3aab8; }
 .panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .ln { stroke: #aab2c2; }
+  .dc { fill: #e8806b; }
+  .dg { fill: #6b7385; }
+  .panel { fill: #232a38; }
+}
 </style>
 <rect class="bg" x="0" y="0" width="800" height="500" rx="12"/>
 <text class="th" x="24" y="32" text-anchor="start">Removals hit beta APIs; stable v1 APIs get warnings, not removals</text>

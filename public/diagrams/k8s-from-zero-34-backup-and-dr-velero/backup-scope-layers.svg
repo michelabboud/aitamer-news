@@ -9,6 +9,15 @@
 .layer1 { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
 .layer2 { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
 .layer3 { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .layer1 { fill: #243650; stroke: #8fb3d9; }
+  .layer2 { fill: #2a3a2c; stroke: #9bb693; }
+  .layer3 { fill: #4a2d2a; stroke: #e8806b; }
+}
 </style>
 <rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
 <text class="th" x="24" y="36">Cluster recovery needs three different backups</text>

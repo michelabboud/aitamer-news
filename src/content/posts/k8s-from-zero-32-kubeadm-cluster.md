@@ -317,3 +317,45 @@ items:
       - token: "kubeadm certs check-expiration"
         text: "Read certificate and kubeconfig expiry from the live kubeadm-managed PKI on this node."
 ```
+
+```rail
+id: "mirror-source"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "jsonpath"
+        text: "Read kubernetes.io/config.source on the API server mirror Pod; file means the kubelet started it from disk."
+```
+
+```rail
+id: "pki-list"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "ls /etc/kubernetes/pki/"
+        text: "List cluster and component TLS certificates kubeadm generated at init."
+      - token: "ls /etc/kubernetes/pki/etcd/"
+        text: "List etcd member CA and peer certificates."
+```
+
+```rail
+id: "openssl-ca-apiserver"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "openssl x509"
+        text: "Print subject, issuer and validity dates for the cluster CA and API server serving cert."
+```
+
+```rail
+id: "cluster-info"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl get cm"
+        text: "Read the cluster-info ConfigMap in kube-public that workers use during TLS bootstrap join."
+```

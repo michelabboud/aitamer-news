@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes from Zero, part 30: the kubelet, CRI and containerd"
-description: "Follow a Pod from nodeName to a pause sandbox and containers on the node, see containerd through CRI and crictl, and read how static Pods keep the control plane running."
+description: "Follow a Pod to its pause sandbox and containers on the node, use crictl on CRI, and read static Pod manifests on the control plane."
 pubDate: "2026-12-11T22:00:00Z"
 series: k8s-from-zero
 series_order: 30
@@ -30,11 +30,11 @@ sources:
   - title: "Nodes (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/architecture/nodes/
   - title: "Container Runtime Interface (Kubernetes documentation)"
-    url: https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/container-runtime-interface/
-  - title: "containerd (Kubernetes documentation)"
-    url: https://kubernetes.io/docs/setup/production-environment/container-runtimes/containerd/
-  - title: "Configure a cgroup driver (Kubernetes documentation)"
-    url: https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/configure-cgroup-driver/
+    url: https://kubernetes.io/docs/concepts/architecture/cri/
+  - title: "Container runtimes (Kubernetes documentation)"
+    url: https://kubernetes.io/docs/setup/production-environment/container-runtimes/
+  - title: "About cgroup v2 (Kubernetes documentation)"
+    url: https://kubernetes.io/docs/concepts/architecture/cgroups/
   - title: "Static Pod (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/workloads/pods/#static-pods
   - title: "Kubernetes from Zero, part 29: controllers, reconcile loops and garbage collection"
@@ -65,7 +65,7 @@ On kind and kubeadm clusters the kubelet is a **systemd** service on each node. 
 
 ## CRI: the contract between kubelet and containerd
 
-Before CRI, each runtime needed its own integration inside the kubelet. The [Container Runtime Interface page](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/container-runtime-interface/) describes a gRPC API that any runtime can implement. The kubelet is the client. Important service groups include:
+Before CRI, each runtime needed its own integration inside the kubelet. The [Container Runtime Interface page](https://kubernetes.io/docs/concepts/architecture/cri/) describes a gRPC API that any runtime can implement. The kubelet is the client. Important service groups include:
 
 - **RuntimeService:** version checks, status, and lifecycle of sandboxes and containers (`RunPodSandbox`, `CreateContainer`, `StartContainer`, `StopContainer`, `RemoveContainer`, and so on).
 - **ImageService:** pull, list and remove images (`PullImage`, `ListImages`, …).
@@ -76,13 +76,13 @@ The kubelet never calls `docker run` directly. It passes a Pod spec slice (one c
 
 ## containerd and runc on the node
 
-The [containerd page](https://kubernetes.io/docs/setup/production-environment/container-runtimes/containerd/) explains how to run containerd as the cluster runtime. containerd pulls and stores images, tracks containers and tasks, and spawns a **shim** process per Pod or container so containerd can restart without killing workloads. On Kubernetes nodes the shim is typically `containerd-shim-runc-v2`, which invokes **runc** to create namespaces, cgroups and the container process according to the OCI spec.
+The [container runtimes page](https://kubernetes.io/docs/setup/production-environment/container-runtimes/) explains how to run containerd as the cluster runtime. containerd pulls and stores images, tracks containers and tasks, and spawns a **shim** process per Pod or container so containerd can restart without killing workloads. On Kubernetes nodes the shim is typically `containerd-shim-runc-v2`, which invokes **runc** to create namespaces, cgroups and the container process according to the OCI spec.
 
 Kubernetes uses containerd's **`k8s.io` namespace** for sandboxes and containers it manages. Image pulls for Pods land there. Our three nodes all reported **`containerd://2.3.4`** in `kubectl get nodes`.
 
-Cgroups matter for limits and for stability. The [cgroup driver guide](https://kubernetes.io/docs/tasks/administer-cluster/kubeadm/configure-cgroup-driver/) says the kubelet and the runtime must agree on **systemd** versus **cgroupfs** when using systemd as PID 1 on cgroup v2. On our cluster, `cgroupDriver: systemd` appeared in `/var/lib/kubelet/config.yaml`. Mismatch between kubelet and runtime is a common reason fresh nodes fail to start Pods with obscure cgroup errors.
+Cgroups matter for limits and for stability. The [cgroup v2 documentation](https://kubernetes.io/docs/concepts/architecture/cgroups/) says the kubelet and the runtime must agree on **systemd** versus **cgroupfs** when using systemd as PID 1 on cgroup v2. On our cluster, `cgroupDriver: systemd` appeared in `/var/lib/kubelet/config.yaml`. Mismatch between kubelet and runtime is a common reason fresh nodes fail to start Pods with obscure cgroup errors.
 
-![Pod duo with sandbox ID e283dc2b85231 and two nginx containers. The pause sandbox holds the network namespace so both containers share one Pod IP and localhost. Each app container has its own process tree. If you stop one container with crictl, the kubelet recreates it in the same sandbox so the Pod IP stays the same.](/diagrams/k8s-from-zero-30-kubelet-cri-and-containerd/pod-sandbox.svg)
+![Pod duo with one pause sandbox and two app containers. The sandbox owns the network namespace so both containers share one Pod IP and localhost. If you stop one app container with crictl, the kubelet recreates it inside the same sandbox so the Pod IP stays the same.](/diagrams/k8s-from-zero-30-kubelet-cri-and-containerd/pod-sandbox.svg)
 
 ## A Pod is a sandbox plus containers
 
@@ -180,10 +180,12 @@ docker exec k8s-ep30-control-plane crictl pods --name duo && docker exec k8s-ep3
 POD ID              CREATED             STATE              NAME                NAMESPACE           ATTEMPT             RUNTIME
 e283dc2b85231       5m                  Ready              duo                 k8s-from-zero       0                   runc
 CONTAINER ID        IMAGE                CREATED             STATE               NAME                ATTEMPT             POD ID
-<cid-a>             nginx:1.29-alpine    5m                  Running             a                   0                   e283dc2b85231
-<cid-b>             nginx:1.29-alpine    5m                  Running             b                   0                   e283dc2b85231
-<cid-pause>         registry.k8s.io/pause:3.10   5m          Running             <pod-sandbox>       0                   e283dc2b85231
+a1b2c3d4e5f6        nginx:1.29-alpine    5m                  Running             a                   0                   e283dc2b85231
+b2c3d4e5f6a7        nginx:1.29-alpine    5m                  Running             b                   0                   e283dc2b85231
+c3d4e5f6a7b8        registry.k8s.io/pause:3.10   5m          Running             <pod-sandbox>       0                   e283dc2b85231
 ```
+
+Container IDs are illustrative; your cluster will print different values.
 
 Use `crictl pods` to read the sandbox ID on your cluster if it differs from `e283dc2b85231`. There are three running containers: the pause sandbox and your two nginx containers.
 

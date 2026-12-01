@@ -7,7 +7,7 @@
     "number": 30,
     "title": "Kubernetes from Zero, part 30: the kubelet, CRI and containerd",
     "shortTitle": "The kubelet, CRI and containerd",
-    "description": "Follow a Pod from nodeName to a pause sandbox and containers on the node, see containerd through CRI and crictl, and read how static Pods keep the control plane running.",
+    "description": "Follow a Pod to its pause sandbox and containers on the node, use crictl on CRI, and read static Pod manifests on the control plane.",
     "url": "https://aitamer.news/posts/k8s-from-zero-30-kubelet-cri-and-containerd/",
     "source": "src/content/posts/k8s-from-zero-30-kubelet-cri-and-containerd.md",
     "tested": "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026",
@@ -83,7 +83,7 @@
           },
           {
             "name": "What CRI sees",
-            "role": "docker exec <node> crictl pods; crictl ps; crictl inspect <id>",
+            "role": "docker exec <node> crictl pods; crictl ps; crictl inspectp <sandbox-id>",
             "where": "same socket as the kubelet"
           },
           {
@@ -160,7 +160,7 @@
             "note": "containers in the sandbox"
           },
           {
-            "cmd": "docker exec k8s-ep30-control-plane crictl inspect e283dc2b85231",
+            "cmd": "docker exec k8s-ep30-control-plane crictl inspectp e283dc2b85231",
             "note": "network namespace path in status"
           }
         ]

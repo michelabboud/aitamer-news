@@ -7,10 +7,10 @@
     "number": 36,
     "title": "Kubernetes from Zero, part 36: multi-tenancy",
     "shortTitle": "Multi-tenancy",
-    "description": "Namespaces, RBAC, quotas, NetworkPolicy, and overviews of vCluster and Capsule on kind k8s-ep30.",
+    "description": "Soft tenancy with namespaces, RBAC, quotas and NetworkPolicy; hard tenancy with vCluster and Capsule on kind.",
     "url": "https://aitamer.news/posts/k8s-from-zero-36-multi-tenancy/",
     "source": "src/content/posts/k8s-from-zero-36-multi-tenancy.md",
-    "tested": "tenant-a quota and NetworkPolicy on k8s-ep30 on 1 Dec 2026; ingress policy not end-to-end probed",
+    "tested": "tenant-a quota and NetworkPolicy on k8s-ep30 on 1 Dec 2026; NetworkPolicy not end-to-end probed",
     "cluster": "k8s-ep30",
     "rule": "Bundle namespace, RBAC, quota, LimitRange and NetworkPolicy for soft tenancy; use vCluster or Capsule when you need harder isolation."
   },
@@ -49,14 +49,47 @@
           {
             "name": "NetworkPolicy",
             "role": "default-deny-ingress",
-            "where": "applied, not probed"
+            "where": "applied, not end-to-end probed"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Cluster k8s-ep30.",
-    "sections": []
+    "intro": "Cluster k8s-ep30. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "List five objects in the soft-tenancy tenant kit from the lesson.",
+            "a": "Namespace, RBAC RoleBindings, ResourceQuota, LimitRange and NetworkPolicy on one shared API server.",
+            "lines": 2
+          },
+          {
+            "q": "When might you choose vCluster or Capsule instead of namespaces alone?",
+            "a": "When teams need a separate API surface, stronger isolation, or an operator-managed tenant model without running one physical cluster per team.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Create tenant-a with a ResourceQuota and run kubectl run without resource requests. What admission error do you see?",
+            "a": "Forbidden with failed quota tenant-a-quota because requests.cpu and requests.memory were missing.",
+            "lines": 2
+          },
+          {
+            "q": "Apply default-deny-ingress in tenant-a. Does that replace a ResourceQuota?",
+            "a": "No. NetworkPolicy filters traffic; ResourceQuota caps object counts and compute requests at admission.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
   }
 }

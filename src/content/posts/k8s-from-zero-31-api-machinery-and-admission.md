@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes from Zero, part 31: API machinery and admission"
-description: "Walk a write request through authentication, authorization, admission and storage, recap RBAC with kubectl auth can-i, see validating and mutating admission in action, and share object fields with server-side apply field managers."
+description: "Trace API writes through auth, RBAC admission and SSA; run kubectl auth can-i and field-manager conflicts on kind."
 pubDate: "2026-12-12T22:00:00Z"
 series: k8s-from-zero
 series_order: 31
@@ -125,7 +125,7 @@ yes
 
 ## Admission: mutating, then validating
 
-The [Dynamic Admission Control](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/) documentation lists dozens of built-in **admission plugins** compiled into the API server. They enforce defaults (PriorityClass copies `value` into `spec.priority` on Pods, part 28), enforce policy (ResourceQuota, LimitRange from part 11), and integrate security (Pod Security, part 19).
+The [Dynamic Admission Control](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/) documentation lists dozens of built-in **admission plugins** compiled into the API server. They enforce defaults (PriorityClass copies `value` into `spec.priority` on Pods, part 28), enforce policy (ResourceQuota, LimitRange from part 11), and integrate security (Pod Security admission, documented in Kubernetes security guides).
 
 Beyond those plugins, Kubernetes supports **admission webhooks** ([Admission Webhooks Good Practices](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/)):
 
@@ -229,7 +229,7 @@ kubectl apply -f restricted-pod-with-app.yaml --dry-run=server
 pod/vap-test created (server dry run)
 ```
 
-The error names the **policy** and **binding**, which helps you distinguish VAP from Pod Security or a webhook's rejection. Pod Security Admission (used on many clusters, part 19) is another validating step: it compares the Pod spec to the namespace label `pod-security.kubernetes.io/enforce`. We briefly labeled the namespace `restricted` and saw `Forbidden: violates PodSecurity "restricted:latest"` on an unhardened Pod; that is validating admission, not RBAC.
+The error names the **policy** and **binding**, which helps you distinguish VAP from Pod Security or a webhook's rejection. Pod Security Admission (used on many clusters; see the [Pod Security standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/)) is another validating step: it compares the Pod spec to the namespace label `pod-security.kubernetes.io/enforce`. We briefly labeled the namespace `restricted` and saw `Forbidden: violates PodSecurity "restricted:latest"` on an unhardened Pod; that is validating admission, not RBAC.
 
 **Server dry-run** (`--dry-run=server`) is the right tool to test admission without etcd writes (part 5). Client dry-run never leaves your laptop.
 
@@ -239,7 +239,7 @@ Historically, `kubectl apply` stored the last applied configuration in an annota
 
 Each apply names a **manager** with `--field-manager`. The default for kubectl is often `kubectl-client-side-apply` when you use client apply, and the field manager you set when you pass `--server-side`.
 
-![Two field managers and one Deployment. Manager team-a owns spec.replicas at 2; manager team-b tries to set replicas to 3 and receives a conflict until it uses force-conflicts and takes the field. managedFields lists each manager and the fields it owns.](/diagrams/k8s-from-zero-31-api-machinery-and-admission/server-side-apply-field-ownership.svg)
+![Server-side apply field ownership on a Deployment. Manager team-a sets replicas to 2; manager team-b applies replicas 3 and conflicts until force-conflicts; managedFields records each owner.](/diagrams/k8s-from-zero-31-api-machinery-and-admission/server-side-apply-field-ownership.svg)
 
 ## Try it: SSA conflict, trace and admission
 
@@ -530,4 +530,46 @@ items:
         text: "Log each HTTP request and response code from kubectl."
       - token: "grep 'verb='"
         text: "Keep lines that show the HTTP verb for each round trip."
+```
+
+```rail
+id: "vap-deny"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl apply"
+        text: "Create the ValidatingAdmissionPolicy and binding, then dry-run a Pod without metadata.labels.app."
+      - token: "--dry-run=server"
+        text: "Runs validating admission without persisting the object."
+```
+
+```rail
+id: "vap-allow"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl apply -f restricted-pod-with-app.yaml"
+        text: "Same Pod spec with metadata.labels.app set; admission passes on a server dry-run."
+```
+
+```rail
+id: "ssa-managed-fields"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "--show-managed-fields=true"
+        text: "Include managedFields in the YAML so you can see which manager owns spec.replicas."
+```
+
+```rail
+id: "cleanup-lab"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl delete"
+        text: "Remove the Deployment, ValidatingAdmissionPolicy, binding and RBAC objects created in this lesson."
 ```

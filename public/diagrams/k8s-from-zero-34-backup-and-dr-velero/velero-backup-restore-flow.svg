@@ -10,6 +10,16 @@
 .boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
 .boxs { fill: #efe8da; stroke: #c9a86a; stroke-width: 1.5; }
 .ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #3a3424; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+}
 </style>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#6b7385" d="M0 0L10 5L0 10z"/></marker></defs>
 <rect class="bg" x="0" y="0" width="800" height="480" rx="12"/>
@@ -30,6 +40,8 @@
 <text class="t" x="56" y="290">Node agent</text>
 <text class="ts" x="56" y="312">Pod volume files</text>
 <line class="ln" x1="140" y1="180" x2="140" y2="260"/>
-<line class="ln" x1="140" y1="305" x2="480" y2="160"/>
-<text class="ts" x="40" y="400">Restore recreates resources, then data, into a target cluster or namespace.</text>
+<line class="ln" x1="140" y1="350" x2="340" y2="350"/>
+<line class="ln" x1="340" y1="350" x2="340" y2="200"/>
+<line class="ln" x1="340" y1="200" x2="480" y2="200"/>
+<text class="ts" x="40" y="380">Restore recreates resources, then data, into a target cluster or namespace.</text>
 </svg>

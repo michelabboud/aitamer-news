@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-34
 wildness:
   rating: 1
-  verified: etcd snapshot and kubectl export on kind k8s-ep30 (v1.37.0) on 30 Nov 2026; Velero not installed on shared lab
+  verified: etcd snapshot and kubectl export on kind k8s-ep30 (v1.37.0) on 1 Dec 2026; Velero not installed on shared lab
   claimed: Velero workflow and etcd snapshot steps follow upstream documentation
 verdict: Back up etcd, API intent, and volume data; use Velero for namespaced restore; measure RPO and RTO with restore drills.
 sources:
@@ -45,7 +45,7 @@ sources:
 
 **Reading time:** about 25 minutes. **Lab:** about 15 minutes on the cluster.
 
-In [part 33](https://aitamer.news/posts/k8s-from-zero-33-cluster-upgrades/) you planned control-plane and kubelet upgrades and tied them to etcd backups before `kubeadm upgrade apply`. [Part 27](https://aitamer.news/posts/k8s-from-zero-27-etcd-deep-dive/) already opened etcd: Raft, quorum, and a real snapshot restore on kind. This part pulls the lenses together for **disaster recovery**: what to back up, how **Velero** packages cluster objects and volume data, and how **RPO** and **RTO** turn backup schedules into contracts you can test. You will take a fresh etcd snapshot on the shared kind lab `k8s-ep30`, export a namespace-scoped manifest set with `kubectl`, and read Velero’s workflow from the upstream docs. We did **not** install Velero on the shared cluster; installing the controller, node agent, and object storage credentials is too heavy for a multi-tenant lab. The lab commands ran on kind v0.33.0 (node image v1.37.0) with kubectl v1.37.2 on 30 Nov 2026.
+In [part 33](https://aitamer.news/posts/k8s-from-zero-33-cluster-upgrades/) you planned control-plane and kubelet upgrades and tied them to etcd backups before `kubeadm upgrade apply`. [Part 27](https://aitamer.news/posts/k8s-from-zero-27-etcd-deep-dive/) already opened etcd: Raft, quorum, and a real snapshot restore on kind. This part pulls the lenses together for **disaster recovery**: what to back up, how **Velero** packages cluster objects and volume data, and how **RPO** and **RTO** turn backup schedules into contracts you can test. You will take a fresh etcd snapshot on the shared kind lab `k8s-ep30`, export a namespace-scoped manifest set with `kubectl`, and read Velero’s workflow from the upstream docs. We did **not** install Velero on the shared cluster; installing the controller, node agent, and object storage credentials is too heavy for a multi-tenant lab. The lab commands ran on kind v0.33.0 (node image v1.37.0) with kubectl v1.37.2 on 1 Dec 2026.
 
 ## What you will build
 
@@ -206,7 +206,7 @@ With Velero, a minimal drill looks like: create a labeled test Deployment, run `
 - On **k8s-ep30** we snapshot etcd and export YAML; install Velero on your own cluster to practise full restore.
 - Keep **etcd snapshots** before control-plane upgrades (part 33) and **namespace backups** for application recovery.
 
-*Command explanations and quoted passages in this lesson come from or adapt the [Velero documentation](https://velero.io/docs/), the [Kubernetes etcd administration guide](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/), the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+*Command explanations and quoted passages in this lesson come from or adapt the [Velero documentation](https://velero.io/docs/), licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); the [Kubernetes etcd administration guide](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/); the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/); and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. Velero is a registered trademark of the Linux Foundation; aitamer.news is not affiliated with or endorsed by the CNCF, the Linux Foundation or Velero.*
 
 ```rail
 id: "etcd-snapshot-34"
@@ -230,4 +230,24 @@ items:
         text: "Serialize matching API objects for offline review or partial re-apply."
       - token: "-n k8s-from-zero"
         text: "Limit export to the teaching namespace on cluster k8s-ep30."
+```
+
+```rail
+id: "etcd-get-namespace"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "etcdctl get"
+        text: "Read a key under the registry prefix to confirm namespace metadata is in the snapshot."
+```
+
+```rail
+id: "kubectl-get-all-34"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl get all"
+        text: "List common namespaced workload types in k8s-from-zero before a YAML export."
 ```

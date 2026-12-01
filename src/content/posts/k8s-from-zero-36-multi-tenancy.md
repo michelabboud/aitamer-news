@@ -36,8 +36,8 @@ sources:
     url: https://capsule.clastix.io/docs/
   - title: "Kubernetes from Zero, part 35: CRDs and operators"
     url: https://aitamer.news/posts/k8s-from-zero-35-crds-and-operators/
-  - title: "Kubernetes from Zero, part 19: RBAC and ServiceAccounts"
-    url: https://aitamer.news/posts/k8s-from-zero-19-rbac-and-serviceaccounts/
+  - title: "Kubernetes from Zero, part 20: RBAC and ServiceAccounts"
+    url: https://aitamer.news/posts/k8s-from-zero-20-rbac-and-serviceaccounts/
   - title: Kubernetes documentation
     url: https://kubernetes.io/docs/
   - title: Creative Commons Attribution 4.0 International License
@@ -61,7 +61,7 @@ The [multi-tenancy guide](https://kubernetes.io/docs/concepts/security/multi-ten
 ![Namespace, RBAC, ResourceQuota, LimitRange and NetworkPolicy applied together.](/diagrams/k8s-from-zero-36-multi-tenancy/tenant-kit.svg)
 
 - **Namespace** per team (`tenant-a`, `tenant-b`).
-- **RBAC** RoleBindings so admins edit only their namespace ([part 19](https://aitamer.news/posts/k8s-from-zero-19-rbac-and-serviceaccounts/) if you covered RBAC earlier).
+- **RBAC** RoleBindings so admins edit only their namespace ([part 20](https://aitamer.news/posts/k8s-from-zero-20-rbac-and-serviceaccounts/) if you covered RBAC earlier).
 - **ResourceQuota** caps cluster-wide consumption **accounted to that namespace**.
 - **LimitRange** defaults so bare `kubectl run` cannot bypass quotas.
 - **NetworkPolicy** default-deny plus explicit allow rules ([NetworkPolicy concept](https://kubernetes.io/docs/concepts/services-networking/network-policies/)).
@@ -152,7 +152,7 @@ Neither was installed on `k8s-ep30`; read their docs before enabling on producti
 - **vCluster** and **Capsule** add harder isolation without a cluster per team.
 - Remove teaching namespaces on shared labs when done.
 
-*Command explanations and quoted passages in this lesson come from or adapt the [multi-tenancy guide](https://kubernetes.io/docs/concepts/security/multi-tenancy/), the [NetworkPolicy concept](https://kubernetes.io/docs/concepts/services-networking/network-policies/), the [ResourceQuota reference](https://kubernetes.io/docs/concepts/policy/resource-quotas/), the [vCluster documentation](https://www.vcluster.com/docs/), the [Capsule documentation](https://capsule.clastix.io/docs/), and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+*Command explanations and quoted passages in this lesson come from or adapt the [multi-tenancy guide](https://kubernetes.io/docs/concepts/security/multi-tenancy/); the [NetworkPolicy concept](https://kubernetes.io/docs/concepts/services-networking/network-policies/); the [ResourceQuota reference](https://kubernetes.io/docs/concepts/policy/resource-quotas/); and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). vCluster documentation is offered under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and project code under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Capsule documentation and code are licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation, the CNCF, Loft Labs (vCluster) or Clastix (Capsule).*
 
 ```rail
 id: "quota-forbidden"
@@ -162,4 +162,38 @@ items:
     lines:
       - token: "failed quota"
         text: "ResourceQuota admission rejected the Pod because required resource requests were absent."
+      - token: "tenant-a-quota"
+        text: "The quota object that requires requests.cpu and requests.memory on new Pods."
+```
+
+```rail
+id: "tenant-quota-36"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl create namespace tenant-a"
+        text: "Create an isolated namespace for the soft-tenancy lab."
+      - token: "kubectl describe quota"
+        text: "Show hard limits for pods, CPU and memory requests."
+```
+
+```rail
+id: "tenant-netpol"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl apply -f tenant-a-deny-ingress.yaml"
+        text: "Default-deny ingress NetworkPolicy for every Pod in tenant-a."
+```
+
+```rail
+id: "tenant-cleanup"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl delete namespace"
+        text: "Remove teaching tenant namespaces from the shared k8s-ep30 lab."
 ```

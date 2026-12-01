@@ -103,5 +103,5 @@
 <rect class="panel" x="464" y="506" width="312" height="46" rx="8"/>
 <text class="ts" x="476" y="534" text-anchor="start">resourceVersion goes up</text>
 <line class="lnf" x1="444" y1="529" x2="462" y2="529"/>
-<text class="ts" x="24" y="588" text-anchor="start">Reads (get, list, watch) go through steps 1 and 2 only: admission does not act on reads.</text>
+<text class="ts" x="24" y="572" text-anchor="start">Reads (get, list, watch) go through steps 1 and 2 only: admission does not act on reads.</text>
 </svg>

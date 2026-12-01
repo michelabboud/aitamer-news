@@ -171,7 +171,7 @@ After the CRD is **Established**, `kubectl explain crontab` returns the OpenAPI 
 - **Capability levels** describe how much lifecycle automation an operator claims.
 - Our lab proved **Established** and stored a `CronTab` in `k8s-from-zero`.
 
-*Command explanations and quoted passages in this lesson come from or adapt the [CustomResourceDefinition concepts](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/), the [CRD task guide](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/), the [Operator Framework capability model](https://sdk.operatorframework.io/docs/overview/operator-capabilities/), and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+*Command explanations and quoted passages in this lesson come from or adapt the [CustomResourceDefinition concepts](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/); the [CRD task guide](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/); and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Operator capability level text comes from the [Operator Framework documentation](https://sdk.operatorframework.io/docs/overview/operator-capabilities/), and Kubebuilder guidance from the [Kubebuilder book](https://book.kubebuilder.io/); those sites carry their own copyright and licence terms. We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation, the CNCF, the Operator Framework or Kubebuilder.*
 
 ```rail
 id: "crd-established"
@@ -189,6 +189,30 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
+      - token: "kubectl apply"
+        text: "Create a CronTab custom resource after the CRD is Established."
       - token: "CronTab"
         text: "A custom kind registered by the CRD; kubectl uses the lowercase plural crontab."
+      - token: "kubectl get crontab"
+        text: "List the stored custom resource in namespace k8s-from-zero."
+```
+
+```rail
+id: "crd-apply-35"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl apply -f crontab-crd.yaml"
+        text: "Register the CustomResourceDefinition for stable.example.com/v1 CronTab."
+```
+
+```rail
+id: "crd-cleanup"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl delete crd"
+        text: "Remove the teaching CRD from the shared lab after capture."
 ```

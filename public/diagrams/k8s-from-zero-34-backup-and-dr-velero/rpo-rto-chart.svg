@@ -10,6 +10,16 @@
 .inc { fill: #d9674f; }
 .rpo { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.2; }
 .rto { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.2; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .line { stroke: #aab2c2; }
+  .inc { fill: #e8806b; }
+  .rpo { fill: #243650; stroke: #8fb3d9; }
+  .rto { fill: #2a3a2c; stroke: #9bb693; }
+}
 </style>
 <rect class="bg" x="0" y="0" width="800" height="360" rx="12"/>
 <text class="th" x="24" y="36">Plan how much you can lose and how long recovery may take</text>

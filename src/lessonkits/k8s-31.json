@@ -7,7 +7,7 @@
     "number": 31,
     "title": "Kubernetes from Zero, part 31: API machinery and admission",
     "shortTitle": "API machinery and admission",
-    "description": "Walk a write request through authentication, authorization, admission and storage, recap RBAC with kubectl auth can-i, see validating and mutating admission in action, and share object fields with server-side apply field managers.",
+    "description": "Trace API writes through auth, RBAC admission and SSA; run kubectl auth can-i and field-manager conflicts on kind.",
     "url": "https://aitamer.news/posts/k8s-from-zero-31-api-machinery-and-admission/",
     "source": "src/content/posts/k8s-from-zero-31-api-machinery-and-admission.md",
     "tested": "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026",

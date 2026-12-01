@@ -13,6 +13,19 @@
 .ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
 .ah { fill: #6b7385; }
 .panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; }
+}
 </style>
 <defs>
 <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
@@ -41,5 +54,4 @@
 <rect class="box" x="24" y="466" width="752" height="78" rx="10"/>
 <text class="t" x="40" y="490" text-anchor="start">4  Clients and manifests, then verify</text>
 <text class="ts" x="40" y="512" text-anchor="start">kubectl within one minor of the API server; migrate manifests off removed APIs</text>
-<rect class="panel" x="24" y="520" width="752" height="28" rx="8"/>
 </svg>

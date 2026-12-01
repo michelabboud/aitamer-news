@@ -316,3 +316,45 @@ items:
       - token: "kubectl uncordon"
         text: "Allow scheduling again after maintenance."
 ```
+
+```rail
+id: "deprecated-metric"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl get --raw /metrics"
+        text: "Read Prometheus metrics from the API server without a metrics server."
+      - token: "apiserver_requested_deprecated_apis"
+        text: "Gauge of deprecated API versions still in use; fix before crossing a removal release."
+```
+
+```rail
+id: "removed-pdb-beta"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "policy/v1beta1"
+        text: "PodDisruptionBudget beta API removed; server dry-run shows no matching resource."
+```
+
+```rail
+id: "node-and-cp-images"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl -n kube-system get pods -l tier=control-plane"
+        text: "List static control-plane Pods and their v1.37.0 images on the lab cluster."
+```
+
+```rail
+id: "kubeadm-version-33"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubeadm version -o short"
+        text: "Read kubeadm on the control-plane node; matches the Kubernetes minor on the node image."
+```
