@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
 <title id="t">Two paths to a running Pod: through the API, or from a file</title>
-<desc id="d">Top path: a normal Pod is created in the API server, the scheduler sets nodeName, and the kubelet on that node starts it through CRI. Bottom path: the file static-web.yaml in /etc/kubernetes/manifests on k8s-ep28-worker is read by the kubelet, which rechecks the folder every 20 seconds, starts it through CRI, and reports a mirror Pod static-web-k8s-ep28-worker to the API server, owned by Node k8s-ep28-worker, with annotation config.source file, highlighted. In our run, deleting the mirror Pod left the container running and the mirror came back about 60 seconds later; deleting the file removed the container and the mirror Pod within 5 seconds. kubeadm and kind run etcd, the API server, the controller manager and the scheduler this way.</desc>
+<desc id="d">Top path: a normal Pod is created in the API server, the scheduler sets nodeName, and the kubelet on that node starts it through CRI. Bottom path: the file static-web.yaml in /etc/kubernetes/manifests on k8s-ep30-worker is read by the kubelet, which rechecks the folder every 20 seconds, starts it through CRI, and reports a mirror Pod static-web-k8s-ep30-worker to the API server, owned by Node k8s-ep30-worker, with annotation config.source file, highlighted. In our run, deleting the mirror Pod left the container running and the mirror came back about 60 seconds later; deleting the file removed the container and the mirror Pod within 5 seconds. kubeadm and kind run etcd, the API server, the controller manager and the scheduler this way.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
@@ -83,7 +83,7 @@
 <line class="lnc" x1="522" y1="218" x2="568" y2="218" marker-end="url(#ahc)"/>
 <rect class="boxc" x="570" y="176" width="206" height="84" rx="10"/>
 <text class="tc" x="584" y="200" text-anchor="start">mirror Pod</text>
-<text class="ts" x="584" y="222" text-anchor="start">static-web-k8s-ep28-</text>
+<text class="ts" x="584" y="222" text-anchor="start">static-web-k8s-ep30-</text>
 <text class="ts" x="584" y="242" text-anchor="start">worker, owner Node</text>
 <rect class="panel" x="24" y="280" width="370" height="136" rx="10"/>
 <text class="tm" x="38" y="304" text-anchor="start">delete the mirror Pod</text>

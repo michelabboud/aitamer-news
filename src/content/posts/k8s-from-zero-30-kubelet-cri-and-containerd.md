@@ -45,7 +45,7 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-**Reading time:** about 25 minutes. **Lab:** about 20 minutes on the cluster.
+**Reading time:** about 12 minutes. **Lab:** about 20 minutes on the cluster.
 
 In [part 29](https://aitamer.news/posts/k8s-from-zero-29-controllers-and-reconciliation/) you watched controllers and the scheduler decide *what* should run and *where*. On each machine, **kubelet** is the agent that makes it real: it watches Pods assigned to its node, talks to a **container runtime** through the **Container Runtime Interface (CRI)**, and reports back in `status`. On modern clusters that runtime is usually **containerd**, with **runc** underneath. This part follows one Pod from `spec.nodeName` to a pause sandbox and two containers, then opens the control-plane node and reads the static manifests that keep etcd and the API server running. By the end you can name the main CRI calls, read `crictl` output next to `kubectl`, and explain why deleting a mirror static Pod does not stop the workload. You need the three-node kind cluster from part 3 and the `k8s-from-zero` namespace. We tested on kind v0.33.0 (node image v1.37.0) with kubectl v1.37.2; our cluster is called `k8s-ep30`.
 

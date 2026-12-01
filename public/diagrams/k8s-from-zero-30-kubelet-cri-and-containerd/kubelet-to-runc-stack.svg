@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
 <title id="t">From the API server down to runc on one node</title>
-<desc id="d">The API server stores Pod duo with spec.nodeName k8s-ep28-worker. On the node, the kubelet, a systemd service with PID 260, watches for Pods bound to it and calls containerd over CRI, gRPC on unix:///run/containerd/containerd.sock. containerd 2.3.4 starts one containerd-shim-runc-v2 per Pod, here PID 5067, and the shim uses runc to create the pause sandbox and the two app containers, highlighted. Each container runs in a cgroup under kubelet-kubepods, systemd driver, cgroup v2. Side tools: crictl talks to the same CRI socket and sees what the kubelet sees; ctr -n k8s.io talks to containerd directly; runc list shows the processes.</desc>
+<desc id="d">The API server stores Pod duo with spec.nodeName k8s-ep30-worker. On the node, the kubelet, a systemd service with PID 260, watches for Pods bound to it and calls containerd over CRI, gRPC on unix:///run/containerd/containerd.sock. containerd 2.3.4 starts one containerd-shim-runc-v2 per Pod, here PID 5067, and the shim uses runc to create the pause sandbox and the two app containers, highlighted. Each container runs in a cgroup under kubelet-kubepods, systemd driver, cgroup v2. Side tools: crictl talks to the same CRI socket and sees what the kubelet sees; ctr -n k8s.io talks to containerd directly; runc list shows the processes.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
@@ -60,9 +60,9 @@
 <rect class="bg" x="0" y="0" width="800" height="480" rx="12"/>
 <text class="th" x="24" y="32" text-anchor="start">The kubelet asks; containerd and runc do the work</text>
 <rect class="boxb" x="24" y="52" width="752" height="46" rx="10"/>
-<text class="tm" x="38" y="80" text-anchor="start">API server: Pod duo, spec.nodeName k8s-ep28-worker</text>
+<text class="tm" x="38" y="80" text-anchor="start">API server: Pod duo, spec.nodeName k8s-ep30-worker</text>
 <rect class="panel" x="24" y="112" width="520" height="350" rx="10"/>
-<text class="tm" x="38" y="134" text-anchor="start">node k8s-ep28-worker</text>
+<text class="tm" x="38" y="134" text-anchor="start">node k8s-ep30-worker</text>
 <line class="ln" x1="240" y1="98" x2="240" y2="146" marker-end="url(#ah)"/>
 <rect class="box" x="44" y="148" width="480" height="46" rx="8"/>
 <text class="tm" x="58" y="176" text-anchor="start">kubelet (systemd service, PID 260)</text>
