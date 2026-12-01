@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" role="img" aria-labelledby="t d">
+<title id="t">Checkpoint lab 3: five Under the Hood stations</title>
+<desc id="d">Five numbered stations around a slate-blue hub on cluster k8s-ep38: readyz for etcd health, a Pending Pod with FailedScheduling events, Pod ownerReferences on a ReplicaSet, drain with dry-run server on the worker, and four static Pod manifest files in /etc/kubernetes/manifests on the control-plane node.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.4; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .ln { stroke: #9aa3b5; }
+}
+</style>
+<rect class="bg" width="800" height="360"/>
+<text class="th" x="40" y="36">Checkpoint lab 3</text>
+<circle class="boxb" cx="400" cy="180" r="55"/>
+<text class="t" x="368" y="186">kind</text>
+<rect class="box" x="60" y="70" width="140" height="50" rx="6"/>
+<text class="t" x="72" y="100">1 readyz</text>
+<rect class="box" x="620" y="60" width="140" height="50" rx="6"/>
+<text class="t" x="632" y="90">2 Lease</text>
+<rect class="box" x="640" y="250" width="140" height="50" rx="6"/>
+<text class="t" x="652" y="280">3 owner</text>
+<rect class="box" x="60" y="250" width="140" height="50" rx="6"/>
+<text class="t" x="72" y="280">4 drain</text>
+<rect class="boxc" x="330" y="280" width="140" height="50" rx="6"/>
+<text class="t" x="342" y="310">5 static</text>
+<path class="ln" d="M200 95 L345 160"/>
+<path class="ln" d="M620 85 L455 150"/>
+<path class="ln" d="M620 275 L455 200"/>
+<path class="ln" d="M200 275 L345 210"/>
+<path class="ln" d="M400 235 L400 280"/>
+</svg>

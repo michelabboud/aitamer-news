@@ -1,0 +1,74 @@
+{
+  "$comment": "Lesson-kit for Lesson 38.",
+  "slug": "k8s-38",
+  "campaign": "k8s-38",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 38,
+    "title": "Kubernetes from Zero, part 38: Under the Hood checkpoint lab 3",
+    "shortTitle": "Under the Hood checkpoint lab 3",
+    "description": "A timed five-station lab on kind k8s-ep38: etcd health, FailedScheduling, owner references, drain dry-run, and static Pod manifests.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-38-checkpoint-lab-3/",
+    "source": "src/content/posts/k8s-from-zero-38-checkpoint-lab-3.md",
+    "tested": "All five stations on kind v0.33.0 (v1.37.0, kubectl v1.37.2), cluster k8s-ep38, 30 Nov 2026",
+    "cluster": "k8s-ep38",
+    "rule": "Five quick checks on k8s-ep38: etcd readyz, scheduler FailedScheduling, ownerReferences, drain dry-run, static manifests."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-38.jpg",
+    "alt": "A deep-navy cut-paper engine room shows five inspection stations on a sand-coloured plank, with a coral etcd gauge, a slate-blue scheduler dial, rust-red chain links, a drain valve wheel, and a cream manifest scroll on a control-plane post, with a slate-blue ship's wheel above.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 39, AKS in context",
+    "summary": "What AKS adds on Azure and how to prepare the CLI.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "The five stations and grading script from Lesson 38 on k8s-ep38.",
+    "boards": [
+      {
+        "title": "Stations",
+        "hint": "check-lab3.sh",
+        "headName": "#",
+        "headRole": "Check",
+        "headWhere": "Command",
+        "rows": [
+          {"name": "1", "role": "etcd ok in readyz", "where": "kubectl get --raw /readyz?verbose"},
+          {"name": "2", "role": "FailedScheduling on too-big", "where": "kubectl describe pod too-big"},
+          {"name": "3", "role": "ReplicaSet controller owner", "where": "jsonpath on lab-web Pods"},
+          {"name": "4", "role": "drain server dry-run", "where": "kubectl drain --dry-run=server"},
+          {"name": "5", "role": "four static manifests", "where": "docker exec ls manifests"}
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Cluster k8s-ep38, namespace k8s-from-zero. Answers in the answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          {
+            "q": "Why does station 4 use --dry-run=server?",
+            "a": "The apiserver simulates cordon, eviction and PDB checks and prints (server dry run) without deleting Pods.",
+            "lines": 2
+          },
+          {
+            "q": "What does a FailedScheduling event tell you?",
+            "a": "The default scheduler could not find a node that satisfies the Pod's requests, tolerations and affinity rules.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

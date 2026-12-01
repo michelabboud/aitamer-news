@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">Cluster Autoscaler scale-down (conceptual)</title>
+<desc id="d">A managed node group with three nodes. The Cluster Autoscaler watches for nodes that have been underused for longer than the scale-down unneeded time, 10 minutes by default, and no Pods that cannot be moved, highlighted node worker3. It taints the node with a deletion candidate taint so the scheduler stops new Pods, drains it, then asks the cloud API to delete the instance. This is conceptual; kind has no Cluster Autoscaler.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.dc { fill: #d9674f; }
+.db { fill: #5b85b8; }
+.ds { fill: #6f8f68; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #9aa3b5; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #9aa3b5; }
+  .ahc { fill: #e8806b; }
+  .dc { fill: #e8806b; }
+  .db { fill: #8fb3d9; }
+  .ds { fill: #9bb693; }
+  .panel { fill: #2d3545; }
+}
+</style>
+<rect class="bg" width="800" height="420"/>
+<text class="th" x="40" y="36">Cluster Autoscaler scale-down</text>
+<text class="ts" x="40" y="58">When a node has been unneeded long enough and every Pod can leave, CA drains and deletes it.</text>
+<rect class="boxs" x="60" y="100" width="180" height="80" rx="6"/>
+<text class="t" x="75" y="130">worker1</text>
+<text class="ts" x="75" y="150">busy</text>
+<rect class="boxs" x="310" y="100" width="180" height="80" rx="6"/>
+<text class="t" x="325" y="130">worker2</text>
+<text class="ts" x="325" y="150">busy</text>
+<rect class="boxc" x="560" y="100" width="180" height="80" rx="6"/>
+<text class="t" x="575" y="130">worker3</text>
+<text class="ts" x="575" y="150">underused</text>
+<rect class="boxb" x="280" y="230" width="240" height="70" rx="6"/>
+<text class="t" x="295" y="260">Cluster Autoscaler</text>
+<text class="ts" x="295" y="280">watches + cordon/drain/delete</text>
+<path class="lnc" d="M650 180 L650 230"/>
+<polygon class="ahc" points="644,228 650,238 656,228"/>
+<rect class="panel" x="40" y="320" width="720" height="80" rx="6"/>
+<text class="tm" x="55" y="350">scale-down-unneeded-time default 10m</text>
+<text class="tm" x="55" y="372">PodDisruptionBudgets and local storage can block eviction</text>
+</svg>

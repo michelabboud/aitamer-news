@@ -1,0 +1,22 @@
+{
+  "slug": "k8s-39",
+  "campaign": "k8s-39",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 39,
+    "title": "Kubernetes from Zero, part 39: AKS in context",
+    "shortTitle": "AKS in context",
+    "description": "What Azure Kubernetes Service adds on top of Kubernetes, Automatic versus Standard modes, and the Azure objects you create before a cluster exists.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-39-aks-in-context/",
+    "source": "src/content/posts/k8s-from-zero-39-aks-in-context.md",
+    "tested": "Microsoft Learn opened 30 Nov 2026",
+    "cluster": "n/a",
+    "rule": "AKS hosts the control plane for you; you pay for nodes and choose Automatic or Standard."
+  },
+  "series": {"title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/"},
+  "art": {"file": "art/art-k8s-39.jpg", "alt": "An azure-blue paper harbour office beside a coral Kubernetes wheel.", "credit": "© https://aitamer.news", "focus": "50% 45%"},
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {"label": "Next in the series", "title": "Next: Lesson 40, create an AKS cluster", "summary": "az aks create and kube credentials.", "url": "https://aitamer.news/series/k8s-from-zero/", "urlLabel": "Series page"},
+  "cheatsheet": {"intro": "Azure CLI login and resource groups from Lesson 39.", "boards": [{"title": "Before a cluster", "hint": "recap", "headName": "Object", "headRole": "Role", "headWhere": "Azure", "rows": [{"name": "Subscription", "role": "Billing boundary", "where": "az account set"}, {"name": "Resource group", "role": "Lifecycle for cluster assets", "where": "az group create"}]}]},
+  "homework": {"intro": "Read Microsoft Learn only.", "sections": [{"title": "Recall", "exercises": [{"q": "How do Automatic and Standard differ on node management?", "a": "Automatic provisions and upgrades nodes with node auto-provisioning; Standard uses node pools you configure.", "lines": 2}]}]}
+}

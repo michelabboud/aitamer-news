@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="t d">
+<title id="t">PodDisruptionBudget limits drain evictions</title>
+<desc id="d">Deployment web with four replicas spread across two workers. A PodDisruptionBudget with minAvailable 4 leaves ALLOWED DISRUPTIONS at 0, so kubectl drain cannot evict any web Pod: the Eviction API returns cannot evict pod as it would violate the pod's disruption budget, highlighted. With maxUnavailable 1 instead, one eviction is allowed; the ReplicaSet replaces the Pod on another node while drain continues. Part 18 introduced PDBs; this lesson applies them when shrinking the cluster.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.dc { fill: #d9674f; }
+.db { fill: #5b85b8; }
+.ds { fill: #6f8f68; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .dc { fill: #e8806b; }
+  .db { fill: #8fb3d9; }
+  .ds { fill: #9bb693; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="500" rx="12"/>
+<text class="th" x="24" y="32">PDB minAvailable versus maxUnavailable during drain</text>
+<text class="ts" x="24" y="54">Four replicas; draining worker2 with two Pods on it</text>
+<rect class="boxs" x="80" y="80" width="280" height="100" rx="10"/>
+<text class="t" x="220" y="108" text-anchor="middle">worker (target to drain)</text>
+<text class="ds" x="130" y="138" text-anchor="middle">●</text><text class="t" x="140" y="142">web</text>
+<text class="ds" x="200" y="138" text-anchor="middle">●</text><text class="t" x="210" y="142">web</text>
+<rect class="box" x="440" y="80" width="280" height="100" rx="10"/>
+<text class="t" x="580" y="108" text-anchor="middle">worker2</text>
+<text class="ds" x="500" y="138" text-anchor="middle">●</text><text class="t" x="510" y="142">web</text>
+<text class="ds" x="570" y="138" text-anchor="middle">●</text><text class="t" x="580" y="142">web</text>
+<rect class="boxb" x="80" y="200" width="300" height="88" rx="10"/>
+<text class="t" x="230" y="228" text-anchor="middle">web-pdb</text>
+<text class="tm" x="230" y="252" text-anchor="middle">minAvailable: 4</text>
+<text class="tc" x="230" y="276" text-anchor="middle">ALLOWED DISRUPTIONS: 0</text>
+<rect class="boxc" x="420" y="200" width="300" height="88" rx="10"/>
+<text class="t" x="570" y="228" text-anchor="middle">web-pdb (fixed)</text>
+<text class="tm" x="570" y="252" text-anchor="middle">maxUnavailable: 1</text>
+<text class="ts" x="570" y="276" text-anchor="middle">one eviction at a time</text>
+<line class="lnc" x1="220" y1="288" x2="220" y2="320" marker-end="url(#ahc)"/>
+<text class="tc" x="240" y="308">drain blocked</text>
+<line class="lnb" x1="570" y1="288" x2="570" y2="320" marker-end="url(#ah)"/>
+<text class="t" x="590" y="308">drain proceeds</text>
+<rect class="panel" x="40" y="340" width="720" height="140" rx="10"/>
+<text class="tm" x="56" y="368">Eviction API: Cannot evict pod as it would violate the pod's disruption budget.</text>
+<text class="ts" x="56" y="392">kubectl drain retries; without --timeout it can wait indefinitely.</text>
+<text class="t" x="56" y="420">Fix: set minAvailable below replica count, or prefer maxUnavailable: 1 so the budget scales with replicas.</text>
+<text class="ts" x="56" y="444">Plain kubectl delete pod bypasses the PDB; drain does not.</text>
+</svg>
