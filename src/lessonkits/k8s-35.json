@@ -1,23 +1,79 @@
 {
+  "$comment": "Lesson-kit content for Lesson 35. Every fact and command is copied from the lesson post.",
   "slug": "k8s-35",
   "campaign": "k8s-35",
   "lesson": {
     "seriesSlug": "k8s-from-zero",
     "number": 35,
-    "title": "Kubernetes from Zero, part 35: CRDs, operators and kubebuilder",
+    "title": "Kubernetes from Zero, part 35: CRDs and operators",
     "shortTitle": "CRDs and operators",
-    "description": "Extend the API with CustomResourceDefinitions, see how operators reconcile custom resources, and read the operator capability levels before you scaffold with kubebuilder.",
+    "description": "CustomResourceDefinitions, the operator reconcile loop, a kubebuilder-sized sketch, and operator capability levels on kind k8s-ep30.",
     "url": "https://aitamer.news/posts/k8s-from-zero-35-crds-and-operators/",
     "source": "src/content/posts/k8s-from-zero-35-crds-and-operators.md",
-    "tested": "CronTab CRD and instance on k8s-ep30, 1 Dec 2026",
+    "tested": "CRD crontabs.stable.example.com and CronTab demo on k8s-ep30 on 1 Dec 2026; CRD removed after capture",
     "cluster": "k8s-ep30",
-    "rule": "CRDs register new kinds; operators reconcile them into built-in objects using the same watch loop pattern as core controllers."
+    "rule": "Register a CRD, confirm Established, create a custom resource, and understand operator reconcile maturity levels."
   },
-  "series": { "title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/" },
-  "art": { "file": "art/art-k8s-35.jpg", "alt": "Coral CR blocks on a teal API dock with a slate-blue controller boat.", "credit": "© https://aitamer.news", "focus": "50% 45%" },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-35.jpg",
+    "alt": "A teal paper gear with coral extension tabs plugging into a slate-blue API panel on muted sand paper.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
   "share": "Free to share with credit: © aitamer.news",
-  "next": { "label": "Next in the series", "title": "Next: Lesson 36, multi-tenancy", "summary": "Namespaces, RBAC, quotas, NetworkPolicy, vCluster and Capsule.", "url": "https://aitamer.news/series/k8s-from-zero/", "urlLabel": "Series page" },
-  "cheatsheet": { "intro": "CRDs, operators and capability levels from Lesson 35.", "boards": [{ "title": "Capability levels", "hint": "Operator Framework", "headName": "Level", "headRole": "Meaning", "headWhere": "", "rows": [{ "name": "1", "role": "Install", "where": "Create app on CR" }, { "name": "3", "role": "Full lifecycle", "where": "Backup and upgrade" }, { "name": "5", "role": "Auto pilot", "where": "Tuning" }] }] },
-  "homework": { "intro": "Extend the API on your lab.", "exercises": [{ "n": 1, "prompt": "Install the CronTab CRD and create an instance in k8s-from-zero." }, { "n": 2, "prompt": "List all CRDs and pick one from a bundled chart." }] },
-  "answerKey": { "intro": "From the lesson lab.", "answers": [{ "n": 1, "text": "Use the manifests in the post; kubectl get crontabs shows demo." }] }
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 36, multi-tenancy",
+    "summary": "Namespaces, RBAC, quotas, NetworkPolicy, vCluster and Capsule.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "CRDs, operators, reconcile, and capability levels from Lesson 35.",
+    "boards": [
+      {
+        "title": "Lab commands",
+        "hint": "k8s-from-zero",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Apply CRD",
+            "role": "kubectl apply -f crontab-crd.yaml",
+            "where": "stable.example.com/v1"
+          },
+          {
+            "name": "Established",
+            "role": "kubectl get crd ... jsonpath conditions",
+            "where": "True on our lab"
+          },
+          {
+            "name": "Create CR",
+            "role": "kubectl apply -f crontab-demo.yaml",
+            "where": "CronTab demo"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Cluster k8s-ep30, namespace k8s-from-zero.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          {
+            "q": "What does Established mean on a CRD?",
+            "a": "The apiserver accepted the CRD and serves the new plural resource with a valid schema.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
 }
