@@ -5,6 +5,10 @@
 //   CHROME_PATH=/usr/bin/google-chrome npm run build:lesson-kits -- k8s-02  # one lesson
 //   ... -- --keep-html                                                     # also write the HTML next to the PDFs
 //   ... -- --preview                                                       # stamp PREVIEW on every page (review builds)
+//   ... -- --out-dir /tmp/lessonkit-out k8s-02                             # write PDFs elsewhere (dry runs)
+//   ... -- --no-fetch-art                                                  # use only committed art or .cache/lessonkit-art
+//
+// Cover art: see scripts/lessonkit/art.mjs (committed path, .cache/lessonkit-art, or post heroImage).
 //
 // Runs locally only. The PDFs are committed under public/lessonkits/; the site build never needs Chrome.
 
@@ -19,12 +23,13 @@ import { render } from './render.mjs';
 import { withUtm } from './utm.mjs';
 import { seriesLine } from './series.mjs';
 import { wrapCommand } from './shellwrap.mjs';
+import { resolveCoverArt } from './art.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../..');
 const TEMPLATES = path.join(here, 'templates');
 const CONTENT = path.join(root, 'src/lessonkits');
-const OUT = path.join(root, 'public/lessonkits');
+const DEFAULT_OUT = path.join(root, 'public/lessonkits');
 const FONTS = path.join(root, 'src/assets/fonts');
 const MASCOT = path.join(root, 'public/favicon.svg');
 const SERIES = path.join(root, 'src/data/series.json');
@@ -104,11 +109,25 @@ function prepare(data) {
   return data;
 }
 
-async function main() {
-  const args = process.argv.slice(2);
+function parseCli(argv) {
+  const args = [...argv];
   const keepHtml = args.includes('--keep-html');
   const preview = args.includes('--preview');
+  const noFetchArt = args.includes('--no-fetch-art');
+  let outDir = DEFAULT_OUT;
+  const outIdx = args.indexOf('--out-dir');
+  if (outIdx !== -1) {
+    const val = args[outIdx + 1];
+    if (!val || val.startsWith('--')) throw new Error('--out-dir needs a directory path');
+    outDir = path.resolve(val);
+    args.splice(outIdx, 2);
+  }
   const wanted = args.filter((a) => !a.startsWith('--'));
+  return { keepHtml, preview, noFetchArt, outDir, wanted };
+}
+
+async function main() {
+  const { keepHtml, preview, noFetchArt, outDir: OUT, wanted } = parseCli(process.argv.slice(2));
   const chrome = process.env.CHROME_PATH;
   if (!chrome || !existsSync(chrome)) {
     throw new Error('Set CHROME_PATH to a local Chrome or Chromium binary, e.g. CHROME_PATH=/usr/bin/google-chrome');
@@ -140,8 +159,12 @@ async function main() {
       if (data.cheatsheet?.controlPlane && !series.headings) {
         throw new Error(`${slug}: the cheat sheet has a control plane, and series "${data.lesson.seriesSlug}" does not define those headings in src/data/series.json`);
       }
-      const artPath = path.join(CONTENT, data.art.file);
-      if (!existsSync(artPath)) throw new Error(`Missing art ${artPath}`);
+      const { path: artPath, source: artSource } = await resolveCoverArt({
+        root, slug, data, fetchHero: !noFetchArt,
+      });
+      if (artSource === 'hero') {
+        console.log(`${slug}: cover art from lesson heroImage → ${path.relative(root, artPath)}`);
+      }
 
       for (const doc of DOCS) {
         const utm = { campaign: data.campaign ?? slug, content: doc.key };

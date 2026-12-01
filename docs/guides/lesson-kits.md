@@ -15,7 +15,7 @@ Art Desk owns the templates and the sample for Kubernetes from Zero, lesson 2. T
 | `scripts/lessonkit/utm.mjs` | `withUtm(url, { campaign, content })`. Links back to the site get `utm_source=lessonkit`, `utm_medium=pdf`, `utm_campaign=<id>`, and `utm_content` of `cheatsheet`, `homework`, or `answer-key`. |
 | `scripts/lessonkit/templates/` | `base.html`, `kit.css`, `paginate.js`, and one body template per document. |
 | `src/lessonkits/<id>.json` | The lesson's kit copy. `k8s-02.json` is the lesson 2 sample. |
-| `src/lessonkits/art/` | Art for the PDF cover. Lesson 2 uses `art/art-k8s-02.jpg`. |
+| `.cache/lessonkit-art/` | Gitignored JPEG cache for PDF cover art (fetched from the post `heroImage` or dropped in manually; lives under the repo-wide `.cache/` ignore). |
 | `src/lessonkits/<id>/lab/` | Optional files to zip as `aitamer-<id>-lab.zip`. Lesson 2 has no separate lab files, so it has no zip. |
 | `public/lessonkits/` | The built PDFs: `aitamer-<id>-cheatsheet.pdf`, `aitamer-<id>-homework.pdf`, `aitamer-<id>-answer-key.pdf`. Lesson 2's three PDFs are committed. Fact cleared them: [2026-11-13 ruling](../reviews/2026-11-13-k8s-02-lessonkit-fact.md). |
 
@@ -39,4 +39,4 @@ npm install
 CHROME_PATH=/usr/bin/google-chrome npm run build:lesson-kits -- k8s-02 --preview
 ```
 
-`--preview` stamps PREVIEW on a local review build. Lesson 2's committed PDFs were built without that flag. The Fact ruling is [docs/reviews/2026-11-13-k8s-02-lessonkit-fact.md](../reviews/2026-11-13-k8s-02-lessonkit-fact.md).
+`--preview` stamps PREVIEW on a local review build. `--out-dir <path>` writes PDFs somewhere other than `public/lessonkits/` (useful for dry runs). Cover art is not required in git: the builder reads `art.file` in each kit JSON, then looks for a file under `src/lessonkits/`, then `.cache/lessonkit-art/<basename>`, then downloads the lesson post's `heroImage` from `lesson.source` into that cache. Lesson 2's committed PDFs were built without `--preview`. The Fact ruling is [docs/reviews/2026-11-13-k8s-02-lessonkit-fact.md](../reviews/2026-11-13-k8s-02-lessonkit-fact.md).
