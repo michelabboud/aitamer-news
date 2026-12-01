@@ -144,6 +144,14 @@
           {
             "cmd": "cilium bpf lb list",
             "note": "datapath evidence"
+          },
+          {
+            "cmd": "cilium policy get -n k8s-from-zero",
+            "note": "compiled L7 policy"
+          },
+          {
+            "cmd": "hubble observe --namespace k8s-from-zero --pod shop --verdict DROPPED --last 5",
+            "note": "HTTP policy drops"
           }
         ]
       }

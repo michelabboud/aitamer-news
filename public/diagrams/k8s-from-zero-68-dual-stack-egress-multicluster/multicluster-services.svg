@@ -1,22 +1,58 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
-<title id="t">Multicluster service discovery</title>
-<desc id="d">ServiceImport and MCS API export services across clusters.</desc>
+<title id="t">Multicluster Services export and import</title>
+<desc id="d">Cluster A publishes ServiceExport for payments in billing. MCS controllers create ServiceImport in cluster B. Clients resolve clusterset DNS such as payments.billing.svc.clusterset.local when implementation is installed.</desc>
 <style>
 .bg { fill: #f7f3ea; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
 .boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 2.2; fill: none; stroke-dasharray: 8 4; }
+.ah { fill: #6b7385; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .th, .ts { fill: #e8eaf0; }
+  .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
   .box { fill: #262e3f; stroke: #7d879a; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
   .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln, .lnb { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
-<text class="th" x="24" y="32">Multicluster service discovery</text>
-<text class="ts" x="40" y="120">ClusterSet DNS name resolves to remote endpoints</text>
+<text class="th" x="24" y="32">MCS across cluster A and cluster B</text>
+<rect class="boxb" x="40" y="70" width="300" height="180" rx="10"/>
+<text class="tm" x="190" y="100" text-anchor="middle">cluster A (k8s-ep68-a)</text>
+<rect class="boxs" x="56" y="118" width="120" height="48" rx="8"/>
+<text class="ts" x="116" y="148" text-anchor="middle">Service payments</text>
+<rect class="boxc" x="204" y="118" width="120" height="48" rx="8"/>
+<text class="ts" x="264" y="148" text-anchor="middle">ServiceExport</text>
+<text class="ts" x="56" y="190">namespace billing</text>
+<text class="ts" x="56" y="212">export name matches Service name</text>
+<rect class="boxb" x="460" y="70" width="300" height="180" rx="10"/>
+<text class="tm" x="610" y="100" text-anchor="middle">cluster B (k8s-ep68-b)</text>
+<rect class="boxc" x="476" y="118" width="120" height="48" rx="8"/>
+<text class="ts" x="536" y="148" text-anchor="middle">ServiceImport</text>
+<rect class="box" x="624" y="118" width="120" height="48" rx="8"/>
+<text class="ts" x="684" y="142" text-anchor="middle">client Pod</text>
+<text class="ts" x="684" y="158" text-anchor="middle">dig clusterset</text>
+<line class="lnb" x1="340" y1="142" x2="460" y2="142" marker-end="url(#ah)"/>
+<text class="tc" x="370" y="134">MCS controller / DNS</text>
+<rect class="box" x="40" y="270" width="720" height="160" rx="10"/>
+<text class="th" x="56" y="298" style="font-size:14px">kind lab honesty</text>
+<text class="ts" x="56" y="326">Apply Export on A and Import on B; objects exist without Accepted conditions when controllers absent</text>
+<text class="ts" x="56" y="348">Two kind clusters often cannot resolve each other without Submariner tunnels; lesson teaches manifest literacy</text>
+<text class="ts" x="56" y="370">Production: install MCS implementation, verify trust domain, confirm mesh from part 67 if intercluster mTLS required</text>
+<text class="tm" x="56" y="404">dig payments.billing.svc.clusterset.local  |  kubectl get serviceexport,serviceimport -A</text>
 </svg>

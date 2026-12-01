@@ -1,22 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
-<title id="t">Egress gateway path</title>
-<desc id="d">Policies send selected Pod traffic through egress nodes.</desc>
+<title id="t">Egress gateway concentrates outbound SNAT</title>
+<desc id="d">Policy selects finance-labelled Pods. Cilium steers their traffic to nodes labelled role=egress-gw, SNATs to a fixed egressIP, then forwards toward the Internet or partner network.</desc>
 <style>
 .bg { fill: #f7f3ea; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
 .boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .th, .ts { fill: #e8eaf0; }
+  .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
   .box { fill: #262e3f; stroke: #7d879a; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
   .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
-<text class="th" x="24" y="32">Egress gateway path</text>
-<text class="ts" x="40" y="120">SNAT at egress Gateway with policy selector</text>
+<text class="th" x="24" y="32">Cilium egress gateway path</text>
+<rect class="boxs" x="40" y="80" width="140" height="64" rx="10"/>
+<text class="ts" x="110" y="108" text-anchor="middle">finance Pod</text>
+<text class="ts" x="110" y="126" text-anchor="middle">dept=finance</text>
+<line class="lnc" x1="180" y1="112" x2="260" y2="112" marker-end="url(#ahc)"/>
+<rect class="boxb" x="260" y="72" width="180" height="84" rx="10"/>
+<text class="tm" x="350" y="104" text-anchor="middle">CiliumEgressGatewayPolicy</text>
+<text class="ts" x="350" y="124" text-anchor="middle">selectors + egressIP</text>
+<line class="ln" x1="440" y1="112" x2="520" y2="112" marker-end="url(#ah)"/>
+<rect class="boxc" x="520" y="72" width="140" height="84" rx="10"/>
+<text class="ts" x="590" y="104" text-anchor="middle">egress-gw</text>
+<text class="ts" x="590" y="124" text-anchor="middle">node</text>
+<text class="ts" x="590" y="140" text-anchor="middle">SNAT</text>
+<line class="ln" x1="660" y1="112" x2="740" y2="112" marker-end="url(#ah)"/>
+<rect class="box" x="740" y="88" width="40" height="40" rx="8"/>
+<text class="ts" x="760" y="114" text-anchor="middle">WAN</text>
+<rect class="box" x="40" y="190" width="720" height="230" rx="10"/>
+<text class="th" x="56" y="218" style="font-size:14px">Lab and production notes</text>
+<text class="ts" x="56" y="246">Requires Cilium with egress gateway enabled from part 65; label worker node role=egress-gw</text>
+<text class="ts" x="56" y="268">curl https://ifconfig.me from finance Pod should return configured egressIP when live</text>
+<text class="ts" x="56" y="290">Without Cilium on kind, treat YAML as spec exercise; validate fields against docs</text>
+<text class="ts" x="56" y="312">Pair gateway policy with CiliumNetworkPolicy so only finance labels use the gateway SNAT path</text>
+<text class="ts" x="56" y="334">Asymmetric routing breaks TCP if return traffic bypasses the gateway ENI; fix cloud routes</text>
+<text class="tm" x="56" y="370">kubectl label node k8s-ep68-a-worker role=egress-gw --overwrite</text>
+<text class="ts" x="56" y="398">Istio EgressGateway and cloud NAT gateways follow the same compliance story with different CRDs</text>
 </svg>

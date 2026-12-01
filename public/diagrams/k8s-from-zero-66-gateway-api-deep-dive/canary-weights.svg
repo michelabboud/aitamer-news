@@ -1,22 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
-<title id="t">Canary traffic split</title>
-<desc id="d">Two HTTPRoutes or weighted backends send 90/10 traffic.</desc>
+<title id="t">Weighted backendRefs split traffic between Service revisions</title>
+<desc id="d">One HTTPRoute rule lists multiple backendRefs with weights. The controller distributes new requests across Endpoints for shop-v1 and shop-v2. Weights are relative, not guaranteed percentages without enough samples.</desc>
 <style>
 .bg { fill: #f7f3ea; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
 .boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnw { stroke: #5b85b8; stroke-width: 3; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .th, .ts { fill: #e8eaf0; }
+  .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
   .box { fill: #262e3f; stroke: #7d879a; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
   .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln, .lnw { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
-<text class="th" x="24" y="32">Canary traffic split</text>
-<text class="ts" x="40" y="100">backendRefs weight 90 primary, weight 10 canary</text><text class="ts" x="40" y="140">GKE/Contour/Nginx implementations differ in weightedEndpoints support</text>
+<text class="th" x="24" y="32">Canary weights on HTTPRoute backendRefs</text>
+<rect class="box" x="40" y="70" width="140" height="56" rx="10"/>
+<text class="ts" x="110" y="102" text-anchor="middle">client curl</text>
+<line class="ln" x1="180" y1="98" x2="240" y2="98" marker-end="url(#ah)"/>
+<rect class="boxb" x="240" y="56" width="180" height="84" rx="10"/>
+<text class="tm" x="330" y="88" text-anchor="middle">HTTPRoute rule</text>
+<text class="ts" x="330" y="108" text-anchor="middle">path prefix /</text>
+<text class="ts" x="330" y="124" text-anchor="middle">two backendRefs</text>
+<line class="lnw" x1="420" y1="82" x2="520" y2="82" marker-end="url(#ah)"/>
+<line class="lnc" x1="420" y1="114" x2="520" y2="132" marker-end="url(#ah)"/>
+<text class="tc" x="428" y="76">weight 90</text>
+<text class="tc" x="428" y="128">weight 10</text>
+<rect class="boxs" x="520" y="54" width="120" height="56" rx="8"/>
+<text class="ts" x="580" y="88" text-anchor="middle">shop-v1</text>
+<rect class="boxc" x="520" y="122" width="120" height="56" rx="8"/>
+<text class="ts" x="580" y="156" text-anchor="middle">shop-v2</text>
+<rect class="boxs" x="680" y="54" width="90" height="56" rx="8"/>
+<text class="ts" x="725" y="88" text-anchor="middle">Pods v1</text>
+<rect class="boxc" x="680" y="122" width="90" height="56" rx="8"/>
+<text class="ts" x="725" y="156" text-anchor="middle">Pods v2</text>
+<line class="ln" x1="640" y1="82" x2="680" y2="82" marker-end="url(#ah)"/>
+<line class="ln" x1="640" y1="150" x2="680" y2="150" marker-end="url(#ah)"/>
+<rect class="box" x="40" y="200" width="720" height="220" rx="10"/>
+<text class="th" x="56" y="228" style="font-size:14px">Lab expectations and pitfalls</text>
+<text class="ts" x="56" y="256">100 curls with Host: shop.lab.local → roughly 90 responses from v1 echo and 10 from v2 when both ReplicaSets healthy</text>
+<text class="ts" x="56" y="278">Unready endpoints are skipped; scaling v2 to zero sends all traffic to v1 even if weight 10 remains</text>
+<text class="ts" x="56" y="300">Alternative: header match HTTPRoute sends X-Canary: true to v2 only; useful when weights are coarse</text>
+<text class="tm" x="56" y="332">backendRefs: - name: shop-v1 weight: 90  - name: shop-v2 weight: 10</text>
+<text class="ts" x="56" y="368">Verify with application metrics, not only Route Accepted=True</text>
+<text class="ts" x="56" y="390">After weight change, run another 100-sample loop before declaring canary complete</text>
 </svg>

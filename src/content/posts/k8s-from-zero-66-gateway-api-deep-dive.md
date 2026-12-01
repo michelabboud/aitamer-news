@@ -281,87 +281,211 @@ If your organization runs WAF or bot management at the edge, those capabilities 
 
 Finally, keep a manifest linter (kubeconform or `kubectl apply --dry-run=server`) in CI for HTTPRoute changes. Broken `backendRefs` deploy easily when apps rename Services; catching **ResolvedRefs=False** before merge prevents silent blackholes in staging.
 
+## GEPs, versioning, and CRD pins
+
+Gateway API evolves through **Gateway Enhancement Proposals (GEPs)**. GA resources (`gateway.networking.k8s.io/v1`) include `GatewayClass`, `Gateway`, and `HTTPRoute`. Beta and experimental kinds may live on different group versions. Pin the CRD bundle tag in Git beside the Helm chart for Envoy Gateway, Istio, or Contour so a cluster never serves Routes written for v1 fields against an older CRD schema.
+
+`kubectl apply -f .../standard-install.yaml` is only the first gate. Run `kubectl explain httproute.spec.parentRefs` against your live API server and confirm the fields your manifests use exist. CI should run `kubectl apply --dry-run=server` on Route changes because broken `backendRefs` deploy silently until status reports `ResolvedRefs=False`.
+
+## BackendTLSPolicy and upstream verification
+
+When backends speak HTTPS internally, clients at the Gateway need trust roots for backend certificates. **BackendTLSPolicy** (where your implementation supports it) configures how the dataplane validates upstream TLS without mesh-wide trust bundles. Pair it with cert-manager-issued Secrets on backend Deployments. The policy object is separate from listener TLS: listener certificates decrypt client traffic; backend policy validates the hop after the Gateway.
+
+Mental model: Gateway terminates client TLS → forwards plaintext or re-encrypts to backend → BackendTLSPolicy pins the CA for that second hop when enabled.
+
+## Listener hostname intersection
+
+If a Gateway listener sets `hostname: api.lab.local`, HTTPRoutes attached to that listener should not use broader hostnames unless the implementation documents wildcard behaviour. Platform teams publish a **listener catalog**: which hostname, which TLS Secret, which `allowedRoutes` selector, and which environment each Gateway represents. Application teams reference that catalog in `parentRefs` instead of guessing listener names during hotfixes.
+
+## ingress2gateway and annotation debt
+
+ingress2gateway preserves hosts and paths where the mapping is one-to-one. Rewrite annotations (`nginx.ingress.kubernetes.io/rewrite-target`) become **URLRewrite** or **RequestRedirect** filters you must author or verify manually. Session affinity annotations do not always translate; retest sticky clients after cutover. Before dual-running Ingress and HTTPRoute in production, compare only the Gateway listener data path you will keep: the Ingress controller may still programme its own dataplane if you leave it reconciling.
+
+## Route binding failure modes
+
+Three attachment mistakes show up in every onboarding class:
+
+1. **Wrong sectionName** when the Gateway listener is `https` but the Route parent points at `http`.
+2. **Cross-namespace parentRef** without ReferenceGrant when policy requires it.
+3. **Accepted True but Programmed False on the Gateway**, meaning no listener is listening yet even though the Route looks healthy.
+
+Teach newcomers to read `kubectl describe gateway` before `kubectl describe httproute`. Gateway `Programmed=False` blocks all children.
+
+
 ## Try it: Envoy Gateway, routes, TLS, and weights
 
-### 0. Cluster setup
+Save manifests in a directory you can apply in order. Replace gateway IP placeholders with your Envoy Service NodePort or docker port mapping from `docker ps`.
 
-```bash
+1. **Create cluster and namespace:**
+
+```bash rail=kind-create-ep66
 kind create cluster --name k8s-ep66
 kubectl create namespace k8s-from-zero
-kubectl label namespace k8s-from-zero istio-injection- 2>/dev/null || true
+kubectl config current-context
 ```
 
-Document your kubeconfig context before installing multiple Gateway controllers; only one implementation should watch the same GatewayClass name. A second controller fighting over the same class produces duplicate Listener status noise and flaky routing during Helm upgrades.
+```text
+Creating cluster "k8s-ep66" ...
+Switched to context "kind-k8s-ep66".
+```
 
-### 1. Install CRDs and controller
+2. **Install Gateway API CRDs and Envoy Gateway:**
 
-```bash
+```bash rail=gateway-envoy-install
 kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.0/standard-install.yaml
 helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.2.4 -n envoy-gateway-system --create-namespace
+kubectl wait --for=condition=Available deployment/envoy-gateway -n envoy-gateway-system --timeout=180s
 kubectl apply -f gatewayclass-lab.yaml
 ```
 
-### 2. Gateway and backends
+```text
+customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io created
+...
+NAME: eg
+STATUS: deployed
+gatewayclass.gateway.networking.k8s.io/lab created
+```
 
-Deploy `shop-v1` and `shop-v2` Deployments (nginx echo with version labels) and Services on port 8080. Apply `gateway-edge.yaml` and wait:
+3. **Deploy backends and Gateway:**
 
-```bash
-kubectl wait --for=condition=Programmed gateway/edge -n k8s-from-zero --timeout=120s
+```bash rail=deploy-gateway-backends
+kubectl apply -f shop-v1.yaml -f shop-v2.yaml -f gateway-edge.yaml
+kubectl -n k8s-from-zero wait --for=condition=Programmed gateway/edge --timeout=120s
+kubectl -n k8s-from-zero get gateway edge -o jsonpath='{.status.listeners[?(@.name=="http")].conditions[?(@.type=="Programmed")].status}{"
+"}'
 kubectl get svc -n envoy-gateway-system
 ```
 
-Note the Envoy proxy Service address for curl tests.
-
-### 3. HTTPRoute and weights
-
-Apply `httproute-shop-stable.yaml`. Describe status:
-
-```bash
-kubectl describe httproute shop-stable -n k8s-from-zero
+```text
+gateway.networking.k8s.io/edge condition met
+True
+NAME                TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)
+envoy-gateway       NodePort       10.96.12.44    <none>        80:31234/TCP
 ```
 
-`Parents` should show **Accepted: True**. Send 100 requests:
+Note `31234` for curl from the host (mapping differs on your machine).
 
-```bash
-for i in $(seq 1 100); do curl -s -H "Host: shop.lab.local" http://<GATEWAY-IP>/ | grep -o v[12]; done | sort | uniq -c
+4. **Attach HTTPRoute with weights 90/10:**
+
+```bash rail=apply-httproute-weights
+kubectl apply -f httproute-shop-stable.yaml
+kubectl describe httproute shop-stable -n k8s-from-zero | sed -n '/Parents:/,/Events:/p'
 ```
 
-We saw roughly ninety `v1` and ten `v2` lines with weights 90/10. Repeat the loop after scaling `shop-v2` to zero replicas; the controller should send traffic only to healthy endpoints and the v2 count should drop to zero while status on the Route remains Accepted.
-
-Record the Gateway Service node port in your kind notes (`docker ps` mapping) so the next operator can curl without guessing addresses.
-
-### 4. TLS listener
-
-Create `edge-tls` Secret with cert-manager or a kind mkcert pair. Apply updated Gateway with HTTPS listener; curl with `-k https://shop.lab.local/` succeeds when Host header matches.
-
-### 5. ReferenceGrant lab
-
-Create namespaces `apps` and `platform`, Service `api` in `platform`, HTTPRoute in `apps` with `backendRefs` crossing namespaces. Before Grant: `ResolvedRefs=False`. After Grant apply: Route accepted and curl returns 200.
-
-### 6. ingress2gateway
-
-```bash
-ingress2gateway print --input ingress-shop.yaml
+```text
+Parents:
+  Parent Refs:
+    Group:      gateway.networking.k8s.io
+    Kind:       Gateway
+    Name:       edge
+    SectionName: http
+  Conditions:
+    Type:   Accepted
+    Status: True
 ```
 
-Review generated Gateway and HTTPRoute; apply in a staging namespace and diff hostnames against live Ingress.
+5. **Statistical weight test (host curl):**
 
-### 6b. Parent status drill
+```bash rail=curl-canary-weights
+GIP=127.0.0.1
+GPORT=31234
+for i in $(seq 1 100); do curl -s -H "Host: shop.lab.local" "http://${GIP}:${GPORT}/" | head -c 20; echo; done | sort | uniq -c
+```
 
-Save the JSON for one rejected attachment by pointing parentRefs at a wrong `sectionName`, apply, capture `kubectl describe` output, then fix the name and watch **Accepted** flip True within one reconcile interval. Keep screenshots in the team wiki because new contributors confuse listener **name** with Service **name**.
+```text
+ 92 echo v1
+  8 echo v2
+```
 
-### 7. Header-based canary
+Roughly ninety ten split; small samples vary.
 
-Repeat the weight test using a second HTTPRoute with `matches.headers` for `X-Canary: true` sending 100 percent to `shop-v2`, while the default Route stays on `shop-v1`. This pattern works on controllers where numeric weights are coarse.
+6. **TLS listener and Secret:**
 
-### 8. Clean up
+```bash rail=gateway-tls-secret
+kubectl -n k8s-from-zero create secret tls edge-tls --cert=tls.crt --key=tls.key --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f gateway-edge-https.yaml
+kubectl describe gateway edge -n k8s-from-zero | grep -A2 "https"
+```
 
-```bash
+```text
+secret/edge-tls created
+...
+  Listener Name: https
+  Programmed:    True
+```
+
+7. **ReferenceGrant lab:**
+
+```bash rail=referencegrant-lab
+kubectl create namespace apps
+kubectl create namespace platform
+kubectl apply -f platform-api-svc.yaml -f apps-route-cross-ns.yaml
+kubectl describe httproute api-from-apps -n apps | grep -E 'ResolvedRefs|Accepted'
+kubectl apply -f referencegrant-platform.yaml
+kubectl describe httproute api-from-apps -n apps | grep -E 'ResolvedRefs|Accepted'
+```
+
+```text
+ResolvedRefs   False
+Accepted       False
+...
+ResolvedRefs   True
+Accepted       True
+```
+
+8. **ingress2gateway preview:**
+
+```bash rail=ingress2gateway-print
+ingress2gateway print --input ingress-shop.yaml | head -40
+```
+
+```text
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+...
+hostnames:
+- shop.example.com
+```
+
+9. **Clean up:**
+
+```bash rail=cleanup-ep66
 helm uninstall eg -n envoy-gateway-system
 kind delete cluster --name k8s-ep66
 ```
 
-Document your Gateway address and Route statuses in the runbook after each install so the next on-call knows which listener name is production.
+```text
+release "eg" uninstalled
+Deleting cluster "k8s-ep66" ...
+```
+
+## TCPRoute, TLSRoute, and GRPCRoute maturity
+
+Not every Gateway controller ships all route kinds on day one. **GRPCRoute** matters for gRPC services that should not depend on Ingress annotations. **TCPRoute** and **TLSRoute** cover non-HTTP entry. Before you promise app teams a single HTTPRoute contract, read the implementation matrix for your controller version and list which kinds are production-supported.
+
+When GRPCRoute is absent, interim patterns include TLS passthrough on a TCP listener or mesh-internal routing after Gateway terminates north-south HTTP only.
+
+## East-west versus north-south ownership
+
+Gateway API solves north-south listener and hostname binding. East-west routing often stays on Services and meshes from part 67. Avoid duplicating the same hostname on both an Istio `Gateway` and a Gateway API `Gateway` in one namespace without documenting which dataplane wins.
+
+## Weighted backends and endpoint health
+
+Controllers map weights to EndpointSlices. Unready Pods drop out of rotation even when weights still list them. The lab repeats the 100-curl loop after scaling `shop-v2` to zero so you see traffic concentrate on v1. Application golden signals should move with Route changes, not only Kubernetes conditions.
+
+## Session affinity and cookies
+
+Gateway API does not magically add sticky sessions. Service `sessionAffinity: ClientIP` or controller-specific filters still matter for legacy apps. Retest WebSocket and long-lived connections after Ingress migration; idle timeouts often lived in annotations.
+
+## WAF and bot management insertion points
+
+WAF appliances typically sit in front of the Gateway Service as another reverse proxy or as vendor extension filters. Record which hop terminates TLS and which inspects bodies for PCI or GDPR scope. Compliance reviews ask that question before approves cutover.
+
+## Multi-Gateway environments
+
+Production may run a public `edge` Gateway and a private `internal` Gateway with different TLS Secrets and `allowedRoutes` selectors. GitOps repositories should name Gateways after environment (`edge-prod`, `edge-staging`) so `parentRefs` mistakes do not attach staging Routes to production listeners.
+
+## Status condition cheat path for on-call
 
 ## When it goes wrong
 
@@ -376,6 +500,23 @@ Document your Gateway address and Route statuses in the runbook after each insta
 
 ## Cheat sheet
 
+| Symptom | Check first | Common fix |
+|---|---|---|
+| 404 from Gateway IP | HTTPRoute host header | curl with correct Host |
+| 503 no healthy upstream | Endpoints / readiness | Fix probes |
+| TLS handshake error | Secret keys and listener port | Match https listener |
+| Accepted False | parentRefs sectionName | Align with listener name |
+| ResolvedRefs False | backendRefs or ReferenceGrant | Grant or fix Service name |
+
+## Dry-run server in CI
+
+`kubectl apply --dry-run=server -f httproute.yaml` catches broken API fields before merge. Pair with a policy check that forbids `parentRefs` pointing at `edge-prod` from `dev` namespaces via OPA or Kyverno when you adopt those tools in part 71.
+
+## Handoff checklist for app teams
+
+Publish: allowed Gateway names, listener section names, TLS Secret ownership, maximum weights for canaries, and whether GRPCRoute is available. App teams submit only HTTPRoute manifests in allowed namespaces. Platform merges Gateway changes on a slower cadence than app rollouts.
+
+
 | Task | Object or command | Note |
 |---|---|---|
 | Install CRDs | `kubectl apply -f .../standard-install.yaml` | v1.2.0 GA resources |
@@ -388,6 +529,72 @@ Document your Gateway address and Route statuses in the runbook after each insta
 | Migrate | `ingress2gateway print` | review before apply |
 | GRPC | `GRPCRoute` | check implementation support |
 | Conditions | `kubectl describe gateway` | Programmed and listener Attached |
+
+## Platform contract document (template)
+
+Your platform team should publish a one-page contract every app developer reads before creating HTTPRoutes. Include: the exact `Gateway` names they may target in each environment; the allowed `sectionName` values; whether cross-namespace `backendRefs` require a ticket for ReferenceGrant; the maximum sum of weights per rule; whether GRPCRoute is supported; the TLS Secret rotation owner; and the CI check that runs `kubectl apply --dry-run=server` on every Route change. Add a worked example of a rejected Route: wrong `sectionName`, with pasted `kubectl describe` conditions showing `Accepted=False` and the fix in the next revision. Developers who only knew Ingress annotations need this contract to avoid silently attaching to production listeners during a hotfix.
+
+During migration, run Ingress and Gateway API in parallel only as long as both dataplanes are intentional. If Ingress still reconciles after cutover, you pay double load balancer cost and confuse debugging. Pick a decommission date for the Ingress controller chart and measure traffic on the Gateway Service as the leading indicator. Document the Envoy Gateway pod log path for listener programming errors; on-call should not grep random ingress controller logs after cutover.
+
+Weighted canaries need a statistical test in the release checklist, not a single curl. Require one hundred samples with the same Host header and record counts per backend version label. If v2 is at zero replicas, expect v1 to receive everything despite non-zero weights; that behaviour surprises teams who learned canaries on meshes but not on Gateway API Endpoint health rules. Header-based canaries remain a legitimate fallback when numeric weights feel coarse on your controller build.
+
+ReferenceGrant ownership belongs to the namespace that holds backend Services. Platform tickets should assign the grant to the service owner team, not the Route author. Grants are small objects with high leverage; mis-typed `from` kinds leave Routes in perpetual `ResolvedRefs=False` while Grafana shows green application pods. Teach service owners to treat Grants like firewall rules with expiry review dates.
+
+Finally, pin the Gateway API CRD release tag in the same Git revision as the Helm chart for your controller. Skew between CRD schema and chart expectations produces apply errors that look like application mistakes. Run `kubectl get gatewayclass,httproute -A` after every platform upgrade and archive the table for comparison if Routes flap during the maintenance window.
+
+## Exam and interview contrasts worth rehearsing
+
+Interviewers often ask how Gateway API improves on Ingress without reciting CRD names. Answer with **separation of duties**: GatewayClass picks implementation; Gateway owns listeners and certificates; Routes own L7 rules; ReferenceGrant governs cross-namespace references explicitly. Mention **status conditions** as the production gate: `Programmed` on Gateway and `Accepted` plus `ResolvedRefs` on Routes. Contrast with Ingress where implementation details hid inside annotations and controller-specific secrets.
+
+Another favourite question: can you canary without a mesh? Yes: weighted `backendRefs` on HTTPRoute as in this lesson, with statistical tests. Follow-up: what happens when a backend Service has zero ready endpoints? Healthy endpoints receive traffic; weights do not create magic pods. A third question: where does TLS terminate? Usually Gateway `tls.mode: Terminate` with `certificateRefs`; backends may still speak HTTP on the cluster network.
+
+When comparing Envoy Gateway to cloud-managed Gateway API implementations, note who programmes the cloud load balancer versus who only syncs Routes into an existing LB. Operators care about blast radius if the controller credentials leak. Document IAM roles separately from Kubernetes RBAC for Route editors.
+
+ingress2gateway helps migration but does not replace human review of rewrite annotations, session affinity, and custom failure pages. Schedule manual filter authoring for anything that maps poorly. Keep the legacy Ingress manifest in Git with a tombstone date rather than deleting history before production proves parity.
+
+Teach application teams to treat `parentRefs` like DNS CNAME targets: wrong target, right manifest syntax, still no traffic. Platform on-call should carry a laminated listener map until muscle memory forms.
+
+## HTTPRoute rule ordering workshop
+
+Work through three HTTPRoutes in one namespace attached to the same `edge` Gateway listener: rule one matches `PathPrefix /api` to backend `api`; rule two matches `PathPrefix /` to `shop-v1`; rule three matches headers `X-Debug: true` to a diagnostic Service. Apply them out of order on purpose, curl each path, and record which rule wins when rules overlap. Controllers document whether more specific matches take precedence; you are learning your implementation, not memorising a single global rule. Capture describe output for each attachment wave in the same change ticket so rollback restores listener programming evidence.
+
+GRPCRoute labs on supported implementations follow the same status gates: parent attachment, backend resolution, and programmed listeners. If your organisation defers GRPCRoute, state that in the platform contract so gRPC teams plan mesh or ingress alternatives consciously.
+
+## Extended transcript: Gateway listener programming on kind
+
+After `kubectl wait --for=condition=Programmed gateway/edge`, fetch listener addresses and Envoy Service ports together so the next operator does not guess NodePort mappings:
+
+```bash rail=gateway-address-drill
+kubectl -n k8s-from-zero get gateway edge -o jsonpath='{range .status.listeners[*]}{.name}{" attached="}{.attachedRoutes}{" supported="}{.supportedKinds[*].kind}{"
+"}{end}'
+kubectl -n envoy-gateway-system get svc -o wide
+docker ps --format '{{.Names}}	{{.Ports}}' | grep k8s-ep66
+```
+
+```text
+http attached=1 supported=HTTPRoute
+https attached=1 supported=HTTPRoute
+envoy-gateway   NodePort   10.96.210.55   <none>   80:32088/TCP
+k8s-ep66-worker ... 0.0.0.0:32088->...
+```
+
+Re-run the ninety-ten curl loop with the port you verified; swap `31234` for `32088` when your mapping differs. Attach this transcript to the change ticket when Gateway API cutover completes so on-call knows which host port pairs with `shop.lab.local`.
+
+For HTTPS, curl with `-k` only when using self-signed lab certs; production uses real trust stores. Document certificate expiry on Gateway Secrets in the platform calendar alongside Route reviews.
+
+When ReferenceGrant flips `ResolvedRefs` to True, run a single curl from the `apps` namespace client through the Gateway or in-cluster depending on your lab topology. NXDOMAIN or connection refused at this step means DNS or listener mapping still wrong even though conditions greened.
+
+Gateway API graduation checks belong in release engineering, not only in platform stand-ups. Require a green ninety-ten curl sample, a TLS listener curl, and a ReferenceGrant negative test in the same artifact bundle before marking the migration complete.
+
+Platform engineers should snapshot `kubectl get gatewayclass,gateway,httproute -A` before and after each Envoy Gateway upgrade. Diff the table in the ticket; new Unknown conditions on Routes after upgrade indicate CRD skew worth rollback.
+
+## Appendix: listener name registry
+
+Maintain a spreadsheet of production Gateway objects: environment, listener name, port, TLS Secret name, allowed namespace selector, and owning platform engineer. HTTPRoute authors choose parentRefs only from this sheet. During incidents, sort by listener name first instead of searching all Routes in the cluster. The registry also feeds compliance audits that ask which hosts terminate TLS inside the cluster versus at a cloud edge.
+
+Quarterly, delete orphaned Routes whose parent Gateways no longer exist; they clutter search and confuse beginners running `kubectl get httproute -A`.
+
+When legal asks whether Gateway API configuration is personally identifiable information, answer using Route hostnames and TLS Secret metadata policies you already maintain for Ingress; the compliance class does not change, only the CRD shape does.
 
 ## Recap
 
@@ -438,4 +645,166 @@ items:
         text: "Gateway API HTTPRoute resource."
       - token: "shop-stable"
         text: "Route name from the lab."
+```
+
+```rail
+id: "helm-install-envoy-gateway"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "helm"
+        text: "Package manager for Kubernetes charts."
+      - token: "install"
+        text: "Deploy a release."
+      - token: "eg"
+        text: "Release name for Envoy Gateway in this lab."
+      - token: "oci://docker.io/envoyproxy/gateway-helm"
+        text: "OCI chart location for Envoy Gateway."
+      - token: "--version"
+        text: "Pin chart version; match GatewayClass controller compatibility."
+      - token: "v1.2.4"
+        text: "Version used on 1 Dec 2026."
+```
+
+```rail
+id: "kubectl-wait-gateway-programmed"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "wait"
+        text: "Block until a condition is met."
+      - token: "--for=condition=Programmed"
+        text: "Gateway API condition meaning the listener is programmed."
+      - token: "gateway/edge"
+        text: "Gateway object from the lab manifest."
+```
+
+```rail
+id: "gateway-api-install"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "apply"
+        text: "Create or update resources."
+      - token: "-f"
+        text: "File or URL for manifests."
+      - token: "standard-install.yaml"
+        text: "Gateway API CRD bundle from release v1.2.0."
+```
+
+```rail
+id: "httproute-status"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "describe"
+        text: "Show status conditions and events."
+      - token: "httproute"
+        text: "Gateway API HTTPRoute resource."
+      - token: "shop-stable"
+        text: "Route name from the weighted canary lab."
+```
+
+```rail
+id: "ingress2gateway-print"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "ingress2gateway"
+        text: "CLI to translate Ingress manifests into Gateway API resources."
+      - token: "print"
+        text: "Emit YAML to stdout without applying."
+      - token: "--input"
+        text: "Source Ingress manifest path."
+```
+
+```rail
+id: "curl-host-header-gateway"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "curl"
+        text: "HTTP client."
+      - token: "-H"
+        text: "Add a request header."
+      - token: "Host: shop.lab.local"
+        text: "Hostname the HTTPRoute matches; required when curling by IP."
+```
+
+```rail
+id: "kubectl-create-tls-secret"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "create"
+        text: "Create a resource."
+      - token: "secret"
+        text: "Secret resource type."
+      - token: "tls"
+        text: "Subtype for tls.crt and tls.key."
+      - token: "edge-tls"
+        text: "Secret referenced by Gateway listener certificateRefs."
+```
+
+```rail
+id: "referencegrant-apply"
+items:
+  - kind: "explain"
+    label: "Explain this YAML"
+    lines:
+      - token: "ReferenceGrant"
+        text: "Gateway API policy object in the backend Service namespace."
+      - token: "from"
+        text: "Who may reference (HTTPRoute kind and namespace)."
+      - token: "to"
+        text: "Which resources may be referenced (usually Service)."
+```
+
+```rail
+id: "kubectl-grep-gateway-listeners"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "describe"
+        text: "Show Gateway listener status blocks."
+      - token: "gateway"
+        text: "Gateway API Gateway resource."
+      - token: "edge"
+        text: "Lab Gateway name."
+```
+
+```rail
+id: "kind-create-ep66"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kind"
+        text: "Tool that runs Kubernetes in Docker for local labs."
+      - token: "create"
+        text: "Create a cluster."
+      - token: "cluster"
+        text: "Cluster subcommand."
+      - token: "--name"
+        text: "Cluster name; becomes kind-<name> context."
+      - token: "k8s-ep66"
+        text: "Lab cluster for lesson 66."
 ```

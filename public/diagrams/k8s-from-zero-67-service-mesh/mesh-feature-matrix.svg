@@ -1,22 +1,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
-<title id="t">Mesh feature matrix</title>
-<desc id="d">Compare retries, telemetry, mTLS for Istio Linkerd and when to skip mesh.</desc>
+<title id="t">Feature and cost comparison across mesh modes</title>
+<desc id="d">Table-style diagram comparing Istio sidecar, Istio ambient, and Linkerd on install footprint, L7 features, and operational maturity.</desc>
 <style>
 .bg { fill: #f7f3ea; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
-.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
-.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
-.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.hdr { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.row { fill: #ffffff; stroke: #8a93a3; stroke-width: 1; }
+.rowa { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .th, .ts { fill: #e8eaf0; }
-  .box { fill: #262e3f; stroke: #7d879a; }
-  .boxc { fill: #4a2d2a; stroke: #e8806b; }
-  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .hdr { fill: #243650; stroke: #8fb3d9; }
+  .row { fill: #262e3f; stroke: #7d879a; }
+  .rowa { fill: #4a2d2a; stroke: #e8806b; }
 }
 </style>
 <rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
-<text class="th" x="24" y="32">Mesh feature matrix</text>
-<text class="ts" x="40" y="100">mTLS | retries | L7 metrics | ambient support</text>
+<text class="th" x="24" y="32">When which mesh shape fits</text>
+<rect class="hdr" x="40" y="56" width="200" height="32" rx="4"/><text class="tm" x="140" y="76" text-anchor="middle">Mode</text>
+<rect class="hdr" x="240" y="56" width="180" height="32" rx="4"/><text class="tm" x="330" y="76" text-anchor="middle">Strength</text>
+<rect class="hdr" x="420" y="56" width="180" height="32" rx="4"/><text class="tm" x="510" y="76" text-anchor="middle">Cost</text>
+<rect class="hdr" x="600" y="56" width="160" height="32" rx="4"/><text class="tm" x="680" y="76" text-anchor="middle">Lab command</text>
+<rect class="row" x="40" y="88" width="200" height="40"/><text class="ts" x="140" y="112" text-anchor="middle">Istio sidecar</text>
+<rect class="row" x="240" y="88" width="180" height="40"/><text class="ts" x="330" y="112" text-anchor="middle">Rich L7, multi-cluster patterns</text>
+<rect class="row" x="420" y="88" width="180" height="40"/><text class="ts" x="510" y="112" text-anchor="middle">CPU per Pod proxy</text>
+<rect class="row" x="600" y="88" width="160" height="40"/><text class="tm" x="680" y="112" text-anchor="middle">proxy-status</text>
+<rect class="row" x="40" y="128" width="200" height="40"/><text class="ts" x="140" y="152" text-anchor="middle">Istio ambient</text>
+<rect class="row" x="240" y="128" width="180" height="40"/><text class="ts" x="330" y="152" text-anchor="middle">Node ztunnel L4 mTLS</text>
+<rect class="row" x="420" y="128" width="180" height="40"/><text class="ts" x="510" y="152" text-anchor="middle">CNI coupling, newer ops</text>
+<rect class="row" x="600" y="128" width="160" height="40"/><text class="tm" x="680" y="152" text-anchor="middle">ambient docs</text>
+<rect class="rowa" x="40" y="168" width="200" height="40"/><text class="ts" x="140" y="192" text-anchor="middle">Linkerd</text>
+<rect class="rowa" x="240" y="168" width="180" height="40"/><text class="ts" x="330" y="192" text-anchor="middle">Fast install, opinionated</text>
+<rect class="rowa" x="420" y="168" width="180" height="40"/><text class="ts" x="510" y="192" text-anchor="middle">Smaller filter ecosystem</text>
+<rect class="rowa" x="600" y="168" width="160" height="40"/><text class="tm" x="680" y="192" text-anchor="middle">linkerd check</text>
+<rect class="row" x="40" y="208" width="200" height="40"/><text class="ts" x="140" y="232" text-anchor="middle">No mesh</text>
+<rect class="row" x="240" y="208" width="180" height="40"/><text class="ts" x="330" y="232" text-anchor="middle">Simplest ops</text>
+<rect class="row" x="420" y="208" width="180" height="40"/><text class="ts" x="510" y="232" text-anchor="middle">No uniform east-west TLS</text>
+<rect class="row" x="600" y="208" width="160" height="40"/><text class="tm" x="680" y="232" text-anchor="middle">NetworkPolicy</text>
+<text class="ts" x="40" y="280">Lesson 67 lab uses Istio demo profile on kind k8s-ep67; optional Linkerd on second cluster when RAM is tight</text>
+<text class="ts" x="40" y="302">VirtualService retries help idempotent GET; POST with retries can duplicate writes in production</text>
+<text class="ts" x="40" y="324">Combine mesh with Gateway API and Cilium from parts 66 and 65 instead of expecting one layer to own every path</text>
+<text class="ts" x="40" y="346">Defer mesh until dashboards show measurable east-west pain or audit requires workload identity on every hop</text>
+<text class="tm" x="40" y="384">istioctl install -y --set profile=demo  |  linkerd install | kubectl apply -f -</text>
 </svg>

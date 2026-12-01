@@ -10,7 +10,7 @@
     "url": "https://aitamer.news/posts/k8s-from-zero-68-dual-stack-egress-multicluster/",
     "source": "src/content/posts/k8s-from-zero-68-dual-stack-egress-multicluster.md",
     "tested": "kind dual-stack config, kubectl v1.37.2, Cilium egress gateway sample on 1 Dec 2026",
-    "cluster": "k8s-ep68",
+    "cluster": "k8s-ep68-a",
     "rule": "Dual-stack Services need aligned node and CNI families; egress gateways concentrate SNAT; multicluster discovery exports"
   },
   "series": {
@@ -44,11 +44,36 @@
     ],
     "commandGroups": [
       {
-        "title": "Lab",
+        "title": "Dual-stack",
         "commands": [
           {
-            "cmd": "kubectl get pods -A",
-            "note": "sanity"
+            "cmd": "kind create cluster --name k8s-ep68-a --config kind-dual.yaml",
+            "note": "dual when supported"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero exec curl -- curl -4 -s http://echo",
+            "note": "IPv4 ClusterIP"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero get endpointslice -l kubernetes.io/service-name=echo",
+            "note": "address families"
+          }
+        ]
+      },
+      {
+        "title": "Egress and MCS",
+        "commands": [
+          {
+            "cmd": "kubectl label node k8s-ep68-a-worker role=egress-gw --overwrite",
+            "note": "Cilium egress lab"
+          },
+          {
+            "cmd": "kubectl apply -f serviceexport-payments.yaml",
+            "note": "cluster A export"
+          },
+          {
+            "cmd": "kubectl apply -f serviceimport-payments.yaml",
+            "note": "cluster B import"
           }
         ]
       }

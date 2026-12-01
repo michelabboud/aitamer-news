@@ -74,6 +74,16 @@
             "name": "Route status",
             "role": "kubectl describe httproute",
             "where": "Accepted"
+          },
+          {
+            "name": "Envoy install",
+            "role": "helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.2.4",
+            "where": "match GatewayClass"
+          },
+          {
+            "name": "Weighted test",
+            "role": "curl -H Host: shop.lab.local http://<NODEPORT>/",
+            "where": "90/10 sample"
           }
         ]
       }
@@ -103,6 +113,14 @@
           {
             "cmd": "ingress2gateway print --input ingress-shop.yaml",
             "note": "migration preview"
+          },
+          {
+            "cmd": "kind create cluster --name k8s-ep66",
+            "note": "lab cluster"
+          },
+          {
+            "cmd": "kubectl apply -f referencegrant-platform.yaml",
+            "note": "cross-namespace backends"
           }
         ]
       }

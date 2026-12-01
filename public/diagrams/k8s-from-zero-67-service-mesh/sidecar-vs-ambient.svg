@@ -1,22 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
-<title id="t">Sidecar versus ambient mesh datapath</title>
-<desc id="d">Sidecar proxy intercepts every Pod; ambient attaches at node level.</desc>
+<title id="t">Sidecar and ambient service mesh datapaths</title>
+<desc id="d">Sidecar mode injects Envoy beside each application container and redirects Pod traffic through iptables or eBPF. Ambient mode runs ztunnel on each node for L4 mTLS and optional waypoint proxies for L7 policy without a sidecar on every Pod.</desc>
 <style>
 .bg { fill: #f7f3ea; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
 .boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .th, .ts { fill: #e8eaf0; }
+  .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
   .box { fill: #262e3f; stroke: #7d879a; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
   .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
 <text class="th" x="24" y="32">Sidecar versus ambient mesh datapath</text>
-<text class="ts" x="40" y="120">Sidecar: envoy per Pod</text><text class="ts" x="40" y="160">Ambient: ztunnel hop + optional L7 waypoint</text>
+<text class="th" x="60" y="68" style="font-size:14px">Classic sidecar (Istio demo profile)</text>
+<rect class="boxs" x="40" y="82" width="360" height="140" rx="10"/>
+<rect class="box" x="56" y="102" width="100" height="56" rx="8"/>
+<text class="ts" x="106" y="134" text-anchor="middle">app</text>
+<rect class="boxc" x="164" y="102" width="100" height="56" rx="8"/>
+<text class="ts" x="214" y="134" text-anchor="middle">istio-proxy</text>
+<line class="lnc" x1="156" y1="130" x2="164" y2="130" marker-end="url(#ahc)"/>
+<line class="ln" x1="264" y1="130" x2="320" y2="130" marker-end="url(#ah)"/>
+<text class="ts" x="288" y="122">veth</text>
+<text class="ts" x="56" y="182">Mutating webhook injects sidecar; iptables redirects in/out</text>
+<text class="ts" x="56" y="200">istiod pushes xDS to every proxy; istioctl proxy-status shows SYNCED</text>
+<text class="th" x="420" y="68" style="font-size:14px">Istio ambient (simplified)</text>
+<rect class="boxb" x="400" y="82" width="360" height="140" rx="10"/>
+<rect class="box" x="416" y="102" width="100" height="56" rx="8"/>
+<text class="ts" x="466" y="134" text-anchor="middle">app only</text>
+<line class="ln" x1="516" y1="130" x2="560" y2="130" marker-end="url(#ah)"/>
+<rect class="boxc" x="560" y="102" width="88" height="56" rx="8"/>
+<text class="ts" x="604" y="128" text-anchor="middle">ztunnel</text>
+<text class="ts" x="604" y="144" text-anchor="middle">on node</text>
+<text class="ts" x="416" y="182">L4 mTLS at node boundary; optional waypoint for L7 rules</text>
+<text class="ts" x="416" y="200">Lower per-Pod CPU; more CNI interaction on kind labs</text>
+<rect class="box" x="40" y="250" width="720" height="180" rx="10"/>
+<text class="th" x="56" y="278" style="font-size:14px">Linkerd contrast</text>
+<text class="ts" x="56" y="304">Rust micro-proxy sidecar with smaller default footprint; linkerd check after install</text>
+<text class="ts" x="56" y="326">All three add mTLS, retries, telemetry; none replaces Gateway API north-south or CNI segmentation from part 65</text>
+<text class="ts" x="56" y="348">Skip mesh when few Services talk internally and teams already rotate mutual TLS in shared libraries</text>
+<text class="tm" x="56" y="384">kubectl get pod -o jsonpath='{.spec.containers[*].name}' → app, istio-proxy when injected</text>
 </svg>

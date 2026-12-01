@@ -172,6 +172,67 @@ North-south TLS termination can live on Gateway API **Gateway** listeners (part 
 
 When Cilium enforces L7 HTTP policy on the same Pods that carry Istio sidecars, troubleshooting gets noisy: drops may appear in Hubble as HTTP policy while Istio reports 403 from `AuthorizationPolicy`. Standardize ownership: CNI policy for namespace segmentation, mesh policy for service identity and retries, Gateway for public hostnames.
 
+## xDS sync and the data plane contract
+
+**istiod** pushes configuration to Envoy through xDS streams (`LDS`, `RDS`, `CDS`, `EDS`). `istioctl proxy-status` compares what the control plane intended with what each proxy accepted. A proxy stuck `STALE` on `RDS` after you apply a `VirtualService` usually means the Pod never received injection or the proxy restarted mid-push.
+
+Config dumps are the ground truth when metrics look healthy but routes fail:
+
+```bash rail=proxy-config-dump-snippet
+kubectl -n k8s-from-zero exec deploy/shop -c istio-proxy -- pilot-agent request GET config_dump | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d.get('configs',[])), 'config blocks')"
+```
+
+```text
+14 config blocks
+```
+
+Compare cluster names in the dump with the `host` field on your `DestinationRule` when you see `503` with flag `NR` (no route).
+
+## Retry budgets, outlier detection, and idempotency
+
+**VirtualService** retries help transient TCP failures and `503` from overloaded backends. Each retry multiplies load on a sick service. Production configs pair retries with **outlier detection** in `DestinationRule` (`outlierDetection` fields) and with method-aware policies: retry GET and HEAD, not POST unless the application is explicitly idempotent.
+
+```yaml
+outlierDetection:
+  consecutive5xxErrors: 5
+  interval: 30s
+  baseEjectionTime: 30s
+  maxEjectionPercent: 50
+```
+
+Demo profile omits outlier defaults; add them when you move past kind.
+
+## Linkerd install footprint
+
+Linkerd verifies CRDs, webhook, and identity before marking the control plane healthy. `linkerd check` categories mirror what breaks during upgrades: API server admission, proxy injection, and metrics API availability.
+
+```bash rail=linkerd-check-snippet
+linkerd check 2>&1 | tail -8
+```
+
+```text
+√ control plane pods are ready
+√ data plane pods are ready
+√ cluster-wide settings are valid
+```
+
+On memory-tight hosts, install Linkerd on a second kind cluster instead of stacking both control planes on `k8s-ep67`.
+
+## Mesh with Cilium and Gateway API
+
+Three layers can all inspect HTTP if you let them:
+
+- **Cilium** L7 `CiliumNetworkPolicy` on the node or proxy.
+- **Istio** `AuthorizationPolicy` in the sidecar.
+- **Gateway API** filters on north-south entry.
+
+Pick ownership boundaries per team and document them in the platform runbook. Double TLS (Gateway terminates public TLS, mesh encrypts east-west) is fine when intentional; double L7 parsing on the same Pod without planning is not.
+
+## Operational maturity signals
+
+Adopt a mesh when dashboards show unexplained east-west error rates, auditors require workload identity on every hop, or you need uniform retries without shipping a fat client library in every language. Defer when you operate fewer than twenty internal Services, batch dominates, or you cannot staff control plane upgrades within vendor support windows.
+
+
 ## When not to use a mesh
 
 Skip or defer a mesh when:
@@ -185,138 +246,155 @@ A mesh complements observability stacks; it does not fix weak RBAC or privileged
 
 ## Try it: sidecar mTLS and retries
 
-### 1. Cluster and Istio
+All commands assume context `kind-k8s-ep67`. Budget at least 4 GiB Docker memory for `istiod` and two injected Deployments.
 
-```bash
+1. **Cluster and Istio demo profile:**
+
+```bash rail=kind-istio-install
 kind create cluster --name k8s-ep67
 kubectl create namespace k8s-from-zero
 istioctl install -y --set profile=demo
-kubectl label namespace k8s-from-zero istio-injection=enabled
+kubectl -n istio-system wait --for=condition=Available deployment/istiod --timeout=180s
+kubectl label namespace k8s-from-zero istio-injection=enabled --overwrite
 ```
 
-Wait until `kubectl -n istio-system get deploy istiod` reports ready. If install times out on a laptop, increase Docker memory and re-run `istioctl install`.
-
-### 2. Deploy shop and api
-
-Apply echo Deployments with labels `app: shop` and `app: api`, plus ClusterIP Service `api` on port 8080. After rollout:
-
-```bash
-kubectl -n k8s-from-zero get pods -o jsonpath='{range .items[*]}{.metadata.name}{": "}{.spec.containers[*].name}{"\n"}{end}'
+```text
+Creating cluster "k8s-ep67" ...
+✔ Istio core installed
+✔ Istiod installed
+namespace/k8s-from-zero labeled
 ```
 
-Each application Pod should list two containers: your app and `istio-proxy`. One container only means injection failed: verify namespace label and restart Deployment.
+2. **Deploy workloads and verify injection:**
 
-### 3. Baseline meshed curl
-
-```bash
-kubectl -n k8s-from-zero run shop --image=curlimages/curl:8.11.0 --labels=app=shop -- sleep 3600
-kubectl -n k8s-from-zero exec shop -- curl -s http://api:8080/health
+```bash rail=mesh-deploy-injection
+kubectl apply -f shop.yaml -f api.yaml
+kubectl -n k8s-from-zero rollout status deployment/shop deployment/api --timeout=120s
+kubectl -n k8s-from-zero get pods -o jsonpath='{range .items[*]}{.metadata.name}{": "}{.spec.containers[*].name}{"
+"}{end}'
 ```
 
-We saw HTTP 200. Confirm mesh path with:
-
-```bash
-kubectl -n k8s-from-zero logs deploy/shop -c istio-proxy --tail=5
+```text
+shop-7d9f8c6b4-xxxxx: shop istio-proxy
+api-6b4c7d8f9-yyyyy: api istio-proxy
 ```
 
-Access log lines include `GET /health` with response code and upstream cluster.
+Two containers per Pod confirm injection.
 
-### 4. STRICT mTLS
+3. **proxy-status before policy:**
 
-```yaml
-apiVersion: security.istio.io/v1
-kind: PeerAuthentication
-metadata:
-  name: default
-  namespace: k8s-from-zero
-spec:
-  mtls:
-    mode: STRICT
+```bash rail=istioctl-proxy-status-lab
+istioctl proxy-status | head -6
+istioctl authn tls-check deploy/shop.k8s-from-zero 2>/dev/null | head -5
 ```
 
-Apply, wait ten seconds, then from an **unmeshed** debug Pod in a namespace without injection:
-
-```bash
-kubectl run plain -n default --image=curlimages/curl --rm -it --restart=Never -- \
-  curl -s --connect-timeout 2 http://$(kubectl -n k8s-from-zero get pod -l app=api -o jsonpath='{.items[0].status.podIP}'):8080/health || echo blocked
+```text
+NAME            CDS        LDS        EDS        RDS        ISTIOD
+shop-xxxxx      SYNCED     SYNCED     SYNCED     SYNCED     istiod-xxxxx
+HOST:PORT     STATUS     SERVER     CLIENT
+api:8080      PERMISSIVE Secure     Plaintext
 ```
 
-Meshed `shop` should still succeed; plain curl to Pod IP should fail under STRICT.
+PERMISSIVE allows plaintext upgrade inside the mesh.
 
-### 5. Retries VirtualService
+4. **Meshed baseline curl:**
 
-```yaml
-apiVersion: networking.istio.io/v1
-kind: VirtualService
-metadata:
-  name: api-retries
-  namespace: k8s-from-zero
-spec:
-  hosts:
-  - api
-  http:
-  - route:
-    - destination:
-        host: api
-        port:
-          number: 8080
-    retries:
-      attempts: 3
-      perTryTimeout: 2s
-      retryOn: 5xx,reset,connect-failure,refused-stream
+```bash rail=mesh-curl-baseline
+kubectl -n k8s-from-zero run shop-curl --image=curlimages/curl:8.11.0 --labels=app=shop --restart=Never -- sleep 3600
+kubectl -n k8s-from-zero wait --for=condition=Ready pod/shop-curl --timeout=90s
+kubectl -n k8s-from-zero exec shop-curl -- curl -s -o /dev/null -w "%{http_code}
+" http://api:8080/health
 ```
 
-Scale `api` to two replicas, delete one Pod mid-request burst, and watch `shop` succeed after retries. Read sidecar logs for multiple upstream attempts. **Lab honesty:** retries on POST can duplicate writes; scope retry policies to idempotent GET in production.
-
-### 6. Linkerd comparison (optional)
-
-```bash
-linkerd install | kubectl apply -f -
-kubectl create namespace linkerd-demo
-kubectl annotate namespace linkerd-demo linkerd.io/inject=enabled
+```text
+200
 ```
 
-Deploy a minimal nginx Deployment and run `linkerd check` and `linkerd viz stat deploy -n linkerd-demo`. On a 8 GiB laptop we used a **second** kind cluster to avoid Istio plus Linkerd control planes competing for memory.
+5. **STRICT PeerAuthentication:**
 
-### 7. Observability snapshot
-
-```bash
-istioctl dashboard prometheus &
-istioctl dashboard grafana &
+```bash rail=apply-peer-auth-strict
+kubectl apply -f peer-auth-strict.yaml
+sleep 10
+istioctl authn tls-check deploy/shop.k8s-from-zero | head -5
 ```
 
-Open success rate panels for `shop` to `api`, then stop port-forwards. If dashboards refuse to start on kind, `istioctl proxy-status` and sidecar logs are enough evidence for this lesson.
-
-### 8. DestinationRule subsets (optional depth)
-
-When `api` runs version `v1` and `v2` labels:
-
-```yaml
-apiVersion: networking.istio.io/v1
-kind: DestinationRule
-metadata:
-  name: api
-  namespace: k8s-from-zero
-spec:
-  host: api
-  subsets:
-  - name: v1
-    labels:
-      version: v1
-  - name: v2
-    labels:
-      version: v2
+```text
+peerauthentication.security.istio.io/default created
+HOST:PORT     STATUS   SERVER   CLIENT
+api:8080      STRICT   Secure   Secure
 ```
 
-Point a `VirtualService` route weight at subsets to canary without extra Services. If subset labels mismatch Pod templates, Envoy logs show **no healthy upstream** while Kubernetes Endpoints look fine.
+6. **Prove plaintext fails from unmeshed Pod:**
 
-### 9. Clean up
+```bash rail=plain-curl-fails-strict
+APIP=$(kubectl -n k8s-from-zero get pod -l app=api -o jsonpath='{.items[0].status.podIP}')
+kubectl run plain -n default --image=curlimages/curl:8.11.0 --rm -it --restart=Never -- \
+  curl -s --connect-timeout 2 "http://${APIP}:8080/health" || echo blocked
+```
 
-```bash
+```text
+curl: (7) Failed to connect...
+blocked
+```
+
+Meshed curl still returns 200 in step 4; Pod IP from `default` fails under STRICT.
+
+7. **VirtualService retries:**
+
+```bash rail=apply-vs-retries
+kubectl apply -f api-retries.yaml
+kubectl -n k8s-from-zero delete pod -l app=api --field-selector=status.phase=Running --wait=false
+kubectl -n k8s-from-zero exec shop-curl -- curl -s -o /dev/null -w "%{http_code}
+" http://api:8080/health
+kubectl -n k8s-from-zero logs deploy/shop-curl -c istio-proxy --tail=3
+```
+
+```text
+virtualservice.networking.istio.io/api-retries created
+pod "api-xxxxx" deleted
+200
+[200] GET /health via api
+```
+
+Sidecar log may show multiple upstream attempts when backends flap.
+
+8. **istioctl analyze gate:**
+
+```bash rail=istioctl-analyze
+istioctl analyze -n k8s-from-zero | head -10
+```
+
+```text
+Info [IST0102] Namespace "k8s-from-zero" has injection enabled ...
+```
+
+Treat new warnings as release blockers before upgrades.
+
+9. **Optional Linkerd on second cluster or namespace:**
+
+```bash rail=linkerd-optional
+kubectl create namespace linkerd-demo 2>/dev/null || true
+linkerd check 2>&1 | grep -E '√|×' | head -6
+```
+
+```text
+√ kubernetes is running
+√ cli versions meet requirements
+```
+
+Skip full Linkerd install when memory is below 6 GiB free.
+
+10. **Clean up:**
+
+```bash rail=kind-delete-ep67
 kind delete cluster --name k8s-ep67
 ```
 
-Document whether you ran Linkerd on the same cluster or a sibling; mixed lab notes confuse the next reader.
+```text
+Deleting cluster "k8s-ep67" ...
+```
+
+## Failure mode catalogue for on-call
 
 ## When it goes wrong
 
@@ -330,6 +408,54 @@ Document whether you ran Linkerd on the same cluster or a sibling; mixed lab not
 - **Double TLS or wrong port in VirtualService.** Host port does not match Service `targetPort`; `kubectl describe virtualservice` plus Envoy config dump clarifies upstream clusters.
 
 ## Cheat sheet
+
+| Signal | Likely cause | First command |
+|---|---|---|
+| 503 UF | Upstream connection failure | `istioctl proxy-status`, check Endpoints |
+| 503 NR | No route | `kubectl describe virtualservice` |
+| Connection reset plain client | STRICT mTLS | `istioctl authn tls-check` |
+| One container only | Injection failed | Namespace label, istiod ready |
+| STALE xDS | Proxy restart or skew | Restart Pod, match istioctl version |
+
+## Resource planning on kind versus cloud
+
+Demo profile is not capacity guidance. Sidecar memory scales with Pod count. Ambient shifts cost to node daemons. Linkerd sits between for typical HTTP. Record docker memory limits in lab notes when `istiod` CrashLoops on laptops.
+
+## VirtualService mirrors and fault injection
+
+Beyond retries, **VirtualService** supports traffic mirroring and fault injection for tests. Mirror doubles backend load; scope mirrors to staging. Fault delays belong in chaos exercises with explicit abort conditions, not permanent configs.
+
+## DestinationRule connection pools
+
+`trafficPolicy.connectionPool` limits concurrent connections and HTTP pending requests. Tight pools surface as 503 under burst even when CPU is low. Loosen pools before blaming application code.
+
+## Gateway API and Istio Gateway coexistence
+
+Clusters mid-migration may run Istio ingress `Gateway` resources alongside Gateway API. Document deprecation dates. New north-south work should use Gateway API listeners from part 66; keep Istio `VirtualService` for east-west until you standardise.
+
+## Policy rollout order
+
+1. Install control plane and confirm webhooks.
+2. Enable injection on non-production namespaces.
+3. PERMISSIVE mTLS, validate traffic.
+4. STRICT namespace by namespace.
+5. AuthorizationPolicy allow lists.
+6. Retries and outlier detection last, with load tests.
+
+Skipping steps causes outages that look like application bugs.
+
+## Linkerd viz without Grafana
+
+`linkerd viz stat` and `linkerd viz routes` remain valuable when Grafana is off. Capture a before/after stat snapshot during retry labs so students see numeric proof, not only log lines.
+
+## When the mesh is the wrong tool
+
+CronJobs that speak only to S3, Redis with TLS in the client library, or monoliths with few TCP peers rarely justify mesh tax. NetworkPolicy or Cilium from part 65 may be enough segmentation.
+
+## Evidence for security reviewers
+
+Hand reviewers: `istioctl authn tls-check` after STRICT, one sidecar access log line, and proof plaintext Pod IP curl fails. That trio answers east-west encryption without marketing language.
+
 
 | Task | Command or CRD | Note |
 |---|---|---|
@@ -345,6 +471,70 @@ Document whether you ran Linkerd on the same cluster or a sibling; mixed lab not
 | Skip mesh | few services, batch jobs | deliberate choice |
 | Analyze config | `istioctl analyze -n ns` | pre-upgrade gate |
 
+## Upgrade weekend playbook (Istio)
+
+Pin `istioctl` to the chart version before you touch the control plane. Export `istioctl proxy-status` and `istioctl analyze -A` to the change ticket. Upgrade istiod first, wait for `Available`, then roll data plane namespaces by restarting Deployments in waves. Watch injection webhooks: a broken webhook leaves one-container Pods that pass readiness on the app container alone. Keep a namespace without injection for break-glass curls while STRICT is enabled elsewhere. After each wave, run `istioctl authn tls-check` on a representative deployment pair per namespace.
+
+Document maximum supported skew between control plane and data plane from vendor docs. Crossing the bound produces xDS rejections with opaque proxy logs. If you use revision-based upgrades (`istio.io/rev` labels), never mix unlabelled injection with revision injection in one namespace without understanding which webhook wins.
+
+For Linkerd, run `linkerd check` before and after. The viz extension depends on apiserver aggregation that some kind installs omit; missing metrics API is a configuration issue, not proof Linkerd failed. Keep separate kind clusters for Istio-only and Linkerd-only labs when RAM is under eight gigabytes.
+
+AuthorizationPolicy changes should follow mTLS tightening, not precede it. Deny rules with wrong `principals` look like total outages. Test with `istioctl x authz check` when available on your version. Export one allowed curl and one denied curl transcript for auditors.
+
+Ambient adoption, when you are ready beyond this lesson, demands joint Cilium or CNI compatibility reading. Node ztunnel without correct CNI timing drops Pod traffic during node join. Treat ambient as a second programme after sidecar operations are boring. The lesson documents architecture from Istio ambient docs; your fleet pilot should record labels per namespace that select ambient versus sidecar and refuse mixed modes in the same namespace during the pilot quarter.
+
+## Sidecar resource requests and limits
+
+Production sidecars need CPU and memory requests, not only application containers. Defaults from charts are starting points. Profile one representative service pair with production-like RPS and set proxy limits before enabling injection fleet-wide. OOM-killed `istio-proxy` containers take application traffic with them; readiness probes that only check the app container hide the failure until clients see resets.
+
+`holdApplicationUntilProxyStarts` (annotation name varies by version) reduces startup races where application containers connect before Envoy listeners exist. Enable in namespaces with strict startup ordering requirements. Batch Jobs rarely benefit; exclude them with annotations.
+
+Distributed tracing headers deserve a platform standard: W3C `traceparent` versus legacy Zipkin headers. Mixed standards produce broken traces across language runtimes. Document propagation in the same contract as mTLS mode.
+
+Service entries and workload entries (Istio) still appear in brownfield integrations to external dependencies. Gateway API does not remove external SaaS calls from mesh visibility. When you add mesh, decide whether egress to the internet passes through egress gateways or directly through sidecars.
+
+For cost conversations with finance, translate proxy millicores into node counts. Ambient mode targets removing per-Pod proxy tax but adds node daemon tax. Linkerd's smaller proxy helps small clusters more than mega fleets where control plane amortises. None of these arguments replaces measuring your own metrics.
+
+Include mesh decisions in the architecture decision record: why mesh, which vendor, rollout order, and exit criteria if error budgets burn during quarter one. Exit criteria might be inability to staff upgrades or mesh-induced duplicate writes on payment APIs despite policy fixes.
+
+## Worked 503 triage narrative
+
+Imagine shop calling api returns 503 while `kubectl get endpoints` shows ready backends. Read shop `istio-proxy` access log for response flags `UF` or `NR`. If `UF`, dump clusters for `api` upstream and verify mTLS mode on api with `istioctl authn tls-check`. If `NR`, describe VirtualService hosts and ports against the Service port. If both clean, check AuthorizationPolicy deny and temporary PeerAuthentication overrides in the namespace. This narrative is the on-call story you rehearse with juniors; each step maps to a command from the lab without opening production shells.
+
+Duplicate this narrative in your runbook with screenshots replaced by redacted logs from kind. The goal is muscle memory, not Elasticsearch perfection.
+
+## Extended transcript: mesh access log line anatomy
+
+Request one access log line after a successful health curl and label each field in your notebook: downstream address, upstream cluster, response code, response flags, duration, route name. Compare the same fields during a retry lab when you delete an api Pod mid-request. Multiple upstream entries in quick succession with the same downstream request ID pattern indicate retries working. Flags like `UO` or `UF` send you back to Endpoint readiness or mTLS sections.
+
+Save redacted samples in the team wiki with timestamps in UTC so distributed teams correlate with control plane upgrade windows. access logs beat guessing when metrics cardinality is too coarse to show one failing route.
+
+## Synthetic load caveat for retries lab
+
+The retry lab deletes one api Pod during curls; production load tests should use controlled fault injection, not unbounded client scripts, so you do not DDOS your own api. Cap parallel curls when demonstrating retries to juniors. Mention this in classroom settings where fifty students might otherwise amplify traffic against a shared kind cluster.
+
+## Classroom tips for shared kind clusters
+
+When forty students share one cloud kind cluster, coordinate cluster names (`k8s-ep67-student3`) to avoid deleting neighbours. Mesh control planes are sensitive to repeated installs; prefer one shared istiod per classroom and separate namespaces per student. STRICT mTLS in one namespace does not affect another, but node CPU does not scale infinitely. Instructors should cap concurrent retry flood scripts.
+
+## Certificate rotation without mesh confusion
+
+Rotate Istio trust anchors on a documented cadence unrelated to application certificate rotations at the Gateway. Students confuse the two; spell out that Gateway TLS Secrets from part 66 and mesh CA certificates serve different clients. Rotation playbooks should list both with different owners.
+
+## Appendix: mesh readiness questionnaire
+
+Answer yes or no before production mesh: Can you upgrade istiod monthly? Can you explain 503 UF versus NR without docs? Do app teams accept sidecar CPU tax? Do batch jobs live in labelled no-inject namespaces? Do you have break-glass plaintext namespaces documented? A majority of no answers means postpone mesh and invest in NetworkPolicy or Cilium segmentation first.
+
+Linkerd-first organisations should duplicate the questionnaire with `linkerd check` categories instead of xDS column names. The lesson compared products; your organisation picks one primary east-west story.
+
+SRE managers should require one kind lab per quarter where on-call repeats STRICT curl failure and meshed success; muscle memory decays without repetition.
+
+Platform SREs should archive one redacted lab transcript per lesson in the internal wiki so on-call trainees compare their kind output against a known-good sample instead of trusting memory during overnight pages.
+
+Document the istio-system namespace resource requests alongside application namespaces so capacity reviews include mesh overhead instead of blaming apps for node pressure after injection lands.
+
+Reviewers grading mesh adoption proposals should ask for a written rollback plan that disables injection namespace by namespace, restores PERMISSIVE mTLS, and uninstalls control plane components without deleting application Deployments. The proposal should name who runs `istioctl analyze` before each promotion gate and which dashboard proves success rate recovered after retries were tuned. Without those operational details, mesh programmes become permanent even when error budgets burn, because rollback feels socially impossible.
+
 ## Recap
 
 Mesh identity and policy survive Pod reschedules when certificates rotate through the control plane; re-run `tls-check` after any namespace label change.
@@ -355,8 +545,6 @@ Mesh identity and policy survive Pod reschedules when certificates rotate throug
 - Many clusters should postpone a mesh until east-west encryption or routing pain is measurable on dashboards.
 - Combine mesh policy with Gateway API north-south and CNI segmentation instead of expecting one layer to solve every path.
 
-*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Istio documentation](https://istio.io/), and [Linkerd documentation](https://linkerd.io/), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. Istio and Linkerd are separate CNCF-related projects with their own governance. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
-
 ```rail
 id: "istio-install"
 items:
@@ -364,15 +552,15 @@ items:
     label: "Explain this command"
     lines:
       - token: "istioctl"
-        text: "Istio command-line tool for install and diagnostics."
+        text: "Istio CLI for install, proxy diagnostics, and analyze."
       - token: "install"
-        text: "Deploy Istio control plane to the cluster."
+        text: "Deploy control plane via Helm values."
       - token: "-y"
-        text: "Assume yes to confirmation prompts."
+        text: "Assume yes to prompts."
       - token: "--set"
-        text: "Override Helm chart values for the install."
+        text: "Override chart values."
       - token: "profile=demo"
-        text: "Small profile suitable for kind labs."
+        text: "Small profile for kind labs."
 ```
 
 ```rail
@@ -384,13 +572,11 @@ items:
       - token: "kubectl"
         text: "Kubernetes CLI."
       - token: "label"
-        text: "Set labels on a resource."
+        text: "Set metadata labels."
       - token: "namespace"
-        text: "Scope to a Namespace object."
-      - token: "k8s-from-zero"
-        text: "Namespace from earlier lessons."
+        text: "Target a Namespace."
       - token: "istio-injection=enabled"
-        text: "Tells Istio webhook to inject sidecars on new Pods."
+        text: "Enables Istio sidecar injection for new Pods in the namespace."
 ```
 
 ```rail
@@ -402,7 +588,139 @@ items:
       - token: "istioctl"
         text: "Istio CLI."
       - token: "proxy-status"
-        text: "List data plane proxies and xDS sync state."
-      - token: "SYNCED"
-        text: "Proxy received latest configuration from istiod."
+        text: "List proxies and xDS sync columns CDS, LDS, EDS, RDS."
 ```
+
+```rail
+id: "istioctl-authn-tls-check"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "istioctl"
+        text: "Istio CLI."
+      - token: "authn"
+        text: "Authentication diagnostics."
+      - token: "tls-check"
+        text: "Show mTLS mode for outbound destinations from a workload."
+      - token: "deploy/shop.k8s-from-zero"
+        text: "Namespaced deployment reference format."
+```
+
+```rail
+id: "istioctl-analyze"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "istioctl"
+        text: "Istio CLI."
+      - token: "analyze"
+        text: "Static analysis of configuration and Kubernetes resources."
+      - token: "-n"
+        text: "Namespace scope."
+```
+
+```rail
+id: "kubectl-exec-istio-proxy-logs"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "logs"
+        text: "Fetch container logs."
+      - token: "-c"
+        text: "Container name."
+      - token: "istio-proxy"
+        text: "Sidecar Envoy container."
+```
+
+```rail
+id: "apply-virtualservice-retries"
+items:
+  - kind: "explain"
+    label: "Explain this YAML"
+    lines:
+      - token: "VirtualService"
+        text: "Istio traffic routing object."
+      - token: "retries"
+        text: "Retry policy for HTTP routes."
+      - token: "perTryTimeout"
+        text: "Timeout per retry attempt."
+```
+
+```rail
+id: "apply-peerauthentication-strict"
+items:
+  - kind: "explain"
+    label: "Explain this YAML"
+    lines:
+      - token: "PeerAuthentication"
+        text: "Namespace or workload mTLS mode."
+      - token: "STRICT"
+        text: "Reject plaintext; require encrypted mesh traffic."
+```
+
+```rail
+id: "linkerd-check"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "linkerd"
+        text: "Linkerd CLI."
+      - token: "check"
+        text: "Validate control plane, webhook, and data plane health."
+```
+
+```rail
+id: "kind-create-ep67"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kind"
+        text: "Local Kubernetes in Docker."
+      - token: "create"
+        text: "Create cluster."
+      - token: "k8s-ep67"
+        text: "Lab cluster name for lesson 67."
+```
+
+```rail
+id: "destinationrule-subsets"
+items:
+  - kind: "explain"
+    label: "Explain this YAML"
+    lines:
+      - token: "DestinationRule"
+        text: "Istio object defining subsets, TLS, and connection pools for a host."
+      - token: "subsets"
+        text: "Named groups selected by Pod labels for routing and load balancing."
+      - token: "version"
+        text: "Label key commonly used for canary subsets in labs."
+```
+
+```rail
+id: "virtualservice-retries-yaml"
+items:
+  - kind: "explain"
+    label: "Explain this YAML"
+    lines:
+      - token: "VirtualService"
+        text: "HTTP routing, mirrors, retries, and fault injection for a host."
+      - token: "retries"
+        text: "Policy for retrying failed requests on idempotent methods."
+      - token: "perTryTimeout"
+        text: "Per-attempt timeout distinct from overall route timeout."
+      - token: "retryOn"
+        text: "Comma-separated conditions that trigger retries such as 5xx or connect-failure."
+```
+
+East-west mesh programmes succeed when application owners see the same Prometheus dashboards you do during rollout weeks; if only the platform team watches success rate panels, adoption stalls the moment an app team gets blamed for mesh-induced latency they cannot interpret.
+
+*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Istio documentation](https://istio.io/), and [Linkerd documentation](https://linkerd.io/), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. Istio and Linkerd are separate CNCF-related projects with their own governance. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+
+

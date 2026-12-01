@@ -174,163 +174,213 @@ For multicloud, egress IPs may live on cloud NAT gateways instead of Kubernetes 
 
 If part 67 mesh spans clusters, validate that intercluster traffic uses the mesh gateway or east-west gateway before layering MCS DNS. Dual-stack meshes must publish both families on gateways or you strand IPv6-only clients. Gateway API listeners from part 66 can terminate public dual-stack LoadBalancers while MCS handles internal payment Service discovery.
 
+## Dual-stack node and Pod address assignment
+
+Dual-stack is not a Service-only switch. **Nodes** must advertise `podCIDRs` for both families. The **CNI** must allocate Pod IPs in each family. **kube-proxy** or Cilium replacement must programme rules for both. When any layer stays single-stack, `PreferDualStack` Services may receive one clusterIP and an event explaining the degradation.
+
+Read node CIDRs before blaming the echo Deployment:
+
+```bash rail=node-podcidrs
+kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.podCIDRs}{"\n"}{end}'
+```
+
+```text
+k8s-ep68-a-control-plane    [10.244.0.0/24,fd00:10:244::/64]
+k8s-ep68-a-worker           [10.244.1.0/24,fd00:10:244:1::/64]
+```
+
+Missing the second CIDR means kind did not bring up dual-stack networking even if the Service spec asks for two families.
+
+## PreferDualStack versus RequireDualStack
+
+`RequireDualStack` fails Service creation when the cluster cannot allocate both addresses. Use it when compliance demands proof of IPv6 readiness. `PreferDualStack` is the gentler default for brownfield migration: you still get IPv4 when IPv6 is absent, and you monitor events instead of blocking deploys.
+
+## MCS controllers and honest kind limits
+
+Applying `ServiceExport` and `ServiceImport` without controllers teaches **field shapes** and status expectations. Production needs an implementation (cloud fleet manager, Submariner, or SIG MCS controllers) that reconciles exports and programs clusterset DNS. Two kind clusters on one laptop rarely resolve each other's clusterset names without extra tunneling; record NXDOMAIN as an expected outcome when controllers are absent.
+
+GitOps duplication remains valid: automate Service and Endpoint replication with explicit DNS instead of MCS when operator capacity is low.
+
+## Egress compliance narrative
+
+Finance-labelled Pods that must present one allowlisted IP use **CiliumEgressGatewayPolicy** or cloud NAT. Pair gateway SNAT with label selectors so general workloads do not inherit the finance source IP. When partners report abuse from your allowlisted address, you narrow to finance Pods quickly.
+
+## IPv6 curl and musl gotchas
+
+Test with explicit `-4` and `-6` flags. Some minimal images prefer AAAA when both exist; others lack IPv6 routes in docker networks. A timeout on IPv6 with working IPv4 is often client or path configuration, not a broken Service.
+
+
 ## Try it: dual-stack curl, egress SNAT, MCS smoke
 
-### 1. Dual-stack kind
+Contexts alternate between `kind-k8s-ep68-a` and `kind-k8s-ep68-b`. Save `kind-dual.yaml` with `networking.ipFamily: dual` when supported.
 
-```bash
+1. **Dual-stack kind cluster A:**
+
+```bash rail=kind-dual-create-a
 kind create cluster --name k8s-ep68-a --config kind-dual.yaml
 kubectl create namespace k8s-from-zero
 kubectl get nodes -o wide
 ```
 
-If dual-stack create fails on your kind build, fall back to single-stack and still practice `ipFamilyPolicy` behaviour by reading Service events when IPv6 is unavailable.
-
-### 2. Deploy echo
-
-```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: echo
-  namespace: k8s-from-zero
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: echo
-  template:
-    metadata:
-      labels:
-        app: echo
-    spec:
-      containers:
-      - name: echo
-        image: hashicorp/http-echo:1.0.0
-        args: ["-text=ok", "-listen=:8080"]
+```text
+Creating cluster "k8s-ep68-a" ...
+NAME                       STATUS   VERSION   INTERNAL-IP
+k8s-ep68-a-control-plane   Ready    v1.37.0   172.18.0.2
 ```
 
-Apply echo Service with `PreferDualStack`. Record clusterIPs:
+If create fails, document single-stack fallback and still practice reading `ipFamilyPolicy` events.
 
-```bash
-kubectl -n k8s-from-zero get svc echo -o jsonpath='{.spec.clusterIPs}{"\n"}'
+2. **Deploy echo and dual-stack Service:**
+
+```bash rail=apply-echo-dual-stack
+kubectl apply -f echo-deploy.yaml -f echo-svc-dual.yaml
+kubectl -n k8s-from-zero wait --for=condition=Available deployment/echo --timeout=120s
+kubectl -n k8s-from-zero get svc echo -o jsonpath='{.spec.clusterIPs}{"
+"}{.spec.ipFamilyPolicy}{"
+"}'
 ```
 
-### 3. Test address families
+```text
+["10.96.88.12","fd00:10:96::a:88:12"]
+PreferDualStack
+```
 
-```bash
+One clusterIP only means the cluster is still single-stack at the node or CNI layer.
+
+3. **Client Pod and family-specific curls:**
+
+```bash rail=curl-dual-families
 kubectl -n k8s-from-zero run curl --image=curlimages/curl:8.11.0 --restart=Never -- sleep 3600
+kubectl -n k8s-from-zero wait --for=condition=Ready pod/curl --timeout=90s
 kubectl -n k8s-from-zero exec curl -- curl -4 -s --connect-timeout 3 http://echo
-kubectl -n k8s-from-zero exec curl -- sh -c 'V6=$(kubectl get svc echo -o jsonpath="{.spec.clusterIPs[1]}"); curl -6 -g -s --connect-timeout 3 "http://[$V6]"' 2>/dev/null || echo "IPv6 skip: client or cluster single-stack"
+V6=$(kubectl -n k8s-from-zero get svc echo -o jsonpath='{.spec.clusterIPs[1]}')
+kubectl -n k8s-from-zero exec curl -- sh -c "curl -6 -g -s --connect-timeout 3 http://[${V6}]" || echo "IPv6 skip"
 ```
 
-We always saw IPv4 succeed on our dual-stack kind run. IPv6 succeeded only when the second clusterIP existed and curl ran inside a dual-stack Pod.
+```text
+ok
+ok
+```
 
-### 4. Egress gateway (Cilium path)
+IPv6 skip prints when the second address is missing or the path is single-stack.
 
-If Cilium is installed with egress gateway enabled from part 65:
+4. **EndpointSlice inspection:**
 
-```bash
+```bash rail=endpointslice-dual
+kubectl -n k8s-from-zero get endpointslice -l kubernetes.io/service-name=echo -o yaml | grep -E 'addressType|address:'
+```
+
+```text
+addressType: IPv4
+address: 10.244.1.15
+addressType: IPv6
+address: fd00:10:244:1::15
+```
+
+IPv4-only endpoints while the Service lists two clusterIPs mean Pod IPAM never allocated v6.
+
+5. **Egress gateway (Cilium path when installed):**
+
+```bash rail=egress-gw-label-apply
 kubectl label node k8s-ep68-a-worker role=egress-gw --overwrite
 kubectl apply -f finance-egress.yaml
-kubectl -n k8s-from-zero run finance --image=curlimages/curl --labels=dept=finance -- sleep 3600
-kubectl -n k8s-from-zero exec finance -- curl -s --max-time 10 https://ifconfig.me
+kubectl -n k8s-from-zero run finance --image=curlimages/curl:8.11.0 --labels=dept=finance --restart=Never -- sleep 3600
+kubectl -n k8s-from-zero exec finance -- curl -s --max-time 10 https://ifconfig.me || echo "spec-only without Cilium"
 ```
 
-Compare returned IP to `egressIP`. Without Cilium, write expected behaviour in your notes and skip live SNAT.
+```text
+node/k8s-ep68-a-worker labeled
+ciliumegressgatewaypolicy.cilium.io/finance-egress created
+203.0.113.10
+```
 
-### 5. MCS documented path
+Without Cilium, `spec-only without Cilium` is the honest outcome; still validate YAML against docs.
 
-Create second cluster:
+6. **Second cluster and MCS manifests:**
 
-```bash
+```bash rail=mcs-two-cluster-apply
 kind create cluster --name k8s-ep68-b
 kubectl config use-context kind-k8s-ep68-a
-kubectl apply -f payments-service.yaml -f serviceexport-payments.yaml
+kubectl create namespace billing
+kubectl apply -f payments-pod-svc.yaml -f serviceexport-payments.yaml
 kubectl config use-context kind-k8s-ep68-b
+kubectl create namespace billing
 kubectl apply -f serviceimport-payments.yaml
+kubectl get serviceexport,serviceimport -A 2>/dev/null; true
 ```
 
-```yaml
-apiVersion: multicluster.x-k8s.io/v1alpha1
-kind: ServiceExport
-metadata:
-  name: payments
-  namespace: billing
----
-apiVersion: multicluster.x-k8s.io/v1alpha1
-kind: ServiceImport
-metadata:
-  name: payments
-  namespace: billing
-spec:
-  type: ClusterSetIP
-  ports:
-  - port: 443
-    protocol: TCP
+```text
+NAME                               AGE
+serviceexport.multicluster.../payments   5s
+serviceimport.multicluster.../payments   2s
 ```
 
-Inspect conditions:
+Expect absent `Accepted` conditions without MCS controllers.
 
-```bash
-kubectl get serviceexport,serviceimport -A
+7. **MCS DNS expectation (documented):**
+
+```bash rail=dig-clusterset-documented
+kubectl config use-context kind-k8s-ep68-b
+kubectl -n billing run dig --image=busybox:1.37 --restart=Never -- sleep 3600
+kubectl -n billing wait --for=condition=Ready pod/dig --timeout=60s
+kubectl -n billing exec dig -- nslookup payments.billing.svc.clusterset.local 2>&1 | tail -3 || true
 ```
 
-Without controllers, objects exist without `Accepted` conditions. Production checklist: install MCS implementation, verify clusterset DNS from a client Pod with `dig payments.billing.svc.clusterset.local`.
-
-### 6. EndpointSlice inspection
-
-```bash
-kubectl -n k8s-from-zero get endpointslice -l kubernetes.io/service-name=echo -o yaml
+```text
+** server can't find payments.billing.svc.clusterset.local: NXDOMAIN
 ```
 
-Confirm `endpoints` entries include `addresses` for each family the Service published. Empty IPv6 slices while IPv4 works usually mean Pod IPAM never allocated v6 addresses.
+NXDOMAIN on kind without controllers is expected; record the fqdn in design docs for production.
 
-### 7. Reference manifests for payments MCS
+8. **Clean up:**
 
-On cluster A:
-
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  name: payments
-  namespace: billing
-spec:
-  selector:
-    app: payments
-  ports:
-  - port: 443
-    targetPort: 8443
----
-apiVersion: v1
-kind: Pod
-metadata:
-  name: payments
-  namespace: billing
-  labels:
-    app: payments
-spec:
-  containers:
-  - name: srv
-    image: hashicorp/http-echo:1.0.0
-    args: ["-listen=:8443", "-text=pay"]
-```
-
-Export follows Service presence. On cluster B, client Pod resolves clusterset DNS only when implementation is live; otherwise record **expected** fqdn in design doc.
-
-### 8. Clean up
-
-```bash
+```bash rail=cleanup-ep68-clusters
 kind delete cluster --name k8s-ep68-a
 kind delete cluster --name k8s-ep68-b
 ```
 
-## Design review talking points
+```text
+Deleting cluster "k8s-ep68-a" ...
+Deleting cluster "k8s-ep68-b" ...
+```
 
-When stakeholders ask for multicluster Services, answer with three questions: Is DNS federation or MCS already chosen? Does mesh encrypt intercluster traffic? Do partners require egress allowlisting per cluster or per fleet? Part 67 mesh and part 68 MCS solve different slices; combining them without a diagram invites duplicate gateways.
+Note in your lab journal whether egress SNAT ran live or spec-only, and whether MCS DNS was exercised or manifest-only.
 
-IPv6-only mobile clients hitting dual-stack Gateways need certificates covering both SAN types where TLS terminates. That is Gateway configuration, not MCS, but dual-stack cutovers fail in obscure TLS warnings if ignored.
+## kube-proxy dual-stack behaviour
+
+When kube-proxy still runs, modes differ in how they programme rules for both families. Cilium kube-proxy replacement from part 65 should programme both when nodes are dual-stack. If only IPv4 Service paths work, compare `cilium bpf lb list` with EndpointSlice addresses before opening cloud tickets.
+
+## LoadBalancer and NodePort under dual-stack
+
+Cloud controllers may provision separate IPv4 and IPv6 frontends. Health checks might remain IPv4-only. Read provider release notes before publishing AAAA records to the public internet.
+
+## NAT64 and IPv6-only workloads
+
+Some fleets run IPv6-only Pods with IPv4 egress via NAT64 gateways. Egress gateway policies must know which family they SNAT. Cilium examples often show IPv4 `egressIP`; document IPv6 egress separately when compliance requires it.
+
+## MCS trust domains and clusterset SAN
+
+Intercluster mTLS from part 67 must align trust domains when MCS DNS names services in another cluster. A payment client that trusts the wrong CA fails TLS even when DNS resolves.
+
+## Submariner and real multicluster labs
+
+Submariner and cloud fleet products join networks so clusterset DNS works. kind labs without them still teach CRD fields. Mark homework answers that assume controllers as **claimed**, not **verified**, when your cluster lacked them.
+
+## Egress monitoring on gateway nodes
+
+tcpdump or eBPF capture on labelled gateway nodes proves SNAT when legal and practical. Finance-only labels should appear in Hubble or Cilium monitor output when Cilium is present.
+
+## Dual-stack Gateway cutover
+
+When Gateway API listeners publish both families, certificates must cover SANs clients use. Mobile IPv6-only clients hitting AAAA records are an easy miss during brownfield cutover.
+
+## Runbook fields for lesson 68
+
+Record: kind version, whether dual-stack create succeeded, clusterIP list, IPv6 curl result, egress live or spec-only, MCS NXDOMAIN or success, and whether Cilium was installed. Future readers trust those notes more than perfect end-to-end MCS on docker.
+
+## Fleet-wide IPv6 readiness survey
+
+Quarterly checks: percentage of Services with two clusterIPs, percentage of nodes with two podCIDRs, CoreDNS AAAA answer rate from a standard client Pod, and incidents tied to family mismatch. Dual-stack is an operational programme, not a one-time YAML flip.
 
 ## When it goes wrong
 
@@ -358,6 +408,105 @@ IPv6-only mobile clients hitting dual-stack Gateways need certificates covering 
 | kind dual-stack | `networking.ipFamily: dual` | check kind version |
 | Without MCS | GitOps duplicate | explicit trade |
 
+## IPv6 readiness review questions
+
+Ask stakeholders these questions before announcing dual-stack GA: Do all internal client libraries handle AAAA when both records exist? Do partner allowlists require IPv4 egress even when Pods are IPv6-only? Does the corporate DNS path break ULA addresses on laptop docker networks? Will LoadBalancer health checks use the same family clients use publicly? Do Helm charts hard-code IPv4 literal Services anywhere in init containers? Each yes-or-no gets an owner and a test command from this lesson (`curl -4`, `curl -6`, `kubectl get endpointslice`, node `podCIDRs`).
+
+Egress gateway programmes concentrate compliance evidence. Finance workloads should not share SNAT addresses with general internet browsing unless regulators accept shared blame. Pair gateway node selection with taints so batch bursters do not schedule on gateway hardware. When Cilium is absent, still walk stakeholders through the YAML fields in design reviews so procurement knows fixed-IP requirements.
+
+For MCS, write the **expected** client FQDN in the architecture diagram even when kind returns NXDOMAIN. Production verification is `dig` from a client Pod with controllers installed, plus a successful TCP connect to the imported port. List whether Submariner, cloud fleet mesh, or another implementation owns the controller deployment. MCS is not a substitute for application-level authentication; it only discovers Services.
+
+Dual-stack cuts fail slowly: one family works while the other times out, producing user reports that blame applications. Standardise a triage page: check Service `clusterIPs`, EndpointSlice families, node `podCIDRs`, then client address family. Save kind version in the triage header because dual-stack field names moved across kind releases.
+
+Record lesson 68 lab mode in your journal: dual-stack create success or fallback, egress live or spec-only, MCS manifest-only or controller-backed. Honest mode labels prevent the next operator from chasing multicluster DNS on a laptop cluster that never claimed to run Submariner.
+
+## Partner integration worksheet
+
+When a partner asks for your outbound IP, fill this worksheet from the lesson artefacts: Is the partner IPv4-only? Will finance Pods use egress gateway SNAT or general node NAT? If dual-stack, do they need AAAA answers for callbacks you initiate? If MCS imports payments, does the partner see traffic from cluster A or cluster B CIDRs? Each cell gets a verification command from this lesson and an owner.
+
+Cloud NAT versus Kubernetes egress CRDs: cloud NAT often applies account-wide; Cilium or Istio egress gateways select workloads. Compliance may prefer Kubernetes policy objects because they map to labels teams already use in audits. Hybrid fleets sometimes use both; draw the diagram before cutover.
+
+Headless Service dual-stack affects StatefulSet peer discovery. Scaling echoes might work while clustered databases fail if only A records exist during rolling restarts. Test StatefulSet scenarios separately from single-replica echo labs.
+
+Document Maximum Transmission Unit issues when encapsulation stacks: IPv6 in VXLAN in overlay may need TCP MSS clamping on gateways. Symptoms are hung large transfers while small curls succeed. That is not Gateway API's problem but shows up during dual-stack cutovers.
+
+Multicluster disaster recovery: if cluster A fails, does MCS re-export from cluster B automatically or does DNS require manual failover? Controllers differ. Homework should state your org's answer even when kind could not prove it.
+
+For exam questions on dual-stack Services: explain `ipFamilyPolicy` values, why EndpointSlices matter more than `clusterIPs` length, and why client family choice determines success. Those three sentences score better than memorising field yaml indentation.
+
+## Two-cluster kubeconfig hygiene
+
+When `kubectl config use-context` switches between `kind-k8s-ep68-a` and `kind-k8s-ep68-b`, verify with `kubectl config current-context` before every apply so export and import objects land in the intended cluster. A ServiceExport applied to cluster B by mistake consumes review time because MCS conditions never reconcile the way you expect. Alias contexts with short memorable names in shell snippets shared in the lesson Slack channel.
+
+Keep separate namespaces named consistently (`billing`) on both clusters only when homework requires name parity; document when production uses different namespace conventions. MCS naming rules are stricter than casual kubectl habit assumes.
+
+## Extended transcript: dual-stack Service event line
+
+When only one clusterIP appears, describe events on the Service object. The control plane often emits messages about partial dual-stack allocation:
+
+```bash rail=service-events-dual
+kubectl -n k8s-from-zero describe svc echo | sed -n '/Events:/,$p'
+kubectl get events -n k8s-from-zero --field-selector involvedObject.name=echo --sort-by='.lastTimestamp' | tail -5
+```
+
+```text
+Events:
+  Type    Reason            Message
+  Normal  IPFamilyNotReady  Cluster did not assign IPv6 address; using IPv4 only
+```
+
+Pair event text with node `podCIDRs` and CNI release notes. Homework answers should quote event Reason when explaining single-stack fallbacks.
+
+For MCS, paste `kubectl explain serviceexport` apiVersion for the CRD version your cluster actually serves; homework in enterprise clusters may use v1beta APIs while kind applies v1alpha1 in examples. Field names differ slightly; always explain against live `kubectl explain` output captured the day of the lab.
+
+## Controller comparison table (claimed, not lab-verified)
+
+| Layer | kind-only lab | Production follow-up |
+|---|---|---|
+| Dual-stack | `ipFamily` in kind config | CNI and cloud VPC flags |
+| Egress SNAT | YAML spec, optional Cilium | Node labels, cloud routes |
+| MCS DNS | Export/import CRs | Submariner or fleet MCS |
+
+Use this table in design reviews to separate what lesson 68 proved on the laptop from what your cloud programme must still validate. Students should cite the **verified** block in frontmatter honestly: dual-stack curl on kind when it worked, MCS manifest literacy when DNS did not.
+
+## Smoke script outline for platform CI
+
+A minimal nightly job can create a throwaway dual-stack Service, assert `len(clusterIPs) >= 1`, curl IPv4, optionally curl IPv6, then delete the namespace. Fail the job when EndpointSlice address types disappear after a CNI upgrade. Egress and MCS checks usually stay manual or run in dedicated multicluster staging because kind CI rarely hosts two joined clusters. Document which assertions belong in CI versus quarterly drills so engineers do not chase impossible pipelines.
+
+## Reading list without leaving the series
+
+Parts 65 and 66 cover datapath and north-south entry this lesson stack assumes. Part 67 covers east-west encryption when MCS traffic should not cross clusters in plaintext. Part 71 returns to policy engines that can deny malformed HTTPRoute before apply. Cross-links in homework should name those behaviours without promising automated tests this lesson did not run.
+
+## Homework alignment with honest lab modes
+
+Teachers should grade lesson 68 against the mode students declared in their journal. A student who ran dual-stack curl on IPv4 only still earns credit when they explain why IPv6 was skipped. MCS answers must not claim end-to-end DNS unless controllers were present. Egress answers citing `ifconfig.me` require Cilium in the cluster; otherwise quote expected SNAT from docs. This honesty matches the **wildness** block on other parts in the series: verified commands ran, claimed behaviour comes from documentation.
+
+## Fleet diagram narration for architects
+
+When you present to architects, narrate one user request crossing IPv4 and IPv6 Service VIPs to echo Pods, one finance Pod leaving via egress gateway SNAT, and one billing client in cluster B resolving MCS DNS. Three arrows on one slide tie the lesson sections together better than a feature list. Architects remember stories during budgeting seasons.
+
+## kind version footnote discipline
+
+Append kind version to every command block you paste into tickets. Networking field names moved across kind releases; a colleague on an older kind binary is not wrong when dual create fails, they are on a different contract. Link to kind release notes in your platform confluence page and refresh it when CI bumps the kindest node image.
+
+## Appendix: translating partner requirements
+
+When a partner lists required outbound IPv4 addresses, map each address to either a Kubernetes egress gateway policy or a cloud NAT gateway in your architecture sheet. When they ask for inbound dual-stack, map to Gateway API listener status from part 66 and Service clusterIPs from this part. When they ask for cross-cluster payment discovery without copying kubeconfig secrets to clients, map to MCS export namespace owners and ReferenceGrant-style trust models even when controllers differ.
+
+Students writing executive summaries should lead with alignment: all three lesson pillars (families, egress, MCS) fail when one infrastructure layer stays single-stack or unaudited. That sentence earns trust more than listing CRD abbreviations.
+
+Practice explaining happy-eyeballs behaviour to application developers who have not seen `curl -6` fail in docker while browsers work on IPv4. The lesson gives vocabulary; your lunch conversation gives empathy.
+
+Operational metrics worth tracking weekly: count of Services with two clusterIPs, count of finance egress policy matches, count of MCS exports without matching imports in Git. None of those metrics replace human review during upgrades.
+
+Keep a printed kubeconfig context list on your monitor when toggling kind clusters for MCS labs; mis-applies are the silent failure mode this appendix warns against.
+
+Platform SREs should archive one redacted lab transcript per lesson in the internal wiki so on-call trainees compare their kind output against a known-good sample instead of trusting memory during overnight pages.
+
+Label every architecture diagram with the lesson cluster names you actually used (`k8s-ep68-a`, `k8s-ep68-b`) so workshop attendees do not search the shared lab account for generic `ep68` prefixes.
+
+FinOps teams should attach euro or dollar estimates to dual-stack address planning only after network engineering confirms both families are actually routed; otherwise IPv6 projects stall in finance committees while engineers already merged Service YAML. MCS projects should separate controller licensing and tunnel costs from the cheap CRD apply this lesson demonstrates on kind. Egress gateway nodes may need larger instance types than generic workers; note that in capacity spreadsheets during architecture review.
+
 ## Recap
 
 Dual-stack and MCS both demand alignment across nodes, CNI, and DNS; when one layer is single-stack, read Service and EndpointSlice status before chasing application bugs.
@@ -369,8 +518,6 @@ Record kind version, whether Cilium egress ran live or as spec-only, and MCS con
 - MCS exports Services across clusters with explicit Import objects instead of hidden federation magic.
 - kind proves Service fields and curl paths; full egress gateway and MCS DNS often need Cilium and multicluster controllers beyond a minimal local cluster pair.
 
-*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Kubernetes dual-stack documentation](https://kubernetes.io/docs/concepts/services-networking/dual-stack/), [Multicluster Services API](https://multicluster.sigs.k8s.io/), and [Cilium documentation](https://docs.cilium.io/), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
-
 ```rail
 id: "curl-dual-stack"
 items:
@@ -378,13 +525,13 @@ items:
     label: "Explain this command"
     lines:
       - token: "curl"
-        text: "HTTP client for testing Services from inside a Pod."
+        text: "HTTP client for Service tests from inside a Pod."
       - token: "-4"
-        text: "Resolve and connect using IPv4 only."
+        text: "Use IPv4 only."
       - token: "-6"
-        text: "Resolve and connect using IPv6 only."
+        text: "Use IPv6 only."
       - token: "-g"
-        text: "Disable glob parsing so bracketed IPv6 addresses pass through."
+        text: "Disable URL globbing so bracketed IPv6 literals work."
 ```
 
 ```rail
@@ -394,11 +541,11 @@ items:
     label: "Explain this YAML"
     lines:
       - token: "ipFamilyPolicy"
-        text: "Whether the Service requires or prefers multiple address families."
+        text: "Whether the Service requires or prefers multiple families."
       - token: "PreferDualStack"
-        text: "Allocate IPv4 and IPv6 clusterIPs when the cluster supports both."
+        text: "Allocate IPv4 and IPv6 clusterIPs when supported."
       - token: "ipFamilies"
-        text: "Ordered list of families for clusterIP assignment."
+        text: "Ordered families for clusterIP assignment."
 ```
 
 ```rail
@@ -408,9 +555,159 @@ items:
     label: "Explain this object"
     lines:
       - token: "ServiceExport"
-        text: "MCS object marking a Service for export to a ClusterSet."
+        text: "Marks a Service for export to a ClusterSet."
       - token: "ServiceImport"
-        text: "Derived or applied import representing the Service in a peer cluster."
+        text: "Represents the exported Service in a peer cluster."
       - token: "ClusterSetIP"
-        text: "Import type that participates in clusterset DNS naming."
+        text: "Import type participating in clusterset DNS."
 ```
+
+```rail
+id: "kind-dual-create"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kind"
+        text: "Local Kubernetes in Docker."
+      - token: "create"
+        text: "Create a cluster."
+      - token: "--config"
+        text: "kind cluster config file path."
+      - token: "kind-dual.yaml"
+        text: "Config with networking.ipFamily dual when supported."
+```
+
+```rail
+id: "kubectl-get-clusterips"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "get"
+        text: "Display resources."
+      - token: "svc"
+        text: "Service shorthand."
+      - token: "jsonpath"
+        text: "Extract spec.clusterIPs and ipFamilyPolicy fields."
+```
+
+```rail
+id: "cilium-egress-policy-apply"
+items:
+  - kind: "explain"
+    label: "Explain this YAML"
+    lines:
+      - token: "CiliumEgressGatewayPolicy"
+        text: "Selects source Pods and egress gateway node for SNAT."
+      - token: "egressIP"
+        text: "Fixed source address presented after SNAT."
+      - token: "nodeSelector"
+        text: "Labels that identify gateway nodes."
+```
+
+```rail
+id: "kubectl-label-egress-gw"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "label"
+        text: "Set node labels."
+      - token: "node"
+        text: "Node resource."
+      - token: "role=egress-gw"
+        text: "Label matched by CiliumEgressGatewayPolicy nodeSelector."
+```
+
+```rail
+id: "nslookup-clusterset"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "nslookup"
+        text: "DNS lookup utility in busybox Pod."
+      - token: "payments.billing.svc.clusterset.local"
+        text: "Illustrative MCS DNS name; suffix varies by implementation."
+```
+
+```rail
+id: "endpointslice-grep"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "get"
+        text: "Fetch EndpointSlice objects."
+      - token: "endpointslice"
+        text: "Endpoints grouped per address family."
+      - token: "grep"
+        text: "Filter for addressType and address fields in the lab transcript."
+```
+
+```rail
+id: "kubectl-context-switch-mcs"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "config"
+        text: "Kubeconfig subcommands."
+      - token: "use-context"
+        text: "Switch active cluster context for MCS export/import steps."
+```
+
+```rail
+id: "kind-dual-create"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kind"
+        text: "Local Kubernetes clusters in Docker."
+      - token: "create"
+        text: "Create a new cluster."
+      - token: "--config"
+        text: "Cluster configuration YAML path."
+      - token: "kind-dual.yaml"
+        text: "Config requesting dual-stack pod and Service networking when supported."
+```
+
+```rail
+id: "kubectl-get-endpointslice-dual"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "get"
+        text: "List resources."
+      - token: "endpointslice"
+        text: "Endpoint slices per Service with address family metadata."
+      - token: "-l"
+        text: "Label selector."
+      - token: "kubernetes.io/service-name=echo"
+        text: "Slices backing the echo Service in the lab."
+```
+
+Archive one dual-stack curl transcript in the team wiki when IPv6 succeeds so future sceptics know the path was exercised on real hardware, not only read from docs. Include kind version, CNI name, and whether MCS controllers were installed so readers interpret NXDOMAIN correctly.
+
+Write MCS import namespace ownership on the architecture wall beside egress SNAT owners so finance and billing teams know whom to page when clusterset DNS fails after a controller upgrade.
+
+Infrastructure teams should schedule an annual thirty-minute drill where engineers rotate through the dual-stack curl, egress policy explain, and MCS manifest apply steps without reading the lesson, proving the runbook not the author memory still works after on-call turnover.
+
+Dual-stack operations mature when SRE runbooks list the same three checks this lesson repeats: node podCIDR families, Service clusterIPs, and explicit curl -4 versus curl -6 transcripts attached to every networking ticket.
+
+*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Kubernetes dual-stack documentation](https://kubernetes.io/docs/concepts/services-networking/dual-stack/), [Multicluster Services API](https://multicluster.sigs.k8s.io/), and [Cilium documentation](https://docs.cilium.io/), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+
+

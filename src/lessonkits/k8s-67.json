@@ -31,7 +31,9 @@
     "commandGroups": [
       { "title": "Istio", "commands": [
         { "cmd": "istioctl install -y --set profile=demo", "note": "lab" },
-        { "cmd": "istioctl proxy-status", "note": "SYNCED" }
+        { "cmd": "istioctl proxy-status", "note": "SYNCED" },
+        { "cmd": "istioctl authn tls-check deploy/shop.k8s-from-zero", "note": "STRICT check" },
+        { "cmd": "istioctl analyze -n k8s-from-zero", "note": "pre-upgrade gate" }
       ]},
       { "title": "Linkerd", "commands": [
         { "cmd": "linkerd check", "note": "after install" },
