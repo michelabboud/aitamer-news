@@ -264,7 +264,7 @@ Patch yes; create and list secrets no.
 
 ## bind versus escalate versus impersonate in prose
 
-**bind** lets a subject create RoleBindings that attach powerful Roles to identities they control.
+**bind** lets a subject create RoleBindings that attach broad Roles to identities they control.
 
 **escalate** lets a subject add verbs to an existing ClusterRole they can edit.
 
