@@ -1,5 +1,5 @@
 {
-  "$comment": "Lesson-kit content for Lesson 49.",
+  "$comment": "Lesson-kit content for Lesson 49. Every fact and command is copied from the lesson post.",
   "slug": "k8s-49",
   "campaign": "k8s-49",
   "lesson": {
@@ -10,9 +10,9 @@
     "description": "Install Karpenter on EKS, define NodePools and EC2NodeClasses, use spot capacity with consolidation, and respect PodDisruptionBudgets when nodes drain.",
     "url": "https://aitamer.news/posts/k8s-from-zero-49-eks-karpenter/",
     "source": "src/content/posts/k8s-from-zero-49-eks-karpenter.md",
-    "tested": "Karpenter v1 docs opened 30 Nov 2026",
-    "cluster": "k8s-from-zero EKS",
-    "rule": "NodePools pick capacity; consolidation saves cost when budgets and PDBs allow."
+    "tested": "Karpenter v1 and EKS user guide opened 30 Nov 2026; reference-only lab output",
+    "cluster": "k8s-from-zero EKS (k8s-ep45)",
+    "rule": "Install Karpenter with IRSA, tag discovery, define NodePool and EC2NodeClass, then respect disruption budgets and PDBs during spot drains and consolidation."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -33,7 +33,7 @@
     "urlLabel": "Lesson page"
   },
   "cheatsheet": {
-    "intro": "Karpenter NodePools and disruption from Lesson 49.",
+    "intro": "Karpenter install, NodePools, spot, consolidation, and PDB commands from Lesson 49.",
     "boards": [
       {
         "title": "Objects",
@@ -42,38 +42,193 @@
         "headRole": "Role",
         "headWhere": "Note",
         "rows": [
-          { "name": "NodePool", "role": "Instance requirements and disruption rules", "where": "cluster" },
-          { "name": "EC2NodeClass", "role": "Subnets, security groups, AMI", "where": "AWS wiring" },
-          { "name": "NodeClaim", "role": "One pending instance request", "where": "watch during scale" }
+          {
+            "name": "NodePool",
+            "role": "Requirements, limits, disruption and consolidation",
+            "where": "cluster"
+          },
+          {
+            "name": "EC2NodeClass",
+            "role": "Subnets, security groups, AMI, instance profile role",
+            "where": "AWS wiring"
+          },
+          {
+            "name": "NodeClaim",
+            "role": "One pending or live instance request",
+            "where": "watch during scale"
+          },
+          {
+            "name": "PodDisruptionBudget",
+            "role": "Caps voluntary evictions during drain",
+            "where": "namespace"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "CRDs present",
+            "role": "kubectl api-resources | grep -i karpenter",
+            "where": "before NodePool apply"
+          },
+          {
+            "name": "Controller IRSA",
+            "role": "kubectl -n kube-system get sa karpenter -o yaml | grep role-arn",
+            "where": "install gate"
+          },
+          {
+            "name": "Subnet discovery",
+            "role": "aws ec2 create-tags … karpenter.sh/discovery",
+            "where": "required for EC2NodeClass"
+          },
+          {
+            "name": "Burst provision",
+            "role": "kubectl apply -f burst.yaml",
+            "where": "watch nodeclaims"
+          },
+          {
+            "name": "PDB headroom",
+            "role": "kubectl get pdb burst-pdb",
+            "where": "ALLOWED DISRUPTIONS"
+          },
+          {
+            "name": "Consolidation logs",
+            "role": "kubectl logs deploy/karpenter | grep consolidat",
+            "where": "reference-only phrasing"
+          }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "namespace k8s-from-zero on EKS",
+      "items": [
+        {
+          "who": "Install",
+          "what": "Helm or add-on path with IRSA and discovery tags on subnets; controller Pod Running in kube-system."
+        },
+        {
+          "who": "NodePool lab",
+          "what": "default NodePool and EC2NodeClass applied; requirements allow spot and on-demand m6i/m7i with 20% disruption budget."
+        },
+        {
+          "who": "Burst scale",
+          "what": "Eight one-CPU pause Pods provoked NodeClaims; nodes labeled with karpenter.sh/nodepool=default."
+        },
+        {
+          "who": "PDB plus consolidation",
+          "what": "burst-pdb minAvailable 6 limited evictions; patch tightened NodePool budgets; grep logs for disrupt and consolidat lines."
+        },
+        {
+          "who": "Spot pool",
+          "what": "spot-batch NodePool with taint spot-only; events reason=SpotInterruption for interrupt drills."
+        }
+      ]
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Install and verify",
         "commands": [
-          { "cmd": "kubectl get nodepools,ec2nodeclasses,nodeclaims", "note": "capacity" },
-          { "cmd": "kubectl -n kube-system logs deploy/karpenter --tail=30", "note": "provision events" },
-          { "cmd": "kubectl get pdb -A", "note": "disruption floor" }
+          {
+            "cmd": "kubectl api-resources | grep -i karpenter",
+            "note": "CRDs"
+          },
+          {
+            "cmd": "kubectl -n kube-system get pods -l app.kubernetes.io/name=karpenter",
+            "note": "controller health"
+          },
+          {
+            "cmd": "helm upgrade --install karpenter oci://public.ecr.aws/karpenter/karpenter --wait",
+            "note": "outline only; pin version"
+          }
+        ]
+      },
+      {
+        "title": "Capacity and disruption",
+        "commands": [
+          {
+            "cmd": "kubectl apply -f karpenter-pool.yaml",
+            "note": "NodePool and EC2NodeClass"
+          },
+          {
+            "cmd": "kubectl get nodeclaims",
+            "note": "during burst"
+          },
+          {
+            "cmd": "kubectl apply -f burst-pdb.yaml",
+            "note": "PDB floor"
+          },
+          {
+            "cmd": "kubectl get events -A --field-selector reason=SpotInterruption",
+            "note": "spot notice"
+          }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "EKS with Karpenter installed.",
+    "intro": "EKS cluster with Karpenter installed and k8s-from-zero namespace. Answers in the answer key.",
     "sections": [
       {
         "title": "Recall",
+        "hint": "from the lesson",
         "exercises": [
           {
             "q": "What triggers Karpenter to launch an instance?",
-            "a": "Pods that the scheduler cannot place, usually Pending with unschedulable status, after Karpenter evaluates NodePool requirements.",
+            "a": "Pods the scheduler cannot place, usually Pending with unschedulable status, after Karpenter matches a NodePool the Pod tolerates.",
             "lines": 3
           },
           {
-            "q": "How do disruption budgets interact with PDBs?",
-            "a": "NodePool budgets cap how many nodes Karpenter may disrupt at once; PDBs cap how many Pods may be unavailable. Both must pass during consolidation or spot drain.",
+            "q": "How do NodePool disruption budgets interact with PDBs?",
+            "a": "NodePool budgets cap concurrent node drains; PDBs cap unavailable Pods per workload. Evictions proceed only when both allow.",
             "lines": 3
+          },
+          {
+            "q": "Why tag subnets with karpenter.sh/discovery?",
+            "a": "EC2NodeClass selector terms match tagged subnets and security groups instead of hard-coding ids in every class.",
+            "lines": 3
+          },
+          {
+            "q": "What does consolidationPolicy WhenEmptyOrUnderutilized change?",
+            "a": "Karpenter may bin-pack and remove underused nodes, not only fully empty nodes, after consolidateAfter elapses.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "on your cluster",
+        "exercises": [
+          {
+            "q": "Scale burst to eight replicas and list NodeClaims. Which fields show capacity type and NodePool?",
+            "a": "Describe nodeclaim status and node labels karpenter.sh/capacity-type and karpenter.sh/nodepool after nodes join.",
+            "lines": 4
+          },
+          {
+            "q": "Apply burst-pdb with minAvailable 6, then patch NodePool budget to nodes 1. What happens to ALLOWED DISRUPTIONS versus node drain count?",
+            "a": "PDB still allows two Pod disruptions at eight replicas; NodePool budget may serialize to one node drain at a time; both gate evictions.",
+            "lines": 4
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "write your prediction first",
+        "exercises": [
+          {
+            "q": "You forget subnet discovery tags but EC2NodeClass is Ready=False. Do NodeClaims appear when burst scales?",
+            "a": "No; class or subnet resolution fails and Pods stay Pending without claims.",
+            "lines": 2
+          },
+          {
+            "q": "PDB ALLOWED DISRUPTIONS is 0 during maintenance. Can consolidation finish draining a node that only runs guarded burst Pods?",
+            "a": "No voluntary evictions until headroom returns or PDB is relaxed.",
+            "lines": 2
           }
         ]
       }
