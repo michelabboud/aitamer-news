@@ -571,6 +571,73 @@ p.writer-card__latest { font-weight: 400; color: var(--ink-soft); }
   .series-nav span.series-nav__prev { display: none; }
 }
 
+.related {
+  margin-top: 2.5rem;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.related__title {
+  margin: 0 0 1.1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--bone);
+}
+.related__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.related__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  color: var(--bone);
+  text-decoration: none;
+}
+.related__thumb picture,
+.related__thumb img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius);
+  background: var(--night-raised);
+}
+.related__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.related__habitat {
+  font-family: var(--font-machine);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--ember-text);
+}
+.related__headline {
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.related__series {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.related__date {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+.related__card:hover .related__headline,
+.related__card:focus-visible .related__headline {
+  color: var(--ember-text);
+  text-decoration: underline;
+}
+
 .series-index, .series-parts { list-style: none; margin: 0; padding: 0; }
 .series-index > li, .series-part { padding: 1.15rem 0; border-top: 1px solid var(--line); }
 .series-index > li { display: grid; gap: 0.35rem 1.5rem; align-items: center; }
@@ -1191,6 +1258,16 @@ a.archive-month__name:hover { color: var(--ember-text); }
   /* Narrow screens: the top bar keeps the sections and the small links; the clock and status go. */
   .station-bar__status { display: none; }
   .sections { justify-content: flex-start; }
+}
+
+@media (max-width: 640px) {
+  .related__list { grid-template-columns: 1fr; }
+  .related__card {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+  .related__thumb { flex: 0 0 96px; width: 96px; }
 }
 
 @media (max-width: 720px) {
