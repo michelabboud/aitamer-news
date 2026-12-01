@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-66
 wildness:
   rating: 2
-  verified: "Gateway API CRDs v1.2.0, Envoy Gateway v1.2.4, kind v0.33.0 and kubectl v1.37.2 on cluster k8s-ep66, 1 Dec 2026"
+  verified: "Gateway API v1.2.0, Envoy Gateway v1.2.4, kind v0.33.0, kubectl v1.37.2, k8s-ep66, 1 Dec 2026"
   claimed: "GRPCRoute support matrix and ingress2gateway output shapes come from gateway-api.sigs.k8s.io"
 verdict: "Gateway API splits platform routing from app rules, attaches TLS at Gateways, and uses ReferenceGrant for safe cross-namespace backends."
 sources:
@@ -277,7 +277,7 @@ Health checks remain tied to **backend Pods**, not Gateway labels. Controllers r
 
 Multi-cluster Gateway patterns (referenced in GEPs) usually export Gateways through GitOps per cluster rather than one giant Route spanning clusters; multicluster appears again in part 68 when you read MCS and global DNS, but north-south entry remains a per-cluster Gateway unless a vendor federation layer sits above.
 
-If your organization runs WAF or bot management at the edge, those capabilities attach as vendor filters or as separate reverse proxies in front of the Gateway Service; Gateway API does not ban that pattern, but you should record which hop terminates TLS and which inspects HTTP bodies for compliance.
+If your organization runs WAF or bot management at the edge, those capabilities attach as vendor filters or as separate reverse proxies in front of the Gateway Service; Gateway API allows that pattern. Record which hop terminates TLS and which inspects HTTP bodies for compliance.
 
 Finally, keep a manifest linter (kubeconform or `kubectl apply --dry-run=server`) in CI for HTTPRoute changes. Broken `backendRefs` deploy easily when apps rename Services; catching **ResolvedRefs=False** before merge prevents silent blackholes in staging.
 

@@ -222,7 +222,7 @@ Rotate data plane images by rolling node pools or orchestrating `kubectl rollout
 
 ### JWT and mesh
 
-Istio request authentication policies validate JWT at sidecar. This is not a substitute for application session management but stops obviously forged tokens early.
+Istio request authentication policies validate JWT at sidecar. This complements application session management and stops obviously forged tokens early.
 
 ### Egress from mesh
 

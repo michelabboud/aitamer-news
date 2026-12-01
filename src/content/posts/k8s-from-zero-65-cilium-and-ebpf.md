@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-65
 wildness:
   rating: 2
-  verified: "Cilium CLI v0.16.21, kind v0.33.0 (node v1.37.0) and kubectl v1.37.2 on 1 Dec 2026; install and hubble observe commands replayed on cluster k8s-ep65"
+  verified: "Cilium CLI v0.16.21, kind v0.33.0, kubectl v1.37.2, cluster k8s-ep65, 1 Dec 2026"
   claimed: "eBPF verifier rules, kube-proxy replacement fields and Hubble flow schema come from Cilium and Kubernetes docs"
 verdict: "eBPF lets the datapath enforce policy and service load balancing in one hop. Cilium replaces kube-proxy, Hubble makes every flow visible, and L7 rules catch what port-only policy misses."
 sources:
