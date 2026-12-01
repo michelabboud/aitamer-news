@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-53
 wildness:
   rating: 2
-  verified: "Ran k3s install script and k3s version v1.37.2+k3s1 on this VM 1 Dec 2026; no long-running cluster in this container"
+  verified: "k3s v1.37.2+k3s1 install on this VM 1 Dec 2026; no long-running cluster here"
   claimed: "KubeEdge topology follows vendor docs; edge hardware not attached here"
 verdict: "k3s is a certified lightweight distribution: one binary, sane defaults, and the same kubectl you already use."
 sources:

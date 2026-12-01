@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-52
 wildness:
   rating: 1
-  verified: "Google Cloud documentation on Workload Identity Federation, VPC-native clusters and node upgrades read 1 Dec 2026"
+  verified: "GKE identity, VPC-native and upgrade docs read 1 Dec 2026; gcloud not run on this VM"
   claimed: "gcloud and GKE API calls were not run on this VM"
 verdict: "Federated workload identity removes JSON keys from Pods, VPC-native IP allocation is the default mental model for Services, and surge upgrades trade extra nodes for uptime during rolls."
 sources:
