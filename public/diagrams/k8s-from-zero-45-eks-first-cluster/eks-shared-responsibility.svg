@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
+<title id="t">AWS and your responsibilities on Amazon EKS</title>
+<desc id="d">AWS runs the managed Kubernetes control plane: API server, etcd, scheduler and controller manager. You choose compute: EKS Auto Mode, managed node groups, self-managed EC2, Fargate or hybrid nodes, and you patch applications, RBAC, networking policy and add-ons you install. eksctl and aws eks update-kubeconfig wire your kubeconfig to the cluster endpoint.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="440" rx="12"/>
+<text class="th" x="24" y="32">Shared responsibility on EKS</text>
+<rect class="boxb" x="24" y="56" width="360" height="160" rx="10"/>
+<text class="t" x="40" y="84">AWS manages</text>
+<text class="ts" x="40" y="108">Control plane availability</text>
+<text class="ts" x="40" y="128">API server endpoint and certificates</text>
+<text class="ts" x="40" y="148">Control plane version upgrades (your schedule)</text>
+<text class="ts" x="40" y="168">Integration with IAM, VPC, ELB</text>
+<rect class="boxs" x="416" y="56" width="360" height="160" rx="10"/>
+<text class="t" x="432" y="84">You manage</text>
+<text class="ts" x="432" y="108">Node OS, AMI and kubelet (except Auto Mode)</text>
+<text class="ts" x="432" y="128">Workloads, namespaces, RBAC, NetworkPolicy</text>
+<text class="ts" x="432" y="148">Add-ons you install (CSI, ingress, mesh)</text>
+<text class="ts" x="432" y="168">Cluster autoscaler, upgrades you trigger</text>
+<rect class="boxn" x="24" y="248" width="752" height="80" rx="10"/>
+<text class="t" x="400" y="280" text-anchor="middle">kubectl → EKS API endpoint → scheduler binds Pods to your nodes</text>
+<rect class="boxn" x="24" y="352" width="360" height="64" rx="10"/>
+<text class="tm" x="40" y="388">eksctl create cluster</text>
+<rect class="boxn" x="416" y="352" width="360" height="64" rx="10"/>
+<text class="tm" x="432" y="388">aws eks update-kubeconfig --name ...</text>
+</svg>
