@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
+<title id="t">How the Amazon VPC CNI assigns a Pod IP from the VPC</title>
+<desc id="d">On each worker node the aws-node DaemonSet runs the Amazon VPC CNI plugin. When the kubelet asks for a Pod sandbox, the CNI ADD hook creates or reuses an elastic network interface on the EC2 instance and attaches a secondary private IPv4 from the same subnet, highlighted, so the Pod IP is routable inside the VPC. The API server still records status.podIP, but the address lives on the node ENI until the Pod stops.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 2; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.4; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="480" rx="12"/>
+<text class="th" x="24" y="32">VPC CNI: a Pod IP is a VPC address on the node</text>
+<rect class="boxn" x="24" y="56" width="752" height="56" rx="8"/>
+<text class="ts" x="40" y="82">VPC subnet 10.0.48.0/20 (worker nodes) — same subnet as the EC2 instances below</text>
+<rect class="box" x="40" y="140" width="220" height="280" rx="10"/>
+<text class="t" x="56" y="168">EC2 worker node</text>
+<text class="ts" x="56" y="192">Primary ENI 10.0.52.14</text>
+<rect class="boxb" x="56" y="208" width="188" height="72" rx="6"/>
+<text class="ts" x="68" y="232">kubelet + containerd</text>
+<text class="ts" x="68" y="252">CNI ADD for Pod web</text>
+<rect class="boxs" x="56" y="296" width="188" height="56" rx="6"/>
+<text class="ts" x="68" y="320">aws-node DaemonSet</text>
+<text class="ts" x="68" y="340">amazon-vpc-cni-k8s</text>
+<rect class="boxc" x="56" y="368" width="188" height="44" rx="6"/>
+<text class="t" x="68" y="396">Pod IP 10.0.53.41</text>
+<rect class="boxb" x="300" y="180" width="200" height="200" rx="10"/>
+<text class="t" x="316" y="208">Node ENI pool</text>
+<text class="ts" x="316" y="236">Secondary IPs on instance ENI</text>
+<text class="tm" x="316" y="262">10.0.53.41 → web-7kq...</text>
+<text class="tm" x="316" y="282">10.0.53.42 → db-2m...</text>
+<text class="tm" x="316" y="302">10.0.53.43 free</text>
+<text class="ts" x="316" y="340">With prefix delegation,</text>
+<text class="ts" x="316" y="360">a /28 prefix on the ENI</text>
+<text class="ts" x="316" y="380">holds many Pod IPs.</text>
+<rect class="box" x="540" y="140" width="220" height="120" rx="10"/>
+<text class="t" x="556" y="168">Kubernetes API</text>
+<text class="ts" x="556" y="196">status.podIP = 10.0.53.41</text>
+<text class="ts" x="556" y="216">Endpoints pick it up</text>
+<path class="ln" d="M248 244 L300 244" marker-end="url(#a1)"/>
+<path class="lnc" d="M200 390 L200 430 L520 430 L520 280" marker-end="url(#a2)"/>
+<text class="ts" x="360" y="422">IP attached on worker ENI in VPC</text>
+<defs>
+<marker id="a1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path class="ah" d="M0,0 L6,3 L0,6"/></marker>
+<marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path class="ahc" d="M0,0 L6,3 L0,6"/></marker>
+</defs>
+</svg>
