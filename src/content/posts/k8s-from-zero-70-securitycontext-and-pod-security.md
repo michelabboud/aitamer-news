@@ -632,7 +632,7 @@ Run periodic audit grep for `privileged: true` across all namespaces, not only e
 
 GKE, EKS, and AKS may enable additional profiles at the node level. Pod `seccompProfile.type: RuntimeDefault` satisfies PSS while still allowing the runtime to apply its defaults. Custom profiles belong in advanced hardening after restricted rollout succeeds fleet-wide.
 
-If support asks whether AppArmor is required for restricted: answer from the PSS table for your version; do not invent requirements.
+If support asks whether AppArmor is required for restricted: cite the PSS table for your Kubernetes version only.
 
 ## Metrics for platform leadership
 
