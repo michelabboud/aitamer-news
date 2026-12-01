@@ -1,0 +1,174 @@
+{
+  "slug": "k8s-66",
+  "campaign": "k8s-66",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 66,
+    "title": "Kubernetes from Zero, part 66: Gateway API deep dive",
+    "shortTitle": "Gateway API deep dive",
+    "description": "GatewayClass, Gateway, HTTPRoute and GRPCRoute, TLS, traffic splitting, ReferenceGrant, and ingress2gateway migration.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-66-gateway-api-deep-dive/",
+    "source": "src/content/posts/k8s-from-zero-66-gateway-api-deep-dive.md",
+    "tested": "Gateway API v1.2.0, Envoy Gateway v1.2.4, kind v0.33.0, kubectl v1.37.2 on 1 Dec 2026",
+    "cluster": "k8s-ep66",
+    "rule": "GatewayClass selects the controller; Gateway owns listeners and TLS; HTTPRoute owns L7 rules; ReferenceGrant gates cross-namespace backends."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-66.jpg",
+    "alt": "A coral paper harbour gate with three lanes labelled class, gateway and route.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 67, service mesh",
+    "summary": "mTLS, retries, telemetry, sidecar vs ambient Istio, Linkerd.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-67-service-mesh/",
+    "urlLabel": "Lesson 67"
+  },
+  "cheatsheet": {
+    "intro": "Gateway API roles, TLS, weights, ReferenceGrant from Lesson 66.",
+    "boards": [
+      {
+        "title": "Objects",
+        "hint": "recap",
+        "headName": "Object",
+        "headRole": "Role",
+        "headWhere": "Owner",
+        "rows": [
+          {
+            "name": "GatewayClass",
+            "role": "Names controller implementation",
+            "where": "infra"
+          },
+          {
+            "name": "Gateway",
+            "role": "Listeners, addresses, TLS",
+            "where": "platform"
+          },
+          {
+            "name": "HTTPRoute",
+            "role": "Hostnames, matches, backendRefs",
+            "where": "apps"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "lab",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Install CRDs",
+            "role": "kubectl apply -f .../standard-install.yaml",
+            "where": "pin version"
+          },
+          {
+            "name": "Route status",
+            "role": "kubectl describe httproute",
+            "where": "Accepted"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "Lab",
+      "hint": "k8s-ep66",
+      "items": [
+        {
+          "who": "Weights",
+          "what": "Roughly 90/10 split between shop-v1 and shop-v2 with curl counts."
+        },
+        {
+          "who": "ReferenceGrant",
+          "what": "Cross-namespace backend accepted after Grant in Service namespace."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Gateway API",
+        "commands": [
+          {
+            "cmd": "kubectl wait --for=condition=Programmed gateway/edge -n k8s-from-zero --timeout=120s",
+            "note": "ready for traffic"
+          },
+          {
+            "cmd": "ingress2gateway print --input ingress-shop.yaml",
+            "note": "migration preview"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Cluster k8s-ep66 or equivalent. Answers in answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "memory",
+        "exercises": [
+          {
+            "q": "What does GatewayClass specify?",
+            "a": "The controllerName that implements Gateways of that class.",
+            "lines": 1
+          },
+          {
+            "q": "Why use ReferenceGrant?",
+            "a": "To allow HTTPRoute in one namespace to reference Services in another safely.",
+            "lines": 1
+          },
+          {
+            "q": "Where does TLS usually terminate in Gateway API?",
+            "a": "On the Gateway listener with certificateRefs to TLS Secrets.",
+            "lines": 1
+          }
+        ]
+      },
+      {
+        "title": "Run this",
+        "hint": "commands",
+        "exercises": [
+          {
+            "q": "Describe an HTTPRoute with wrong sectionName. What condition fails?",
+            "a": "Accepted False on parentRefs because listener name does not match.",
+            "lines": 2
+          },
+          {
+            "q": "Run weighted curl test. What indicates bad weights?",
+            "a": "One backend gets zero hits despite non-zero weight and ready endpoints.",
+            "lines": 2
+          },
+          {
+            "q": "Convert Ingress with ingress2gateway. What still needs manual edits?",
+            "a": "Annotations for rewrite, auth, and vendor-specific features become Filters or separate config.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "first",
+        "exercises": [
+          {
+            "q": "Two controllers share one GatewayClass. What happens?",
+            "a": "Conflicting reconciliation, flapping status, unpredictable routing.",
+            "lines": 1
+          },
+          {
+            "q": "Backend Service deleted but Route remains.",
+            "a": "ResolvedRefs False; traffic fails until Service restored or backendRefs updated.",
+            "lines": 1
+          }
+        ]
+      }
+    ]
+  }
+}
