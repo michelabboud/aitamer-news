@@ -1,0 +1,88 @@
+{
+  "$comment": "Lesson-kit content for Lesson 36.",
+  "slug": "k8s-36",
+  "campaign": "k8s-36",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 36,
+    "title": "Kubernetes from Zero, part 36: inside the resource metrics pipeline",
+    "shortTitle": "Metrics pipeline internals",
+    "description": "Follow container stats from cAdvisor through the kubelet summary and resource APIs to metrics-server and the metrics.k8s.io API you used in part 25.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-36-metrics-pipeline-internals/",
+    "source": "src/content/posts/k8s-from-zero-36-metrics-pipeline-internals.md",
+    "tested": "Every command ran on kind v0.33.0 (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026 with metrics-server v0.9.1",
+    "cluster": "k8s-ep36",
+    "rule": "cAdvisor samples cgroups inside the kubelet; metrics-server scrapes resource metrics into metrics.k8s.io for kubectl top and the HPA from part 25."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-36.jpg",
+    "alt": "Abstract sand, teal and rust torn-paper shapes suggesting measurement funnels without any lettering.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Series page",
+    "summary": "Further Kubernetes from Zero lessons on aitamer.news.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "cAdvisor, kubelet APIs, metrics-server, and commands from Lesson 36.",
+    "boards": [
+      {
+        "title": "Pipeline stages",
+        "headName": "Stage",
+        "headRole": "Output",
+        "headWhere": "Consumer",
+        "rows": [
+          {
+            "name": "cAdvisor",
+            "role": "Per-container cgroup stats",
+            "where": "kubelet"
+          },
+          {
+            "name": "Summary API",
+            "role": "JSON pod and node tree",
+            "where": "Operators debugging one node"
+          },
+          {
+            "name": "/metrics/resource",
+            "role": "Prometheus text",
+            "where": "metrics-server scrape"
+          },
+          {
+            "name": "metrics.k8s.io",
+            "role": "Aggregated Metrics API",
+            "where": "kubectl top, HPA (part 25)"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Cluster k8s-ep36 with metrics-server from part 25.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          {
+            "q": "What does metrics-server scrape on each node?",
+            "a": "The kubelet HTTPS endpoint /metrics/resource, typically every 15 seconds, using addresses from node status.",
+            "lines": 2
+          },
+          {
+            "q": "How does the summary API differ from kubectl top?",
+            "a": "Summary returns raw kubelet JSON immediately for one node. kubectl top reads aggregated metrics.k8s.io data that metrics-server built from scrapes.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

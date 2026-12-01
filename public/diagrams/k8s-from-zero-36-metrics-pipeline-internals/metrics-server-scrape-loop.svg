@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">metrics-server scrapes every node and serves metrics.k8s.io</title>
+<desc id="d">Every 15 seconds metrics-server scrapes https://node:10250/metrics/resource, stores aggregates in memory, and answers get requests through the aggregated metrics.k8s.io API on the kube-apiserver.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th, .t, .tm { fill: #e8eaf0; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#6b7385" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bg" width="800" height="460" rx="12"/>
+<text class="th" x="24" y="32">Resource metrics pipeline (part 25 installed this)</text>
+<rect class="boxb" x="80" y="80" width="200" height="52" rx="8"/>
+<text class="t" x="180" y="112" text-anchor="middle">kubelet :10250</text>
+<line class="ln" x1="280" y1="106" x2="360" y2="106" marker-end="url(#ah)"/>
+<text class="tm" x="300" y="96">15s scrape</text>
+<rect class="boxc" x="360" y="80" width="200" height="52" rx="8"/>
+<text class="t" x="460" y="112" text-anchor="middle">metrics-server</text>
+<line class="ln" x1="560" y1="106" x2="640" y2="106" marker-end="url(#ah)"/>
+<rect class="boxb" x="640" y="80" width="120" height="52" rx="8"/>
+<text class="t" x="700" y="112" text-anchor="middle">APIService</text>
+<text class="tm" x="80" y="180">kubectl top and HPA read metrics.k8s.io here</text>
+</svg>
