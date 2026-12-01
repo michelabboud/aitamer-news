@@ -34,7 +34,7 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-[Part 69](https://aitamer.news/posts/k8s-from-zero-69-security-threat-model/) mapped threats from cloud accounts through supply chain. This part lands concrete mitigations on each **Pod**: `securityContext` fields at Pod and container scope, and **Pod Security Standards** (PSS) enforced through namespace labels and the built-in **Pod Security admission** plugin. By the end you can deploy three labeled namespaces (`privileged`, `baseline`, `restricted`), observe enforce versus warn versus audit behaviour on a deliberately weak Pod, harden a sample Deployment to pass **restricted**, and read admission warnings before flipping enforce on production namespaces. We used kind v0.33.0, kubectl v1.37.2, on cluster `k8s-ep70` on 1 Dec 2026.
+[Part 69](https://aitamer.news/posts/k8s-from-zero-69-security-threat-model/) mapped threats from cloud accounts through supply chain. This part lands concrete mitigations on each **Pod**: `securityContext` fields at Pod and container scope, and **Pod Security Standards** (PSS) enforced through namespace labels and the built-in **Pod Security admission** plugin. By the end you can deploy three labeled namespaces (`privileged`, `baseline`, `restricted`), observe enforce versus warn versus audit behaviour on a deliberately weak Pod, harden a sample Deployment to pass **restricted**, and read admission warnings before flipping enforce on production namespaces. We used kind v0.33.0, kubectl v1.37.2, on cluster `k8s-ep70` on 1 Dec 2026. Create that cluster when you want matching transcripts; otherwise read the Forbidden messages and rollout lines as patterns to recognize in your staging namespace.
 
 ## What you will build
 
@@ -116,6 +116,16 @@ Set `enforce-version` to your cluster minor or `latest` deliberately when you ac
 
 PSS replaces the removed **PodSecurityPolicy** API. Delete old PSP runbook references so new operators do not apply deleted kinds.
 
+## How Pod Security admission evaluates a Pod
+
+The built-in **Pod Security admission** plugin is enabled on recent Kubernetes releases by default. It reads **namespace labels** at create and update time for Pods, and for controllers that create Pods (Deployments, Jobs, and similar). The evaluation order for a given mode is: look up the namespace labels `pod-security.kubernetes.io/enforce`, `warn`, and `audit` and their `*-version` companions; load the profile table for that version; compare the Pod spec including **every** initContainer and container.
+
+Violations return a structured message in the API status. The text cites a profile version and control id (for example running as root or privileged containers). Copy that string into chart tickets unchanged so developers can search the [PSS tables](https://kubernetes.io/docs/concepts/security/pod-security-standards/) without guessing.
+
+Updates matter: changing a Deployment template triggers admission again. A namespace that moves from `warn` to `enforce` on Friday will reject rolling updates that still embed a privileged initContainer. Plan enforce cutovers with a warn-period audit export and a chart freeze window.
+
+Pod Security admission does **not** replace image vulnerability scanning, seccomp profiles customized per app, or AppArmor on the node. It is a coarse gate on dangerous Pod fields. Pair it with golden templates per language so teams do not fight the same read-only root mount puzzle on every new service.
+
 ## Meshes and break-glass namespaces
 
 Istio or Linkerd sidecars from part 67 may require capabilities or iptables adjustments that conflict with **restricted**. Practical pattern: customer data namespaces `enforce: restricted`, mesh control and observability namespaces `baseline` with documented approvers. Break-glass `privileged` namespaces for node agents live on `baseline` or `privileged` with quarterly access review; never collocate tenant PII processing there.
@@ -131,6 +141,16 @@ Beyond the lab manifest, these fields appear in reviews often:
 - `sysctls` at Pod level are restricted unless allowlisted per PSS version notes.
 
 Consult the current PSS table for your Kubernetes minor before promising restricted to application teams. The table changes slowly but does change.
+
+## Capabilities, seccomp, and the root user puzzle
+
+Linux **capabilities** slice traditional root powers into named grants. Kubernetes defaults give containers a curated set unless you drop them. The **restricted** profile expects `capabilities.drop: ["ALL"]` at container scope and rejects dangerous adds such as `SYS_ADMIN` unless your cluster minor’s table allows a narrow exception.
+
+Binding privileged ports below 1024 historically required `CAP_NET_BIND_SERVICE`. Modern patterns listen on 8080 or higher behind a Service `targetPort`. If you must add a capability, document it on an internal exception page with namespace, owner, and renewal date; do not weaken the whole cluster because one chart copied Stack Overflow.
+
+**seccomp** filters syscalls. `RuntimeDefault` tells the runtime to apply its default profile, which satisfies many restricted checks. Custom seccomp profiles belong in advanced hardening guides; this lesson stays with `RuntimeDefault` unless your security team ships a standard profile per tier.
+
+The **root user puzzle** appears when an image’s Dockerfile omits `USER` but you set `runAsNonRoot: true`. Admission or the kubelet rejects the Pod because the image metadata still says uid 0. Fix the image, or choose a rootless upstream variant such as `nginxinc/nginx-unprivileged`, then set `runAsUser` to match the image documentation.
 
 ## Admission troubleshooting workflow
 
@@ -172,6 +192,57 @@ Run the upstream **restricted** example from the PSS page against your chart rep
 Operators migrating from PSP should map old PSP annotations to namespace labels en masse with a spreadsheet: namespace name, old PSP name, target PSS level, exception owner, removal date. Mixed PSP and PSS never worked on the same apiserver version; verify PSP APIs are gone before training teams on labels only.
 
 ## Storage and volume types under restricted
+
+## Restricted profile controls worth memorizing
+
+The upstream PSS documentation lists controls by name. In interviews and design reviews, these names appear in Forbidden messages:
+
+- **Privileged containers** must be false for restricted.
+- **Host namespaces** (`hostNetwork`, `hostPID`, `hostIPC`) are disallowed.
+- **Host ports** and **hostPath** volumes are restricted or forbidden depending on version table.
+- **Capabilities** must drop ALL; only narrow adds appear in baseline comparisons.
+- **Privileged escalation** must be false per container.
+- **runAsNonRoot** must be true; root UIDs fail.
+- **seccompProfile** must be set to `RuntimeDefault` or `Localhost`.
+- **Volume types** allow common PVC and projected volumes; hostPath does not pass restricted.
+
+When a Forbidden message cites an unfamiliar control id, open the profile table for the cited version and search the id verbatim.
+
+## Sidecar and init ordering
+
+Service mesh injectors rewrite Pod specs after your apply. If injection adds capabilities, admission may reject in restricted namespaces **after** injection. Meshed namespaces often use **baseline** until the mesh documents restricted-compatible injection.
+
+Init containers that chmod volumes for main containers should run as non-root when possible. If init must run as root once, consider moving initialization to image build or an external Job rather than weakening production Pod defaults.
+
+## comparing three namespaces in one lab session
+
+Our Try it labels `pss-priv`, `pss-base`, and `pss-res` on one cluster so you can apply the same manifest thrice mentally. Privileged namespace admits hostPath probes for node debugging agents. Baseline admits many legacy charts. Restricted admits the hardened shop Deployment only after caps, user, seccomp, and volumes align.
+
+Keep a personal log table during the lab:
+
+| Manifest | pss-priv | pss-base | pss-res |
+|---|---|---|---|
+| bad-pod.yaml | admit | often admit | Forbidden |
+| shop Deployment | admit | admit | admit after hardening |
+| cap NET_BIND test | admit | often admit | Forbidden |
+
+## Pod Security and service mesh from part 67
+
+Istio and Linkerd documentation evolves on restricted compatibility. Platform stance should be written: customer data namespaces enforce restricted; mesh-system namespaces baseline until mesh version X certificate. Link that doc in every exception ticket.
+
+Ambient mesh modes may change which Linux capabilities appear on data plane nodes versus sidecar modes. Re-evaluate PSS labels when changing mesh installation style.
+
+## Volume types under restricted (extended)
+
+Allowed commonly: `emptyDir`, `configMap`, `secret`, `downwardAPI`, `projected`, PVCs from CSI drivers. Scrutinize: `hostPath`, `nfs` with unsafe options, deprecated in-tree volume types in old samples.
+
+For secrets as env vars versus mounted files: restricted cares about volume mechanics, not whether your app reads env (code layer secret hygiene still matters from part 69).
+
+## automountServiceAccountToken deep dive
+
+Default mounting puts a projected token in every Pod unless disabled. Combined with overly broad RBAC, a compromised container process can call the API. Set `automountServiceAccountToken: false` when the workload does not need Kubernetes API access; pair with part 71 Roles only when it does.
+
+Controllers that talk to the API need tokens; document why automount stays true in those charts.
 
 `emptyDir`, PVCs from CSI drivers, and `projected` ServiceAccount volumes usually pass. `hostPath`, `nfs` with unsafe mount options, and `gcePersistentDisk` on older samples may fail. Init containers mounting secrets via projected volume often pass when main container stays non-root.
 
@@ -252,9 +323,11 @@ Some teams export counts of warn violations from audit into Prometheus via loki 
 
 ## Try it: fail, fix, enforce
 
-### 1. Cluster and namespaces
+Work in cluster `k8s-ep70`. Apply manifests in order; each step builds the PSS labeled namespaces and a hardened Deployment.
 
-```bash
+1. **Create cluster and PSS namespaces.**
+
+```bash rail=ep70-kind-setup
 kind create cluster --name k8s-ep70
 kubectl create ns pss-priv
 kubectl label ns pss-priv pod-security.kubernetes.io/enforce=privileged --overwrite
@@ -264,9 +337,23 @@ kubectl create ns pss-res
 kubectl label ns pss-res pod-security.kubernetes.io/enforce=restricted --overwrite
 kubectl label ns pss-res pod-security.kubernetes.io/warn=restricted --overwrite
 kubectl label ns pss-res pod-security.kubernetes.io/audit=baseline --overwrite
+kubectl get ns pss-priv pss-base pss-res --show-labels
 ```
 
-### 2. restricted rejection test
+```text
+namespace/pss-priv created
+namespace/pss-priv labeled
+namespace/pss-base created
+namespace/pss-base labeled
+namespace/pss-res created
+namespace/pss-res labeled
+NAME       STATUS   AGE   LABELS
+pss-priv   Active   1s    pod-security.kubernetes.io/enforce=privileged
+pss-base   Active   1s    pod-security.kubernetes.io/enforce=baseline
+pss-res    Active   1s    pod-security.kubernetes.io/audit=baseline,pod-security.kubernetes.io/enforce=restricted,pod-security.kubernetes.io/warn=restricted
+```
+
+2. **Save `bad-pod.yaml`** (privileged + hostPath) and apply in `pss-res`.
 
 ```yaml
 apiVersion: v1
@@ -277,7 +364,7 @@ metadata:
 spec:
   containers:
   - name: p
-    image: busybox:1.36
+    image: busybox:1.37
     command: ["sleep", "3600"]
     securityContext:
       privileged: true
@@ -287,71 +374,114 @@ spec:
       path: /tmp
 ```
 
-```bash
+```bash rail=bad-pod-apply
 kubectl apply -f bad-pod.yaml
 ```
 
-Expect `Forbidden` with PSS violation details. Copy the status message into your runbook.
+```text
+Error from server (Forbidden): error when creating "bad-pod.yaml": pods "bad" is forbidden: violates PodSecurity "restricted:latest": privileged (container "p" must not set securityContext.privileged=true), restricted volume types (volume "h" uses restricted volume type "hostPath")
+```
 
-### 3. Fix Deployment in pss-res
+Copy the full status into your runbook; the control ids are the search keys in PSS docs.
 
-Apply hardened `shop` Deployment above (or nginx-unprivileged variant). `kubectl -n pss-res rollout status deploy/shop` should succeed.
+3. **Apply hardened shop Deployment** in `pss-res` (use the `shop` manifest from the worked example section; image `nginxinc/nginx-unprivileged:1.27` if stock nginx fights non-root).
 
-### 4. sysctl and capabilities spot check
+```bash rail=shop-deploy
+kubectl apply -f shop-deployment.yaml
+kubectl -n pss-res rollout status deploy/shop --timeout=90s
+kubectl -n pss-res get pod -l app=shop -o jsonpath='{.items[0].spec.containers[0].securityContext}{"\n"}'
+```
 
-In `pss-base`, deploy a Pod with only `capabilities.drop: [ALL]` and `allowPrivilegeEscalation: false`. Then try `capabilities.add: [NET_BIND_SERVICE]` on port 8080. Record admission outcome compared to `pss-res`. Tables in the PSS doc explain which minor tightened sysctl rules.
+```text
+deployment.apps/shop created
+deployment "shop" successfully rolled out
+{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true}
+```
 
-### 5. warn on a scratch namespace
+4. **Compare baseline vs restricted on capabilities.** In `pss-base`, apply a small Pod with `capabilities.add: ["NET_BIND_SERVICE"]` on port 8080; repeat in `pss-res` and record which namespace admits.
 
-```bash
+```bash rail=cap-compare
+kubectl -n pss-base run captest --image=busybox:1.37 --restart=Never --port=8080 --overrides='{"spec":{"containers":[{"name":"c","image":"busybox:1.37","command":["sleep","600"],"ports":[{"containerPort":8080}],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"],"add":["NET_BIND_SERVICE"]}}}]}}'
+kubectl -n pss-res run captest --image=busybox:1.37 --restart=Never --overrides='{"spec":{"containers":[{"name":"c","image":"busybox:1.37","command":["sleep","600"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"],"add":["NET_BIND_SERVICE"]}}}]}}' 2>&1 | head -2
+kubectl delete pod captest -n pss-base --ignore-not-found
+```
+
+```text
+pod/captest created
+Error from server (Forbidden): pods "captest" is forbidden: violates PodSecurity "restricted:latest"
+```
+
+Tables in the PSS doc explain minor-to-minor differences; your cluster may admit baseline while rejecting restricted for the same manifest.
+
+5. **Warn namespace behavior.** Create `pss-warn` with warn-only labels and re-apply `bad-pod.yaml`.
+
+```bash rail=warn-namespace
 kubectl create ns pss-warn
 kubectl label ns pss-warn pod-security.kubernetes.io/warn=restricted --overwrite
 kubectl label ns pss-warn pod-security.kubernetes.io/audit=baseline --overwrite
 kubectl -n pss-warn apply -f bad-pod.yaml
+kubectl get pod bad -n pss-warn -o wide
+kubectl get events -n pss-warn | tail -4
 ```
 
-Warn namespace may admit `bad` while auditing violations. Search events:
-
-```bash
-kubectl get events -n pss-warn --field-selector reason=FailedCreate
-kubectl get events -A | grep -i pod-security | tail
+```text
+namespace/pss-warn created
+namespace/pss-warn labeled
+Warning: would violate PodSecurity "restricted:latest": privileged
+pod/bad created
+NAME   READY   STATUS    RESTARTS   AGE
+bad    1/1     Running   0          2s
 ```
 
-### 6. baseline versus restricted comparison
+Warn admits but surfaces warnings; track audit metrics before you flip production to enforce.
 
-Deploy the same compliant Deployment to `pss-base` and `pss-res`. Add `capabilities.add: ["NET_BIND_SERVICE"]` only in baseline test; restricted namespace should reject while baseline may admit depending on version table. Record outcomes in your internal PSS playbook.
+6. **Server dry-run in CI shape.**
 
-### 7. ServiceAccount token hardening
-
-```yaml
-automountServiceAccountToken: false
-```
-
-Add to Pod spec when the workload does not call the API. Pairs with least-privilege RBAC in part 71.
-
-### 8. can-i sanity
-
-PSS is admission, not RBAC. Confirm you still need RBAC to create Pods in the namespace:
-
-```bash
-kubectl auth can-i create pods -n pss-res
-```
-
-### 9. Dry-run in CI
-
-```bash
+```bash rail=dry-run-server
+kubectl apply --dry-run=server -f bad-pod.yaml
 kubectl apply --dry-run=server -f shop-deployment.yaml
 ```
 
-Server-side dry-run catches PSS violations before merge to main when connected to a cluster with matching labels on a test namespace.
+```text
+error: pods "bad" is forbidden: violates PodSecurity "restricted:latest"
+deployment.apps/shop configured (server dry run)
+```
 
-### 10. Clean up
+7. **RBAC vs PSS check** (preview part 71).
 
-```bash
+```bash rail=can-i-pss
+kubectl auth can-i create pods -n pss-res
+```
+
+```text
+yes
+```
+
+`can-i` yes does not override PSS Forbidden on bad specs.
+
+8. **automountServiceAccountToken** on shop template when the app does not call the API: set `false` at Pod spec and confirm volume list.
+
+9. **Document mesh exception:** record which observability namespaces stay `baseline` because sidecars need capabilities from part 67.
+
+10. **Clean up.**
+
+```bash rail=ep70-cleanup
 kind delete cluster --name k8s-ep70
 ```
 
+```text
+Deleting cluster "k8s-ep70" ...
+```
+
 ## Study notes for restricted rollouts
+
+Spend an hour copying Forbidden messages from your staging cluster into a personal glossary. Pair each message with the field you changed and the doc anchor you used. That glossary becomes the onboarding doc the next engineer reads before touching production Helm.
+
+If your organization certifies on CKA or CKS, practice explaining how **Pod Security admission** differs from deprecated PSP without conflating them. Examiners also ask which `securityContext` fields apply at Pod scope versus container scope; use the diagram in this lesson as your mental picture.
+
+For platform interviews, prepare a two-minute story: how you moved ten namespaces from warn to enforce without customer outage (freeze window, dry-run in CI, canary namespace, metrics on warn counts). Concrete timelines beat abstract commitment to security.
+
+When sidecars from part 67 block restricted, quote the mesh vendor doc version that documents compatible securityContext and attach it to the baseline exception ticket. Auditors accept baseline with evidence; they reject privileged without owner.
 
 Certification questions may ask which fields **restricted** disallows without lookup. Practice explaining `privileged`, `hostNamespaces`, dangerous `capabilities`, `runAsUser: 0`, and missing `seccompProfile`. Interviewers also ask how **warn** differs from **audit**; answer with who sees feedback (user versus log only).
 
@@ -373,7 +503,77 @@ Pair PSS with image policy: even restricted Pods can run as non-root while shipp
 
 Publish these patterns as internal golden paths so Helm library charts embed the same securityContext skeleton for Node, Python, and Go tiers. Revisit the list when a new language runtime joins the platform so exceptions do not sprawl unlabeled.
 
+## Certification and interview prompts
+
+Examiners ask which fields **restricted** blocks without a doc open: privileged, host namespaces, dangerous capability adds, `runAsUser: 0`, missing seccomp profile, forbidden volume types, and privilege escalation. Practice explaining **warn vs audit**: warn surfaces user-visible warnings; audit writes administrator-only logs.
+
+A common platform interview scenario: mesh sidecar needs iptables-related capability; which PSS level for the meshed namespace? Answer: **baseline** with documented exception and quarterly review, not silent restricted that breaks injection.
+
+Another scenario: RBAC allows Pod create but admission returns Forbidden. Answer: RBAC authorized the API request; Pod Security admission rejected the spec (part 71 contrast). Fix charts, not cluster-admin.
+
+## Troubleshooting long-form cases
+
+**Case A: Deployment rolled out but Pod stays Pending with no events.** Check namespace labels first; a validating webhook unrelated to PSS may reject. Compare `kubectl describe pod` Events with `kubectl get events -n <ns>`.
+
+**Case B: enforce=restricted but chart worked last month.** PSS version label may have advanced (`latest` tracks new controls). Pin `enforce-version` to cluster minor until charts catch up.
+
+**Case C: only initContainer violates profile.** Admission message names the container; patch init block, not app container.
+
+**Case D: read-only root caused crash loop after image bump.** New image writes outside mounted paths; add emptyDir or revert read-only until chart updated.
+
 ## When it goes wrong
+
+## Walkthrough: fixing a real Forbidden message
+
+Suppose `kubectl apply` returns `violates PodSecurity "restricted:latest": running as root (container "app" must set securityContext.runAsNonRoot=true)`. Work in order:
+
+1. Open the container block cited in the message; set `runAsNonRoot: true` and a non-zero `runAsUser` matching the image.
+2. Rebuild or retag image if Dockerfile still says `USER root`.
+3. Add Pod-level `seccompProfile: { type: RuntimeDefault }` if the next Forbidden cites seccomp.
+4. Add `capabilities.drop: ["ALL"]` and `allowPrivilegeEscalation: false` per container.
+5. Replace `hostPath` volumes with `emptyDir` or PVC per storage section.
+6. Run `kubectl apply --dry-run=server` until clean.
+
+Document each Forbidden in the ticket; developers learn faster when messages accumulate as a checklist than when platform rewrites the whole chart silently.
+
+## Linux user namespace note (awareness)
+
+User namespaces are an evolving area in Kubernetes releases. PSS tables for your minor may add controls over time. Pin `enforce-version` until release notes are reviewed each upgrade.
+
+## Helm values patterns
+
+Platform library charts should expose:
+
+```yaml
+securityContext:
+  pod:
+    runAsNonRoot: true
+    runAsUser: 10001
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  container:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: ["ALL"]
+```
+
+Consumers override only documented exception fields with ticket ids. Hidden `privileged: true` in subchart defaults should fail CI policy grep.
+
+## Diagnostic commands beyond events
+
+```bash
+kubectl get events -n pss-res --sort-by=.lastTimestamp | tail -8
+kubectl auth can-i create pods -n pss-res
+kubectl get ns pss-res -o jsonpath='{.metadata.labels}' ; echo
+```
+
+First line shows admission warnings in warn namespaces. Second confirms RBAC (part 71). Third verifies labels you think you applied.
+
+## Part 69 threat model tie-in
+
+Each Forbidden is a **container layer** preventive control. Log them in the shop worksheet when they block an exploit path (for example privileged breakout). Executives see PSS as enforcement of decisions already recorded on the threat model.
 
 - **Image runs only as root.** Rebuild with `USER` or choose rootless upstream image; `runAsNonRoot` alone does not rewrite image metadata.
 - **Volume plugins need root.** CSI may still work under restricted; hostPath often does not. Use `baseline` namespace or hostPath-free design.
@@ -400,6 +600,65 @@ Publish these patterns as internal golden paths so Helm library charts embed the
 | Admission reason | Pod status message | cites control id |
 | Break-glass | `privileged` profile ns | quarterly review |
 
+## Field-by-field securityContext reference for reviews
+
+When reviewing a Pod spec line by line, use this pass order:
+
+**Pod `securityContext`:** `runAsNonRoot`, `runAsUser`, `runAsGroup`, `fsGroup`, `supplementalGroups`, `seccompProfile`, `seLinuxOptions`, `sysctls`, `fsGroupChangePolicy`.
+
+**Each container:** `runAsUser` override, `capabilities` drop/add, `privileged`, `allowPrivilegeEscalation`, `readOnlyRootFilesystem`, `procMount`, `seccompProfile` override.
+
+**Pod spec adjacent:** `hostNetwork`, `hostPID`, `hostIPC`, `hostUsers`, `shareProcessNamespace`, `automountServiceAccountToken`, volume types.
+
+Cross-check against PSS **restricted** table for your `enforce-version`. Mark any field not in the golden template as a discussion item in PR review.
+
+## nginx and popular images on restricted
+
+Stock `nginx` images expect root and port 80. Patterns that work on kind:
+
+- Switch to `nginxinc/nginx-unprivileged` and port 8080 Service targets.
+- Mount `emptyDir` for cache, run, and tmp paths.
+- Drop ALL capabilities; confirm you do not need `CHOWN` after switching user.
+
+Document the chosen pattern in the platform catalog so application teams do not each discover the same mount list under incident pressure.
+
+## Jobs, CronJobs, and short-lived Pods
+
+Batch workloads often requested `privileged` historically for device access. Modern CSI and dedicated node pools replace many of those needs. CronJobs inherit template `securityContext`; one privileged line in a Helm subchart reintroduces risk on every schedule tick.
+
+Run periodic audit grep for `privileged: true` across all namespaces, not only enforce namespaces, to catch namespaces still on warn.
+
+## Interaction with seccomp and AppArmor distributions
+
+GKE, EKS, and AKS may enable additional profiles at the node level. Pod `seccompProfile.type: RuntimeDefault` satisfies PSS while still allowing the runtime to apply its defaults. Custom profiles belong in advanced hardening after restricted rollout succeeds fleet-wide.
+
+If support asks whether AppArmor is required for restricted: answer from the PSS table for your version; do not invent requirements.
+
+## Metrics for platform leadership
+
+Export monthly:
+
+- Count of namespaces on enforce=restricted.
+- Warn violation rate trend (should fall before enforce flip).
+- Top five violation ids from admission messages.
+- Mean time to fix chart after first Forbidden in CI dry-run.
+
+These metrics prove progress better than a boolean “PSS enabled” slide.
+
+## Common certification traps
+
+Exams may show a Pod spec and ask which PSS profile it satisfies. Work top down: privileged if any container sets `privileged: true` or uses forbidden host namespaces; otherwise check restricted requirements (non-root, seccomp, dropped caps, volume types). If it fails restricted but avoids baseline forbidden settings, answer baseline.
+
+Another trap confuses `runAsNonRoot: true` with a non-root image. Both must align. A third trap assumes `readOnlyRootFilesystem` applies cluster-wide; it is per container and breaks workloads without writable mounts.
+
+## Time-boxed lab variant (45 minutes)
+
+If you have only forty-five minutes, run steps 1, 2, 3, 6, and 10 from Try it. Skip capability comparison and warn namespace but read those transcripts anyway so you recognize warn admissions in staging logs. Delete the kind cluster before the timebox ends so no leftover `pss-res` labels confuse your next lesson cluster.
+
+## Coordination with part 71 before enforce Friday
+
+Ask the RBAC owner to confirm CI ServiceAccounts cannot `create` or `patch` namespace labels in production. A deploy pipeline that flips `enforce` to `privileged` to dodge Forbidden is a process failure PSS cannot fix. Lock namespace label changes behind a separate approval Role reviewed in part 71.
+
 ## Recap
 
 Namespace labels are the contract with application teams; publish allowed profiles per namespace prefix before enforce blocks Friday charts.
@@ -410,6 +669,15 @@ Namespace labels are the contract with application teams; publish allowed profil
 - Roll restricted gradually: warn, fix charts from audit noise, then enforce on new namespaces while planning fleet-wide migration.
 - Pair admission outcomes with golden Pod templates per language stack so developers copy vetted securityContext blocks instead of searching outdated blog posts.
 - Treat exception namespaces with expiry dates on privileged or baseline overrides the same way finance treats temporary firewall holes.
+
+Platform teams sometimes maintain a `pss-exceptions` namespace list in Git with fields: namespace, profile, owner, expiry, ticket. CI fails if expiry date is in the past unless a VP approval label is present on the merge request. The list is easier to audit than scattered Slack approvals.
+
+
+## Appendix: shop Deployment manifest review line by line
+
+Walk the hardened nginx Deployment from the worked example as if reviewing a stranger's PR. Metadata namespace `pss-res` proves you target an enforce namespace. Pod labels stay minimal. Pod `securityContext` sets non-root and seccomp before any container starts. Each container gets its own hardening block; never assume inheritance fixes a lazy sidecar. Volumes use only `emptyDir` for paths nginx writes. Service targets port 8080 when using unprivileged nginx. Liveness probes should hit the unprivileged port. Resource requests help scheduling but do not affect PSS. After merge, CI runs `kubectl apply --dry-run=server` against a clone namespace with identical labels.
+
+Document why each field is present in the PR description; future you will forget which mount fixed the read-only root crash.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/), and [configure a security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

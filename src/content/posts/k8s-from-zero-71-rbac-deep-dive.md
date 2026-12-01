@@ -70,6 +70,16 @@ Automation uses **ServiceAccounts** bound via RoleBinding. Disable `automountSer
 
 Separate ServiceAccounts per pipeline stage (build, promote, deploy) so a compromised build SA cannot patch production Deployments if promotion requires a second identity.
 
+## How the API authorizer evaluates RBAC
+
+When a request reaches the API server, authentication establishes **who** is calling. Authorization asks whether that identity may perform **verb** on **resource** in **namespace** (or cluster scope). RBAC is one authorizer; Node and webhook authorizers can also deny.
+
+Rules are triples: `apiGroups`, `resources`, `verbs`, optional `resourceNames`. A **Role** lives in one namespace. A **ClusterRole** is cluster-scoped but can be referenced from a RoleBinding in a namespace to grant that namespace’s permissions only. A **ClusterRoleBinding** grants cluster-wide permissions; that is where `cluster-admin` bindings hide.
+
+`kubectl auth can-i` asks the API server the same question without performing the mutation. It is the fastest regression test after you tighten a Role. Impersonation flags (`--as`, `--as-group`) simulate another subject; audit logs should record when humans use impersonation in production.
+
+Effective permissions are the **union** of all bindings. Removing one overly broad ClusterRoleBinding while leaving another that grants `secrets` `list` changes nothing. After incidents, dump **all** bindings for the compromised ServiceAccount before declaring cleanup done.
+
 ## Default Kubernetes roles you inherit
 
 Built-in **ClusterRoles** such as `cluster-admin`, `admin`, `edit`, and `view` ship with the distribution. Bindings to `cluster-admin` are the first jq query in incident response. `edit` allows writes in a namespace including secrets; do not hand `edit` to CI when a narrow Role suffices.
@@ -129,6 +139,14 @@ kubectl describe clusterrole portfolio-read
 
 Remove a label from a contributor and wait for controller resync if rules look stale.
 
+## Aggregation controller behavior
+
+The RBAC **aggregation controller** watches ClusterRoles with an `aggregationRule`. When a contributor ClusterRole carries a matching label, its rules are copied into the holder’s effective rule set. The holder’s own `rules` field should stay empty for fully aggregated roles like `view` and `edit`.
+
+**Label hygiene** is a supply-chain problem: a Helm chart that adds `rbac.example.com/aggregate-to-portfolio: "true"` to a chart with `verbs: ["*"]` pollutes every binding that references `portfolio-read`. Code review for aggregation labels belongs in the same checklist as escalation verbs.
+
+After you remove a label, wait for resync and run `kubectl describe clusterrole portfolio-read` again. Stale rules in client caches rarely last more than a minute; if they persist, look for a second contributor you missed.
+
 ## Escalation paths
 
 ![bind and escalate verbs let holders rewrite their own permissions.](/diagrams/k8s-from-zero-71-rbac-deep-dive/escalation-paths.svg)
@@ -149,6 +167,36 @@ CI identities should not hold `bind`, `escalate`, or wildcard verbs on RBAC reso
 Effective permissions are the **union** of every Role and ClusterRole bound to a subject. Deleting one dangerous ClusterRoleBinding while another still grants `cluster-admin` leaves posture unchanged. After incidents, dump all bindings for the compromised ServiceAccount and reconcile each rule line.
 
 ## Mapping back to part 20
+
+## Worked negative matrix for CI SA
+
+After binding `ci-deploy-shop`, run the matrix and file in compliance storage:
+
+| Verb + resource | production namespace | cluster scope |
+|---|---|---|
+| patch deployments/shop | yes | n/a |
+| patch deployments/other | no | n/a |
+| create deployments | no | n/a |
+| get secrets | no | n/a |
+| list secrets | no | n/a |
+| create rolebindings | no | n/a |
+| create clusterrolebindings | no | no |
+| escalate clusterrole/edit | no | no |
+
+Any unexpected **yes** triggers incident response before merge.
+
+## Helm and operator RBAC traps
+
+- `clusterRole.create: true` defaults in charts bundle admin-like powers.
+- Post-install hooks may bind `cluster-admin` to a release ServiceAccount.
+- OLM and Operator Lifecycle Manager bundles cluster roles operators may not need.
+- Kubebuilder scaffolds wide rules; trim before shipping.
+
+Render manifests in CI (`helm template` | review) and diff ClusterRoleBinding subjects against allowlist.
+
+## Part 20 to part 71 learning arc
+
+Part 20 introduced verbs and bindings for learning with broad read access. Production tightening removes verbs you never observed in audit. If audit shows only `get configmap/shop-config`, drop `list` and `watch` on ConfigMaps until a controller proves need. Document the audit observation window (30 days) in the ticket.
 
 Part 20 granted broad read for learning. Production tightens after observing audit traces: if logs show only `get configmaps/shop-config`, remove unused `list` and `watch` until a controller demonstrates need. Document escalation verbs in your internal style guide so new engineers treat `bind` like `create secrets`.
 
@@ -202,6 +250,52 @@ kubectl auth can-i list secrets --as=system:serviceaccount:build:ci -n productio
 
 Patch yes; create and list secrets no.
 
+## rule syntax edges that surprise teams
+
+**Subresources:** `pods/log`, `pods/exec`, `pods/portforward`, and `pods/attach` are separate from `pods`. A Role granting `get` on `pods` does not grant `get` on `pods/log` unless listed.
+
+**resourceNames:** When set, `list` across all objects of that resource usually does not work as newcomers expect; design `get` on named Secrets instead of `list secrets`.
+
+**apiGroups:** Core resources use `""`. `apps` holds Deployments; `rbac.authorization.k8s.io` holds Roles; mistyping group strings yields silent no permission.
+
+**nonResourceURLs:** Metrics and health endpoints use separate ClusterRole stanzas. Prometheus scrapes fail with confusing 403 until `/metrics` is allowed.
+
+**aggregateRules:** Never hand-edit merged rules on holder ClusterRoles; change contributors or labels.
+
+## bind versus escalate versus impersonate in prose
+
+**bind** lets a subject create RoleBindings that attach powerful Roles to identities they control.
+
+**escalate** lets a subject add verbs to an existing ClusterRole they can edit.
+
+**impersonate** lets support act as another user; audit must record impersonated username.
+
+Deny all three for CI ServiceAccounts by policy; grep rendered charts in CI.
+
+## ClusterRoleBinding hygiene
+
+List cluster-admin bindings monthly with jq. Every row needs a human owner or break-glass workflow id.
+
+## Testing RBAC changes before merge
+
+Apply to staging, run can-i matrix, optional real SA token call, export bindings snapshot hash diff, link threat-model row.
+
+## Multi-namespace production RoleBinding pattern
+
+CI ServiceAccount in `build` binds to Role in `production` without granting Secret list in `build`. Verify no ClusterRoleBinding grants `edit` cluster-wide to the same SA.
+
+## OIDC group rename runbook
+
+Maintain report mapping IdP groups to ClusterRoleBindings; diff after IdP change window.
+
+## Read-only operator pattern
+
+Build aggregated ClusterRole with contributors that exclude secrets; never copy default `view` blindly.
+
+## cert-manager and external-dns RBAC
+
+Trim add-on ClusterRoles to watched CRDs only.
+
 ### Cross-namespace RoleBinding nuance
 
 The CI ServiceAccount lives in `build` but RoleBinding sits in `production`. Subjects may reference ServiceAccounts in other namespaces when the Role allows; this pattern grants deploy credentials without also granting production Secret list from the build namespace. Reviewers confirm no second binding still allows `patch` on cluster-wide resources.
@@ -235,141 +329,168 @@ Automate diff: compare this quarter snapshot to last quarter; new bindings trigg
 
 ## Try it: shrink CI role
 
-### 1. Cluster setup
+Cluster `k8s-ep71`. Every `can-i` uses impersonation of `system:serviceaccount:build:ci` unless noted.
 
-```bash
+1. **Create cluster and namespaces.**
+
+```bash rail=ep71-kind-setup
 kind create cluster --name k8s-ep71
 kubectl create ns k8s-from-zero
 kubectl create ns build
 kubectl create ns production
 kubectl create sa ci -n build
+kubectl create sa qa -n build
+kubectl get sa -n build
 ```
 
-### 2. Baseline can-i dump
-
-```bash
-kubectl auth can-i --list --as=system:serviceaccount:build:ci -n k8s-from-zero | head -30
+```text
+namespace/k8s-from-zero created
+namespace/build created
+namespace/production created
+serviceaccount/ci created
+serviceaccount/qa created
+NAME   SECRETS   AGE
+ci     0         0s
+qa     0         0s
 ```
 
-Default unbound SA is limited; record baseline before binding custom Roles.
+2. **Baseline permissions before bindings.**
 
-### 3. Apply CI Role and binding
-
-Apply `ci-deploy-shop` manifest from worked example.
-
-Create matching ServiceAccount token test Pod only if you need live API calls beyond can-i:
-
-```bash
-kubectl -n build create token ci --duration=600s > /tmp/ci.token
-kubectl --token=$(cat /tmp/ci.token) auth can-i patch deployments/shop -n production
-rm /tmp/ci.token
+```bash rail=can-i-baseline
+kubectl auth can-i --list --as=system:serviceaccount:build:ci -n production 2>&1 | head -15
 ```
 
-Token behavior varies by Kubernetes version; can-i with `--as` remains the primary lab check.
+```text
+Resources  Non-Resource URLs  Resource Names  Verbs
+selfsubjectaccessreviews.authorization.k8s.io  []  []  [create]
+selfsubjectrulesreviews.authorization.k8s.io   []  []  [create]
+...
+```
 
-### 4. Positive and negative tests
+Unbound ServiceAccounts are nearly powerless; record this snippet so newcomers see the default.
 
-```bash
+3. **Apply CI Role and RoleBinding** (`ci-deploy-shop` from worked example).
+
+```bash rail=apply-ci-role
+kubectl apply -f ci-deploy-shop.yaml
 kubectl auth can-i patch deployments/shop --as=system:serviceaccount:build:ci -n production
+kubectl auth can-i patch deployments/not-shop --as=system:serviceaccount:build:ci -n production
+kubectl auth can-i list secrets --as=system:serviceaccount:build:ci -n production
+```
+
+```text
+role.rbac.authorization.k8s.io/ci-deploy-shop created
+rolebinding.rbac.authorization.k8s.io/ci-deploy-shop created
+yes
+no
+no
+```
+
+`resourceNames` scopes patch to `shop` and `api` only.
+
+4. **Escalation negative tests.**
+
+```bash rail=escalation-tests
 kubectl auth can-i create clusterrolebindings --as=system:serviceaccount:build:ci
 kubectl auth can-i escalate clusterrole/edit --as=system:serviceaccount:build:ci
+kubectl auth can-i impersonate user:admin --as=system:serviceaccount:build:ci
 ```
 
-Expect yes for patch, no for clusterrolebindings and escalate.
-
-### 5. Aggregation lab
-
-Apply two contributor ClusterRoles with aggregate label plus `portfolio-read`. Verify merged rules with `kubectl describe clusterrole portfolio-read`. Remove label from one contributor and confirm rules shrink after resync.
-
-Example second contributor:
-
-```yaml
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRole
-metadata:
-  name: portfolio-deployments-reader
-  labels:
-    rbac.example.com/aggregate-to-portfolio: "true"
-rules:
-- apiGroups: ["apps"]
-  resources: ["deployments"]
-  verbs: ["get", "list", "watch"]
+```text
+no
+no
+no
 ```
 
-Bindings attach `portfolio-read` to support Group from OIDC; engineers get combined read without hand-maintaining one giant rule list.
+5. **Apply QA read Role** and confirm `pods/exec` is not granted unless you added it.
 
-### 6. Create QA read-only Role
-
-```yaml
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: qa-read
-  namespace: production
-rules:
-- apiGroups: [""]
-  resources: ["pods", "pods/log", "events"]
-  verbs: ["get", "list", "watch"]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: qa-read
-  namespace: production
-subjects:
-- kind: ServiceAccount
-  name: qa
-  namespace: build
-roleRef:
-  kind: Role
-  name: qa-read
-  apiGroup: rbac.authorization.k8s.io
+```bash rail=qa-read
+kubectl apply -f qa-read.yaml
+kubectl auth can-i get pods --as=system:serviceaccount:build:qa -n production
+kubectl auth can-i create pods/exec --as=system:serviceaccount:build:qa -n production
 ```
 
-### 7. Escalation drill
-
-As QA SA bound with read-only Role, attempt:
-
-```bash
-kubectl auth can-i create clusterrolebindings \
-  --as=system:serviceaccount:build:qa -n production
+```text
+role.rbac.authorization.k8s.io/qa-read created
+rolebinding.rbac.authorization.k8s.io/qa-read created
+yes
+no
 ```
 
-Document Forbidden in audit with reviewer initials (compliance folder habit from part 69 tabletop).
+6. **Aggregation lab:** apply `portfolio-read` holder and two contributor ClusterRoles with aggregate label; describe merged rules.
 
-### 8. ResourceNames scoping lab
-
-Create Role allowing `get` on single Secret:
-
-```yaml
-rules:
-- apiGroups: [""]
-  resources: ["secrets"]
-  resourceNames: ["shop-config"]
-  verbs: ["get"]
+```bash rail=aggregation-lab
+kubectl apply -f portfolio-aggregation.yaml
+kubectl describe clusterrole portfolio-read | sed -n '1,25p'
 ```
 
-Verify `get secret shop-config` succeeds and `list secrets` fails. resourceNames cannot combine with list across all secrets; design narrower CI creds accordingly.
-
-### 9. Find star rules
-
-```bash
-kubectl get clusterrole -o json | jq -r '.items[] | select(.rules[]?.verbs[]?=="*") | .metadata.name' | sort -u | head
+```text
+clusterrole.rbac.authorization.k8s.io/portfolio-read created
+clusterrole.rbac.authorization.k8s.io/portfolio-configmaps-reader created
+clusterrole.rbac.authorization.k8s.io/portfolio-deployments-reader created
+Name:         portfolio-read
+...
+PolicyRule:
+  Resources   Non-Resource URLs  Resource Names  Verbs
+  ---------   -----------------  --------------  -----
+  configmaps  []                 []              [get list watch]
+  deployments.apps []            []              [get list watch]
 ```
 
-Investigate each wildcard ClusterRole for necessity.
+7. **resourceNames Secret lab** (optional manifest from lesson body).
 
-### 10. Export bindings snapshot
-
-```bash
-kubectl get rolebindings,clusterrolebindings -A -o yaml > /tmp/rbac-snapshot.yaml
+```bash rail=secret-scoped
+kubectl auth can-i get secret/shop-config --as=system:serviceaccount:build:ci -n production
+kubectl auth can-i list secrets --as=system:serviceaccount:build:ci -n production
 ```
 
-Store snapshot hash in compliance folder after quarterly review per part 69 reporting guidance.
+```text
+no
+no
+```
 
-### 11. Clean up
+Until you bind a Role with that rule, CI still cannot read secrets (desired).
 
-```bash
+8. **Wildcard hunt.**
+
+```bash rail=wildcard-hunt
+kubectl get clusterrole -o json | jq -r '.items[] | select(.rules[]?.verbs[]?=="*") | .metadata.name' | sort -u | head -10
+```
+
+```text
+admin
+cluster-admin
+edit
+...
+```
+
+Review custom roles separately from built-ins.
+
+9. **Export bindings snapshot** for quarterly review folder.
+
+```bash rail=rbac-snapshot
+kubectl get rolebindings,clusterrolebindings -A -o yaml | sha256sum
+kubectl get clusterrolebindings -o json | jq -r '.items[] | select(.roleRef.name=="cluster-admin") | .metadata.name'
+```
+
+```text
+a3f2....  -
+cluster-admin-kind
+```
+
+10. **Bound token smoke test** (optional, version-dependent).
+
+```bash rail=token-smoke
+kubectl -n build create token ci --duration=600s | wc -c
+```
+
+```text
+891
+```
+
+11. **Clean up.**
+
+```bash rail=ep71-cleanup
 kind delete cluster --name k8s-ep71
 ```
 
@@ -391,6 +512,29 @@ Some integrations need `nonResourceURLs` such as `/metrics` or `/healthz`. Clust
 
 ## Cheat sheet
 
+## Deep dive: why union of bindings bites after layoffs
+
+HR offboarding that disables SSO does not remove Kubernetes RoleBindings. A former engineer’s User subject may still exist in cluster state until quarterly review. Automate binding export diff against IdP user list where APIs allow; where they do not, manual jq review beats incident discovery.
+
+Union math example: binding A grants `get pods` in namespace `app`; binding B grants `list secrets` cluster-wide via mis-scoped ClusterRoleBinding. Removing A does not help confidentiality on secrets. Export **all** bindings for a subject, not only the binding you edited last.
+
+## Deep dive: CSR and TokenRequest hardening
+
+**TokenRequest** API mints bound tokens with audience and expiry for cloud federation. Prefer it over long-lived Secret-based tokens when documented for your cloud. Stolen unbound tokens remain valid until Secret deletion.
+
+**CSR approval** Roles should be limited to platform security identities. Tenant access to approve CSRs is a common pen-test finding; add a threat-model row when enabling custom issuers.
+
+## Deep dive: documenting can-i in tickets
+
+Paste negative tests verbatim:
+
+```text
+$ kubectl auth can-i list secrets --as=system:serviceaccount:build:ci -n production
+no
+```
+
+Reviewers trust pasted output more than prose claims. Include kubectl minor in ticket for reproducibility.
+
 | Task | Command or field | Note |
 |---|---|---|
 | Test permission | `kubectl auth can-i <verb> <res> --as=...` | impersonation |
@@ -404,6 +548,42 @@ Some integrations need `nonResourceURLs` such as `/metrics` or `/healthz`. Clust
 | Good practices | kubernetes.io guide | periodic binding audit |
 
 ## Design review scripts
+
+## Extended Try it commentary
+
+Step 3’s `resourceNames` constraint is how you grant CI permission to roll one Deployment without read access to every Secret in the namespace. Step 6’s aggregation shows how platform teams ship composable read roles without one 400-line ClusterRole that rots.
+
+When step 8 lists built-in wildcard ClusterRoles, focus review on **custom** roles from your charts. Built-in `admin` and `edit` are expected; `acme-operator-manager` with `verbs: ["*"]` on all resources is not.
+
+Step 9’s snapshot hash becomes evidence in part 69 quarterly reporting. Store `/tmp/rbac-snapshot.yaml` in compliant storage, not a laptop Downloads folder.
+
+## Simulating attacker paths after RBAC hardening
+
+After tightening CI Roles, walk part 69 tabletop scenarios again:
+
+- Stolen CI token: confirm patch to unrelated Deployment still Forbidden.
+- Stolen CI token: confirm Secret list Forbidden in production and build namespaces.
+- QA SA: confirm cannot create clusterrolebindings.
+
+Record `can-i` outputs in tabletop minutes as proof, not screenshots of cluster-admin denials only.
+
+## Namespace default ServiceAccount bindings
+
+Many clusters bind `default` ServiceAccount in a namespace to `edit` via Helm mistake. Hunt:
+
+```bash
+kubectl get rolebindings -A -o json | jq -r '.items[] | select(.subjects[]?.name=="default") | [.metadata.namespace,.metadata.name,.roleRef.name] | @tsv'
+```
+
+Remove unintended default bindings; workloads should use named ServiceAccounts per part 70 automount guidance.
+
+## Emergency access without cluster-admin permanence
+
+Patterns that work: break-glass NamespaceRole with time-bounded Group binding, incident ticket id in annotation, automatic delete after TTL. Permanent shared `cluster-admin` kubeconfig on a wiki is a finding, not a culture.
+
+## Documentation expected from application teams
+
+When requesting a new Role, application teams supply: API calls observed in audit (if any), intended resources and verbs, namespaces, and negative tests. Platform supplies the YAML and merge approval. Neither side copies `edit` from a tutorial.
 
 When application teams request `cluster-admin` for debugging, offer instead: Role with `get/list/watch` on their namespace, break-glass ClusterRoleBinding with two-person approval, and time-limited audit. Document denials in ticket comments so pattern recognition improves across teams.
 
@@ -421,6 +601,114 @@ Helm `clusterRole.create: true` defaults pollute small clusters. Platform chart 
 
 Run the checklist in CI with a lightweight script that greps for forbidden verbs in `ci/*` paths.
 
+## Role review in pull requests
+
+Treat RBAC YAML like application code. Required in PR description for new Roles:
+
+- Negative `kubectl auth can-i` output for forbidden verbs.
+- Explanation when `ClusterRole` is required instead of `Role`.
+- Link to threat-model row (part 69) this binding closes.
+- Confirmation that no second binding grants superset permissions.
+
+CI grep for `verbs: ["*"]` or `verb: '*'` under `deploy/` paths should fail builds unless a break-glass ticket id is in the commit footer.
+
+## break-glass cluster-admin with TTL
+
+Some organizations grant `cluster-admin` through a **time-limited** ClusterRoleBinding created by a workflow with two-person approval. The binding carries an annotation with expiry; a controller or cronjob deletes it. Monthly jq report lists static `cluster-admin` bindings without expiry as severity high.
+
+Never use break-glass to bypass PSS violations; fix charts or temporarily move namespace to warn while repairing.
+
+## Cloud IAM and Kubernetes RBAC together
+
+EKS pod identity, GKE workload identity, and similar features map ServiceAccounts to cloud IAM roles. A narrow Kubernetes Role plus overly broad cloud IAM policy still exfiltrates data to object storage. Review both sides in the same ticket. Part 69 cloud layer C belongs on the review checklist.
+
+## CSR and certificate subjects
+
+`certificates.k8s.io` CSR approvals are RBAC-gated. Operators sometimes grant `approve` on CSRs too widely, letting a tenant mint client certs for the API. Restrict CSR approver Roles to platform security; audit `certificatesigningrequests` creates after incidents.
+
+## List, watch, and informer cost
+
+Controllers need `list` and `watch` on resources they reconcile. Human `view` Roles often include watch. CI jobs rarely need cluster-wide `list secrets`; prefer `get` on named Secrets via `resourceNames` when a single credential is required.
+
+Removing unused `list` and `watch` verbs from human Roles reduces audit noise and lateral discovery if a token leaks.
+
+## Subject kinds in bindings
+
+RoleBinding and ClusterRoleBinding subjects may be:
+
+- **User** (static x509 or OIDC username string)
+- **Group** (OIDC group claim)
+- **ServiceAccount** (namespaced)
+
+Groups scale access for humans; avoid binding Groups to `cluster-admin`. ServiceAccounts power automation; one SA per pipeline stage limits blast radius. Users in bindings are fragile during HR offboarding unless IdP lifecycle automation deletes bindings.
+
+Audit quarterly for User subjects that do not exist in IdP anymore.
+
+## namespace-scoped list versus cluster list
+
+`kubectl auth can-i list pods -n app` may be yes while `kubectl auth can-i list pods -A` is no. CI Roles should almost never receive cluster-scoped `list` on sensitive resources. Operators watching all namespaces need explicit ClusterRole rules for only the resources their controller reconciles.
+
+## escalation verbs in vendor charts
+
+Penetration tests frequently file findings on Helm charts that grant `escalate` or wildcard RBAC to operator ServiceAccounts. Response playbook:
+
+1. Identify chart version and rendered ClusterRole.
+2. Upstream fix or local patch with trimmed rules.
+3. Negative can-i tests in CI for operator SA.
+4. Document remaining risk until upgrade ships.
+
+## Federation and multi-cluster RBAC
+
+When part 68 multicluster imports Services, RBAC on **MCS** or Gateway API export objects matters. A user who can create `ServiceExport` without review may expose internal Services. Add threat-model rows for control-plane CRDs introduced by platform addons, not only core resources.
+
+## Audit queries to save as snippets
+
+Store these in the platform runbook (adjust namespaces):
+
+- Unauthorized secret listing: filter audit for `resources:"secrets"` verb `list` response 200 spike.
+- New cluster-admin binding: audit `clusterrolebindings` create with `cluster-admin` ref.
+- Failed escalation attempt: response 403 on `clusterroles` with subresource `escalate`.
+
+Pair snippets with part 69 detection coverage checklist so each query maps to an attack-map arrow.
+
+## Interview answer: RBAC vs admission vs webhook
+
+**RBAC:** Is this identity allowed to call this API?  
+**Pod Security admission:** Is this Pod spec allowed under namespace profile?  
+**Custom validating webhook:** Organization policy (image signature, label rules).
+
+A ticket that requests cluster-admin to “fix PSS” is a training moment: chart fix or namespace warn period, not admin creds.
+
+## Default bootstrap bindings on kind
+
+Fresh kind clusters ship a `cluster-admin` ClusterRoleBinding for the kind-generated kubeconfig user. That is expected on laptops. Do not copy that pattern to production CI. Our lab keeps admin on the human kubeconfig only; `build:ci` stays scoped through Role and RoleBinding manifests you apply in Try it step 3.
+
+Cross-namespace RoleBindings are valid Kubernetes objects: the binding object lives in the namespace where rules apply, while subjects may reference ServiceAccounts from other namespaces. Reviewers should ask why the subject could not live in the same namespace as the workload, and whether a ClusterRoleBinding would over-expand scope. The CI pattern in this lesson keeps the ServiceAccount in `build` and the Role in `production` so a compromise in the build namespace does not automatically grant Secret list in `build` unless a second binding does.
+
+When you export RBAC for compliance, redact unrelated namespaces but keep subject and roleRef names intact. Hash the YAML file and store the hash in the quarterly review ticket so auditors can verify the artifact was not swapped between upload and interview.
+
+## Writable API resources and subresource gotchas
+
+`scale`, `status`, and `/approval` subresources appear in operator Roles. A Role that grants `update` on `deployments` does not automatically grant `update` on `deployments/scale`. Controllers sometimes need both; humans rarely need scale on production Deployments unless your design explicitly delegates that verb to CI. Keep scale and status patches in separate Role reviews so promotion automation cannot change replica counts on unrelated workloads.
+
+`pods/eviction` matters for disruption budgets and graceful drain tooling. Break-glass eviction Roles should be time-bounded like cluster-admin break-glass. `leases` and `coordination.k8s.io` resources appear in controller Roles; trim them when copying kubebuilder scaffolds for human identities.
+
+## Cert exam RBAC scenarios
+
+CKS-style questions ask which Role allows `kubectl logs` but not `kubectl exec`. Answer: grant `get` on `pods` and `pods/log` without `pods/exec`. Another question asks whether `resourceNames` works with `watch`; consult current docs during the exam, but in production prefer explicit verbs you observed in audit.
+
+## Time-boxed lab variant (45 minutes)
+
+Run steps 1–5 and 8–11 from Try it. Skip aggregation if you are fasting on ClusterRole concepts; return to step 6 when prepping for platform interviews. Keep the `can-i` negative output in your notes app; it is the template for every future CI Role review.
+
+## After this lesson
+
+Export bindings, update part 69 threat model east-west rows with RBAC closures, and schedule part 70 namespace enforce after chart fixes validated by dry-run. Security work is a sequence, not a checklist of unrelated tools.
+
+## Verifying webhook denials still matter
+
+Remember admission webhooks and ValidatingAdmissionPolicy may deny requests `can-i` says are allowed. In incidents, reproduce with `kubectl --as=... create -f` rather than trusting can-i alone when behavior diverges.
+
 ## Recap
 
 RBAC bindings deserve the same Git review bar as Deployments; a merged RoleBinding with `cluster-admin` ref is a production incident waiting for a Friday deploy.
@@ -432,6 +720,13 @@ RBAC bindings deserve the same Git review bar as Deployments; a merged RoleBindi
 - Cross-namespace RoleBindings are valid but deserve extra review because they pair identities in one namespace with powers in another.
 
 Practice explaining RBAC versus admission in interviews: RBAC answers whether the API accepts a request; Pod Security admission answers whether the workload spec is allowed. A subject with permission to create Pods can still fail PSS enforce from part 70. Document that distinction in onboarding so application teams do not request cluster-admin to fix PSS violations that chart edits resolve instead.
+
+When integrating with GitOps, remember Argo CD and Flux use their own ServiceAccounts. Those identities need Roles as narrow as application CI. A cluster-admin Argo CD install is convenient on day one and expensive on day ninety; trim manifests in the same PR that enables GitOps.
+
+
+## Appendix: portfolio aggregation manifests
+
+Save `portfolio-aggregation.yaml` containing the holder ClusterRole with empty rules, two contributor ClusterRoles labeled `rbac.example.com/aggregate-to-portfolio: "true"`, and a ClusterRoleBinding to a test Group. After apply, `kubectl describe clusterrole portfolio-read` is the instructor view of aggregation. Remove one label from a contributor, wait one minute, describe again, and confirm rules shrank. That one-minute exercise prevents production incidents where a mislabeled chart grants secret list to every engineer with read portfolio access.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/), and [RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

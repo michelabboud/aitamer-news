@@ -1,22 +1,71 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
-<title id="t">CIS benchmark to kube-bench</title>
-<desc id="d">cis benchmark PDF to scheduled kube-bench Job to findings.</desc>
+<title id="t">From CIS benchmark sections to kube-bench Job logs and remediation tickets</title>
+<desc id="d">CIS Kubernetes Benchmark PDF sections feed kube-bench checks on node filesystems. PASS FAIL WARN lines parse into a prioritized backlog with owner team and due date. Executives see critical-path FAIL trend, not raw log volume.</desc>
 <style>
 .bg { fill: #f7f3ea; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
 .boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; stroke: #c9a86a; stroke-width: 1.2; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .th, .ts { fill: #e8eaf0; }
+  .t, .tm, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
   .box { fill: #262e3f; stroke: #7d879a; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
   .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; stroke: #d9cbb0; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
-<text class="th" x="24" y="32">CIS benchmark to kube-bench</text>
-<text class="ts" x="40" y="120">kube-bench compares node config to CIS Kubernetes benchmark</text>
+<text class="th" x="24" y="32">CIS evidence pipeline: scan, parse, prioritize, trend</text>
+<rect class="boxb" x="40" y="64" width="160" height="72" rx="10"/>
+<text class="tm" x="120" y="92" text-anchor="middle">CIS Benchmark</text>
+<text class="ts" x="120" y="114" text-anchor="middle">PDF v1.x sections</text>
+<rect class="box" x="240" y="64" width="180" height="72" rx="10"/>
+<text class="tm" x="330" y="92" text-anchor="middle">kube-bench Job</text>
+<text class="ts" x="330" y="114" text-anchor="middle">hostPath mounts</text>
+<rect class="boxc" x="460" y="64" width="140" height="72" rx="10"/>
+<text class="tc" x="530" y="92" text-anchor="middle">[FAIL] lines</text>
+<text class="ts" x="530" y="114" text-anchor="middle">grep and sort</text>
+<rect class="boxs" x="640" y="64" width="120" height="72" rx="10"/>
+<text class="ts" x="700" y="100" text-anchor="middle">Backlog CSV</text>
+<line class="ln" x1="200" y1="100" x2="240" y2="100" marker-end="url(#ah)"/>
+<line class="lnc" x1="420" y1="100" x2="460" y2="100" marker-end="url(#ahc)"/>
+<line class="ln" x1="600" y1="100" x2="640" y2="100" marker-end="url(#ah)"/>
+<rect class="panel" x="40" y="168" width="720" height="120" rx="10"/>
+<text class="tm" x="56" y="196">Example log excerpt (kind worker node)</text>
+<text class="ts" x="56" y="220">[FAIL] 4.2.10 Ensure authorization mode is set to Webhook on kubelet</text>
+<text class="ts" x="56" y="242">[WARN] 1.2.1 Anonymous auth on API server (managed control plane)</text>
+<text class="ts" x="56" y="264">[INFO] 5.x Policy section needs RBAC review in production</text>
+<rect class="box" x="40" y="312" width="340" height="116" rx="10"/>
+<text class="ts" x="56" y="338">Ticket row: CIS id, owner=platform AMI,</text>
+<text class="ts" x="56" y="360">repro=kube-bench:v0.8.1, P0 auth failures</text>
+<text class="ts" x="56" y="382">Weekly report: critical FAIL count down</text>
+<text class="ts" x="56" y="404">not total INFO lines</text>
+<rect class="boxb" x="420" y="312" width="340" height="116" rx="10"/>
+<text class="ts" x="436" y="338">Managed honesty: master FAIL owned by CSP</text>
+<text class="ts" x="436" y="360">Worker FAIL owned by your node image team</text>
+<text class="ts" x="436" y="382">Pair bench PASS with Falco runtime rules</text>
+<text class="ts" x="436" y="404">bench can pass while privileged Pod starts</text>
 </svg>

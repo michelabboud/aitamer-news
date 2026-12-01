@@ -1,22 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
-<title id="t">Least privilege before and after</title>
-<desc id="d">cluster-admin vs custom Role with four verbs.</desc>
+<title id="t">Least privilege: from cluster-admin binding to a four-verb Role</title>
+<desc id="d">Before: ClusterRoleBinding grants cluster-admin to CI ServiceAccount. After: Role in production allows get patch update on deployments shop and api only. can-i list secrets returns no.</desc>
 <style>
 .bg { fill: #f7f3ea; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
 .boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; stroke: #c9a86a; stroke-width: 1.2; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .th, .ts { fill: #e8eaf0; }
+  .t, .tm, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
   .box { fill: #262e3f; stroke: #7d879a; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
   .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; stroke: #d9cbb0; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
-<text class="th" x="24" y="32">Least privilege before and after</text>
-<text class="ts" x="40" y="120">narrow verbs and resourceNames</text>
+<text class="th" x="24" y="32">Shrink CI credentials from admin to named Deployment patch</text>
+<rect class="boxc" x="40" y="56" width="340" height="160" rx="10"/>
+<text class="tc" x="210" y="84" text-anchor="middle">Before (lab anti-pattern)</text>
+<text class="ts" x="56" y="112">ClusterRoleBinding ci-admin</text>
+<text class="ts" x="56" y="134">roleRef: cluster-admin</text>
+<text class="ts" x="56" y="156">subject: build:ci</text>
+<text class="ts" x="56" y="188">can-i list secrets -A: yes</text>
+<rect class="boxs" x="420" y="56" width="340" height="160" rx="10"/>
+<text class="tm" x="590" y="84" text-anchor="middle">After (lesson target)</text>
+<text class="ts" x="436" y="112">Role ci-deploy-shop</text>
+<text class="ts" x="436" y="134">resourceNames: shop, api</text>
+<text class="ts" x="436" y="156">verbs: get, patch, update</text>
+<text class="ts" x="436" y="188">list secrets: no</text>
+<line class="lnc" x1="380" y1="136" x2="420" y2="136" marker-end="url(#ahc)"/>
+<text class="tc" x="400" y="128" text-anchor="middle">shrink</text>
+<rect class="panel" x="40" y="240" width="720" height="188" rx="10"/>
+<text class="tm" x="56" y="268">kubectl auth can-i negative tests in PR description</text>
+<text class="ts" x="56" y="296">patch deployments/shop -n production --as=system:serviceaccount:build:ci yes</text>
+<text class="ts" x="56" y="320">create deployments --as=... no</text>
+<text class="ts" x="56" y="344">create clusterrolebindings --as=... no</text>
+<text class="ts" x="56" y="368">Separate build vs promote ServiceAccounts so stolen build cannot patch prod alone</text>
+<text class="ts" x="56" y="392">automountServiceAccountToken false when Pod never calls API</text>
 </svg>

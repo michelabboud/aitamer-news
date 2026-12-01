@@ -1,22 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
-<title id="t">Privilege escalation paths</title>
-<desc id="d">escalate verb, bind ClusterRoles, impersonation.</desc>
+<title id="t">RBAC privilege escalation verbs: bind, escalate, impersonate</title>
+<desc id="d">A subject with bind on roles can attach powerful rules to identities they control. escalate adds verbs to existing ClusterRoles. impersonate acts as another user. create on clusterrolebindings can grant cluster-admin directly. CI roles should deny all of these.</desc>
 <style>
 .bg { fill: #f7f3ea; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
 .boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .th, .ts { fill: #e8eaf0; }
+  .t, .tm, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
   .box { fill: #262e3f; stroke: #7d879a; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
   .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
-<text class="th" x="24" y="32">Privilege escalation paths</text>
-<text class="ts" x="40" y="120">dangerous rules: impersonate, bind, escalate</text>
+<text class="th" x="24" y="32">Small verbs that rewrite effective permissions</text>
+<rect class="boxs" x="40" y="64" width="120" height="52" rx="8"/>
+<text class="ts" x="100" y="96" text-anchor="middle">QA SA</text>
+<rect class="boxc" x="200" y="56" width="140" height="68" rx="10"/>
+<text class="tc" x="270" y="88" text-anchor="middle">bind roles</text>
+<text class="ts" x="270" y="108" text-anchor="middle">attach admin</text>
+<rect class="boxc" x="380" y="56" width="140" height="68" rx="10"/>
+<text class="tc" x="450" y="88" text-anchor="middle">escalate</text>
+<text class="ts" x="450" y="108" text-anchor="middle">widen edit</text>
+<rect class="boxc" x="560" y="56" width="140" height="68" rx="10"/>
+<text class="tc" x="630" y="88" text-anchor="middle">impersonate</text>
+<text class="ts" x="630" y="108" text-anchor="middle">act as admin</text>
+<line class="lnc" x1="160" y1="90" x2="200" y2="90" marker-end="url(#ahc)"/>
+<line class="lnc" x1="340" y1="90" x2="380" y2="90" marker-end="url(#ahc)"/>
+<line class="lnc" x1="520" y1="90" x2="560" y2="90" marker-end="url(#ahc)"/>
+<rect class="boxb" x="200" y="160" width="400" height="56" rx="10"/>
+<text class="tm" x="400" y="194" text-anchor="middle">create clusterrolebindings to cluster-admin</text>
+<line class="ln" x1="270" y1="124" x2="320" y2="160" marker-end="url(#ah)"/>
+<line class="ln" x1="450" y1="124" x2="400" y2="160" marker-end="url(#ah)"/>
+<rect class="box" x="40" y="256" width="720" height="172" rx="10"/>
+<text class="ts" x="56" y="284">Aggregated ClusterRoles: mislabeled contributor injects escalate into portfolio-read</text>
+<text class="ts" x="56" y="308">Lab: kubectl auth can-i escalate clusterrole/edit --as=build:ci expects no</text>
+<text class="ts" x="56" y="332">jq hunt: clusterroles with verbs star reviewed quarterly</text>
+<text class="ts" x="56" y="356">Helm post-install hook cluster-admin: pin rbac.create false in platform wrapper</text>
+<text class="ts" x="56" y="380">Escalation drill documents Forbidden in compliance folder from part 69</text>
+<text class="ts" x="56" y="404">Union of bindings: removing one admin binding may leave another</text>
 </svg>

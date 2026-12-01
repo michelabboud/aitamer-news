@@ -1,17 +1,18 @@
 {
+  "$comment": "Lesson-kit content for Lesson 70. Facts and commands copied from the lesson post.",
   "slug": "k8s-70",
   "campaign": "k8s-70",
   "lesson": {
     "seriesSlug": "k8s-from-zero",
     "number": 70,
     "title": "Kubernetes from Zero, part 70: securityContext and Pod Security Standards",
-    "shortTitle": "Harden Pods with securityContext, enforce Pod Security Stand",
+    "shortTitle": "securityContext and Pod Security Standards",
     "description": "Harden Pods with securityContext, enforce Pod Security Standard levels, and read admission warnings.",
     "url": "https://aitamer.news/posts/k8s-from-zero-70-securitycontext-and-pod-security/",
     "source": "src/content/posts/k8s-from-zero-70-securitycontext-and-pod-security.md",
     "tested": "PSS enforce/warn/audit labels on kind v0.33.0, kubectl v1.37.2, 1 Dec 2026",
     "cluster": "k8s-ep70",
-    "rule": "securityContext sets pod and container hardening; Pod Security Standards enforce baseline or restricted profiles through"
+    "rule": "securityContext sets pod and container hardening; Pod Security Standards enforce baseline or restricted profiles through namespace labels and the built-in admission webhook."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -25,37 +26,60 @@
   },
   "share": "Free to share with credit: \u00a9 aitamer.news",
   "cheatsheet": {
-    "intro": "Lesson 70",
+    "intro": "securityContext, PSS profiles, enforce/warn/audit labels, and Try it from Lesson 70.",
     "boards": [
       {
-        "title": "Ideas",
-        "hint": "lesson",
-        "headName": "Topic",
-        "headRole": "Detail",
+        "title": "PSS and context",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
         "headWhere": "Note",
         "rows": [
           {
-            "name": "core",
-            "role": "securityContext sets pod and container hardening; Pod Security Standards enforce baseline or restricted profiles through",
-            "where": "k8s-ep70"
+            "name": "Pod vs container",
+            "role": "Pod securityContext defaults; container fields override.",
+            "where": "runAsUser, caps"
+          },
+          {
+            "name": "restricted",
+            "role": "Non-root, drop ALL caps, RuntimeDefault seccomp, limited volumes.",
+            "where": "tenant default"
+          },
+          {
+            "name": "enforce",
+            "role": "Namespace label rejects violating Pods with violation id in status.",
+            "where": "pod-security.kubernetes.io/enforce"
           }
         ]
-      }
-    ],
-    "commandGroups": [
+      },
       {
-        "title": "Lab",
-        "commands": [
+        "title": "Commands from the lab",
+        "hint": "from Try it",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
           {
-            "cmd": "kubectl get pods -A",
-            "note": "sanity"
+            "name": "Label namespaces",
+            "role": "kubectl label ns pss-res pod-security.kubernetes.io/enforce=restricted",
+            "where": "pss-priv, pss-base, pss-res"
+          },
+          {
+            "name": "Expect Forbidden",
+            "role": "kubectl apply -f bad-pod.yaml",
+            "where": "privileged in pss-res"
+          },
+          {
+            "name": "Dry run",
+            "role": "kubectl apply --dry-run=server -f shop-deployment.yaml",
+            "where": "CI shape"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "See lesson.",
+    "intro": "Lesson 70 PSS lab on k8s-ep70.",
     "sections": [
       {
         "title": "Recall",
@@ -63,17 +87,17 @@
         "exercises": [
           {
             "q": "State the lesson verdict.",
-            "a": "securityContext sets pod and container hardening; Pod Security Standards enforce baseline or restricted profiles through",
+            "a": "securityContext sets pod and container hardening; Pod Security Standards enforce profiles through namespace labels.",
             "lines": 2
           },
           {
-            "q": "Name the lab cluster.",
-            "a": "k8s-ep70",
+            "q": "warn vs audit?",
+            "a": "warn admits with warnings; audit logs only.",
             "lines": 1
           },
           {
-            "q": "What did verified cover?",
-            "a": "PSS enforce/warn/audit labels on kind v0.33.0, kubectl v1.37.2, 1 Dec 2026",
+            "q": "Lab cluster name?",
+            "a": "k8s-ep70",
             "lines": 1
           }
         ]
@@ -83,34 +107,13 @@
         "hint": "lab",
         "exercises": [
           {
-            "q": "First Try it step result?",
-            "a": "See lesson Try it section.",
+            "q": "Which namespace rejects bad-pod?",
+            "a": "pss-res with enforce=restricted",
             "lines": 1
           },
           {
-            "q": "One failure from When it goes wrong?",
-            "a": "See lesson list.",
-            "lines": 1
-          },
-          {
-            "q": "Cheat sheet command?",
-            "a": "Pick from table.",
-            "lines": 1
-          }
-        ]
-      },
-      {
-        "title": "Predict",
-        "hint": "predict",
-        "exercises": [
-          {
-            "q": "Skip or defer condition?",
-            "a": "See narrative.",
-            "lines": 1
-          },
-          {
-            "q": "Upgrade risk?",
-            "a": "Re-test after Helm or CRD bumps.",
+            "q": "Pair read-only root with?",
+            "a": "emptyDir mounts for cache and tmp paths",
             "lines": 1
           }
         ]
