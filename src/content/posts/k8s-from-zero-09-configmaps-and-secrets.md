@@ -24,6 +24,9 @@ wildness:
   verified: "Every command ran on a kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "Size limits, update delay rules and Secret storage defaults come from the Kubernetes docs"
 verdict: "Keep settings out of images. Variables are read once at start; mounted files update. A Secret is base64, so guard who can read it."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "ConfigMaps (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/configuration/configmap/
@@ -554,8 +557,6 @@ data:
 - Variables are fixed when the container starts; volume files update after a delay, `subPath` files never do.
 - A Secret is base64-encoded and, by default, unencrypted in etcd: limit who can read Secrets and create Pods.
 - `immutable: true` turns every change into a new, named version you can roll out and roll back.
-
-Next: Kubernetes from Zero, part 10, Probes and graceful shutdown, coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

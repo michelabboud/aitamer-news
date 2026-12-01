@@ -24,6 +24,9 @@ wildness:
   verified: "Every command ran on a kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "NodePort range, EndpointSlice size and DNS record forms come from the Kubernetes docs"
 verdict: "Pods come and go; a Service gives them one stable name and IP, and its label selector decides which Pods get the traffic."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Service (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/services-networking/service/
@@ -516,8 +519,6 @@ spec:
 - EndpointSlices hold the backend Pod IPs with a ready condition on each, and kube-proxy sends each connection to a ready one.
 - ClusterIP is for inside traffic; NodePort and LoadBalancer add ways in from outside; ExternalName and headless Services change what DNS returns.
 - Use `<service>.<namespace>` across namespaces, and check endpoints first when a Service does not answer.
-
-Next: Kubernetes from Zero, part 9, ConfigMaps and Secrets, coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

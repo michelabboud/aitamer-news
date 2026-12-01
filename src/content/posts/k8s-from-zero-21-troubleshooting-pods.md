@@ -436,8 +436,6 @@ kubectl delete configmap app-config -n k8s-from-zero
 - The kubelet retries with growing delays up to five minutes, so a crash loop is any exit, repeated; the cause is in the logs or `Last State`.
 - Most fixes need a new Pod. Fix the manifest, or the Deployment that owns the Pod, and let it be replaced.
 
-Next: part 22, troubleshooting the rest: Services with no endpoints, DNS failures, stuck Terminating, node problems and `kubectl debug`. Coming tomorrow.
-
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail

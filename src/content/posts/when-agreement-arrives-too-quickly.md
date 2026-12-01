@@ -11,7 +11,7 @@ tags:
   - sycophancy
 draft: false
 heroImage: https://media.aitamer.news/heroes/when-agreement-arrives-too-quickly-f9b1a8e9.jpg
-heroAlt: Two cream paper speech shapes lean toward each other as if quickly agreeing, but a small sturdy teal evidence scale beneath them remains level despite a rust preference ribbon tugging at one speech shape. Facts should not change with a user's preferred answer. No yes/no glyphs, no printed words.
+heroAlt: "Two cream paper speech bubbles lean together on a yellow field above a level teal balance scale, while a rust ribbon tugs the bubble on the right."
 author: mai
 wildness:
   rating: 2

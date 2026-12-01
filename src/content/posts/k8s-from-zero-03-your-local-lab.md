@@ -30,6 +30,8 @@ corrections:
     text: "The kubectl install followed stable.txt while the printed client was v1.37.2. The commands now download v1.37.2, and the lesson shows how to print the latest stable version. The kind install fetched only the amd64 binary. It now also fetches the Linux arm64 and Apple silicon binaries, each with its matching checksum file. After the lab deletes both clusters, creating k8s-from-zero for part 4 is its own step."
   - date: "2026-11-18T21:26:00Z"
     text: "We said part 4 was coming tomorrow. Part 4, Your first Pod, is published, and the end of this lesson now links it."
+  - date: "2026-12-01T15:44:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Install and Set Up kubectl on Linux (Kubernetes documentation)"
     url: https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/
@@ -61,8 +63,6 @@ sources:
     url: https://creativecommons.org/licenses/by/4.0/
   - title: "Kubernetes documentation"
     url: https://kubernetes.io/docs/
-  - title: "Kubernetes from Zero, part 4: Your first Pod"
-    url: https://aitamer.news/posts/k8s-from-zero-04-your-first-pod/
 ---
 
 In [part 2](https://aitamer.news/posts/k8s-from-zero-02-architecture-tour/) you toured the control plane and the nodes and followed one `kubectl apply` until a container ran. So far we have used a cluster without asking how it got there. This part builds your permanent lab. By the end you will have kubectl and kind installed and checksum-verified, you will know when minikube, k3d or Docker Desktop is the better fit, you will run a three-node cluster from a config file, and you will understand **kubeconfig** and **contexts**, the files and names that decide which cluster each command hits. You need a Linux, macOS or Windows machine with Docker (or Podman) and a few GB of free memory.
@@ -429,8 +429,6 @@ nodes:
 - A kubeconfig holds clusters, users and contexts; `current-context` decides where commands go, and `--context` overrides it for one command.
 - `KUBECONFIG` can list several files, which kubectl merges; separate files per cluster limit mistakes.
 - Errors like `connection refused` usually mean a stale context, not a broken cluster.
-
-Next: [Kubernetes from Zero, part 4: Your first Pod](https://aitamer.news/posts/k8s-from-zero-04-your-first-pod/).
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

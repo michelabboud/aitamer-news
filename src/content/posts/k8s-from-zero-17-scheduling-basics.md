@@ -24,6 +24,9 @@ wildness:
   verified: "Every command ran on a four-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "Filter and score steps, affinity semantics and the maxSkew rule come from the Kubernetes docs"
 verdict: "Label your nodes, then say where Pods must or should go. Use topology spread to survive a zone loss, and read FailedScheduling events when a Pod waits."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Kubernetes Scheduler (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/
@@ -477,8 +480,6 @@ spec:
 - `nodeSelector` and node affinity pick nodes by label; affinity adds operators and weighted preferences.
 - Pod affinity and anti-affinity place Pods near or away from other Pods, per node or per zone.
 - Topology spread constraints keep replicas balanced within `maxSkew` across zones or nodes.
-
-Next: Kubernetes from Zero, part 18, taints, priority and disruption, coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
