@@ -40,13 +40,13 @@ sources:
     url: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
   - title: "Kubernetes from Zero, part 13: Volumes, PersistentVolumes, claims and StorageClasses"
     url: https://aitamer.news/posts/k8s-from-zero-13-volumes-pv-pvc-storageclass/
-  - title: "Kubernetes from Zero, part 47: EKS compute and add-ons"
-    url: https://aitamer.news/posts/k8s-from-zero-47-eks-compute-and-add-ons/
+  - title: "Kubernetes from Zero, part 47: EKS identity, access entries and Pod Identity"
+    url: https://aitamer.news/posts/k8s-from-zero-47-eks-identity/
   - title: "kubectl reference (Kubernetes documentation)"
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-In [part 47](https://aitamer.news/posts/k8s-from-zero-47-eks-compute-and-add-ons/) you wired compute and EKS add-ons on a live cluster. Pods still lose their disk when the kubelet recreates them unless something outside the Pod holds the bytes. Part 13 on kind taught PersistentVolumeClaims, StorageClasses and dynamic provisioning with a local provisioner. On EKS the same API objects call AWS: the **Amazon EBS CSI driver** creates gp3 volumes for ReadWriteOnce claims, and the **Amazon EFS CSI driver** hands out shared POSIX directories for ReadWriteMany. This part adds **VolumeSnapshot** for point-in-time copies you can restore into a new claim.
+In [part 47](https://aitamer.news/posts/k8s-from-zero-47-eks-identity/) you mapped IAM principals with access entries and gave workloads AWS permissions through Pod Identity or IRSA. Pods still lose their disk when the kubelet recreates them unless something outside the Pod holds the bytes. Part 13 on kind taught PersistentVolumeClaims, StorageClasses and dynamic provisioning with a local provisioner. On EKS the same API objects call AWS: the **Amazon EBS CSI driver** creates gp3 volumes for ReadWriteOnce claims, and the **Amazon EFS CSI driver** hands out shared POSIX directories for ReadWriteMany. This part adds **VolumeSnapshot** for point-in-time copies you can restore into a new claim.
 
 You need an EKS cluster from part 45 with the `k8s-from-zero` namespace, kubectl configured through `aws eks update-kubeconfig`, and IAM permissions to create EBS volumes and EFS file systems in the account. We drafted every manifest against the EKS user guide for Kubernetes 1.32 and the CSI driver READMEs on 30 Nov 2026. We did not run these commands on a billable cluster in this session, so treat the sample output as shaped examples until you verify them in your account.
 
