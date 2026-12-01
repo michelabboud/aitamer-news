@@ -6,10 +6,10 @@
     "number": 55,
     "title": "Kubernetes from Zero, part 55: Helm charts, releases, revisions and values",
     "shortTitle": "Helm charts, releases and values",
-    "description": "Helm v3.22.1, the Bitnami repository, revisions, and value precedence.",
+    "description": "Helm v3.22.1, Bitnami and OCI pulls, revisions, and value precedence.",
     "url": "https://aitamer.news/posts/k8s-from-zero-55-helm-basics/",
     "source": "src/content/posts/k8s-from-zero-55-helm-basics.md",
-    "tested": "helm v3.22.1 template and repo add on 1 Dec 2026",
+    "tested": "helm v3.22.1 repo, pull, OCI pull and template on 1 Dec 2026",
     "cluster": "none required for template",
     "rule": "A chart is the package. A release is one named install. Revisions increment. --set overrides -f, which overrides values.yaml."
   },
@@ -47,7 +47,9 @@
           { "cmd": "helm version", "note": "v3.22.1" },
           { "cmd": "helm repo add bitnami https://charts.bitnami.com/bitnami", "note": "added to repositories" },
           { "cmd": "helm template demo demo-chart -f a.yaml -f b.yaml", "note": "replicas followed b.yaml (4)" },
-          { "cmd": "helm template demo demo-chart -f b.yaml --set replicaCount=9", "note": "replicas: 9" }
+          { "cmd": "helm template demo demo-chart -f b.yaml --set replicaCount=9", "note": "replicas: 9" },
+          { "cmd": "helm pull bitnami/nginx --destination /tmp/helm-lab/pulled-tgz", "note": "no stdout, exit 0, nginx-25.2.20.tgz is 62219 bytes" },
+          { "cmd": "helm pull oci://registry-1.docker.io/bitnamicharts/nginx --version 25.2.20 --destination /tmp/helm-lab/oci", "note": "Pulled plus digest sha256:baacad1d..." }
         ]
       }
     ]
@@ -59,7 +61,9 @@
         "title": "Recall",
         "exercises": [
           { "q": "What is the first revision number of a release, and what does helm rollback do to the number?", "a": "The first revision is 1. A rollback restores an older revision's contents and records a new revision.", "lines": 2 },
-          { "q": "Two -f files set replicaCount to 2 and then 4, and --set replicaCount=9 follows them. Which value is rendered?", "a": "9. --set overrides -f files, and the rightmost -f file would have won over the chart default and over the earlier file.", "lines": 2 }
+          { "q": "Two -f files set replicaCount to 2 and then 4, and --set replicaCount=9 follows them. Which value is rendered?", "a": "9. --set overrides -f files, and the rightmost -f file would have won over the chart default and over the earlier file.", "lines": 2 },
+          { "q": "helm pull bitnami/nginx printed nothing on v3.22.1. What showed that it worked, and what did the OCI pull of the same chart version print?", "a": "The index pull exited 0 and wrote nginx-25.2.20.tgz of 62219 bytes. The OCI pull printed Pulled and digest sha256:baacad1d9d2ebdd22c6e82dea5a06aa1fbecf2e339d992b01ce87463e8e86d29.", "lines": 3 },
+          { "q": "A values file adds livenessProbe.exec and leaves httpGet unset. What did the Deployment render contain?", "a": "Both handlers. Setting httpGet to null removed the chart default and left exec.", "lines": 2 }
         ]
       }
     ]

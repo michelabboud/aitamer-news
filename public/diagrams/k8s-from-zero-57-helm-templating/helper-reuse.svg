@@ -1,43 +1,68 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
-<title id="t">Helm helper reuse with include</title>
-<desc id="d">A define block in _helpers.tpl stores a named template and prints nothing until called. include returns that text as a string, so it can be piped to nindent. The template action inserts text and cannot be piped. Passing the dot gives the helper the root scope. A local render put app.kubernetes.io/name scope-chart and app.kubernetes.io/instance lab on the ConfigMap.</desc>
+<title id="t">include versus template</title>
+<desc id="d">A define in _helpers.tpl stores labels and prints nothing until called. include returns text so nindent can indent every line under labels. The template action pastes text in place. With a left dash it glued the first label onto the labels key and Helm still exited 0.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
-.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
 .boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
-.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .t, .th, .tm { fill: #e8eaf0; }
+  .t, .tm { fill: #e8eaf0; }
   .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
   .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
   .boxb { fill: #243650; stroke: #8fb3d9; }
-  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" width="800" height="470" rx="12"/>
-<text class="th" x="24" y="32">One define, called with the root scope</text>
-<rect class="boxb" x="24" y="56" width="360" height="250" rx="10"/>
-<text class="th" x="44" y="88">_helpers.tpl</text>
-<text class="tm" x="40" y="128">define "scope-chart.labels"</text>
-<text class="tm" x="40" y="160">name: {{ .Chart.Name }}</text>
-<text class="tm" x="40" y="188">instance: {{ .Release.Name }}</text>
-<text class="ts" x="44" y="230">No output until something calls it.</text>
-<text class="ts" x="44" y="254">Prefix the name with the chart name.</text>
-<text class="ts" x="44" y="278">Template names are global.</text>
-<rect class="boxg" x="408" y="56" width="368" height="250" rx="10"/>
-<text class="th" x="428" y="88">configmap.yaml</text>
-<text class="tm" x="424" y="128">include "scope-chart.labels" .</text>
-<text class="tm" x="424" y="160">| nindent 4</text>
-<text class="t" x="428" y="204">Pass . so Chart and Release exist.</text>
-<text class="t" x="428" y="232">include can be piped.</text>
-<text class="t" x="428" y="260">template cannot.</text>
-<rect class="box" x="24" y="328" width="752" height="110" rx="8"/>
-<text class="th" x="44" y="360">Rendered labels</text>
-<text class="tm" x="44" y="392">app.kubernetes.io/name: scope-chart</text>
-<text class="tm" x="44" y="416">app.kubernetes.io/instance: lab</text>
-</svg>
+<text class="th" x="24" y="36">Same helper, two call styles</text>
+<rect class="boxn" x="24" y="60" width="240" height="140" rx="10"/>
+<text class="th" x="144.0" y="88" text-anchor="middle">define</text>
+<text class="t" x="144.0" y="110" text-anchor="middle">scope-chart.labels</text>
+<text class="t" x="144.0" y="132" text-anchor="middle">name and instance</text>
+<text class="t" x="144.0" y="154" text-anchor="middle">no output alone</text>
+<rect class="boxs" x="290" y="60" width="230" height="160" rx="10"/>
+<text class="th" x="405.0" y="88" text-anchor="middle">include | nindent 4</text>
+<text class="t" x="405.0" y="110" text-anchor="middle">both keys under labels</text>
+<text class="t" x="405.0" y="132" text-anchor="middle">name: scope-chart</text>
+<text class="t" x="405.0" y="154" text-anchor="middle">instance: lab</text>
+<text class="t" x="405.0" y="176" text-anchor="middle">exit 0, valid map</text>
+<rect class="boxc" x="540" y="60" width="236" height="160" rx="10"/>
+<text class="th" x="658.0" y="88" text-anchor="middle">template action</text>
+<text class="t" x="658.0" y="110" text-anchor="middle">pastes at the action</text>
+<text class="t" x="658.0" y="132" text-anchor="middle">labels:app.kubernetes.io/name</text>
+<text class="t" x="658.0" y="154" text-anchor="middle">second key at column 0</text>
+<text class="t" x="658.0" y="176" text-anchor="middle">exit 0, wrong shape</text>
+<line class="ln" x1="264" y1="120" x2="290" y2="120" marker-end="url(#ah)"/>
+<line class="lnc" x1="520" y1="120" x2="540" y2="120" marker-end="url(#ahc)"/>
+<rect class="panel" x="24" y="250" width="752" height="190" rx="8"/>
+<text class="ts" x="40" y="282">Pass the root dot. The named templates page shows a blank chart name when the scope is omitted.</text>
+<text class="ts" x="40" y="306">Names are global. The chart prefix scope-chart. avoids a collision with a subchart.</text>
+<text class="ts" x="40" y="330">nindent inserts a newline then indents. indent would not add that leading newline.</text>
+<text class="ts" x="40" y="354">PyYAML read the template-action output as a key literally named labels:app.kubernetes.io/name.</text>
+<text class="ts" x="40" y="378">app.kubernetes.io/instance became a sibling of metadata, not a label.</text>
+<text class="ts" x="40" y="410">Part 56 Deployment uses include and nindent, which is the shape that kept two real labels.</text></svg>

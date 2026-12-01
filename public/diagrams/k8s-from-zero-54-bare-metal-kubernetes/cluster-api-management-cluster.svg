@@ -1,51 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
 <title id="t">Cluster API management cluster</title>
-<desc id="d">A management cluster runs Cluster API plus infrastructure, control-plane and bootstrap providers. Cluster, Machine and MachineDeployment objects there describe a workload cluster. Provider controllers create hosts and register Nodes. Deleting a Machine deletes its host and Node.</desc>
+<desc id="d">A management cluster runs Cluster API controllers and providers. A Cluster object points at infrastructure and control-plane objects. MachineDeployments replace worker Machines the way a Deployment replaces Pods. The provider creates hosts that become Nodes of the workload cluster.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
-.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
-.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .t, .th { fill: #e8eaf0; }
+  .t, .tm { fill: #e8eaf0; }
   .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
   .box { fill: #262e3f; stroke: #7d879a; }
-  .boxb { fill: #243650; stroke: #8fb3d9; }
-  .boxg { fill: #2a3a2c; stroke: #9bb693; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" width="800" height="470" rx="12"/>
-<text class="th" x="24" y="32">Desired clusters live as objects on a management cluster</text>
-<rect class="boxb" x="24" y="56" width="360" height="340" rx="10"/>
-<text class="th" x="204" y="84" text-anchor="middle">Management cluster</text>
-<rect class="box" x="44" y="104" width="320" height="44" rx="6"/>
-<text class="t" x="204" y="132" text-anchor="middle">Cluster API controllers</text>
-<rect class="boxc" x="44" y="164" width="320" height="64" rx="6"/>
-<text class="t" x="204" y="190" text-anchor="middle">Cluster</text>
-<text class="ts" x="204" y="212" text-anchor="middle">infrastructureRef + controlPlaneRef</text>
-<rect class="box" x="44" y="244" width="320" height="64" rx="6"/>
-<text class="t" x="204" y="270" text-anchor="middle">KubeadmControlPlane</text>
-<text class="ts" x="204" y="292" text-anchor="middle">MachineDeployment / Machine</text>
-<text class="ts" x="44" y="340">Providers: infra, bootstrap, control plane.</text>
-<text class="ts" x="44" y="362">Bare metal examples: metal3, MAAS, VMware.</text>
-<text class="th" x="520" y="120" text-anchor="middle">reconcile</text>
-<text class="t" x="520" y="148" text-anchor="middle">→</text>
-<rect class="boxg" x="416" y="180" width="360" height="216" rx="10"/>
-<text class="th" x="596" y="210" text-anchor="middle">Workload cluster</text>
-<rect class="box" x="436" y="232" width="150" height="70" rx="6"/>
-<text class="t" x="511" y="264" text-anchor="middle">control plane</text>
-<text class="ts" x="511" y="286" text-anchor="middle">Nodes</text>
-<rect class="box" x="606" y="232" width="150" height="70" rx="6"/>
-<text class="t" x="681" y="264" text-anchor="middle">workers</text>
-<text class="ts" x="681" y="286" text-anchor="middle">Nodes</text>
-<text class="ts" x="436" y="340">Hosts come from the infrastructure provider.</text>
-<text class="ts" x="436" y="362">Delete a Machine, delete its host and Node.</text>
-<text class="ts" x="24" y="430">Machines are replaced to change them, aside from labels, annotations and status.</text>
-<text class="ts" x="24" y="452">From v1.12, extensions can update in place in defined cases. You still state desired state.</text>
-</svg>
+<text class="th" x="24" y="36">Desired objects on the management cluster become hosts</text>
+<rect class="boxb" x="24" y="60" width="230" height="150" rx="10"/>
+<text class="th" x="139.0" y="88" text-anchor="middle">Management cluster</text>
+<text class="t" x="139.0" y="110" text-anchor="middle">Cluster API controllers</text>
+<text class="t" x="139.0" y="132" text-anchor="middle">infrastructure provider</text>
+<text class="t" x="139.0" y="154" text-anchor="middle">bootstrap provider</text>
+<rect class="boxn" x="290" y="60" width="220" height="150" rx="10"/>
+<text class="th" x="400.0" y="88" text-anchor="middle">Cluster</text>
+<text class="t" x="400.0" y="110" text-anchor="middle">Cluster.spec portable fields</text>
+<text class="t" x="400.0" y="132" text-anchor="middle">infrastructureRef</text>
+<text class="t" x="400.0" y="154" text-anchor="middle">controlPlaneRef</text>
+<rect class="boxs" x="546" y="60" width="230" height="150" rx="10"/>
+<text class="th" x="661.0" y="88" text-anchor="middle">Workload cluster</text>
+<text class="t" x="661.0" y="110" text-anchor="middle">control-plane Nodes</text>
+<text class="t" x="661.0" y="132" text-anchor="middle">worker Nodes</text>
+<text class="t" x="661.0" y="154" text-anchor="middle">your Pods</text>
+<line class="ln" x1="254" y1="130" x2="290" y2="130" marker-end="url(#ah)"/>
+<line class="lnc" x1="510" y1="130" x2="546" y2="130" marker-end="url(#ahc)"/>
+<rect class="box" x="24" y="240" width="230" height="120" rx="10"/>
+<text class="th" x="139.0" y="268" text-anchor="middle">Machine</text>
+<text class="t" x="139.0" y="290" text-anchor="middle">one host, immutable</text>
+<text class="t" x="139.0" y="312" text-anchor="middle">delete removes the host</text>
+<rect class="boxc" x="290" y="240" width="220" height="120" rx="10"/>
+<text class="th" x="400.0" y="268" text-anchor="middle">MachineDeployment</text>
+<text class="t" x="400.0" y="290" text-anchor="middle">rolls replacements</text>
+<text class="t" x="400.0" y="312" text-anchor="middle">like a Deployment</text>
+<rect class="box" x="546" y="240" width="230" height="120" rx="10"/>
+<text class="th" x="661.0" y="268" text-anchor="middle">Bare-metal providers</text>
+<text class="t" x="661.0" y="290" text-anchor="middle">metal3.io, MAAS, VMware</text>
+<text class="t" x="661.0" y="312" text-anchor="middle">listed in the v1.14 concepts</text>
+<line class="ln" x1="254" y1="300" x2="290" y2="300" marker-end="url(#ah)"/>
+<line class="ln" x1="510" y1="300" x2="546" y2="300" marker-end="url(#ah)"/>
+<rect class="panel" x="24" y="382" width="752" height="68" rx="8"/>
+<text class="ts" x="40" y="412">From v1.12, extension points can update in place in defined cases. The user still writes desired state.</text>
+<text class="ts" x="40" y="434">No Cluster API controller was installed on this VM.</text></svg>

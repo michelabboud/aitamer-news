@@ -1,43 +1,73 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
-<title id="t">Helm render pipeline</title>
-<desc id="d">A chart directory goes through helm template, which loads _helpers.tpl, merges values, and prints YAML documents. That step does not contact the API server. helm install would send the same rendered manifests to the cluster and record a release. This lesson stopped at helm template.</desc>
+<title id="t">Lint, package, template, then install</title>
+<desc id="d">helm lint checks the chart. helm package writes a tarball from Chart.yaml version. helm template merges helpers and values into YAML and does not call the API. helm install would store revision 1. That step was not run.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
-.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
-.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
-.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .t, .th, .tm { fill: #e8eaf0; }
+  .t, .tm { fill: #e8eaf0; }
   .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
   .box { fill: #262e3f; stroke: #7d879a; }
-  .boxb { fill: #243650; stroke: #8fb3d9; }
-  .boxg { fill: #2a3a2c; stroke: #9bb693; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" width="800" height="470" rx="12"/>
-<text class="th" x="24" y="32">Render first. The cluster is a later step.</text>
-<rect class="boxb" x="36" y="80" width="160" height="90" rx="8"/>
-<text class="t" x="116" y="122" text-anchor="middle">chart dir</text>
-<text class="tm" x="116" y="146" text-anchor="middle">demo-chart/</text>
-<text class="th" x="220" y="132">→</text>
-<rect class="box" x="250" y="80" width="200" height="90" rx="8"/>
-<text class="t" x="350" y="122" text-anchor="middle">load helpers</text>
-<text class="tm" x="350" y="146" text-anchor="middle">_helpers.tpl</text>
-<text class="th" x="474" y="132">→</text>
-<rect class="boxg" x="504" y="80" width="260" height="90" rx="8"/>
-<text class="t" x="634" y="122" text-anchor="middle">helm template</text>
-<text class="tm" x="634" y="146" text-anchor="middle">YAML on stdout</text>
-<rect class="boxc" x="36" y="220" width="728" height="180" rx="10"/>
-<text class="th" x="56" y="256">What this VM did</text>
-<text class="t" x="56" y="292">helm template printed four documents and exited 0.</text>
-<text class="t" x="56" y="320">No kubeconfig was required for that command.</text>
-<text class="t" x="56" y="348">helm install would apply those manifests and store revision 1.</text>
-<text class="ts" x="56" y="380">We did not run helm install. Lesson 55 covers the release record.</text>
-</svg>
+<text class="th" x="24" y="36">Four commands, one of them talks to the cluster</text>
+<rect class="boxs" x="24" y="70" width="170" height="120" rx="10"/>
+<text class="th" x="109.0" y="98" text-anchor="middle">helm lint</text>
+<text class="t" x="109.0" y="120" text-anchor="middle">0 failed</text>
+<text class="t" x="109.0" y="142" text-anchor="middle">icon info</text>
+<text class="t" x="109.0" y="164" text-anchor="middle">bad-chart failed</text>
+<rect class="boxb" x="214" y="70" width="170" height="120" rx="10"/>
+<text class="th" x="299.0" y="98" text-anchor="middle">helm package</text>
+<text class="t" x="299.0" y="120" text-anchor="middle">0.1.0.tgz</text>
+<text class="t" x="299.0" y="142" text-anchor="middle">4922 bytes</text>
+<text class="t" x="299.0" y="164" text-anchor="middle">templates included</text>
+<rect class="boxn" x="404" y="70" width="170" height="120" rx="10"/>
+<text class="th" x="489.0" y="98" text-anchor="middle">helm template</text>
+<text class="t" x="489.0" y="120" text-anchor="middle">YAML only</text>
+<text class="t" x="489.0" y="142" text-anchor="middle">no kubeconfig</text>
+<text class="t" x="489.0" y="164" text-anchor="middle">four kinds</text>
+<rect class="boxc" x="594" y="70" width="182" height="120" rx="10"/>
+<text class="th" x="685.0" y="98" text-anchor="middle">helm install</text>
+<text class="t" x="685.0" y="120" text-anchor="middle">not run</text>
+<text class="t" x="685.0" y="142" text-anchor="middle">would store rev 1</text>
+<text class="t" x="685.0" y="164" text-anchor="middle">needs an API</text>
+<line class="ln" x1="194" y1="130" x2="214" y2="130" marker-end="url(#ah)"/>
+<line class="ln" x1="384" y1="130" x2="404" y2="130" marker-end="url(#ah)"/>
+<line class="lnc" x1="574" y1="130" x2="594" y2="130" marker-end="url(#ahc)"/>
+<rect class="panel" x="24" y="220" width="752" height="220" rx="8"/>
+<text class="t" x="40" y="252">Sources the using-helm page accepts once you do install:</text>
+<text class="ts" x="40" y="280">a repo chart such as bitnami/nginx, a .tgz, an unpacked directory, or an https URL of an archive.</text>
+<text class="ts" x="40" y="308">demo-chart and demo-chart-0.1.0.tgz are the directory and the archive. Both sat in /tmp/helm-lab.</text>
+<text class="ts" x="40" y="336">sha256 of the tarball on this VM: fcabcd7c73b19a96cf472e828a653e268be570caf6559833f0ccabc459592e2f</text>
+<text class="ts" x="40" y="364">NOTES.txt is in the archive. helm template --show-only could not find it as a manifest.</text>
+<text class="ts" x="40" y="392">Fullname demo-demo-chart: release does not contain the chart name, so printf joins them.</text>
+<text class="ts" x="40" y="416">Release name demo-chart rendered the Service as demo-chart, the contains branch.</text></svg>

@@ -1,48 +1,63 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
-<title id="t">Helm whitespace control</title>
-<desc id="d">A dash immediately inside the left braces trims whitespace to the left, including newlines. A dash immediately inside the right braces trims whitespace to the right. The dash needs a space before the action: dash three prints negative three, dash space three trims and prints three. Chomping both sides of an if on this VM glued food pizza and mug true onto one line, and helm template reported a YAML parse error.</desc>
+<title id="t">Whitespace trim glues YAML keys</title>
+<desc id="d">A dash after the opening braces deletes whitespace to the left, including newlines. A dash before the closing braces deletes whitespace to the right. Dashes on both sides of an if removed the newline after food and produced food pizza immediately followed by mug, which is not valid YAML.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
-.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
-.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
-.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .t, .th, .tm { fill: #e8eaf0; }
+  .t, .tm { fill: #e8eaf0; }
   .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
   .box { fill: #262e3f; stroke: #7d879a; }
-  .boxb { fill: #243650; stroke: #8fb3d9; }
-  .boxg { fill: #2a3a2c; stroke: #9bb693; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" width="800" height="470" rx="12"/>
-<text class="th" x="24" y="32">The dash eats whitespace beside the action</text>
-<rect class="boxb" x="24" y="56" width="360" height="180" rx="10"/>
-<text class="th" x="44" y="88">left trim</text>
-<text class="tm" x="44" y="124">&#123;&#123;- if ... &#125;&#125;</text>
-<text class="t" x="44" y="160">Removes spaces and newlines</text>
-<text class="t" x="44" y="184">before the action.</text>
-<text class="ts" x="44" y="214">Space after the dash: trim, then act.</text>
-<rect class="box" x="408" y="56" width="368" height="180" rx="10"/>
-<text class="th" x="428" y="88">right trim</text>
-<text class="tm" x="428" y="124">&#123;&#123; if ... -&#125;&#125;</text>
-<text class="t" x="428" y="160">Removes spaces and newlines</text>
-<text class="t" x="428" y="184">after the action.</text>
-<text class="ts" x="428" y="214">Newlines count as whitespace.</text>
-<rect class="boxg" x="24" y="256" width="360" height="170" rx="10"/>
-<text class="th" x="44" y="288">kept a newline</text>
-<text class="tm" x="44" y="324">chomped: "yes"</text>
-<text class="tm" x="44" y="352">mug: "true"</text>
-<text class="ts" x="44" y="392">valid YAML from helm template</text>
-<rect class="boxc" x="408" y="256" width="368" height="170" rx="10"/>
-<text class="th" x="428" y="288">chomped both sides</text>
-<text class="tm" x="428" y="324">food: "pizza"mug: "true"</text>
-<text class="t" x="428" y="360">YAML parse error</text>
-<text class="ts" x="428" y="392">helm template --debug showed the line</text>
-</svg>
+<text class="th" x="24" y="36">Where the newline went</text>
+<rect class="boxs" x="24" y="60" width="360" height="150" rx="10"/>
+<text class="th" x="204.0" y="88" text-anchor="middle">scope-configmap.yaml</text>
+<text class="t" x="204.0" y="110" text-anchor="middle">newline kept before mug</text>
+<text class="t" x="204.0" y="132" text-anchor="middle">chomped: yes</text>
+<text class="t" x="204.0" y="154" text-anchor="middle">mug: true</text>
+<text class="t" x="204.0" y="176" text-anchor="middle">separate keys, exit 0</text>
+<rect class="boxc" x="416" y="60" width="360" height="150" rx="10"/>
+<text class="th" x="596.0" y="88" text-anchor="middle">glued.yaml</text>
+<text class="t" x="596.0" y="110" text-anchor="middle">{{- if ... -}}</text>
+<text class="t" x="596.0" y="132" text-anchor="middle">newline eaten on both sides</text>
+<text class="t" x="596.0" y="154" text-anchor="middle">food: pizza then mug</text>
+<text class="t" x="596.0" y="176" text-anchor="middle">parse error, exit 1</text>
+<line class="lnc" x1="384" y1="135" x2="416" y2="135" marker-end="url(#ahc)"/>
+<rect class="panel" x="24" y="232" width="752" height="210" rx="8"/>
+<text class="tm" x="40" y="264">food: "pizza"mug: "true"</text>
+<text class="t" x="40" y="296">Error: YAML parse error on scope-chart/templates/glued.yaml</text>
+<text class="ts" x="40" y="322">yaml: line 5: did not find expected key</text>
+<text class="ts" x="40" y="348">--debug printed that line. Without it Helm withholds the broken YAML and tells you to add the flag.</text>
+<text class="ts" x="40" y="372">The space after the dash matters. A dash glued to the number prints a negative, not a trim.</text>
+<text class="ts" x="40" y="396">--show-only of a healthy file still failed while glued.yaml sat in templates/.</text>
+<text class="ts" x="40" y="420">Object name before the failure: lab-scope-chart-glued. No release was installed.</text></svg>

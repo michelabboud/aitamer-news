@@ -1,50 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
-<title id="t">Helm upgrade and rollback timeline</title>
-<desc id="d">Revision 1 is the install. An upgrade with a new values file becomes revision 2 and changes only what differs. helm rollback to revision 1 writes revision 3 with the old contents. helm history shows the numbers. Passing --wait makes Helm wait up to --timeout, which defaults to 5m0s, before marking the release failed.</desc>
+<title id="t">Upgrade and rollback timeline</title>
+<desc id="d">Revision 1 is the install. Revision 2 is an upgrade with new values. Revision 3 is a rollback to revision 1, which copies that content forward and does not reuse the number 1. These commands are from the Helm docs and were not run on this VM.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
-.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
-.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
-.ln { stroke: #6b7385; stroke-width: 2; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .t, .th, .tm { fill: #e8eaf0; }
+  .t, .tm { fill: #e8eaf0; }
   .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
   .box { fill: #262e3f; stroke: #7d879a; }
-  .boxb { fill: #243650; stroke: #8fb3d9; }
-  .boxg { fill: #2a3a2c; stroke: #9bb693; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
-  .ln { stroke: #b3bacb; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" width="800" height="470" rx="12"/>
-<text class="th" x="24" y="32">Same release name, new revision each time</text>
-<line class="ln" x1="70" y1="150" x2="730" y2="150"/>
-<circle cx="120" cy="150" r="14" fill="#5b85b8"/>
-<circle cx="400" cy="150" r="14" fill="#6f8f68"/>
-<circle cx="680" cy="150" r="14" fill="#d9674f"/>
-<rect class="boxb" x="40" y="180" width="180" height="130" rx="8"/>
-<text class="th" x="130" y="208" text-anchor="middle">rev 1</text>
-<text class="t" x="56" y="236">helm install</text>
-<text class="ts" x="56" y="262">first number is</text>
-<text class="ts" x="56" y="280">always 1</text>
-<rect class="boxg" x="310" y="180" width="180" height="130" rx="8"/>
-<text class="th" x="400" y="208" text-anchor="middle">rev 2</text>
-<text class="t" x="326" y="236">helm upgrade -f</text>
-<text class="ts" x="326" y="262">least change that</text>
-<text class="ts" x="326" y="280">matches the new spec</text>
-<rect class="boxc" x="580" y="180" width="180" height="130" rx="8"/>
-<text class="th" x="670" y="208" text-anchor="middle">rev 3</text>
-<text class="t" x="596" y="236">helm rollback 1</text>
-<text class="ts" x="596" y="262">old contents,</text>
-<text class="ts" x="596" y="280">new revision number</text>
-<text class="tm" x="40" y="360">helm history RELEASE</text>
-<text class="t" x="40" y="392">--wait holds until workloads are ready, or until --timeout (default 5m0s) marks the release failed.</text>
-<text class="ts" x="40" y="432">Timeline follows the Helm using-helm page. This VM did not run upgrade or rollback on a cluster.</text>
-</svg>
+<text class="th" x="24" y="36">History grows forward</text>
+<rect class="boxs" x="24" y="80" width="220" height="140" rx="10"/>
+<text class="th" x="134.0" y="108" text-anchor="middle">Revision 1</text>
+<text class="t" x="134.0" y="130" text-anchor="middle">helm install</text>
+<text class="t" x="134.0" y="152" text-anchor="middle">chart plus values</text>
+<text class="t" x="134.0" y="174" text-anchor="middle">first number is 1</text>
+<rect class="boxb" x="290" y="80" width="220" height="140" rx="10"/>
+<text class="th" x="400.0" y="108" text-anchor="middle">Revision 2</text>
+<text class="t" x="400.0" y="130" text-anchor="middle">helm upgrade -f</text>
+<text class="t" x="400.0" y="152" text-anchor="middle">least change</text>
+<text class="t" x="400.0" y="174" text-anchor="middle">values stored</text>
+<rect class="boxc" x="556" y="80" width="220" height="140" rx="10"/>
+<text class="th" x="666.0" y="108" text-anchor="middle">Revision 3</text>
+<text class="t" x="666.0" y="130" text-anchor="middle">helm rollback 1</text>
+<text class="t" x="666.0" y="152" text-anchor="middle">content of rev 1</text>
+<text class="t" x="666.0" y="174" text-anchor="middle">new number 3</text>
+<line class="ln" x1="244" y1="150" x2="290" y2="150" marker-end="url(#ah)"/>
+<line class="lnc" x1="510" y1="150" x2="556" y2="150" marker-end="url(#ahc)"/>
+<rect class="panel" x="24" y="250" width="752" height="190" rx="8"/>
+<text class="t" x="40" y="282">Docs example, not executed here: happy-panda and bitnami/wordpress.</text>
+<text class="ts" x="40" y="312">helm history lists the integers. --show-rollback-revision adds the target column.</text>
+<text class="ts" x="40" y="336">--wait uses a default timeout of 5m0s. We did not pass it.</text>
+<text class="ts" x="40" y="360">Helm 4 overview: new installs default to server-side apply. Upgrades latch the previous method.</text>
+<text class="ts" x="40" y="384">This client is v3.22.1. No release exists to latch.</text>
+<text class="ts" x="40" y="412">uninstall removes the release record unless --keep-history is set.</text></svg>

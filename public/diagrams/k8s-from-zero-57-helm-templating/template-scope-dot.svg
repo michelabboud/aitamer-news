@@ -1,42 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
-<title id="t">Helm template scope and the dot</title>
-<desc id="d">At the top of a template the dot is the root, so .Values and .Release work. A with action sets the dot to the pipeline value for the duration of the block. Inside with .Values.favorite, .drink reads the map and .Release does not. The dollar variable stays at the root, so $.Release.Name still prints the release name. A local helm template of scope-chart printed drink coffee, food pizza and release lab.</desc>
+<title id="t">Template scope and the root dollar</title>
+<desc id="d">At the start of a template the dot is the root, so .Values and .Release work. with .Values.favorite points the dot at that map for the inside of the block. The dollar stays at the root, so $.Release.Name still prints the release name lab.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
-.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
-.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
-.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .t, .th, .tm { fill: #e8eaf0; }
+  .t, .tm { fill: #e8eaf0; }
   .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
   .box { fill: #262e3f; stroke: #7d879a; }
-  .boxb { fill: #243650; stroke: #8fb3d9; }
-  .boxg { fill: #2a3a2c; stroke: #9bb693; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" width="800" height="470" rx="12"/>
-<text class="th" x="24" y="32">with narrows the dot. $ stays at the root.</text>
-<rect class="boxb" x="24" y="56" width="752" height="250" rx="10"/>
-<text class="th" x="44" y="86">root  $  and  .</text>
-<text class="tm" x="44" y="120">.Values.favorite.drink</text>
-<text class="tm" x="44" y="148">.Release.Name</text>
-<rect class="box" x="60" y="176" width="680" height="104" rx="8"/>
-<text class="th" x="80" y="204">inside with .Values.favorite</text>
-<text class="tm" x="80" y="232">.drink     .food</text>
-<text class="tm" x="80" y="258">$.Release.Name   stays "lab"</text>
-<rect class="boxg" x="24" y="324" width="360" height="110" rx="8"/>
-<text class="th" x="44" y="354">Rendered</text>
-<text class="tm" x="44" y="384">drink: "coffee"</text>
-<text class="tm" x="44" y="408">food: "pizza"</text>
-<rect class="boxc" x="404" y="324" width="372" height="110" rx="8"/>
-<text class="th" x="424" y="354">Also rendered</text>
-<text class="tm" x="424" y="384">release: "lab"</text>
-<text class="ts" x="424" y="412">release name from helm template lab</text>
-</svg>
+<text class="th" x="24" y="36">with moves the dot. $ does not move.</text>
+<rect class="boxb" x="24" y="64" width="340" height="180" rx="10"/>
+<text class="th" x="194.0" y="92" text-anchor="middle">Root dot</text>
+<text class="t" x="194.0" y="114" text-anchor="middle">.Values.favorite.drink coffee</text>
+<text class="t" x="194.0" y="136" text-anchor="middle">.Values.favorite.food pizza</text>
+<text class="t" x="194.0" y="158" text-anchor="middle">.Release.Name is lab</text>
+<text class="t" x="194.0" y="180" text-anchor="middle">.Chart.Name is scope-chart</text>
+<rect class="boxc" x="420" y="64" width="356" height="180" rx="10"/>
+<text class="th" x="598.0" y="92" text-anchor="middle">Inside with .Values.favorite</text>
+<text class="t" x="598.0" y="114" text-anchor="middle">.drink is coffee</text>
+<text class="t" x="598.0" y="136" text-anchor="middle">.food is pizza</text>
+<text class="t" x="598.0" y="158" text-anchor="middle">.Release is not on this map</text>
+<text class="t" x="598.0" y="180" text-anchor="middle">$.Release.Name is still lab</text>
+<line class="lnc" x1="364" y1="150" x2="420" y2="150" marker-end="url(#ahc)"/>
+<rect class="panel" x="24" y="270" width="752" height="170" rx="8"/>
+<text class="t" x="40" y="302">Render of scope-configmap.yaml, release lab:</text>
+<text class="tm" x="40" y="330">drink: "coffee"</text>
+<text class="tm" x="40" y="352">food: "pizza"</text>
+<text class="tm" x="40" y="374">release: "lab"</text>
+<text class="ts" x="40" y="406">chomped and mug sit outside the with, so they render even if favorite were empty.</text>
+<text class="ts" x="40" y="428">Empty string, zero, false, nil and empty collections skip with and if.</text></svg>

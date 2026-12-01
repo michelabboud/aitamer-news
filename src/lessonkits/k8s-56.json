@@ -6,10 +6,10 @@
     "number": 56,
     "title": "Kubernetes from Zero, part 56: your first Helm chart",
     "shortTitle": "Your first Helm chart",
-    "description": "helm create, the chart tree, and helm template before any install.",
+    "description": "helm create, lint, package, and helm template before any install.",
     "url": "https://aitamer.news/posts/k8s-from-zero-56-helm-first-chart/",
     "source": "src/content/posts/k8s-from-zero-56-helm-first-chart.md",
-    "tested": "helm create demo-chart and helm template on v3.22.1, 1 Dec 2026",
+    "tested": "helm create, lint, package and template on v3.22.1, 1 Dec 2026",
     "cluster": "none required",
     "rule": "helm create writes the chart. helm template merges templates and values into YAML and does not call the API."
   },
@@ -46,7 +46,10 @@
         "commands": [
           { "cmd": "helm create demo-chart", "note": "Creating demo-chart" },
           { "cmd": "helm template demo demo-chart", "note": "names demo-demo-chart, image nginx:1.16.0" },
-          { "cmd": "helm template demo demo-chart --set service.type=LoadBalancer", "note": "Service type changes" }
+          { "cmd": "helm template demo demo-chart --set service.type=LoadBalancer", "note": "Service type changes" },
+          { "cmd": "helm lint demo-chart", "note": "0 chart(s) failed; icon is recommended" },
+          { "cmd": "helm package demo-chart", "note": "demo-chart-0.1.0.tgz, 4922 bytes" },
+          { "cmd": "helm template demo demo-chart --set autoscaling.enabled=true --show-only templates/hpa.yaml", "note": "HPA min 1 max 100 CPU 80" }
         ]
       }
     ]
@@ -64,7 +67,9 @@
       {
         "title": "Run this and explain",
         "exercises": [
-          { "q": "Run helm template demo demo-chart --set service.type=LoadBalancer and read the Service type.", "a": "The Service type is LoadBalancer. Port 80 is unchanged. --set overrides the chart values for that render.", "lines": 2 }
+          { "q": "Run helm template demo demo-chart --set service.type=LoadBalancer and read the Service type.", "a": "The Service type is LoadBalancer. Port 80 is unchanged. --set overrides the chart values for that render.", "lines": 2 },
+          { "q": "What did helm lint demo-chart print, and what did helm package write?", "a": "Lint printed an INFO that icon is recommended and 0 chart(s) failed. Package wrote /tmp/helm-lab/demo-chart-0.1.0.tgz, 4922 bytes.", "lines": 3 },
+          { "q": "With autoscaling.enabled true, what happened to replicas on the Deployment?", "a": "The replicas key was omitted. An autoscaling/v2 HorizontalPodAutoscaler rendered with minReplicas 1, maxReplicas 100 and CPU averageUtilization 80.", "lines": 3 }
         ]
       }
     ]

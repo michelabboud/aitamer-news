@@ -1,38 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
 <title id="t">Helm values override precedence</title>
-<desc id="d">Helm merges values from least specific to most specific: the chart values.yaml, then a parent chart values file when this chart is a subchart, then values files passed with -f where the rightmost file wins, then --set which overrides the files. A local helm template of the scaffold chart showed replicas 4 when the second file said 4, and replicas 9 when --set replicaCount=9 followed that file.</desc>
+<desc id="d">The chart values.yaml is the base. Parent chart values override a subchart. Then -f files apply left to right, so the rightmost file wins. --set merges last. On this VM, a.yaml then b.yaml rendered replicas 4, and --set replicaCount=9 rendered replicas 9.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
-.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
-.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .t, .th, .tm { fill: #e8eaf0; }
+  .t, .tm { fill: #e8eaf0; }
   .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
   .box { fill: #262e3f; stroke: #7d879a; }
-  .boxb { fill: #243650; stroke: #8fb3d9; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" width="800" height="470" rx="12"/>
-<text class="th" x="24" y="32">Later sources replace earlier ones</text>
-<text class="ts" x="24" y="58">Bottom is the default. Each layer above replaces it.</text>
-<rect class="boxc" x="180" y="80" width="440" height="58" rx="8"/>
-<text class="th" x="400" y="104" text-anchor="middle">--set</text>
-<text class="tm" x="400" y="124" text-anchor="middle">replicaCount=9</text>
-<text class="t" x="400" y="168" text-anchor="middle">overrides</text>
-<rect class="boxb" x="180" y="184" width="440" height="58" rx="8"/>
-<text class="th" x="400" y="208" text-anchor="middle">-f files, rightmost wins</text>
-<text class="tm" x="400" y="228" text-anchor="middle">a.yaml (2) then b.yaml (4) → 4</text>
-<text class="t" x="400" y="272" text-anchor="middle">overrides</text>
-<rect class="box" x="180" y="288" width="440" height="52" rx="8"/>
-<text class="th" x="400" y="320" text-anchor="middle">parent chart values, if this is a subchart</text>
-<text class="t" x="400" y="368" text-anchor="middle">overrides</text>
-<rect class="box" x="180" y="384" width="440" height="52" rx="8"/>
-<text class="th" x="400" y="416" text-anchor="middle">chart values.yaml</text>
-</svg>
+<text class="th" x="24" y="36">Later sources replace earlier keys</text>
+<rect class="box" x="24" y="70" width="140" height="90" rx="10"/>
+<text class="th" x="94.0" y="98" text-anchor="middle">1. values.yaml</text>
+<text class="t" x="94.0" y="120" text-anchor="middle">replicaCount 1</text>
+<rect class="box" x="180" y="70" width="140" height="90" rx="10"/>
+<text class="th" x="250.0" y="98" text-anchor="middle">2. parent chart</text>
+<text class="t" x="250.0" y="120" text-anchor="middle">subchart only</text>
+<rect class="boxb" x="336" y="70" width="140" height="90" rx="10"/>
+<text class="th" x="406.0" y="98" text-anchor="middle">3. -f files</text>
+<text class="t" x="406.0" y="120" text-anchor="middle">rightmost wins</text>
+<rect class="boxc" x="492" y="70" width="140" height="90" rx="10"/>
+<text class="th" x="562.0" y="98" text-anchor="middle">4. --set</text>
+<text class="t" x="562.0" y="120" text-anchor="middle">wins over -f</text>
+<rect class="boxs" x="648" y="70" width="128" height="90" rx="10"/>
+<text class="th" x="712.0" y="98" text-anchor="middle">Render</text>
+<text class="t" x="712.0" y="120" text-anchor="middle">replicas line</text>
+<line class="ln" x1="164" y1="115" x2="180" y2="115" marker-end="url(#ah)"/>
+<line class="ln" x1="320" y1="115" x2="336" y2="115" marker-end="url(#ah)"/>
+<line class="ln" x1="476" y1="115" x2="492" y2="115" marker-end="url(#ah)"/>
+<line class="lnc" x1="632" y1="115" x2="648" y2="115" marker-end="url(#ahc)"/>
+<rect class="panel" x="24" y="190" width="752" height="250" rx="8"/>
+<text class="t" x="40" y="222">Measured on demo-chart, Helm v3.22.1:</text>
+<text class="tm" x="40" y="252">-f a.yaml -f b.yaml            replicas: 4</text>
+<text class="tm" x="40" y="276">-f b.yaml --set replicaCount=9 replicas: 9</text>
+<text class="tm" x="40" y="300">--set replicaCount=3            replicas: 3</text>
+<text class="ts" x="40" y="336">Maps merge. Adding livenessProbe.exec left the chart httpGet in place.</text>
+<text class="ts" x="40" y="360">Setting httpGet to null removed it and kept exec.</text>
+<text class="ts" x="40" y="384">These renders were not stored on a release. helm get values was not able to read one.</text>
+<text class="ts" x="40" y="412">a.yaml is replicaCount 2. b.yaml is replicaCount 4. The chart default is 1.</text></svg>

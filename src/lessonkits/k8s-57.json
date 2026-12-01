@@ -6,7 +6,7 @@
     "number": 57,
     "title": "Kubernetes from Zero, part 57: Helm template scope, helpers and whitespace",
     "shortTitle": "Helm scope, helpers and whitespace",
-    "description": "The dot inside with, include of a helper, and whitespace dashes.",
+    "description": "The dot, include versus template, range, tpl, lookup, and whitespace.",
     "url": "https://aitamer.news/posts/k8s-from-zero-57-helm-templating/",
     "source": "src/content/posts/k8s-from-zero-57-helm-templating.md",
     "tested": "helm template of scope-chart on v3.22.1, 1 Dec 2026",
@@ -45,7 +45,9 @@
         "title": "Render",
         "commands": [
           { "cmd": "helm template lab scope-chart", "note": "drink coffee, release lab" },
-          { "cmd": "helm template lab scope-chart --debug", "note": "glued line: food: \"pizza\"mug: \"true\"" }
+          { "cmd": "helm template lab scope-chart --debug --show-only templates/glued.yaml", "note": "food: \"pizza\"mug: \"true\" then YAML parse error" },
+          { "cmd": "helm template lab scope-chart --show-only templates/tpl-configmap.yaml", "note": "banner: hello lab" },
+          { "cmd": "helm template lab scope-chart --show-only templates/lookup-configmap.yaml", "note": "looked is {}" }
         ]
       }
     ]
@@ -57,7 +59,9 @@
         "title": "Recall",
         "exercises": [
           { "q": "Inside with .Values.favorite, how did the template still print the release name lab?", "a": "It used $.Release.Name. The dollar stays at the root. .Release.Name would look for Release on the favorite map.", "lines": 2 },
-          { "q": "Why did food and mug end up on one line?", "a": "The if trimmed whitespace on both sides, so the newline after the food line was removed and mug was glued on: food: \"pizza\"mug: \"true\".", "lines": 3 }
+          { "q": "Why did food and mug end up on one line?", "a": "The if trimmed whitespace on both sides, so the newline after the food line was removed and mug was glued on: food: \"pizza\"mug: \"true\". Helm exited 1.", "lines": 3 },
+          { "q": "What did include plus nindent do that the template action did not?", "a": "include indented both labels under labels. The template action glued the first label onto labels: and left the second key at column 0, and Helm still exited 0.", "lines": 3 },
+          { "q": "What did lookup print under helm template, and what did tpl print for the banner?", "a": "lookup returned an empty object, so the ConfigMap data was looked: \"{}\". tpl evaluated the banner to hello lab.", "lines": 3 }
         ]
       }
     ]

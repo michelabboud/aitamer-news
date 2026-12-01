@@ -1,46 +1,62 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
 <title id="t">MetalLB layer 2 versus BGP</title>
-<desc id="d">Layer 2 mode elects one node to answer ARP or NDP for a Service IP, so all packets for that IP arrive on that node and kube-proxy forwards them to Pods. BGP mode has every speaker peer with routers you control. With multipath, those routers spread connections across the advertised next hops.</desc>
+<desc id="d">Layer 2 elects one node to answer ARP or NDP, so every packet for that Service IP arrives on one link and kube-proxy spreads it to Pods. BGP peers each speaker with routers you control. Multipath hashes connections across next hops. A backend change rehashes live sessions.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
-.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
 .box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
-.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
-.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
 .boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
-  .t, .th { fill: #e8eaf0; }
+  .t, .tm { fill: #e8eaf0; }
   .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
   .box { fill: #262e3f; stroke: #7d879a; }
-  .boxb { fill: #243650; stroke: #8fb3d9; }
-  .boxg { fill: #2a3a2c; stroke: #9bb693; }
   .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
 }
 </style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" width="800" height="470" rx="12"/>
-<text class="th" x="24" y="32">How a Service IP becomes reachable</text>
-<rect class="boxb" x="24" y="52" width="368" height="360" rx="10"/>
-<text class="th" x="208" y="80" text-anchor="middle">Layer 2 (ARP / NDP)</text>
-<text class="t" x="40" y="112">One speaker owns the Service IP.</text>
-<text class="t" x="40" y="136">It answers ARP (IPv4) or NDP (IPv6).</text>
-<text class="t" x="40" y="160">Every packet for that IP hits that node.</text>
-<text class="t" x="40" y="184">kube-proxy then spreads traffic to Pods.</text>
-<rect class="boxc" x="40" y="206" width="336" height="52" rx="8"/>
-<text class="t" x="208" y="238" text-anchor="middle">Failover: new leader, gratuitous ARP</text>
-<text class="ts" x="40" y="286">Any Ethernet LAN. Ingress bandwidth is the</text>
-<text class="ts" x="40" y="306">leader node's link. No router BGP config.</text>
-<rect class="boxg" x="408" y="52" width="368" height="360" rx="10"/>
-<text class="th" x="592" y="80" text-anchor="middle">BGP</text>
-<text class="t" x="424" y="112">Each node peers with routers you control.</text>
-<text class="t" x="424" y="136">Speakers advertise the Service IP.</text>
-<text class="t" x="424" y="160">Multipath routers ECMP across next hops.</text>
-<text class="t" x="424" y="184">Hashing is per connection, then kube-proxy.</text>
-<rect class="box" x="424" y="206" width="336" height="52" rx="8"/>
-<text class="t" x="592" y="238" text-anchor="middle">FRR-K8s is the default BGP backend</text>
-<text class="ts" x="424" y="286">Needs a BGP-capable router. A node leaving</text>
-<text class="ts" x="424" y="306">the set rehashes live connections.</text>
-<text class="ts" x="24" y="444">Both modes start from an IPAddressPool. L2Advertisement or BGPAdvertisement chooses the announcement.</text>
-</svg>
+<text class="th" x="24" y="36">How a Service IP becomes reachable</text>
+<rect class="boxb" x="24" y="56" width="368" height="250" rx="10"/>
+<text class="th" x="208.0" y="84" text-anchor="middle">Layer 2 (ARP / NDP)</text>
+<text class="t" x="208.0" y="106" text-anchor="middle">One speaker owns the Service IP</text>
+<text class="t" x="208.0" y="128" text-anchor="middle">Answers ARP or NDP</text>
+<text class="t" x="208.0" y="150" text-anchor="middle">All packets hit that node</text>
+<text class="t" x="208.0" y="172" text-anchor="middle">kube-proxy spreads to Pods</text>
+<text class="t" x="208.0" y="194" text-anchor="middle">Failover sends gratuitous ARP</text>
+<rect class="boxs" x="408" y="56" width="368" height="250" rx="10"/>
+<text class="th" x="592.0" y="84" text-anchor="middle">BGP</text>
+<text class="t" x="592.0" y="106" text-anchor="middle">Each node peers with your routers</text>
+<text class="t" x="592.0" y="128" text-anchor="middle">Speakers advertise the Service IP</text>
+<text class="t" x="592.0" y="150" text-anchor="middle">ECMP spreads connections</text>
+<text class="t" x="592.0" y="172" text-anchor="middle">kube-proxy does the last hop</text>
+<text class="t" x="592.0" y="194" text-anchor="middle">FRR-K8s is the default backend</text>
+<line class="ln" x1="392" y1="180" x2="408" y2="180" marker-end="url(#ah)"/>
+<rect class="panel" x="24" y="324" width="752" height="122" rx="8"/>
+<text class="t" x="40" y="352">Both modes start from an IPAddressPool. L2Advertisement or BGPAdvertisement chooses the announcement.</text>
+<text class="ts" x="40" y="378">Layer 2 ingress bandwidth is the leader node link. No router BGP session is required.</text>
+<text class="ts" x="40" y="402">BGP needs a router you operate. A change in the advertised set rehashes existing connections once.</text>
+<text class="ts" x="40" y="426">Sample pool 192.168.1.240-250 and peer 10.0.0.1 AS 64501 were parsed, not applied.</text></svg>
