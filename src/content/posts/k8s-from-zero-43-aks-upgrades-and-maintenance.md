@@ -70,7 +70,7 @@ These channels change the **Kubernetes control plane and node kubelet version**,
 |---|---|
 | `NodeImage` | Refreshes node **OS images** without changing Kubernetes minor by itself |
 | `Unmanaged` | You handle OS updates |
-| Legacy `node-image` on **cluster** auto-upgrade | **Deprecated mindset** — Learn says use **NodeImage** on the node OS channel instead |
+| Legacy `node-image` on **cluster** auto-upgrade | **Deprecated mindset:** Learn says use **NodeImage** on the node OS channel instead |
 
 The legacy **`node-image` value on `auto-upgrade-channel`** only shuffled node images; it is not how you should configure new clusters. Pick a Kubernetes channel **and** decide OS refresh separately.
 
@@ -158,11 +158,11 @@ Pair auto-upgrade with [planned maintenance](https://learn.microsoft.com/en-us/a
 
 ## Try it: pre-flight checklist (paper)
 
-1. `kubectl get pdb -A` — any upgrade will respect these (or Azure platform upgrades may override in extreme unsupported-version cases).
+1. `kubectl get pdb -A`. Any upgrade will respect these (or Azure platform upgrades may override in extreme unsupported-version cases).
 2. `az aks show -g <rg> -n <name> --query autoUpgradeProfile`
 3. Confirm deprecated APIs removed for the target Kubernetes version (Learn platform-initiated upgrade notes).
 4. Read `upgrade-options` for surge defaults on your node pool mode (VMSS vs ARM).
-5. Announce a window to application owners; scale tests are not upgrades but share drain semantics.
+5. Announce a window to application owners. Scale tests share drain semantics; they are not cluster upgrades.
 
 ## When it goes wrong
 
