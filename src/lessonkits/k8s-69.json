@@ -1,0 +1,127 @@
+{
+  "slug": "k8s-69",
+  "campaign": "k8s-69",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 69,
+    "title": "Kubernetes from Zero, part 69: security threat model for clusters",
+    "shortTitle": "Use the four Cs, map attack surface, run CIS benchmarks, and",
+    "description": "Use the four Cs, map attack surface, run CIS benchmarks, and interpret kube-bench reports.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-69-security-threat-model/",
+    "source": "src/content/posts/k8s-from-zero-69-security-threat-model.md",
+    "tested": "kube-bench v0.8.1 Job on kind v0.33.0, kubectl v1.37.2, 1 Dec 2026",
+    "cluster": "k8s-ep69",
+    "rule": "Threat modeling sorts cloud, cluster, container and code risks; CIS benchmarks and kube-bench turn controls into pass-fa"
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-69.jpg",
+    "alt": "Four stacked paper shields labelled cloud, cluster, container and code around a slate API server.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "cheatsheet": {
+    "intro": "Lesson 69",
+    "boards": [
+      {
+        "title": "Ideas",
+        "hint": "lesson",
+        "headName": "Topic",
+        "headRole": "Detail",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "core",
+            "role": "Threat modeling sorts cloud, cluster, container and code risks; CIS benchmarks and kube-bench turn controls into pass-fa",
+            "where": "k8s-ep69"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Lab",
+        "commands": [
+          {
+            "cmd": "kubectl get pods -A",
+            "note": "sanity"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "See lesson.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "memory",
+        "exercises": [
+          {
+            "q": "State the lesson verdict.",
+            "a": "Threat modeling sorts cloud, cluster, container and code risks; CIS benchmarks and kube-bench turn controls into pass-fa",
+            "lines": 2
+          },
+          {
+            "q": "Name the lab cluster.",
+            "a": "k8s-ep69",
+            "lines": 1
+          },
+          {
+            "q": "What did verified cover?",
+            "a": "kube-bench v0.8.1 Job on kind v0.33.0, kubectl v1.37.2, 1 Dec 2026",
+            "lines": 1
+          }
+        ]
+      },
+      {
+        "title": "Run this",
+        "hint": "lab",
+        "exercises": [
+          {
+            "q": "First Try it step result?",
+            "a": "See lesson Try it section.",
+            "lines": 1
+          },
+          {
+            "q": "One failure from When it goes wrong?",
+            "a": "See lesson list.",
+            "lines": 1
+          },
+          {
+            "q": "Cheat sheet command?",
+            "a": "Pick from table.",
+            "lines": 1
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "predict",
+        "exercises": [
+          {
+            "q": "Skip or defer condition?",
+            "a": "See narrative.",
+            "lines": 1
+          },
+          {
+            "q": "Upgrade risk?",
+            "a": "Re-test after Helm or CRD bumps.",
+            "lines": 1
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 70, securityContext and PSS",
+    "summary": "securityContext and PSS",
+    "url": "https://aitamer.news/posts/k8s-from-zero-70-securitycontext-and-pod-security/",
+    "urlLabel": "Lesson 70"
+  }
+}
