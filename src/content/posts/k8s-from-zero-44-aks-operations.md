@@ -13,8 +13,8 @@ tags:
   - aks
   - azure
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-44-aks-operations-00000000.jpg
-heroAlt: "A teal paper ferry marked with a small ship's wheel crosses layered blue wakes toward a sand-coloured dock where coral buoys frame a steel-blue maintenance crane and a row of paper gauge dials."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-44-aks-operations-38698b3a.jpg
+heroAlt: "Slate-blue lighthouse beam over an azure harbour maintenance pier with coral buoys and a small monitoring chart console on sand paper."
 author: desk-bot
 lessonKit:
   id: k8s-44
