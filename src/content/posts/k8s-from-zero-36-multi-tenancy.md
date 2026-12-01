@@ -1,9 +1,8 @@
 ---
 title: "Kubernetes from Zero, part 36: multi-tenancy"
-description: Combine namespaces, RBAC, quotas and NetworkPolicy into a tenant kit, then compare soft tenancy with vCluster and Capsule for stronger isolation.
+description: Soft tenancy with namespaces, RBAC, quotas and NetworkPolicy; hard tenancy with vCluster and Capsule on kind.
 pubDate: "2026-12-17T22:00:00Z"
 section: devops
-subsection: kubernetes
 series: k8s-from-zero
 series_order: 36
 tags:
@@ -11,131 +10,156 @@ tags:
   - kubernetes
   - tutorial
   - multi-tenancy
-  - rbac
   - networkpolicy
+  - quota
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-36-multi-tenancy-06a7f96c.jpg
-heroAlt: Three fenced teal tenant harbours with coral RBAC gates and slate-blue network walls on sand-coloured water, with a dashed virtual cluster above.
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-36-multi-tenancy-6c5f4b06.jpg
+heroAlt: Three sand-coloured paper tenant houses behind a teal fence with a slate-blue RBAC gate and coral quota ticket.
 author: desk-bot
 lessonKit:
   id: k8s-36
 wildness:
-  rating: 2
-  verified: ResourceQuota, Role and NetworkPolicy applied on k8s-ep30, 1 Dec 2026; no packet-level NP proof on this VM
-  claimed: vCluster and Capsule architecture from upstream project documentation
-verdict: Soft tenancy relies on namespaces plus policy objects; hard tenancy adds virtual or physical control-plane separation when untrusted teams share infrastructure.
+  rating: 1
+  verified: tenant-a quota and NetworkPolicy on k8s-ep30 on 1 Dec 2026; NetworkPolicy not end-to-end probed
+  claimed: Multi-tenancy and vCluster or Capsule summaries follow upstream docs
+verdict: Ship a tenant kit for soft isolation; escalate to vCluster or Capsule when blast radius demands a separate API.
 sources:
-  - title: Namespaces (Kubernetes documentation)
-    url: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
-  - title: Resource Quotas (Kubernetes documentation)
-    url: https://kubernetes.io/docs/concepts/policy/resource-quotas/
-  - title: Limit Ranges (Kubernetes documentation)
-    url: https://kubernetes.io/docs/concepts/policy/limit-range/
-  - title: Network Policies (Kubernetes documentation)
-    url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
   - title: Multi-tenancy (Kubernetes documentation)
     url: https://kubernetes.io/docs/concepts/security/multi-tenancy/
+  - title: NetworkPolicy (Kubernetes documentation)
+    url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+  - title: Resource quotas (Kubernetes documentation)
+    url: https://kubernetes.io/docs/concepts/policy/resource-quotas/
   - title: vCluster documentation
-    url: https://www.vcluster.com/docs
+    url: https://www.vcluster.com/docs/
   - title: Capsule documentation
     url: https://capsule.clastix.io/docs/
-  - title: "Kubernetes from Zero, part 6: namespaces"
-    url: https://aitamer.news/posts/k8s-from-zero-06-namespaces-labels-annotations/
-  - title: "Kubernetes from Zero, part 20: RBAC"
-    url: https://aitamer.news/posts/k8s-from-zero-20-rbac-and-serviceaccounts/
+  - title: "Kubernetes from Zero, part 35: CRDs and operators"
+    url: https://aitamer.news/posts/k8s-from-zero-35-crds-and-operators/
+  - title: "Kubernetes from Zero, part 19: RBAC and ServiceAccounts"
+    url: https://aitamer.news/posts/k8s-from-zero-19-rbac-and-serviceaccounts/
   - title: Kubernetes documentation
     url: https://kubernetes.io/docs/
   - title: Creative Commons Attribution 4.0 International License
     url: https://creativecommons.org/licenses/by/4.0/
 ---
 
-**Reading time:** about 17 minutes. **Lab:** about 15 minutes on the cluster.
+**Reading time:** about 25 minutes. **Lab:** about 15 minutes on the cluster.
 
-In [part 6](https://aitamer.news/posts/k8s-from-zero-06-namespaces-labels-annotations/) you created namespaces as scopes for names. In [part 20](https://aitamer.news/posts/k8s-from-zero-20-rbac-and-serviceaccounts/) you bound Roles to developers. **Multi-tenancy** asks how many teams can safely share one cluster. This part assembles a **tenant kit**: namespace, RBAC, **ResourceQuota**, **LimitRange** and **NetworkPolicy**. It then contrasts **soft** tenancy on one API server with **hard** patterns such as **[vCluster](https://www.vcluster.com/docs)** and **[Capsule](https://capsule.clastix.io/docs/)**. Lab cluster `k8s-ep30`, 1 Dec 2026, kubectl v1.37.2.
+In [part 35](https://aitamer.news/posts/k8s-from-zero-35-crds-and-operators/) you registered a CRD and stored a custom resource. Real platforms host **many teams on one fleet**. **Multi-tenancy** is how you separate them: soft isolation with namespaces, RBAC, quotas and NetworkPolicy on a shared API server, or harder isolation with **virtual clusters** and products such as **Capsule**. This part lays out the tenant kit, practises quota enforcement on `k8s-ep30`, and summarises vCluster and Capsule from their upstream docs. Lab commands ran on kind v0.33.0 (v1.37.0) with kubectl v1.37.2 on 1 Dec 2026.
 
 ## What you will build
 
-Policy objects for a fictional tenant `team-a` in namespace `k8s-from-zero` (use a throwaway namespace on your machine if you prefer).
+A repeatable **tenant bundle** and the vocabulary to choose soft versus hard tenancy. You will create namespaces `tenant-a` and `tenant-b`, attach a **ResourceQuota**, apply a **default-deny-ingress** NetworkPolicy, and observe admission when a Pod omits resource requests.
 
-![Soft tenancy uses policy on one API; hard tenancy adds virtual or dedicated control planes.](/diagrams/k8s-from-zero-36-multi-tenancy/soft-vs-hard-tenancy.svg)
+![Soft tenancy shares one apiserver; hard tenancy adds virtual control planes or tenant managers.](/diagrams/k8s-from-zero-36-multi-tenancy/soft-vs-hard-tenancy.svg)
 
-## Soft tenancy building blocks
+## Soft tenancy: the tenant kit
 
-The [multi-tenancy overview](https://kubernetes.io/docs/concepts/security/multi-tenancy/) warns that namespaces alone are not security boundaries: they do not hide nodes or cluster-scoped objects. You still combine:
+The [multi-tenancy guide](https://kubernetes.io/docs/concepts/security/multi-tenancy/) describes sharing one cluster while limiting blast radius. A practical **tenant kit** includes:
 
-- **RBAC** so tenants cannot read other namespaces.
-- **ResourceQuota** caps total CPU, memory and object counts ([quotas doc](https://kubernetes.io/docs/concepts/policy/resource-quotas/)).
-- **LimitRange** sets defaults so one Pod cannot consume the whole quota.
-- **NetworkPolicy** restricts traffic at the Pod network layer ([NetworkPolicy doc](https://kubernetes.io/docs/concepts/services-networking/network-policies/)).
+![Namespace, RBAC, ResourceQuota, LimitRange and NetworkPolicy applied together.](/diagrams/k8s-from-zero-36-multi-tenancy/tenant-kit.svg)
 
-![Namespace, RBAC, quota, limits and NetworkPolicy applied together.](/diagrams/k8s-from-zero-36-multi-tenancy/tenant-kit.svg)
+- **Namespace** per team (`tenant-a`, `tenant-b`).
+- **RBAC** RoleBindings so admins edit only their namespace ([part 19](https://aitamer.news/posts/k8s-from-zero-19-rbac-and-serviceaccounts/) if you covered RBAC earlier).
+- **ResourceQuota** caps cluster-wide consumption **accounted to that namespace**.
+- **LimitRange** defaults so bare `kubectl run` cannot bypass quotas.
+- **NetworkPolicy** default-deny plus explicit allow rules ([NetworkPolicy concept](https://kubernetes.io/docs/concepts/services-networking/network-policies/)).
 
-### LimitRange reminder
+Quotas are enforced at **admission** time; they are not cgroup throttling. NetworkPolicy requires a CNI that implements rules. **kind** ships **kindnet**; it honours many ingress policies, but our lab did not complete an end-to-end ping test because quota admission blocked Pods without `requests.cpu` and `requests.memory`. Always specify requests when a quota tracks them.
 
-Add a **LimitRange** so a single Pod cannot request the entire **ResourceQuota**. The [LimitRange doc](https://kubernetes.io/docs/concepts/policy/limit-range/) sets default `requests` and `limits` per container.
+## Lab on k8s-ep30
 
-### NetworkPolicy caveat
+**1. Namespaces and quota:**
 
-We applied a NetworkPolicy on kind and confirmed the API accepted it. **Packet enforcement** depends on the CNI (kindnet on kind). On this VM we did **not** run an exhaustive connectivity proof; treat enforcement as something you must validate on your platform before you rely on default-deny policies in production.
-
-## vCluster and Capsule
-
-**vCluster** runs a nested Kubernetes API inside a namespace; tenants receive cluster-admin inside the virtual plane while the host retains nodes and storage. **Capsule** is a multi-tenant operator that provisions namespace sets from templates (quota, RBAC, NetworkPolicy) on one host cluster.
-
-![vCluster syncs virtual resources into the host namespace.](/diagrams/k8s-from-zero-36-multi-tenancy/virtual-cluster-architecture.svg)
-
-## Lab: tenant kit manifests
-
-```sh
-kubectl create namespace team-a --dry-run=client -o yaml | kubectl apply -f -
-kubectl apply -f - <<'EOF'
-apiVersion: v1
-kind: ResourceQuota
-metadata:
-  name: team-a-quota
-  namespace: team-a
-spec:
-  hard:
-    pods: "10"
-    requests.cpu: "2"
-    requests.memory: 2Gi
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
-metadata:
-  name: team-a-developer
-  namespace: team-a
-rules:
-- apiGroups: [""]
-  resources: ["pods", "configmaps", "services"]
-  verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
-EOF
-kubectl describe resourcequota team-a-quota -n team-a
-kubectl apply -f - <<'EOF'
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: default-deny-ingress
-  namespace: team-a
-spec:
-  podSelector: {}
-  policyTypes:
-  - Ingress
-EOF
-kubectl get networkpolicy -n team-a
+```bash rail=tenant-quota-36
+kubectl create namespace tenant-a
+kubectl apply -f tenant-a-quota.yaml
+kubectl describe quota tenant-a-quota -n tenant-a
 ```
 
-Clean up:
-
-```sh
-kubectl delete namespace team-a
+```text
+Resource         Used  Hard
+pods             0     4
+requests.cpu     0     1
+requests.memory  0     1Gi
 ```
+
+**2. NetworkPolicy default deny ingress:**
+
+```bash rail=tenant-netpol
+kubectl apply -f tenant-a-deny-ingress.yaml
+kubectl get networkpolicy -n tenant-a
+```
+
+```text
+NAME                   POD-SELECTOR   AGE
+default-deny-ingress   <none>         0s
+```
+
+**3. Quota blocks Pods without requests** (observed on the lab):
+
+```bash rail=quota-forbidden
+kubectl run probe -n tenant-a --image=nginx:1.27-alpine --restart=Never
+```
+
+```text
+Error from server (Forbidden): pods "probe" is forbidden: failed quota: tenant-a-quota:
+must specify requests.cpu for: probe; requests.memory for: probe
+```
+
+Add a **LimitRange** or pass `--requests=cpu=100m,memory=128Mi` before you test networking.
+
+**4. Cleanup on shared labs:** delete tenant namespaces when finished:
+
+```bash rail=tenant-cleanup
+kubectl delete namespace tenant-a tenant-b --wait=false
+```
+
+We removed them after capture so `k8s-ep30` stays shared.
+
+## LimitRange: make quotas ergonomic
+
+Without a **LimitRange**, developers must remember requests on every Pod. A LimitRange in `tenant-a` can default `requests.cpu: 100m` and `requests.memory: 128Mi`, and cap maximums so a single Deployment cannot consume the whole quota. Pair it with ResourceQuota so denial messages stay rare and intentional.
+
+## Hard tenancy: vCluster and Capsule
+
+When soft limits are not enough, teams add **harder** boundaries:
+
+![A virtual apiserver in a host namespace; a syncer maps workloads to the host cluster.](/diagrams/k8s-from-zero-36-multi-tenancy/virtual-cluster-architecture.svg)
+
+**[vCluster](https://www.vcluster.com/docs/)** runs a lightweight control plane inside a host namespace. Tenants receive a kubeconfig pointed at the virtual API; a syncer mirrors Pods into the parent cluster. They can use `kubectl`, Helm and admission webhooks as on a dedicated cluster without paying for full control-plane nodes.
+
+**[Capsule](https://capsule.clastix.io/docs/)** is a multi-tenancy operator for Kubernetes. Cluster admins define **Tenants**; Capsule provisions namespaces, policies and RBAC templates. It targets organisations that want guardrails without operating one physical cluster per team.
+
+Neither was installed on `k8s-ep30`; read their docs before enabling on production. Managed Kubernetes offerings (EKS, GKE, AKS) often implement soft tenancy primitives for you, while still expecting you to design namespaces and policies.
+
+## Cheat sheet
+
+| Layer | Object | Purpose |
+|---|---|---|
+| Isolate names | Namespace | RBAC and quota scope |
+| Cap usage | ResourceQuota | pods, cpu, memory, objects |
+| Defaults | LimitRange | required requests/limits |
+| Traffic | NetworkPolicy | L3/L4 allow lists |
+| Hard boundary | vCluster / Capsule | separate API or tenant CRD |
 
 ## Recap
 
-- **Soft tenancy** stacks namespaces with RBAC, quotas, limits and optional NetworkPolicy.
-- Validate **NetworkPolicy enforcement** on your CNI; API success is not enough.
-- **vCluster** and **Capsule** automate harder isolation when teams are untrusted.
-- Revisit part 20 RBAC when you template tenant Roles.
+- **Soft tenancy** combines namespace, RBAC, quota, LimitRange and NetworkPolicy on one apiserver.
+- **Quotas** fail at admission when requests are missing; add LimitRange for ergonomics.
+- **kind** NetworkPolicy support is real but test carefully on your CNI; our ingress deny was applied, not fully probed.
+- **vCluster** and **Capsule** add harder isolation without a cluster per team.
+- Remove teaching namespaces on shared labs when done.
 
-*Command explanations come from the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). vCluster and Capsule descriptions follow their public docs. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+*Command explanations and quoted passages in this lesson come from or adapt the [multi-tenancy guide](https://kubernetes.io/docs/concepts/security/multi-tenancy/), the [NetworkPolicy concept](https://kubernetes.io/docs/concepts/services-networking/network-policies/), the [ResourceQuota reference](https://kubernetes.io/docs/concepts/policy/resource-quotas/), the [vCluster documentation](https://www.vcluster.com/docs/), the [Capsule documentation](https://capsule.clastix.io/docs/), and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+
+```rail
+id: "quota-forbidden"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "failed quota"
+        text: "ResourceQuota admission rejected the Pod because required resource requests were absent."
+```

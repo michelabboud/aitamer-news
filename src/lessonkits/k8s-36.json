@@ -1,4 +1,5 @@
 {
+  "$comment": "Lesson-kit content for Lesson 36. Every fact and command is copied from the lesson post.",
   "slug": "k8s-36",
   "campaign": "k8s-36",
   "lesson": {
@@ -6,18 +7,56 @@
     "number": 36,
     "title": "Kubernetes from Zero, part 36: multi-tenancy",
     "shortTitle": "Multi-tenancy",
-    "description": "Combine namespaces, RBAC, quotas and NetworkPolicy into a tenant kit, then compare soft tenancy with vCluster and Capsule.",
+    "description": "Namespaces, RBAC, quotas, NetworkPolicy, and overviews of vCluster and Capsule on kind k8s-ep30.",
     "url": "https://aitamer.news/posts/k8s-from-zero-36-multi-tenancy/",
     "source": "src/content/posts/k8s-from-zero-36-multi-tenancy.md",
-    "tested": "team-a namespace kit on k8s-ep30, 1 Dec 2026",
+    "tested": "tenant-a quota and NetworkPolicy on k8s-ep30 on 1 Dec 2026; ingress policy not end-to-end probed",
     "cluster": "k8s-ep30",
-    "rule": "Soft tenancy stacks policy on one API; vCluster and Capsule add stronger isolation when teams are untrusted."
+    "rule": "Bundle namespace, RBAC, quota, LimitRange and NetworkPolicy for soft tenancy; use vCluster or Capsule when you need harder isolation."
   },
-  "series": { "title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/" },
-  "art": { "file": "art/art-k8s-36.jpg", "alt": "Fenced teal tenant harbours with coral gates on sand water.", "credit": "© https://aitamer.news", "focus": "50% 45%" },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-36.jpg",
+    "alt": "Three sand-coloured paper tenant houses behind a teal fence with a slate-blue RBAC gate and coral quota ticket.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
   "share": "Free to share with credit: © aitamer.news",
-  "next": { "label": "Next in the series", "title": "Series page", "summary": "Further Kubernetes from Zero lessons on aitamer.news.", "url": "https://aitamer.news/series/k8s-from-zero/", "urlLabel": "Series page" },
-  "cheatsheet": { "intro": "Tenant kit and isolation models from Lesson 36.", "boards": [{ "title": "Tenant kit", "hint": "apply together", "headName": "Object", "headRole": "Purpose", "headWhere": "", "rows": [{ "name": "Namespace", "role": "Scope names", "where": "" }, { "name": "ResourceQuota", "role": "Cap usage", "where": "" }, { "name": "NetworkPolicy", "role": "Segment traffic", "where": "Validate on CNI" }] }] },
-  "homework": { "intro": "Harden a namespace.", "exercises": [{ "n": 1, "prompt": "Create team-b with quota and a developer Role like team-a." }] },
-  "answerKey": { "intro": "Follow the lab manifests.", "answers": [{ "n": 1, "text": "Copy team-a manifests and change names to team-b." }] }
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the Kubernetes from Zero series",
+    "summary": "Return to the series page for the full lesson index.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Tenant kit and hard tenancy options from Lesson 36.",
+    "boards": [
+      {
+        "title": "Tenant kit",
+        "headName": "Object",
+        "headRole": "Purpose",
+        "headWhere": "Lab",
+        "rows": [
+          {
+            "name": "ResourceQuota",
+            "role": "Cap pods and compute",
+            "where": "tenant-a-quota"
+          },
+          {
+            "name": "NetworkPolicy",
+            "role": "default-deny-ingress",
+            "where": "applied, not probed"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Cluster k8s-ep30.",
+    "sections": []
+  }
 }

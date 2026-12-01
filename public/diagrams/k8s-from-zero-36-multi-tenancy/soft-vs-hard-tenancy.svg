@@ -1,9 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
 <title id="t">Soft versus hard multi-tenancy</title>
-<desc id="d">Soft multi-tenancy shares one Kubernetes API server and uses namespaces, RBAC, ResourceQuotas and NetworkPolicies as guard rails. Hard multi-tenancy gives each tenant a separate control plane or virtual cluster so a compromised tenant cannot list cluster-scoped secrets. Managed platforms mix both.</desc>
-<style>.bg{fill:#f7f3ea}.th{font:700 16px system-ui;fill:#2b3445}.t{font:13px system-ui;fill:#2b3445}</style>
-<rect class="bg" width="800" height="400" rx="12"/>
-<text class="th" x="24" y="36">Soft tenancy shares the API; hard tenancy splits control planes</text>
-<text class="t" x="40" y="100">Soft: namespaces plus RBAC plus quotas plus NetworkPolicy</text>
-<text class="t" x="40" y="200">Hard: virtual cluster or dedicated cluster per tenant</text>
+<desc id="d">Soft tenancy shares one control plane and API server; isolation is namespaces, RBAC, ResourceQuota, LimitRange and NetworkPolicy. Hard tenancy gives each tenant a separate cluster or virtual cluster with its own API endpoint and stronger blast-radius boundaries.</desc>
+<style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.ts{font-family:system-ui,sans-serif;font-size:12px;fill:#5a6377}.boxs{fill:#e3ecf7;stroke:#5b85b8;stroke-width:1.5}.boxh{fill:#fbe3dc;stroke:#d9674f;stroke-width:1.5}</style>
+<rect class="bg" width="800" height="440" rx="12"/>
+<text class="th" x="24" y="32">One fleet, two isolation models</text>
+<rect class="boxs" x="40" y="72" width="340" height="320" rx="10"/>
+<text class="ts" x="56" y="104">Soft: shared control plane</text>
+<text class="ts" x="56" y="132">namespaces, RBAC, quotas, NetworkPolicy</text>
+<text class="ts" x="56" y="160">risks: noisy neighbour, webhook bugs, etcd visibility</text>
+<rect class="boxh" x="420" y="72" width="340" height="320" rx="10"/>
+<text class="ts" x="436" y="104">Hard: separate API planes</text>
+<text class="ts" x="436" y="132">vCluster, nested control planes, Capsule tenants</text>
+<text class="ts" x="436" y="160">stronger blast radius, more ops cost</text>
 </svg>
