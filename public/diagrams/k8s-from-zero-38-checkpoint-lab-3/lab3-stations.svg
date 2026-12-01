@@ -26,7 +26,7 @@
 <rect class="box" x="60" y="70" width="140" height="50" rx="6"/>
 <text class="t" x="72" y="100">1 readyz</text>
 <rect class="box" x="620" y="60" width="140" height="50" rx="6"/>
-<text class="t" x="632" y="90">2 Lease</text>
+<text class="t" x="632" y="90">2 FailedScheduling</text>
 <rect class="box" x="640" y="250" width="140" height="50" rx="6"/>
 <text class="t" x="652" y="280">3 owner</text>
 <rect class="box" x="60" y="250" width="140" height="50" rx="6"/>

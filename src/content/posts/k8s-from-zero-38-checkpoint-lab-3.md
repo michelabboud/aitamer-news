@@ -87,7 +87,7 @@ House rules:
 
 ## Station 1: etcd health
 
-The API server aggregates health. On our cluster:
+The API server aggregates health. Illustrative reference output from our 30 Nov run:
 
 ```bash rail=readyz-verbose
 kubectl get --raw '/readyz?verbose' | grep -E 'etcd'
@@ -122,6 +122,8 @@ YAML
 kubectl describe pod too-big -n k8s-from-zero | tail -8
 ```
 
+Reference output (trimmed; illustrative, from 30 Nov):
+
 ```text
 Events:
   Type     Reason            Age   From               Message
@@ -140,6 +142,8 @@ kubectl -n k8s-from-zero create deployment lab-web --image=registry.k8s.io/pause
 kubectl -n k8s-from-zero get pods -o custom-columns=NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].kind,CTRL:.metadata.ownerReferences[0].controller
 ```
 
+Illustrative reference output (from 30 Nov):
+
 ```text
 NAME                       OWNER        CTRL
 lab-web-7df989c858-5nrz6   ReplicaSet   true
@@ -148,12 +152,14 @@ lab-web-7df989c858-h6bgv   ReplicaSet   true
 
 ## Station 4: Drain dry-run
 
-Part 37 used a real drain. Here the apiserver simulates eviction:
+Part 37 used a real drain. Here the apiserver simulates eviction. Scale first so four Pods sit on the worker, then dry-run drain with the same flags order as part 37 (plus server dry-run):
 
 ```bash rail=drain-dry-run
 kubectl -n k8s-from-zero scale deploy lab-web --replicas=4
 kubectl drain k8s-ep38-worker --ignore-daemonsets --delete-emptydir-data --dry-run=server --timeout=30s 2>&1 | head -12
 ```
+
+Reference output (trimmed; illustrative, from 30 Nov):
 
 ```text
 node/k8s-ep38-worker cordoned (server dry run)
@@ -197,7 +203,7 @@ kubectl get --raw '/readyz?verbose' 2>/dev/null | grep -q 'etcd-readiness ok' &&
   { echo "PASS station 1 etcd"; pass=$((pass+1)); } || echo "FAIL station 1"
 kubectl get pod -n "$NS" too-big -o jsonpath='{.status.phase}' 2>/dev/null | grep -q Pending && \
 kubectl describe pod -n "$NS" too-big 2>/dev/null | grep -q FailedScheduling && \
-  { echo "PASS station 2 scheduler"; pass=$((pass+1)); } || echo "FAIL station 2"
+  { echo "PASS station 2 FailedScheduling"; pass=$((pass+1)); } || echo "FAIL station 2"
 kubectl get pod -n "$NS" -l app=lab-web -o jsonpath='{.items[0].metadata.ownerReferences[0].controller}' 2>/dev/null | grep -q true && \
   { echo "PASS station 3 owner"; pass=$((pass+1)); } || echo "FAIL station 3"
 kubectl drain "$WORKER" --ignore-daemonsets --delete-emptydir-data --dry-run=server --timeout=20s 2>&1 | grep -q 'server dry run' && \
@@ -223,7 +229,7 @@ Our run scored **5 / 5**.
 | 1 | `kubectl get --raw '/readyz?verbose'` |
 | 2 | `kubectl describe pod too-big -n k8s-from-zero` |
 | 3 | `kubectl get pod -n k8s-from-zero -l app=lab-web -o jsonpath='{.items[0].metadata.ownerReferences}'` |
-| 4 | `kubectl drain k8s-ep38-worker --dry-run=server --ignore-daemonsets` |
+| 4 | `kubectl drain k8s-ep38-worker --ignore-daemonsets --delete-emptydir-data --dry-run=server --timeout=30s` |
 | 5 | `docker exec k8s-ep38-control-plane ls /etc/kubernetes/manifests` |
 
 ## Recap
@@ -260,12 +266,31 @@ items:
     lines:
       - token: "kubectl"
         text: "Kubernetes command-line client."
+      - token: "-n"
+        text: "Short form of --namespace; limits scale to k8s-from-zero."
+      - token: "scale"
+        text: "Change Deployment replica count so four Pods are on the worker before drain."
+      - token: "deploy"
+        text: "Subcommand targeting the lab-web Deployment."
+      - token: "lab-web"
+        text: "Deployment created in station 3."
+      - token: "--replicas=4"
+        text: "Four Pods gives drain dry-run multiple eviction lines to read."
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes command-line client."
       - token: "drain"
         text: "Evict Pods from a node; with dry-run only simulates eviction on the server."
       - token: "k8s-ep38-worker"
         text: "The worker node to empty in this lab."
-      - token: "--dry-run=server"
-        text: "Apiserver validates and prints eviction steps without changing Pods."
       - token: "--ignore-daemonsets"
         text: "Skip DaemonSet Pods that would reschedule on the same node."
+      - token: "--delete-emptydir-data"
+        text: "Same flag as part 37; allows eviction simulation for Pods using emptyDir."
+      - token: "--dry-run=server"
+        text: "Apiserver validates and prints eviction steps without changing Pods."
+      - token: "--timeout=30s"
+        text: "Stop retrying blocked evictions after 30 seconds even in dry-run."
 ```

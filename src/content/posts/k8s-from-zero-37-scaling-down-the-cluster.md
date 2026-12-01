@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes from Zero, part 37: scaling down the cluster, drains and node removal"
-description: "Shrink a cluster safely: cordon and drain a node, respect PodDisruptionBudgets, remove a kind worker, and read how Cluster Autoscaler scale-down works in the cloud."
+description: "Shrink safely: cordon and drain a node, respect PodDisruptionBudgets, remove a kind worker, and read how Cluster Autoscaler scale-down works in the cloud."
 pubDate: "2026-12-18T22:00:00Z"
 series: k8s-from-zero
 series_order: 37
@@ -15,7 +15,7 @@ tags:
   - cluster-autoscaler
 draft: false
 heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-37-scaling-down-the-cluster-e445932e.jpg
-heroAlt: "A sand-coloured pier shows a worker node being untied from a three-raft cluster while coral crates move to the remaining rafts, with a rust-red pulley marked cordon and a slate-blue crane line for drain."
+heroAlt: "A sand-coloured pier shows a worker node being untied from a three-raft cluster while coral crates move to the remaining rafts, with a rust-red cordon pulley and a slate-blue crane line for drain."
 author: desk-bot
 lessonKit:
   id: k8s-37
@@ -29,12 +29,10 @@ sources:
     url: https://kubernetes.io/docs/concepts/architecture/nodes/
   - title: "Safely Drain a Node (Kubernetes documentation)"
     url: https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/
-  - title: "Delete a Worker Node (Kubernetes documentation)"
-    url: https://kubernetes.io/docs/tasks/administer-cluster/delete-worker-node/
   - title: "Pod Disruption Budget (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/workloads/pods/disruptions/
-  - title: "Overview of the Cluster Autoscaler (Kubernetes documentation)"
-    url: https://kubernetes.io/docs/concepts/cluster-administration/cluster-autoscaler/
+  - title: "Node Autoscaling (Kubernetes documentation)"
+    url: https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/
   - title: "FAQ (Kubernetes Autoscaler, GitHub)"
     url: https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md
   - title: "Kubernetes from Zero, part 18: taints, priority and disruption"
@@ -61,7 +59,7 @@ The [safely drain a node task](https://kubernetes.io/docs/tasks/administer-clust
 2. **Drain** (`kubectl drain`) evicts remaining Pods (respecting DaemonSets unless you pass `--ignore-daemonsets`, and respecting PDBs). The Eviction API gives each Pod a graceful termination.
 3. **Delete the Node object** so the API no longer lists the machine. On a cloud cluster you also delete the VM or remove it from the node group; on kind you remove the Docker container that backs the node.
 
-The [delete a worker node task](https://kubernetes.io/docs/tasks/administer-cluster/delete-worker-node/) repeats that draining is required so controllers can reschedule stateless Pods elsewhere. Stateful workloads need extra care (volumes, ordering), which this lesson does not cover.
+The [safely drain a node task](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/) also applies when you remove a worker from the API: drain first so controllers can reschedule stateless Pods elsewhere. Stateful workloads need extra care (volumes, ordering), which this lesson does not cover.
 
 **Safety banner.** These commands are for your local kind cluster only. Do not cordon or drain nodes in a shared or production cluster without a change ticket and an owner who approved the maintenance window.
 
@@ -96,7 +94,7 @@ k8s-ep37-worker          Ready    <none>          21s   v1.37.0
 k8s-ep37-worker2         Ready    <none>          21s   v1.37.0
 ```
 
-On our run, four `web` Pods split across `k8s-ep37-worker` and `k8s-ep37-worker2` (two on each). Your Pod names differ; the pattern is what matters.
+Illustrative output from our 30 Nov reference run: four `web` Pods split across `k8s-ep37-worker` and `k8s-ep37-worker2` (two on each). Your Pod names differ; the pattern is what matters.
 
 Cordon and drain `worker2`:
 
@@ -140,7 +138,7 @@ k8s-ep37-worker          Ready    <none>          30s   v1.37.0
 
 The cluster now has two nodes and four healthy Pods. That is a voluntary scale-down on a laptop: one fewer worker, same workload.
 
-![Eviction tries to remove Pods one by one; with minAvailable 4 on a four-replica Deployment on a single surviving worker, the API returns an error that eviction would violate the PodDisruptionBudget.](/diagrams/k8s-from-zero-37-scaling-down-the-cluster/pdb-blocks-drain.svg)
+![After worker2 is gone, four web Pods sit on worker. Draining worker with minAvailable 4 leaves no allowed disruption; the Eviction API returns a PDB violation. maxUnavailable 1 allows one eviction at a time.](/diagrams/k8s-from-zero-37-scaling-down-the-cluster/pdb-blocks-drain.svg)
 
 ## PodDisruptionBudgets during drain
 
@@ -164,23 +162,24 @@ YAML
 kubectl drain k8s-ep37-worker --ignore-daemonsets --delete-emptydir-data --dry-run=server 2>&1 | head -20
 ```
 
-Our run printed repeated errors:
+Reference output (trimmed; illustrative, from 30 Nov):
 
 ```text
 error when evicting pods/"web-678fc4f97c-jz689" -n "k8s-from-zero" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+...
 ```
 
 `kubectl drain` keeps retrying until the timeout unless you use `--disable-eviction` (not recommended). The fix is to lower the PDB, scale the Deployment down first, or add another node so evictions stay within `minAvailable`. Delete the PDB when you finish the exercise: `kubectl delete pdb web-pdb -n k8s-from-zero`.
 
 ## Cluster Autoscaler scale-down (read the docs)
 
-Managed clusters often run the **Cluster Autoscaler** (CA). The [overview page](https://kubernetes.io/docs/concepts/cluster-administration/cluster-autoscaler/) says CA adds nodes when Pods are unschedulable, and removes nodes that have been underutilized. The [FAQ](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md) gives defaults: a node must be unneeded for longer than `--scale-down-unneeded-time` (10 minutes by default) and pass PDB and local-storage checks. CA cordons the node, drains it, then calls the cloud API to delete the instance. kind has no CA, so this part is reading only.
+Managed clusters often run the **Cluster Autoscaler** (CA). The [node autoscaling overview](https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/) says CA adds nodes when Pods are unschedulable, and removes nodes that have been underutilized. The [FAQ](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md) gives defaults: a node must be unneeded for longer than `--scale-down-unneeded-time` (10 minutes by default) and pass PDB and local-storage checks. CA cordons the node, drains it, then calls the cloud API to delete the instance. kind has no CA, so this part is reading only.
 
 ![An underused node after the unneeded timer; Cluster Autoscaler cordons, drains, and requests deletion from the cloud provider.](/diagrams/k8s-from-zero-37-scaling-down-the-cluster/cluster-autoscaler-scale-down.svg)
 
 ## When it goes wrong
 
-- **Drain hangs on DaemonSet Pods.** Pass `--ignore-daemonsets` as the drain task documents, or use `--daemonset-timeout` if you need to fail fast.
+- **Drain hangs on DaemonSet Pods.** Pass `--ignore-daemonsets` as the drain task documents, or set `--timeout` if you need drain to stop retrying.
 - **Drain waits forever on PDB.** Check `kubectl get pdb -A`, reduce `minAvailable`, or add capacity before maintenance.
 - **Pods stay on a cordoned node.** Something with a static `nodeName`, a DaemonSet, or a finished Job may remain. List Pods on the node with a field selector and delete or move them by hand.
 - **You deleted the Node but the VM still runs.** On kind, always `docker rm` the node container. On a cloud provider, deleting the Node object alone does not always terminate the billable instance; follow the provider node pool delete path too.
@@ -203,7 +202,7 @@ Managed clusters often run the **Cluster Autoscaler** (CA). The [overview page](
 - Drain uses the Eviction API and honours PodDisruptionBudgets; a tight PDB can block drain until you change capacity or the budget.
 - On kind, deleting the worker container and the Node object shrinks the cluster; Cluster Autoscaler does the same pattern in the cloud after an unneeded timer.
 
-*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Default timings and flags cited from the [Cluster Autoscaler FAQ](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md) in the kubernetes/autoscaler repository are licensed under [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail
 id: "kind-config-ep37"

@@ -7,7 +7,7 @@
     "number": 37,
     "title": "Kubernetes from Zero, part 37: scaling down the cluster, drains and node removal",
     "shortTitle": "Scaling down the cluster, drains and node removal",
-    "description": "Shrink a cluster safely: cordon and drain a node, respect PodDisruptionBudgets, remove a kind worker, and read how Cluster Autoscaler scale-down works in the cloud.",
+    "description": "Shrink safely: cordon and drain a node, respect PodDisruptionBudgets, remove a kind worker, and read how Cluster Autoscaler scale-down works in the cloud.",
     "url": "https://aitamer.news/posts/k8s-from-zero-37-scaling-down-the-cluster/",
     "source": "src/content/posts/k8s-from-zero-37-scaling-down-the-cluster.md",
     "tested": "Lab on kind v0.33.0 (v1.37.0, kubectl v1.37.2, containerd 2.3.4): cordon, drain, remove node, 30 Nov 2026",
@@ -20,7 +20,7 @@
   },
   "art": {
     "file": "art/art-k8s-37.jpg",
-    "alt": "A sand-coloured pier shows a worker node being untied from a three-raft cluster while coral crates move to the remaining rafts, with a rust-red pulley marked cordon and a slate-blue crane line for drain.",
+    "alt": "A sand-coloured pier shows a worker node being untied from a three-raft cluster while coral crates move to the remaining rafts, with a rust-red cordon pulley and a slate-blue crane line for drain.",
     "credit": "© https://aitamer.news",
     "focus": "50% 45%"
   },

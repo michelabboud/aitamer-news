@@ -45,7 +45,7 @@
           {"name": "1", "role": "etcd ok in readyz", "where": "kubectl get --raw /readyz?verbose"},
           {"name": "2", "role": "FailedScheduling on too-big", "where": "kubectl describe pod too-big"},
           {"name": "3", "role": "ReplicaSet controller owner", "where": "jsonpath on lab-web Pods"},
-          {"name": "4", "role": "drain server dry-run", "where": "kubectl drain --dry-run=server"},
+          {"name": "4", "role": "drain server dry-run", "where": "kubectl drain --ignore-daemonsets --delete-emptydir-data --dry-run=server --timeout=30s"},
           {"name": "5", "role": "four static manifests", "where": "docker exec ls manifests"}
         ]
       }

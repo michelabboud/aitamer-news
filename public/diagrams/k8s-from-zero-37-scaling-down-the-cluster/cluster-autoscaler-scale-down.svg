@@ -45,6 +45,9 @@
   .panel { fill: #2d3545; }
 }
 </style>
+<defs>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
 <rect class="bg" width="800" height="420"/>
 <text class="th" x="40" y="36">Cluster Autoscaler scale-down</text>
 <text class="ts" x="40" y="58">When a node has been unneeded long enough and every Pod can leave, CA drains and deletes it.</text>
@@ -60,8 +63,7 @@
 <rect class="boxb" x="280" y="230" width="240" height="70" rx="6"/>
 <text class="t" x="295" y="260">Cluster Autoscaler</text>
 <text class="ts" x="295" y="280">watches + cordon/drain/delete</text>
-<path class="lnc" d="M650 180 L650 230"/>
-<polygon class="ahc" points="644,228 650,238 656,228"/>
+<line class="lnc" x1="650" y1="180" x2="650" y2="230" marker-end="url(#ahc)"/>
 <rect class="panel" x="40" y="320" width="720" height="80" rx="6"/>
 <text class="tm" x="55" y="350">scale-down-unneeded-time default 10m</text>
 <text class="tm" x="55" y="372">PodDisruptionBudgets and local storage can block eviction</text>

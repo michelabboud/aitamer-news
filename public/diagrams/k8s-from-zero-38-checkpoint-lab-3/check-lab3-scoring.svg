@@ -14,7 +14,7 @@
 <rect class="bg" width="640" height="240"/>
 <rect class="box" x="40" y="40" width="560" height="160" rx="6"/>
 <text class="t" x="55" y="70">PASS station 1 etcd</text>
-<text class="t" x="55" y="95">PASS station 2 scheduler lease</text>
+<text class="t" x="55" y="95">PASS station 2 FailedScheduling</text>
 <text class="t" x="55" y="120">PASS station 3 owner</text>
 <text class="t" x="55" y="145">PASS station 4 drain dry-run</text>
 <text class="t" x="55" y="170">PASS station 5 static manifests</text>
