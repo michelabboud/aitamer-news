@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-59
 wildness:
   rating: 2
-  verified: "helm lint and helm package umbrella-1.4.0.tgz on helm v3.16.3, 1 Dec 2026; OCI push not run without registry credentials"
+  verified: "helm package and helm lint on helm v3.16.3, 1 Dec 2026; OCI push skipped without registry credentials"
   claimed: "chart-testing workflow details and provenance signing steps follow the Helm and chart-testing project docs"
 verdict: "Bump chart version with SemVer, package to a tarball, push to OCI with helm push after registry login, optionally sign with helm package --sign, and let chart-testing lint and install your chart in CI before merge."
 sources:

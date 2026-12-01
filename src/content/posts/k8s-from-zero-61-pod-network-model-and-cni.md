@@ -21,7 +21,7 @@ lessonKit:
 wildness:
   rating: 2
   verified: "kubectl v1.31.4 inspection commands ran on kind v0.26.0 (node v1.31.4, kindnet CNI) on 28 Nov 2026"
-  claimed: "CNI spec details and overlay versus routed comparisons follow CNCF and vendor docs; no second CNI was installed in the lab"
+  claimed: "CNI spec detail and overlay versus routed notes follow CNCF docs; no second CNI was installed in the lab"
 verdict: "Every Pod IP must reach every other Pod IP without NAT. The CNI plugin wires veth pairs, addresses and routes on each node; the underlay may use simple routes or encapsulation."
 sources:
   - title: "Cluster Networking (Kubernetes documentation)"

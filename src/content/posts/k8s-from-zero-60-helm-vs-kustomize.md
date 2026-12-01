@@ -22,7 +22,7 @@ lessonKit:
 wildness:
   rating: 2
   verified: "Kustomize v5.5 build and kubectl v1.31.4 apply -k ran on kind v0.26.0 (node v1.31.4) on 28 Nov 2026"
-  claimed: "helmfile behavior and Helm versus Kustomize tradeoffs follow the upstream docs; helmfile was not installed in the lab cluster"
+  claimed: "Helm versus Kustomize tradeoffs and helmfile behavior follow upstream docs; helmfile was not installed here"
 verdict: "Kustomize keeps one shared base and renders per-environment overlays in git. Helm packages versioned charts with values. Pick Helm for publishable apps with hooks, Kustomize for fork-free YAML overlays, and helmfile when many Helm releases share one repo."
 sources:
   - title: "Introduction to Kustomize (Kubernetes documentation)"

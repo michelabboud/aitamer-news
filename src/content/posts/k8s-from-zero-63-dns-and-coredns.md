@@ -480,7 +480,7 @@ replicas=2 ready=2
 
 If `ready` replicas fall below desired, new workloads still start but DNS latency rises and timeouts spread across the namespace until CoreDNS recovers.
 
-## Audit: does your namespace break DNS?
+## Audit namespace DNS pitfalls
 
 Walk this checklist before you open a CoreDNS bug. First, confirm the client Pod uses `nameserver 10.96.0.10` (or NodeLocal link-local if installed). Second, `kubectl -n kube-system get endpoints kube-dns` must list CoreDNS Pod IPs. Third, from the client, `dig @10.96.0.10 kubernetes.default.svc.cluster.local` must return in under a few milliseconds. Fourth, if cluster names work but external names fail, packet-capture port 53 toward upstream from a CoreDNS Pod or read `forward` plugin timeouts in logs. Fifth, if policy recently landed in the namespace, confirm egress to `kube-system` on UDP and TCP 53. This order avoids restarting CoreDNS when NetworkPolicy or a bad `dnsConfig` is the actual culprit.
 
