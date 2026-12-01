@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">Soft versus hard multi-tenancy</title>
+<desc id="d">Soft multi-tenancy shares one Kubernetes API server and uses namespaces, RBAC, ResourceQuotas and NetworkPolicies as guard rails. Hard multi-tenancy gives each tenant a separate control plane or virtual cluster so a compromised tenant cannot list cluster-scoped secrets. Managed platforms mix both.</desc>
+<style>.bg{fill:#f7f3ea}.th{font:700 16px system-ui;fill:#2b3445}.t{font:13px system-ui;fill:#2b3445}</style>
+<rect class="bg" width="800" height="400" rx="12"/>
+<text class="th" x="24" y="36">Soft tenancy shares the API; hard tenancy splits control planes</text>
+<text class="t" x="40" y="100">Soft: namespaces plus RBAC plus quotas plus NetworkPolicy</text>
+<text class="t" x="40" y="200">Hard: virtual cluster or dedicated cluster per tenant</text>
+</svg>

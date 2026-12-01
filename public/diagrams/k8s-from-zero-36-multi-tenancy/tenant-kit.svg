@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">Tenant kit building blocks</title>
+<desc id="d">A tenant namespace bundle includes a Namespace, Role and RoleBinding for developers, a ResourceQuota on CPU and memory, a LimitRange on default requests, an optional NetworkPolicy that defaults deny ingress, and a separate admin Role for the platform team.</desc>
+<style>.bg{fill:#f7f3ea}.th{font:700 16px system-ui;fill:#2b3445}.t{font:13px system-ui;fill:#2b3445}.b{fill:#e3ecf7;stroke:#5b85b8}</style>
+<rect class="bg" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="36">Assemble a tenancy kit per namespace</text>
+<text class="t" x="40" y="90">Namespace</text><text class="t" x="40" y="130">Role + RoleBinding</text><text class="t" x="40" y="170">ResourceQuota</text><text class="t" x="40" y="210">LimitRange</text><text class="t" x="40" y="250">NetworkPolicy</text>
+<rect class="b" x="320" y="70" width="420" height="280" rx="10"/>
+<text class="t" x="340" y="120">Apply together so defaults land before apps deploy.</text>
+</svg>

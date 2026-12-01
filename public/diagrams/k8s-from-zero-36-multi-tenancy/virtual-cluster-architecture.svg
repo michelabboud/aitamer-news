@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
+<title id="t">Virtual cluster architecture</title>
+<desc id="d">A virtual cluster such as vCluster runs a lightweight API server and controller inside a namespace on a host cluster. Tenants get cluster-admin inside the virtual control plane while the host platform retains node and storage access. Capsule wraps multiple tenant namespaces with policy templates on one physical cluster.</desc>
+<style>.bg{fill:#f7f3ea}.th{font:700 16px system-ui;fill:#2b3445}.t{font:13px system-ui;fill:#2b3445}.h{fill:#efe8da;stroke:#c9a86a}.v{fill:#e5ede2;stroke:#6f8f68}</style>
+<rect class="bg" width="800" height="440" rx="12"/>
+<text class="th" x="24" y="36">vCluster nests a control plane inside a namespace</text>
+<rect class="h" x="40" y="60" width="720" height="120" rx="10"/><text class="t" x="56" y="100">Host cluster (shared nodes)</text>
+<rect class="v" x="120" y="200" width="560" height="200" rx="10"/><text class="t" x="140" y="240">Virtual API plus syncer Pods</text>
+</svg>
