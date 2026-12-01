@@ -1,0 +1,146 @@
+{
+  "$comment": "Lesson-kit content for Lesson 85. Facts and commands are copied from the lesson post.",
+  "slug": "k8s-85",
+  "campaign": "k8s-85",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 85,
+    "title": "Kubernetes from Zero, part 85: Trivy, Falco, and Kubescape",
+    "shortTitle": "Trivy, Falco, and Kubescape",
+    "description": "Trivy and Kubescape scan artifacts and cluster configuration. Falco watches what processes do at runtime. The scan tools run on kind. Falco often cannot.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-85-security-scanners-and-runtime/",
+    "source": "src/content/posts/k8s-from-zero-85-security-scanners-and-runtime.md",
+    "tested": "Docs opened 1 Dec 2026. Commands were not run on a cluster.",
+    "cluster": "kind-from-part-3",
+    "rule": "Scan the image and the manifest before the Pod exists. Use Falco only where the kernel lets the driver run."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-85.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 86, policy tooling",
+    "summary": "Kyverno, Gatekeeper, and Kubewarden on the same label rule.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Trivy, Kubescape, and Falco from Lesson 85.",
+    "boards": [
+      {
+        "title": "What the lesson showed",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Trivy",
+            "role": "Images, files, IaC, secrets, Kubernetes. Not a CNCF project.",
+            "where": "v0.77.0"
+          },
+          {
+            "name": "Kubescape",
+            "role": "Frameworks such as NSA-CISA, MITRE ATT&CK, and CIS.",
+            "where": "v4.0.21"
+          },
+          {
+            "name": "Falco",
+            "role": "Runtime rules. CNCF graduated.",
+            "where": "0.45.2"
+          },
+          {
+            "name": "kind",
+            "role": "Scanners can run. The Falco driver often cannot load.",
+            "where": "lesson caveat"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lesson showed",
+      "hint": "docs checked 1 Dec 2026",
+      "items": [
+        {
+          "who": "Trivy",
+          "what": "Apache-2.0, Aqua Security, release v0.77.0 on 1 Dec 2026."
+        },
+        {
+          "who": "Report",
+          "what": "A finding does not change the image."
+        },
+        {
+          "who": "Falco 0.45",
+          "what": "String matching changed. Review older custom rules."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "trivy image busybox:1.37",
+            "note": "scan a public image this series uses"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers come from the lesson. The page records documented commands and does not include captured cluster output.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Name Trivy's targets from the README.",
+            "a": "Container image, filesystem, git repository, virtual machine image, and Kubernetes.",
+            "lines": 2
+          },
+          {
+            "q": "What is Kubescape's extra relative to a CVE line?",
+            "a": "Findings hung on a named framework, such as NSA-CISA, MITRE ATT&CK, or CIS, plus a risk score.",
+            "lines": 2
+          },
+          {
+            "q": "Why does this lesson refuse a Falco lab on kind?",
+            "a": "The node is a container, and modern eBPF often cannot load. A running Pod with no events is not a working install.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Explain",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "What did Falco 0.45.0 change that affects rules?",
+            "a": "Conditions are evaluated on raw field bytes, and rules that matched the replacement character need review.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "Predict, then check.",
+        "exercises": [
+          {
+            "q": "A critical CVE is in an image you do not rebuild. Is the Pod safe because it is Running?",
+            "a": "No. A successful pull still runs that tag. The fix is a new image or manifest.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
