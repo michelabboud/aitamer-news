@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" role="img" aria-labelledby="t d">
+<title id="t">Egress default deny without a DNS rule breaks lookups</title>
+<desc id="d">An app Pod in namespace app has an egress policy that allows only TCP 443 to the internet. DNS to kube-dns at 10.96.0.10 on UDP 53 is blocked, so every name lookup times out even though HTTPS would have worked. The fix is a second policy allowing egress to namespace kube-system on port 53 or to the cluster DNS Service CIDR.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.ln { stroke: #6f8f68; stroke-width: 2; fill: none; }
+.lnd { stroke: #d9674f; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.ah { fill: #6f8f68; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .ln { stroke: #9bb693; }
+  .lnd { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #9bb693; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #2a2620; }
+}
+</style>
+<rect class="bg" width="800" height="430"/>
+<text class="th" x="40" y="36">The DNS egress gap</text>
+<rect class="boxs" x="60" y="90" width="130" height="64" rx="8"/>
+<text class="t" x="78" y="122">app Pod</text>
+<rect class="boxb" x="300" y="80" width="150" height="84" rx="10"/>
+<text class="t" x="316" y="108">kube-dns</text>
+<text class="tm" x="316" y="130">10.96.0.10:53</text>
+<rect class="box" x="540" y="90" width="130" height="64" rx="8"/>
+<text class="t" x="558" y="122">internet</text>
+<path class="lnd" d="M190 118 H290"/>
+<polygon class="ahc" points="290,118 282,114 282,122"/>
+<text class="tc" x="200" y="108">UDP 53 blocked</text>
+<path class="ln" d="M190 140 H530"/>
+<polygon class="ah" points="530,140 522,136 522,144"/>
+<text class="ts" x="320" y="150">TCP 443 allowed</text>
+<rect class="panel" x="40" y="190" width="720" height="88" rx="10"/>
+<text class="t" x="56" y="218">Symptom: wget https://example.com hangs on “Resolving example.com”.</text>
+<text class="ts" x="56" y="242">dig @10.96.0.10 kubernetes.default from a netshoot Pod confirms DNS path.</text>
+<rect class="boxb" x="40" y="300" width="720" height="110" rx="12"/>
+<text class="th" x="56" y="328">Fix pattern</text>
+<text class="tm" x="56" y="352">egress to namespaceSelector kube-system + ports 53/UDP and 53/TCP</text>
+<text class="ts" x="56" y="376">Or allow to cluster Service CIDR; NodeLocal DNS may use a link-local address instead.</text>
+<text class="ts" x="56" y="398">Test policies with kubectl run -it --rm debug --image=nicolaka/netshoot --restart=Never -- bash</text>
+</svg>
