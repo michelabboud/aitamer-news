@@ -23,6 +23,8 @@ import {
   seriesViews,
   seriesViewCacheMark,
   seriesCacheMark,
+  seriesNextCacheMark,
+  seriesNextParts,
   type SeriesArc,
   type SeriesPost,
 } from './series.ts';
@@ -549,4 +551,61 @@ test('series parts retain each article hero and its alt, and hero edits invalida
   const revised = seriesViewCacheMark(view);
   view.parts[0].heroAlt = 'Revised cover';
   assert.notEqual(seriesViewCacheMark(view), revised);
+});
+
+test('next part: a live next part is linked by id and title', () => {
+  const posts = [
+    post('k1', { series: 'k8s-from-zero', seriesOrder: 1 }),
+    post('k2', { series: 'k8s-from-zero', seriesOrder: 2, title: 'Architecture tour' }),
+  ];
+  const next = seriesNextParts(seriesPlacements(posts, SERIES, now), posts, now);
+  assert.deepEqual(next.get('k1'), { state: 'live', id: 'k2', title: 'Architecture tour', order: 2 });
+  assert.deepEqual(next.get('k2'), { state: 'none' });
+});
+
+test('next part: a scheduled next part is named without an id, so the page cannot link it', () => {
+  const posts = [
+    post('k1', { series: 'k8s-from-zero', seriesOrder: 1 }),
+    post('k2', { series: 'k8s-from-zero', seriesOrder: 2, title: 'Architecture tour', pubDate: new Date('2026-11-03T09:00:00Z') }),
+  ];
+  const placements = seriesPlacements(posts, SERIES, now);
+  assert.equal(placements.has('k2'), false);
+  const next = seriesNextParts(placements, posts, now);
+  assert.deepEqual(next.get('k1'), { state: 'scheduled', title: 'Architecture tour', order: 2 });
+  assert.equal('id' in next.get('k1')!, false);
+  assert.equal(next.has('k2'), false);
+  // The rebuild after the publication time turns the same part into a link.
+  const later = new Date('2026-11-03T09:00:00Z');
+  assert.deepEqual(seriesNextParts(seriesPlacements(posts, SERIES, later), posts, later).get('k1'), { state: 'live', id: 'k2', title: 'Architecture tour', order: 2 });
+});
+
+test('next part: drafts and withdrawn parts are skipped, and the nearest order wins', () => {
+  const posts = [
+    post('k1', { series: 'k8s-from-zero', seriesOrder: 1 }),
+    post('k2', { series: 'k8s-from-zero', seriesOrder: 2, draft: true, title: 'Secret draft' }),
+    post('k3', { series: 'k8s-from-zero', seriesOrder: 3, withdrawn: true }),
+    post('k5', { series: 'k8s-from-zero', seriesOrder: 5 }),
+    post('k4', { series: 'k8s-from-zero', seriesOrder: 4, pubDate: new Date('2026-12-01T00:00:00Z') }),
+  ];
+  const next = seriesNextParts(seriesPlacements(posts, SERIES, now), posts, now);
+  assert.deepEqual(next.get('k1'), { state: 'scheduled', title: 'k4', order: 4 });
+  assert.deepEqual(next.get('k5'), { state: 'none' });
+});
+
+test('next part: other series and unrelated posts do not count', () => {
+  const posts = [
+    post('g1', { series: 'grok-bot', seriesOrder: 1 }),
+    post('k2', { series: 'k8s-from-zero', seriesOrder: 2 }),
+    post('plain'),
+  ];
+  const next = seriesNextParts(seriesPlacements(posts, SERIES, now), posts, now);
+  assert.deepEqual(next.get('g1'), { state: 'none' });
+  assert.equal(next.has('plain'), false);
+});
+
+test('next part cache mark changes with the scheduled title and state', () => {
+  const scheduled = seriesNextCacheMark({ state: 'scheduled', title: 'A', order: 2 });
+  assert.notEqual(scheduled, seriesNextCacheMark({ state: 'scheduled', title: 'B', order: 2 }));
+  assert.notEqual(scheduled, seriesNextCacheMark({ state: 'live', id: 'a', title: 'A', order: 2 }));
+  assert.equal(seriesNextCacheMark(undefined), 'null');
 });
