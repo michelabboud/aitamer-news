@@ -136,6 +136,26 @@ for (const [name, path, matches] of routes) {
   });
 }
 
+test('post cache invalidates when the scheduled next part changes, and the scheduled part is never linked', async () => {
+  current = fixture();
+  const buildPaths = await loadKeyBuilder('src/pages/posts/[slug].astro');
+  const row = async () => (await buildPaths()).find((item: any) => item.params.slug === 'listed');
+  const before = await row();
+  assert.deepEqual(before.props.seriesNext, { state: 'live', id: 'sibling', title: 'sibling', order: 2 });
+  current.posts[1].data.pubDate = new Date('2026-11-05T00:00:00Z');
+  const scheduled = await row();
+  assert.deepEqual(scheduled.props.seriesNext, { state: 'scheduled', title: 'sibling', order: 2 });
+  assert.notEqual(scheduled.cacheKey, before.cacheKey);
+  assert.equal((await buildPaths()).some((item: any) => item.params.slug === 'sibling'), false);
+  current.posts[1].data.title = 'Renamed scheduled part';
+  const renamed = await row();
+  assert.notEqual(renamed.cacheKey, scheduled.cacheKey);
+  current.posts[1].data.draft = true;
+  const drafted = await row();
+  assert.deepEqual(drafted.props.seriesNext, { state: 'none' });
+  assert.notEqual(drafted.cacheKey, renamed.cacheKey);
+});
+
 test('home feed snapshot changes when a pinned sibling changes the rendered series label', async () => {
   current = fixture();
   const getHomeFeed = await loadKeyBuilder('src/lib/home-feed-server.ts');

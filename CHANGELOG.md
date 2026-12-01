@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.147 · 2026-11-30
+
+- **Series lessons end with a Next lesson block built by the site** (Michel, 2026-11-30). The end of every live series part now has a prev/next pair, labelled with the series unit ("Previous lesson" and "Next lesson" for a course, "part" otherwise). Previous links the live part before it whenever there is one. Next is the next part by `series_order`, skipping drafts and withdrawn parts. A live next part is a link with its title. A part scheduled after the build shows its title and "Coming soon" with no link and no date, so a page never links a lesson that has no page yet; the scheduled-publish rebuild turns it into a link. With no next part the block points to the series page. The pair stacks into one column on phones, keeps 44px tap targets and has no transition or animation. It sits in a `.lesson-end` wrapper so a later block can go directly below it. The post cache key carries the block, so a scheduled title change or a publication re-renders the previous lesson. New `check:teasers` (`scripts/check-series-teasers.mjs`, in `check:posts` as a warning; `--strict` exits 1) lists teaser lines in series lesson bodies: "coming tomorrow", a "next time" sign-off, "in the next lesson/part", "stay tuned", "Part N is coming" and next-part paragraphs. Tests: the next-part states, draft and withdrawn skips, the real post route's key and props, and the checker's matches and non-matches.
+
 ## 0.2.145 · 2026-11-17
 
 Repair homepage lazy loading when a fetched batch contains a series badge. Homepage series icons use the same trusted assets as CSS masks, preserving color and hover behavior while keeping fetched cards HTML-only. Add a real route/render regression for custom and fallback series icons; retain strict SVG rejection.

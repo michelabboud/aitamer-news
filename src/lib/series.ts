@@ -389,6 +389,50 @@ export function seriesPlacements(
   return placements;
 }
 
+/**
+ * The "Next lesson" block at the end of a live part. `live` links the part. `scheduled` names a
+ * part whose `pubDate` is after this build and has no page yet, so it must not be linked.
+ * `none` points to the series page.
+ */
+export type SeriesNext =
+  | { state: 'live'; id: string; title: string; order: number }
+  | { state: 'scheduled'; title: string; order: number }
+  | { state: 'none' };
+
+/**
+ * The next part for every live part in `placements`: the lowest `series_order` above it among
+ * posts that are neither drafts nor withdrawn. It is live when its `pubDate` has passed `now`
+ * (the build time), and scheduled otherwise. Drafts are never named.
+ */
+export function seriesNextParts(
+  placements: ReadonlyMap<string, SeriesPlacement>,
+  posts: readonly SeriesPost[],
+  now: Date,
+): Map<string, SeriesNext> {
+  const candidates = new Map<string, SeriesPost[]>();
+  for (const post of posts) {
+    if (!hasSeries(post.series) || !validOrder(post.seriesOrder) || post.draft || post.withdrawn) continue;
+    const list = candidates.get(post.series) ?? [];
+    list.push(post);
+    candidates.set(post.series, list);
+  }
+  for (const list of candidates.values()) list.sort((a, b) => a.seriesOrder! - b.seriesOrder! || a.id.localeCompare(b.id));
+
+  const result = new Map<string, SeriesNext>();
+  for (const [id, placement] of placements) {
+    const after = candidates.get(placement.view.slug)?.find((post) => post.seriesOrder! > placement.order);
+    if (!after) result.set(id, { state: 'none' });
+    else if (isLive({ draft: false, pubDate: after.pubDate }, now)) result.set(id, { state: 'live', id: after.id, title: after.title, order: after.seriesOrder! });
+    else result.set(id, { state: 'scheduled', title: after.title, order: after.seriesOrder! });
+  }
+  return result;
+}
+
+/** Every value the "Next lesson" block renders, for a page cache key. */
+export function seriesNextCacheMark(next: SeriesNext | undefined): string {
+  return JSON.stringify(next ?? null);
+}
+
 /** Every value rendered by series pages, badges and sibling navigation. */
 export function seriesViewCacheMark(view: SeriesView): string {
   return JSON.stringify({
