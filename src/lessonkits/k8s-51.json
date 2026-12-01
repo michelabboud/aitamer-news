@@ -1,0 +1,180 @@
+{
+  "$comment": "Lesson-kit content for Lesson 51. Facts and commands match the lesson post.",
+  "slug": "k8s-51",
+  "campaign": "k8s-51",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 51,
+    "title": "Kubernetes from Zero, part 51: GKE Autopilot and Standard, release channels and your first cluster",
+    "shortTitle": "GKE Autopilot, Standard and release channels",
+    "description": "Compare GKE Autopilot with Standard, pick a release channel, and create a regional cluster with gcloud while you still own kubectl and the API.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-51-gke-autopilot-and-standard/",
+    "source": "src/content/posts/k8s-from-zero-51-gke-autopilot-and-standard.md",
+    "tested": "Google Cloud GKE documentation read 1 Dec 2026; gcloud not run on the lesson VM",
+    "cluster": "GCP project (your own)",
+    "rule": "Autopilot hides nodes behind Google policy; Standard keeps node pools. Enroll a release channel at create time."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-51.jpg",
+    "alt": "Regional GKE cluster paper-cut hero art.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 52, GKE operations",
+    "summary": "Workload Identity Federation, VPC-native networking, Dataplane V2 and upgrades.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-52-gke-operations/",
+    "urlLabel": "Lesson 52"
+  },
+  "cheatsheet": {
+    "intro": "GKE modes, release channels, and the gcloud commands from Lesson 51.",
+    "boards": [
+      {
+        "title": "Concepts",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where it shows up",
+        "rows": [
+          {
+            "name": "Autopilot",
+            "role": "Google provisions and patches nodes; Pods need requests and limits; privileged pods are mostly blocked.",
+            "where": "create-auto"
+          },
+          {
+            "name": "Standard",
+            "role": "You manage node pools, machine types and many DaemonSets; you pay for provisioned nodes.",
+            "where": "node pools"
+          },
+          {
+            "name": "Release channel",
+            "role": "Rapid, Regular, Stable or None (Standard only) set how fast minor versions auto-upgrade.",
+            "where": "--release-channel"
+          },
+          {
+            "name": "Regional",
+            "role": "Control plane is multi-zone; workers spread across three zones in one region.",
+            "where": "--region"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Enable API",
+            "role": "gcloud services enable container.googleapis.com",
+            "where": "once per project"
+          },
+          {
+            "name": "Autopilot",
+            "role": "gcloud container clusters create-auto NAME --region=R --release-channel=regular",
+            "where": "no pools"
+          },
+          {
+            "name": "Standard",
+            "role": "gcloud container clusters create NAME --region=R --num-nodes=1",
+            "where": "you scale pools"
+          },
+          {
+            "name": "Credentials",
+            "role": "gcloud container clusters get-credentials NAME --region=R",
+            "where": "kubeconfig"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "First cluster checklist",
+      "hint": "not run on lesson VM",
+      "items": [
+        {
+          "who": "Project",
+          "what": "Billing on, container.googleapis.com enabled, REGION and CLUSTER variables set."
+        },
+        {
+          "who": "Create",
+          "what": "create-auto or create with a release channel; wait until gcloud returns."
+        },
+        {
+          "who": "kubectl",
+          "what": "get-credentials, then kubectl get nodes shows zone spread."
+        },
+        {
+          "who": "Cleanup",
+          "what": "clusters delete when finished to avoid cost."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Create and connect",
+        "commands": [
+          {
+            "cmd": "gcloud services enable container.googleapis.com",
+            "note": "enable API"
+          },
+          {
+            "cmd": "gcloud container clusters create-auto k8s-from-zero-51 --region=us-central1 --release-channel=regular",
+            "note": "Autopilot example"
+          },
+          {
+            "cmd": "gcloud container clusters get-credentials k8s-from-zero-51 --region=us-central1",
+            "note": "kubeconfig"
+          },
+          {
+            "cmd": "kubectl get nodes",
+            "note": "verify"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use your own GCP project. Answers are in the answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Name one responsibility Google takes in Autopilot that stays with you in Standard.",
+            "a": "Autopilot: Google provisions and patches worker nodes to match Pod requests. Standard: you choose node pools, machine types and node maintenance.",
+            "lines": 2
+          },
+          {
+            "q": "Which release channels can an Autopilot cluster use?",
+            "a": "Rapid, Regular or Stable. None is only for Standard clusters that manage upgrades manually.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command in your project.",
+        "exercises": [
+          {
+            "q": "Create a small Autopilot cluster, run get-credentials and kubectl get nodes. How many zones appear?",
+            "a": "A regional cluster lists nodes in three zones of the chosen region unless you changed location flags.",
+            "lines": 2
+          },
+          {
+            "q": "Run clusters describe with format releaseChannel.channel. Which channel did you enroll?",
+            "a": "It prints the channel you passed to --release-channel at create time, such as regular.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

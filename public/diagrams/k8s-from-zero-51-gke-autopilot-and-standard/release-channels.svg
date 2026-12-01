@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">GKE release channels</title>
+<desc id="d">A horizontal timeline shows four release channels from left to right: Rapid, Regular, Stable and None on Standard clusters only. Rapid receives new minor versions first; Regular balances freshness and support; Stable lags for the longest support window. Enrolling a cluster pins it to automatic upgrades within that channel's schedule unless you use a maintenance window or exclusion.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.ln { stroke: #6b7385; stroke-width: 2; fill: none; }
+.ch { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.chs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.chr { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .ln { stroke: #aab2c2; }
+  .ch { fill: #243650; stroke: #8fb3d9; }
+  .chs { fill: #2a3a2c; stroke: #9bb693; }
+  .chr { fill: #4a2d2a; stroke: #e8806b; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">Release channels pick how fast Kubernetes minor versions arrive</text>
+<line class="ln" x1="60" y1="120" x2="740" y2="120"/>
+<rect class="chr" x="80" y="80" width="140" height="80" rx="10"/>
+<text class="t" x="150" y="112" text-anchor="middle">Rapid</text>
+<text class="ts" x="150" y="134" text-anchor="middle">newest first</text>
+<rect class="ch" x="260" y="80" width="140" height="80" rx="10"/>
+<text class="t" x="330" y="112" text-anchor="middle">Regular</text>
+<text class="ts" x="330" y="134" text-anchor="middle">default</text>
+<rect class="chs" x="440" y="80" width="140" height="80" rx="10"/>
+<text class="t" x="510" y="112" text-anchor="middle">Stable</text>
+<text class="ts" x="510" y="134" text-anchor="middle">slowest cadence</text>
+<rect class="ch" x="620" y="80" width="120" height="80" rx="10"/>
+<text class="t" x="680" y="112" text-anchor="middle">None</text>
+<text class="ts" x="680" y="134" text-anchor="middle">Standard only</text>
+<text class="t" x="40" y="210">Rapid suits test clusters; Stable suits production that values the longest window before auto upgrades.</text>
+<text class="t" x="40" y="238">Autopilot clusters must enroll in Rapid, Regular or Stable; you cannot pick None.</text>
+<text class="t" x="40" y="266">Patch versions still roll automatically within the enrolled channel unless a maintenance exclusion blocks them.</text>
+<text class="ts" x="40" y="320">Arrow of time → newer Kubernetes minors appear on the left first, then propagate rightward through the channels.</text>
+</svg>
