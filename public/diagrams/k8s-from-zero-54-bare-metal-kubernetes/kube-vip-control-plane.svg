@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">kube-vip control plane virtual IP</title>
+<desc id="d">kubeadm is pointed at a virtual IP with control-plane-endpoint. A kube-vip static Pod on each control-plane node advertises that address. In ARP mode one elected leader binds the VIP and sends gratuitous ARP. In the BGP example every node advertises the same VIP and routers may ECMP.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">One API address in front of several control planes</text>
+<rect class="boxc" x="250" y="58" width="300" height="56" rx="8"/>
+<text class="t" x="400" y="82" text-anchor="middle">clients and kubeadm</text>
+<text class="tm" x="400" y="102" text-anchor="middle">--control-plane-endpoint VIP:6443</text>
+<rect class="box" x="360" y="140" width="80" height="36" rx="6"/>
+<text class="th" x="400" y="164" text-anchor="middle">VIP</text>
+<rect class="boxc" x="40" y="210" width="220" height="120" rx="10"/>
+<text class="th" x="150" y="240" text-anchor="middle">control plane 1</text>
+<text class="t" x="150" y="268" text-anchor="middle">kube-vip static Pod</text>
+<text class="t" x="150" y="292" text-anchor="middle">leader binds VIP (ARP)</text>
+<rect class="boxb" x="290" y="210" width="220" height="120" rx="10"/>
+<text class="th" x="400" y="240" text-anchor="middle">control plane 2</text>
+<text class="t" x="400" y="268" text-anchor="middle">kube-vip static Pod</text>
+<text class="t" x="400" y="292" text-anchor="middle">standby in ARP mode</text>
+<rect class="boxb" x="540" y="210" width="220" height="120" rx="10"/>
+<text class="th" x="650" y="240" text-anchor="middle">control plane 3</text>
+<text class="t" x="650" y="268" text-anchor="middle">kube-vip static Pod</text>
+<text class="t" x="650" y="292" text-anchor="middle">standby in ARP mode</text>
+<rect class="boxg" x="40" y="360" width="720" height="72" rx="8"/>
+<text class="t" x="56" y="390">ARP: one leader, gratuitous ARP updates the LAN.</text>
+<text class="t" x="56" y="414">BGP example: every node advertises the VIP (often on lo) and routers may ECMP.</text>
+</svg>

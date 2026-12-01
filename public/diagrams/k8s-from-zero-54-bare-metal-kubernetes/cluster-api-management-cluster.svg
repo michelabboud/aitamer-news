@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Cluster API management cluster</title>
+<desc id="d">A management cluster runs Cluster API plus infrastructure, control-plane and bootstrap providers. Cluster, Machine and MachineDeployment objects there describe a workload cluster. Provider controllers create hosts and register Nodes. Deleting a Machine deletes its host and Node.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">Desired clusters live as objects on a management cluster</text>
+<rect class="boxb" x="24" y="56" width="360" height="340" rx="10"/>
+<text class="th" x="204" y="84" text-anchor="middle">Management cluster</text>
+<rect class="box" x="44" y="104" width="320" height="44" rx="6"/>
+<text class="t" x="204" y="132" text-anchor="middle">Cluster API controllers</text>
+<rect class="boxc" x="44" y="164" width="320" height="64" rx="6"/>
+<text class="t" x="204" y="190" text-anchor="middle">Cluster</text>
+<text class="ts" x="204" y="212" text-anchor="middle">infrastructureRef + controlPlaneRef</text>
+<rect class="box" x="44" y="244" width="320" height="64" rx="6"/>
+<text class="t" x="204" y="270" text-anchor="middle">KubeadmControlPlane</text>
+<text class="ts" x="204" y="292" text-anchor="middle">MachineDeployment / Machine</text>
+<text class="ts" x="44" y="340">Providers: infra, bootstrap, control plane.</text>
+<text class="ts" x="44" y="362">Bare metal examples: metal3, MAAS, VMware.</text>
+<text class="th" x="520" y="120" text-anchor="middle">reconcile</text>
+<text class="t" x="520" y="148" text-anchor="middle">→</text>
+<rect class="boxg" x="416" y="180" width="360" height="216" rx="10"/>
+<text class="th" x="596" y="210" text-anchor="middle">Workload cluster</text>
+<rect class="box" x="436" y="232" width="150" height="70" rx="6"/>
+<text class="t" x="511" y="264" text-anchor="middle">control plane</text>
+<text class="ts" x="511" y="286" text-anchor="middle">Nodes</text>
+<rect class="box" x="606" y="232" width="150" height="70" rx="6"/>
+<text class="t" x="681" y="264" text-anchor="middle">workers</text>
+<text class="ts" x="681" y="286" text-anchor="middle">Nodes</text>
+<text class="ts" x="436" y="340">Hosts come from the infrastructure provider.</text>
+<text class="ts" x="436" y="362">Delete a Machine, delete its host and Node.</text>
+<text class="ts" x="24" y="430">Machines are replaced to change them, aside from labels, annotations and status.</text>
+<text class="ts" x="24" y="452">From v1.12, extensions can update in place in defined cases. You still state desired state.</text>
+</svg>

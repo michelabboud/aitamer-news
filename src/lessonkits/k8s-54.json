@@ -1,0 +1,66 @@
+{
+  "slug": "k8s-54",
+  "campaign": "k8s-54",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 54,
+    "title": "Kubernetes from Zero, part 54: bare metal Kubernetes with MetalLB, kube-vip and Cluster API",
+    "shortTitle": "Bare metal Kubernetes",
+    "description": "MetalLB L2 and BGP, a kube-vip control-plane VIP, and Cluster API's management cluster.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-54-bare-metal-kubernetes/",
+    "source": "src/content/posts/k8s-from-zero-54-bare-metal-kubernetes.md",
+    "tested": "MetalLB, kube-vip and Cluster API docs read 1 Dec 2026; nothing applied",
+    "cluster": "bare metal you operate",
+    "rule": "MetalLB announces Service IPs. kube-vip holds the API VIP. Cluster API objects on a management cluster describe workload clusters."
+  },
+  "series": { "title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/" },
+  "art": { "file": "art/art-k8s-54.jpg", "alt": "Bare metal paper servers and a router ribbon", "credit": "© https://aitamer.news", "focus": "50% 45%" },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Lesson 55: Helm charts, releases and values",
+    "summary": "Chart, release and revision, the Bitnami repository, and which values override wins.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-55-helm-basics/",
+    "urlLabel": "Lesson 55"
+  },
+  "cheatsheet": {
+    "intro": "Addresses and cluster objects from lesson 54. Examples are the projects' samples. They were not applied on the lesson VM.",
+    "boards": [
+      {
+        "title": "Concepts",
+        "hint": "from the recap",
+        "headName": "Piece",
+        "headRole": "What it does",
+        "headWhere": "Where",
+        "rows": [
+          { "name": "IPAddressPool", "role": "Addresses MetalLB may assign to LoadBalancer Services.", "where": "metallb-system" },
+          { "name": "L2Advertisement", "role": "One node answers ARP or NDP. kube-proxy spreads to Pods.", "where": "layer 2" },
+          { "name": "BGPPeer", "role": "Session to a router you control. v1beta2 in the docs example.", "where": "BGP" },
+          { "name": "kube-vip", "role": "Static Pod VIP. ARP elects one leader. BGP example advertises from each node.", "where": "control plane" },
+          { "name": "Cluster", "role": "Desired workload cluster on the management cluster.", "where": "Cluster API" }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Documented examples",
+        "commands": [
+          { "cmd": "kube-vip manifest pod --interface \"$INTERFACE\" --address \"$VIP\" --controlplane --services --arp --leaderElection", "note": "ARP static Pod, not run here" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No cluster is required.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          { "q": "In MetalLB layer 2, which node receives packets for a Service IP?", "a": "The one elected leader that answers ARP or NDP. kube-proxy on that node spreads packets to Pods.", "lines": 2 },
+          { "q": "What is a Cluster API management cluster?", "a": "A Kubernetes cluster that runs Cluster API and providers, and reconciles Cluster and Machine objects into workload clusters.", "lines": 2 },
+          { "q": "Why does kubeadm's kube-vip manifest live as a static Pod?", "a": "The VIP has to be advertised while kubeadm init uses --control-plane-endpoint, before the API is up to schedule ordinary Pods.", "lines": 3 }
+        ]
+      }
+    ]
+  }
+}
