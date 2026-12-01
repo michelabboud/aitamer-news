@@ -60,6 +60,8 @@ title 200, description 400, heroAlt 300, verdict 240, wildness.verified and wild
 
 Optional series fields, both or neither: `series` (a lowercase slug from `src/data/series.ts`, such as `grok-bot`) and `series_order` (a positive integer). `series_order` is required when `series` is set. Two posts in one series cannot share an order, and that includes drafts and posts that are not live yet. `/series/<slug>/` lists only the live parts, in `series_order`. The field rules are in [POST.md](../../POST.md).
 
+A series lesson keeps teaser and promo text out of its body: no "Next: part 8, coming tomorrow", "in the next lesson we will", "stay tuned" or a closing link to the next part. Those lines go stale. The page ends every live lesson with the next lesson itself, from `series_order` and `pubDate`: a link once it is live, its title and "Coming soon" while it is scheduled, and the series page when there is no next lesson yet. References to other lessons inside an explanation ("part 5 covers JSONPath") are fine. `npm run check:teasers` (part of `check:posts`, a warning for now) lists the lines it finds.
+
 ## 5. Words that break the deploy
 
 - Never write the literal name of a secret variable (for example the Cloudflare API token variable) anywhere in a post. The deploy's secrets guard stops the whole site when it sees one. Write "an API token passed as an environment variable".

@@ -62,8 +62,8 @@ async function postPaths(root: string) {
     'topic-slugs': 'export const topicSlugsForTags=()=>[];',
     pins: 'export const loadHomepagePins=async()=>({ids:new Set()});',
     'pin-mark': 'export const pinCacheMark=()=>"no-pins";',
-    series: 'export const seriesCacheMark=()=>"no-series";',
-    'series-live': 'export const assertSeriesCollection=async()=>{}; export const placementsFor=()=>new Map();',
+    series: 'export const seriesCacheMark=()=>"no-series"; export const seriesNextCacheMark=()=>"no-next"; export const seriesUnitLabel=u=>u;',
+    'series-live': 'export const assertSeriesCollection=async()=>{}; export const placementsFor=()=>new Map(); export const nextPartsFor=async()=>new Map();',
   };
   const result = await build({
     stdin: { contents: frontmatter.slice(0, stop), loader: 'ts', resolveDir: dirname(fileURLToPath(route)) },

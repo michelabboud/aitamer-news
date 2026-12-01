@@ -140,12 +140,12 @@ chmod +x kind && sudo mv kind /usr/local/bin/
 kind version
 ```
 
-If `KIND_FILE` is empty, these binaries do not cover your operating system and hardware.
-
 ```text
 kind: OK
 kind v0.33.0 go1.26.7 linux/amd64
 ```
+
+If `KIND_FILE` is empty, these binaries do not cover your operating system and hardware.
 
 Our machine was x86-64, so the version line says `linux/amd64`. Linux arm64 says `linux/arm64`, and Apple silicon says `darwin/arm64`.
 
