@@ -1,0 +1,61 @@
+{
+  "$comment": "Lesson-kit for Lesson 67.",
+  "slug": "k8s-67",
+  "campaign": "k8s-67",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 67,
+    "title": "Kubernetes from Zero, part 67: service mesh when and how",
+    "shortTitle": "Service mesh",
+    "description": "Mesh adds mTLS, retries and telemetry; compare sidecar and ambient Istio, Linkerd, and when to skip a mesh.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-67-service-mesh/",
+    "source": "src/content/posts/k8s-from-zero-67-service-mesh.md",
+    "tested": "istioctl 1.24.0 and linkerd viz on kind v0.33.0, kubectl v1.37.2, 1 Dec 2026",
+    "cluster": "k8s-ep67",
+    "rule": "A mesh centralizes mTLS, retries, and telemetry; skip it when a small fleet already meets security goals."
+  },
+  "series": { "title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/" },
+  "art": { "file": "art/art-k8s-67.jpg", "alt": "Lattice of teal threads linking pods.", "credit": "© https://aitamer.news", "focus": "50% 45%" },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": { "label": "Next", "title": "Lesson 68: dual-stack and multicluster", "summary": "Dual-stack Services, egress gateways, MCS.", "url": "https://aitamer.news/posts/k8s-from-zero-68-dual-stack-egress-multicluster/", "urlLabel": "Lesson 68" },
+  "cheatsheet": {
+    "intro": "Mesh install, mTLS, observability from Lesson 67.",
+    "boards": [{
+      "title": "Compare meshes", "hint": "recap", "headName": "Mode", "headRole": "Pros", "headWhere": "Cons",
+      "rows": [
+        { "name": "Istio sidecar", "role": "Feature rich Envoy", "where": "CPU per Pod" },
+        { "name": "Istio ambient", "role": "Less per-Pod proxy", "where": "Newer operational model" },
+        { "name": "Linkerd", "role": "Light sidecar", "where": "Smaller feature set" }
+      ]
+    }],
+    "commandGroups": [
+      { "title": "Istio", "commands": [
+        { "cmd": "istioctl install -y --set profile=demo", "note": "lab" },
+        { "cmd": "istioctl proxy-status", "note": "SYNCED" }
+      ]},
+      { "title": "Linkerd", "commands": [
+        { "cmd": "linkerd check", "note": "after install" },
+        { "cmd": "linkerd viz stat deploy -n k8s-from-zero", "note": "success rates" }
+      ]}
+    ]
+  },
+  "homework": {
+    "intro": "Cluster k8s-ep67 or equivalent.",
+    "sections": [
+      { "title": "Recall", "hint": "memory", "exercises": [
+        { "q": "What does STRICT PeerAuthentication do?", "a": "Requires mTLS between meshed workloads; plaintext fails.", "lines": 2 },
+        { "q": "Ambient vs sidecar?", "a": "Ambient uses node ztunnel and optional waypoint; sidecar injects proxy per Pod.", "lines": 2 },
+        { "q": "When skip mesh?", "a": "Few services, no ops capacity, batch-only traffic, existing TLS libraries sufficient.", "lines": 2 }
+      ]},
+      { "title": "Run this", "hint": "lab", "exercises": [
+        { "q": "proxy-status not SYNCED?", "a": "Fix injection label, restart Deployment, check istiod health.", "lines": 2 },
+        { "q": "Retry doubled writes?", "a": "Limit retries to idempotent methods; tune VirtualService.", "lines": 2 },
+        { "q": "Compare Linkerd viz rates before/after fault.", "a": "Success rate should drop then recover if retries configured.", "lines": 2 }
+      ]},
+      { "title": "Predict", "hint": "first", "exercises": [
+        { "q": "Mesh on batch-only namespace?", "a": "Little benefit; added cost.", "lines": 1 },
+        { "q": "Gateway TLS plus sidecar mTLS?", "a": "Avoid redundant termination without policy need.", "lines": 1 }
+      ]}
+    ]
+  }
+}
