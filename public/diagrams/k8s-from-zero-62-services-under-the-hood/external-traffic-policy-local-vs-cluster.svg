@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">externalTrafficPolicy Cluster versus Local on NodePort</title>
+<desc id="d">An external client hits node A on NodePort 30080. With externalTrafficPolicy Cluster, kube-proxy on node A may DNAT to a Pod on node B, hiding the client source IP behind masquerade. With externalTrafficPolicy Local, node A only sends to Pods on node A; if none are ready the node rejects or drops, preserving client IP but requiring an external load balancer health check that understands Local. A middle panel shows ready endpoints per node.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah, .ahc { fill: #aab2c2; }
+  .panel { fill: #2a2620; }
+}
+</style>
+<rect class="bg" width="800" height="460"/>
+<text class="th" x="40" y="36">NodePort with externalTrafficPolicy</text>
+<rect class="box" x="40" y="60" width="120" height="56" rx="8"/>
+<text class="t" x="54" y="92">client</text>
+<rect class="boxb" x="200" y="52" width="140" height="72" rx="10"/>
+<text class="t" x="216" y="80">node A</text>
+<text class="ts" x="216" y="102">NodePort 30080</text>
+<rect class="boxs" x="200" y="200" width="120" height="56" rx="8"/>
+<text class="t" x="214" y="232">Pod on A</text>
+<rect class="boxs" x="480" y="200" width="120" height="56" rx="8"/>
+<text class="t" x="494" y="232">Pod on B</text>
+<rect class="boxb" x="480" y="52" width="140" height="72" rx="10"/>
+<text class="t" x="496" y="80">node B</text>
+<text class="th" x="40" y="310">Cluster</text>
+<text class="ts" x="40" y="334">Traffic may hairpin or cross nodes; SNAT hides client IP on Pod.</text>
+<path class="lnc" d="M160 88 H190 V228 H310"/>
+<polygon class="ahc" points="310,228 302,224 302,232"/>
+<text class="th" x="420" y="310">Local</text>
+<text class="ts" x="420" y="334">Only endpoints on node A get traffic; client IP preserved; empty node drops.</text>
+<path class="lnb" d="M160 88 H190 V228 H310"/>
+<path class="ln" d="M340 228 H470" stroke-dasharray="6 5"/>
+<text class="ts" x="340" y="220">no cross-node DNAT</text>
+<rect class="panel" x="40" y="360" width="720" height="80" rx="10"/>
+<text class="t" x="56" y="388">Set spec.externalTrafficPolicy on LoadBalancer and NodePort Services. healthCheckNodePort helps cloud LB probe only nodes with ready Pods when Local.</text>
+</svg>
