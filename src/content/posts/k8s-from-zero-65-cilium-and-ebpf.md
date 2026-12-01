@@ -291,6 +291,8 @@ kind delete cluster --name k8s-ep65
 
 ## Recap
 
+Hub maps stay consistent when agents reload after policy edits.
+
 - eBPF programs attach at TC, cgroup socket, and optionally XDP; the verifier and maps keep updates safe and fast.
 - Cilium implements CNI, kube-proxy replacement, and policy in BPF with a per-node agent and cluster operator.
 - Hubble exports per-flow records with identities and policy verdicts; use it right after policy changes.

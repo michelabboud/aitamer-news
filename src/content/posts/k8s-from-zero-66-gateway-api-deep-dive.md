@@ -391,6 +391,8 @@ Document your Gateway address and Route statuses in the runbook after each insta
 
 ## Recap
 
+Gateway listeners and routes should stay in Git with the same review bar as application code.
+
 - GatewayClass selects the controller; Gateway owns listeners and TLS; Routes own L7 rules and backends.
 - parentRefs status tells you whether attachment succeeded before you cut traffic.
 - ReferenceGrant is the secure cross-namespace gate for backendRefs.
