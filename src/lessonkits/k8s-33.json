@@ -27,8 +27,8 @@
   "share": "Free to share with credit: © aitamer.news",
   "next": {
     "label": "Next in the series",
-    "title": "Next: Lesson 34, etcd backup and restore",
-    "summary": "Back up and restore etcd before control-plane upgrades.",
+    "title": "Next: Lesson 34, backup and disaster recovery with Velero",
+    "summary": "What to back up (etcd, API resources, volumes), Velero backups and restores, and a restore drill.",
     "url": "https://aitamer.news/series/k8s-from-zero/",
     "urlLabel": "Series page"
   },
@@ -74,7 +74,7 @@
           {
             "name": "Prepare",
             "role": "Release notes, deprecated APIs, etcd backup, PDB check",
-            "where": "Part 18 and part 34"
+            "where": "Part 18 and part 27"
           },
           {
             "name": "First control plane",

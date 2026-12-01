@@ -21,7 +21,7 @@
 <text class="th" x="24" y="32" text-anchor="start">Control plane first, then kubelets one node at a time, then clients</text>
 <rect class="box" x="24" y="56" width="752" height="64" rx="10"/>
 <text class="t" x="40" y="80" text-anchor="start">0  Prepare</text>
-<text class="ts" x="40" y="102" text-anchor="start">release notes, deprecated API use, etcd backup (part 34), PDBs (part 18)</text>
+<text class="ts" x="40" y="102" text-anchor="start">release notes, deprecated API use, etcd backup (part 27), PDBs (part 18)</text>
 <line class="ln" x1="400" y1="120" x2="400" y2="134" marker-end="url(#ah)"/>
 <rect class="boxb" x="24" y="136" width="752" height="100" rx="10"/>
 <text class="t" x="40" y="160" text-anchor="start">1  First control plane</text>

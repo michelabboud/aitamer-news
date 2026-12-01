@@ -84,7 +84,7 @@ On a kubeadm cluster the [upgrade workflow](https://kubernetes.io/docs/tasks/adm
 
 ![Prepare with release notes, PDB checks and etcd backup, then upgrade the first control plane with kubeadm upgrade apply, then other control planes, then each kubelet after drain, then client kubectl and manifest migrations.](/diagrams/k8s-from-zero-33-cluster-upgrades/upgrade-order.svg)
 
-1. **Prepare.** Read the release notes and the [Deprecated API Migration Guide](https://kubernetes.io/docs/reference/using-api/deprecation-guide/). Back up etcd (part 34). Confirm PodDisruptionBudgets allow at least one disruption where you need drains ([part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/)).
+1. **Prepare.** Read the release notes and the [Deprecated API Migration Guide](https://kubernetes.io/docs/reference/using-api/deprecation-guide/). Back up etcd ([part 27](https://aitamer.news/posts/k8s-from-zero-27-etcd-deep-dive/)). Confirm PodDisruptionBudgets allow at least one disruption where you need drains ([part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/)).
 2. **First control plane.** Install the target `kubeadm` package on the first control-plane node. Run `kubeadm upgrade plan`, then `kubeadm upgrade apply vX.Y.Z` for **one** minor step. That refreshes static manifests for etcd, the API server, the controller manager and the scheduler, renews certificates as needed, and bumps add-ons such as CoreDNS and kube-proxy that kubeadm manages.
 3. **Other control planes.** On each additional API server, run `kubeadm upgrade node` before touching workers.
 4. **Workers and the control-plane kubelet.** For **each** node, in series: `kubectl drain`, install the matching `kubelet` and `kubectl` packages, `kubeadm upgrade node` on workers, restart the kubelet, `kubectl uncordon`. Never upgrade every kubelet at once; the skew policy assumes a window where some nodes run older kubelets.
@@ -252,7 +252,7 @@ We stopped here; we did **not** pass `--ignore-preflight-errors` and we did **no
 - **PDB blocks drain.** `ALLOWED DISRUPTIONS` is 0. Patch the budget or scale up before maintenance (part 18).
 - **kubelet newer than API server.** Unsupported skew; upgrade the control plane first or downgrade the kubelet.
 - **Removed API in manifests.** `kubectl apply` fails with "no matches for kind". Migrate to the stable group before upgrading across the removal release.
-- **etcd backup missing.** `kubeadm upgrade apply` can roll etcd patch versions; without a snapshot, a bad step is hard to reverse (part 34).
+- **etcd backup missing.** `kubeadm upgrade apply` can roll etcd patch versions; without a snapshot, a bad step is hard to reverse ([part 27](https://aitamer.news/posts/k8s-from-zero-27-etcd-deep-dive/)).
 - **kind health check Job ImagePullBackOff.** `kubeadm upgrade plan` fails even though the cluster works. Treat it as a lab limitation, not a signal to force `upgrade apply` on shared infrastructure.
 
 ## Cheat sheet
