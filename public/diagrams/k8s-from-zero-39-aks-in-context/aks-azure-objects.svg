@@ -1,9 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 300" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" role="img" aria-labelledby="t d">
 <title id="t">Azure objects around an AKS cluster</title>
-<desc id="d">A subscription box contains a resource group; inside are an AKS cluster control plane and node pools; kubectl still calls the Kubernetes API.</desc>
-<style>.bg{fill:#f7f3ea}.t{font-family:system-ui,sans-serif;font-size:14px;fill:#2b3445}.box{fill:#fff;stroke:#8a93a3;stroke-width:1.5}.boxb{fill:#e3ecf7;stroke:#5b85b8;stroke-width:1.5}</style>
-<rect class="bg" width="700" height="300"/>
-<rect class="box" x="40" y="40" width="620" height="220" rx="6"/><text class="t" x="55" y="70">Subscription</text>
-<rect class="boxb" x="80" y="100" width="280" height="120" rx="6"/><text class="t" x="95" y="130">Resource group</text>
-<rect class="boxb" x="400" y="110" width="220" height="100" rx="6"/><text class="t" x="415" y="165">AKS cluster</text>
+<desc id="d">A subscription contains a resource group you create. Inside it sits the AKS managed cluster. Azure also creates a second resource group for nodes and load balancers. kubectl still calls the Kubernetes API on the managed control plane.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #0078d4; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ln { marker-end: url(#ah); }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="820" height="420" rx="12"/>
+
+<text class="th" x="24" y="32" text-anchor="start">Subscription → resource group → AKS cluster</text>
+<rect class="box" x="40" y="52" width="740" height="340" rx="10"/>
+<text class="t" x="56" y="78" text-anchor="start">Azure subscription (billing boundary)</text>
+<rect class="boxb" x="80" y="100" width="320" height="260" rx="10"/>
+<text class="t" x="240" y="125" text-anchor="middle">Resource group you create</text>
+<text class="tm" x="240" y="148" text-anchor="middle">myResourceGroup</text>
+<rect class="boxa" x="110" y="170" width="260" height="90" rx="10"/>
+<text class="t" x="240" y="198" text-anchor="middle">AKS managed cluster</text>
+<text class="tm" x="240" y="220" text-anchor="middle">myAKSCluster</text>
+<text class="ts" x="240" y="240" text-anchor="middle">control plane (managed)</text>
+<rect class="boxs" x="110" y="280" width="120" height="55" rx="10"/>
+<text class="ts" x="170" y="305" text-anchor="middle">nodepool1</text>
+<rect class="boxs" x="250" y="280" width="120" height="55" rx="10"/>
+<text class="ts" x="310" y="305" text-anchor="middle">user pools</text>
+<rect class="panel" x="440" y="100" width="320" height="260" rx="10"/>
+<text class="t" x="600" y="125" text-anchor="middle">MC_* resource group (Azure-managed)</text>
+<text class="ts" x="600" y="152" text-anchor="middle">VM scale sets, LB, public IPs</text>
+<rect class="box" x="470" y="180" width="260" height="70" rx="10"/>
+<text class="t" x="600" y="218" text-anchor="middle">Node VMs</text>
+<rect class="box" x="470" y="270" width="260" height="70" rx="10"/>
+<text class="t" x="600" y="308" text-anchor="middle">Load balancers</text>
+<rect class="boxc" x="620" y="48" width="140" height="44" rx="10"/>
+<text class="t" x="690" y="76" text-anchor="middle">kubectl</text>
+<line class="lnb" x1="620" y1="70" x2="400" y2="140"/>
+<text class="ts" x="500" y="62" text-anchor="middle">HTTPS API</text>
+
 </svg>

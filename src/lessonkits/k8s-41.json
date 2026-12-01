@@ -4,70 +4,19 @@
   "lesson": {
     "seriesSlug": "k8s-from-zero",
     "number": 41,
-    "title": "Kubernetes from Zero, part 39: AKS in context",
-    "shortTitle": "AKS in context",
-    "description": "What Azure Kubernetes Service adds on top of Kubernetes, Automatic versus Standard modes, and the Azure objects you create before a cluster exists.",
+    "title": "Kubernetes from Zero, part 41: deploy the web app on AKS",
+    "shortTitle": "Deploy the web app on AKS",
+    "description": "Apply the familiar Deployment and expose it with a Service type LoadBalancer; watch Azure assign an external IP.",
     "url": "https://aitamer.news/posts/k8s-from-zero-41-deploy-on-aks/",
     "source": "src/content/posts/k8s-from-zero-41-deploy-on-aks.md",
-    "tested": "Microsoft Learn opened 30 Nov 2026",
+    "tested": "Service spec checked against kubernetes.io and Microsoft Learn; apply not run without AKS cluster, 30 Nov 2026",
     "cluster": "n/a",
-    "rule": "AKS hosts the control plane for you; you pay for nodes and choose Automatic or Standard."
+    "rule": "The workload APIs are unchanged; type LoadBalancer asks Azure for a public front end and an external IP."
   },
-  "series": {
-    "title": "Kubernetes from Zero",
-    "url": "https://aitamer.news/series/k8s-from-zero/"
-  },
-  "art": {
-    "file": "art/art-k8s-39.jpg",
-    "alt": "An azure-blue paper harbour office beside a coral Kubernetes wheel.",
-    "credit": "\u00a9 https://aitamer.news",
-    "focus": "50% 45%"
-  },
-  "share": "Free to share with credit: \u00a9 aitamer.news",
-  "next": {
-    "label": "Next in the series",
-    "title": "Next: Lesson 40, create an AKS cluster",
-    "summary": "az aks create and kube credentials.",
-    "url": "https://aitamer.news/series/k8s-from-zero/",
-    "urlLabel": "Series page"
-  },
-  "cheatsheet": {
-    "intro": "Azure CLI login and resource groups from Lesson 39.",
-    "boards": [
-      {
-        "title": "Before a cluster",
-        "hint": "recap",
-        "headName": "Object",
-        "headRole": "Role",
-        "headWhere": "Azure",
-        "rows": [
-          {
-            "name": "Subscription",
-            "role": "Billing boundary",
-            "where": "az account set"
-          },
-          {
-            "name": "Resource group",
-            "role": "Lifecycle for cluster assets",
-            "where": "az group create"
-          }
-        ]
-      }
-    ]
-  },
-  "homework": {
-    "intro": "Read Microsoft Learn only.",
-    "sections": [
-      {
-        "title": "Recall",
-        "exercises": [
-          {
-            "q": "How do Automatic and Standard differ on node management?",
-            "a": "Automatic provisions and upgrades nodes with node auto-provisioning; Standard uses node pools you configure.",
-            "lines": 2
-          }
-        ]
-      }
-    ]
-  }
+  "series": {"title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/"},
+  "art": {"file": "art/art-k8s-41.jpg", "alt": "Coral cargo web Pods roll onto an azure-blue LoadBalancer pier while a slate-blue crane prints an external IP ticket.", "credit": "© https://aitamer.news", "focus": "50% 45%"},
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {"label": "Next in the series", "title": "Next: Lesson 42, AKS networking choices", "summary": "CNI Overlay versus kubenet retirement.", "url": "https://aitamer.news/posts/k8s-from-zero-42-aks-networking-choices/", "urlLabel": "Lesson 42"},
+  "cheatsheet": {"intro": "Publish on AKS from Lesson 41.", "boards": [{"title": "Service", "hint": "cheat sheet", "headName": "Task", "headRole": "Command", "headWhere": "Note", "rows": [{"name": "Apply", "role": "kubectl apply -f service-web-lb.yaml", "where": "type LoadBalancer"}, {"name": "Watch IP", "role": "kubectl get svc web -w", "where": "pending then public IP"}, {"name": "Test", "role": "curl http://$IP/", "where": "illustrative HTML"}]}, {"title": "kind vs AKS", "hint": "recap", "headName": "On kind", "headRole": "On AKS", "headWhere": "", "rows": [{"name": "Exposure", "role": "NodePort", "where": "LoadBalancer + Azure LB"}]}]},
+  "homework": {"intro": "Requires a cluster from Lesson 40.", "sections": [{"title": "Recall", "exercises": [{"q": "What Kubernetes Service type triggers an Azure load balancer?", "a": "LoadBalancer; the cloud controller creates Standard LB resources in the MC_* resource group.", "lines": 2}]}]}
 }

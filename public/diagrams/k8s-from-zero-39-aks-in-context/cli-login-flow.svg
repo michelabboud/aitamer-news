@@ -1,9 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" role="img" aria-labelledby="t d">
-<title id="t">az login then pick a subscription</title>
-<desc id="d">az login opens browser authentication, then az account set selects the subscription for later aks commands.</desc>
-<style>.bg{fill:#f7f3ea}.t{font-family:ui-monospace,monospace;font-size:12px;fill:#2b3445}.box{fill:#e5ede2;stroke:#6f8f68;stroke-width:1.5}</style>
-<rect class="bg" width="640" height="200"/>
-<rect class="box" x="40" y="50" width="560" height="100" rx="6"/>
-<text class="t" x="55" y="85">az login</text>
-<text class="t" x="55" y="110">az account set --subscription ...</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-labelledby="t d">
+<title id="t">Azure CLI login before AKS commands</title>
+<desc id="d">Install Azure CLI, run az login to authenticate, list subscriptions with az account list, select one with az account set, then create a resource group before az aks create.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #0078d4; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ln { marker-end: url(#ah); }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="760" height="320" rx="12"/>
+
+<text class="th" x="24" y="32" text-anchor="start">Workstation → Azure identity → subscription context</text>
+<rect class="box" x="40" y="70" width="140" height="60" rx="10"/>
+<text class="t" x="110" y="105" text-anchor="middle">Your laptop</text>
+<rect class="boxb" x="220" y="55" width="150" height="90" rx="10"/>
+<text class="tm" x="295" y="88" text-anchor="middle">az login</text>
+<text class="ts" x="295" y="108" text-anchor="middle">browser auth</text>
+<line class="ln" x1="180" y1="100" x2="218" y2="100"/>
+<rect class="boxb" x="410" y="55" width="170" height="90" rx="10"/>
+<text class="tm" x="495" y="82" text-anchor="middle">az account list</text>
+<text class="ts" x="495" y="102" text-anchor="middle">pick subscription</text>
+<line class="ln" x1="370" y1="100" x2="408" y2="100"/>
+<rect class="boxa" x="620" y="55" width="110" height="90" rx="10"/>
+<text class="tm" x="675" y="88" text-anchor="middle">az account set</text>
+<text class="ts" x="675" y="108" text-anchor="middle">--subscription</text>
+<line class="ln" x1="580" y1="100" x2="618" y2="100"/>
+<rect class="boxs" x="120" y="190" width="520" height="100" rx="10"/>
+<text class="tm" x="380" y="222" text-anchor="middle">az group create --name myRG --location westus2</text>
+<text class="ts" x="380" y="248" text-anchor="middle">every later az aks * command bills this subscription</text>
+<rect class="panel" x="40" y="220" width="60" height="60" rx="10"/>
+<text class="th" x="70" y="252" text-anchor="middle">1</text>
+<rect class="panel" x="200" y="220" width="60" height="60" rx="10"/>
+<text class="th" x="230" y="252" text-anchor="middle">2</text>
+<rect class="panel" x="390" y="220" width="60" height="60" rx="10"/>
+<text class="th" x="420" y="252" text-anchor="middle">3</text>
+<text class="ts" x="40" y="290" text-anchor="start">Run az account show to confirm before spending credits</text>
+
 </svg>

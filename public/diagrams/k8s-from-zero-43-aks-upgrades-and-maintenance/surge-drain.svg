@@ -1,5 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" role="img" aria-labelledby="t d">
-<title id="t">surge-drain</title>
-<desc id="d">Lesson 43 diagram surge-drain.</desc>
-<rect width="520" height="200" fill="#f7f3ea"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-labelledby="t d">
+<title id="t">Surge nodes before cordon and drain</title>
+<desc id="d">Extra VMs join the pool so workloads move before an old node is cordoned and drained, similar spirit to voluntary drain practice on kind.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #0078d4; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ln { marker-end: url(#ah); }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="760" height="360" rx="12"/>
+
+<text class="th" x="24" y="32" text-anchor="start">Surge keeps capacity during node recycle</text>
+<rect class="boxs" x="80" y="100" width="120" height="180" rx="10"/>
+<text class="ts" x="140" y="140" text-anchor="middle">new surge</text>
+<text class="ts" x="140" y="160" text-anchor="middle">node</text>
+<rect class="box" x="260" y="100" width="120" height="180" rx="10"/>
+<text class="t" x="320" y="160" text-anchor="middle">old node</text>
+<text class="ts" x="320" y="190" text-anchor="middle">Schedulable</text>
+<line class="ln" x1="200" y1="190" x2="258" y2="190"/>
+<text class="ts" x="229" y="178" text-anchor="middle">Pods move</text>
+<rect class="boxc" x="440" y="120" width="120" height="140" rx="10"/>
+<text class="ts" x="500" y="175" text-anchor="middle">cordon +</text>
+<text class="ts" x="500" y="195" text-anchor="middle">drain</text>
+<rect class="panel" x="80" y="300" width="600" height="40" rx="10"/>
+<text class="ts" x="380" y="325" text-anchor="middle">maxSurge / maxUnavailable on upgrades (see upgrade options)</text>
+
 </svg>
