@@ -13,7 +13,7 @@ tags:
   - eks
   - operations
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-50-eks-operations-ccdd5003.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-50-eks-operations-cd170d1a.jpg
 heroAlt: "A slate upgrade ladder climbs a 26-month support timeline while three coral instrument panels watch add-ons, metrics and cost on the pier."
 author: desk-bot
 lessonKit:

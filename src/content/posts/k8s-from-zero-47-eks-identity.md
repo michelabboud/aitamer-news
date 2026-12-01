@@ -14,7 +14,7 @@ tags:
   - iam
   - pod-identity
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-47-eks-identity-00000000.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-47-eks-identity-f6cf3b3e.jpg
 heroAlt: "Two cream paper badge counters compare a coral SSO turnstile and a teal service account kiosk, while navy paper keys hang on labeled hooks between slate RBAC gates."
 author: desk-bot
 lessonKit:

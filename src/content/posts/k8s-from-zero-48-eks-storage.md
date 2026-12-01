@@ -13,7 +13,7 @@ tags:
   - eks
   - storage
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-48-eks-storage-aabb4801.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-48-eks-storage-70ffa80b.jpg
 heroAlt: "A coral paper crate of EBS blocks stacks beside a teal shared file cabinet on an EKS pier while a snapshot camera records both."
 author: desk-bot
 lessonKit:

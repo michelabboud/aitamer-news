@@ -14,7 +14,7 @@ tags:
   - vpc-cni
   - load-balancer
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-46-eks-networking-00000000.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-46-eks-networking-56ed037a.jpg
 heroAlt: "A sand paper harbour with three teal paper buoys marking pod-sized slots on a coral rope between navy EC2 docks, while a cream paper load balancer crane lowers a cable toward the nearest slot."
 author: desk-bot
 lessonKit:

@@ -13,7 +13,7 @@ tags:
   - eks
   - aws
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-45-eks-first-cluster-00000000.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-45-eks-first-cluster-3303cd18.jpg
 heroAlt: "Five sand-coloured paper barges with teal wakes line up beside a steel-blue crane boom while a coral compass rose and a small ship's wheel mark the dock at dusk."
 author: desk-bot
 lessonKit:

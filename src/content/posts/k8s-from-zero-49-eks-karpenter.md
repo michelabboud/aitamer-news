@@ -13,7 +13,7 @@ tags:
   - eks
   - karpenter
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-49-eks-karpenter-bbcc4902.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-49-eks-karpenter-684675f0.jpg
 heroAlt: "Paper-cut Karpenter birds pull spot-instance fish from a teal node pool while a coral budget ring marks how many may leave at once."
 author: desk-bot
 lessonKit:
