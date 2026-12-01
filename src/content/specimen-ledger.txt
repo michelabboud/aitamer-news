@@ -1606,3 +1606,8 @@
 1603 openai-altman-brockman-limits-on-superintelligence-principles
 1604 ibm-granite-docling-v2-open-document-conversion-models
 1605 portswigger-bug-bounty-site-prompt-injects-ai-hackbots
+1606 cursor-is-now-grok-build-agents-window-rewrite
+1607 nvidia-nemotron-4-super-early-2027-nemotron-3-5-decision
+1608 anthropic-edk-ii-pxe-cve-2026-97631-18-year-firmware-flaw
+1609 baidu-unlimited-svg-image-to-editable-svg-open-model
+1610 did-you-know-google-search-history-ai-training-opt-out
