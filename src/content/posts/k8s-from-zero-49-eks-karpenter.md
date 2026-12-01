@@ -21,7 +21,7 @@ lessonKit:
 wildness:
   rating: 2
   verified: "Karpenter v1 and EKS getting-started docs opened 30 Nov 2026; no live install here"
-  claimed: "Spot interruption, consolidation, Helm install outline, and PDB interaction from Karpenter and EKS docs; lab output is reference-only"
+  claimed: "Spot, consolidation, and install steps from Karpenter and EKS docs; sample output is reference-only"
 verdict: "Karpenter provisions nodes from pending Pods: NodePools choose instance types and capacity, EC2NodeClasses carry subnets and AMIs, consolidation returns idle capacity, and disruption budgets cap how many nodes may leave at once."
 sources:
   - title: "Karpenter (documentation)"
@@ -720,7 +720,7 @@ Many clusters restrict unauthenticated metrics scrape; prefer the ServiceMonitor
 
 ## Security and blast radius
 
-The controller IAM role is powerful: it launches and terminates instances. Scope policies to the Regions and tags you use. Node roles should not include control-plane permissions. Separate development and production accounts when students experiment with open instance-family requirements.
+The controller IAM role is broad in scope: it launches and terminates instances. Scope policies to the Regions and tags you use. Node roles should not include control-plane permissions. Separate development and production accounts when students experiment with open instance-family requirements.
 
 Rotate `expireAfter` below your patching cadence so nodes refresh without emergency reboots. Combine expiry with consolidation budgets so half the fleet never expires at once.
 

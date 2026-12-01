@@ -21,7 +21,7 @@ lessonKit:
 wildness:
   rating: 2
   verified: "EKS upgrade, add-on, and CloudWatch observability guides opened 1 Dec 2026"
-  claimed: "Support calendar rows, skew limits, and extended support behavior from AWS and Kubernetes documentation at read time"
+  claimed: "Support calendar, skew limits, and extended support from AWS and Kubernetes docs at read time"
 verdict: "Upgrade the control plane first, then nodes and add-ons; standard support covers roughly 14 months and extended support adds another year at higher cost; Container Insights and AMP close the operations loop."
 sources:
   - title: "Update existing cluster control plane (Amazon EKS documentation)"
