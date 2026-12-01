@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-45
 wildness:
   rating: 1
-  verified: "eksctl and AWS CLI examples verified against AWS documentation on 1 Dec 2026; we opened the docs and did not create billable EKS resources this session"
+  verified: "AWS and eksctl docs opened 1 Dec 2026; we did not create billable EKS resources in this session"
   claimed: "Auto Mode pricing, Fargate constraints, and compute comparison table come from the EKS user guide"
 verdict: "Start with eksctl and a small managed node group, use aws eks update-kubeconfig for kubectl, and only add Auto Mode or Fargate when your constraints map to what those paths actually manage."
 sources:

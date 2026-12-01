@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-44
 wildness:
   rating: 1
-  verified: "Azure CLI examples and kubectl checks are reference material verified against Microsoft Learn on 1 Dec 2026; we opened the docs and did not run az against a live subscription this session"
+  verified: "Microsoft Learn for AKS auto-upgrade, LTS and monitoring opened 1 Dec 2026; no live az commands this session"
   claimed: "Channel semantics, LTS pricing, add-on LTS caveats, and monitoring feature names come from the official docs"
 verdict: "Pick stable or rapid auto-upgrade with a four-hour maintenance window, keep patches current on Premium LTS if you need calendar slack, and wire Container Insights plus managed Prometheus before you need them in an incident."
 sources:
