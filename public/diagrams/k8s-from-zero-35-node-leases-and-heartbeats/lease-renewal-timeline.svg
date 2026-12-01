@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" role="img" aria-labelledby="t d">
+<title id="t">NodeLease renewTime advances on a steady cadence</title>
+<desc id="d">Every nodeStatusUpdateFrequency the kubelet patches its NodeLease renewTime. If renewTime falls behind leaseDurationSeconds, the control plane treats the node as unhealthy.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.ax { stroke: #8a93a3; stroke-width: 2; }
+.tick { stroke: #b6bcc8; stroke-width: 1; }
+.dot { fill: #5b85b8; }
+.dotb { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .ax { stroke: #7d879a; }
+  .tick { stroke: #4a5366; }
+  .dot { fill: #8fb3d9; }
+  .dotb { fill: #e8806b; }
+}
+</style>
+<rect class="bg" width="800" height="360" rx="12"/>
+<text class="th" x="24" y="32">renewTime on a healthy node</text>
+<line class="ax" x1="60" y1="280" x2="760" y2="280"/>
+<text class="ts" x="60" y="300">t0</text>
+<text class="ts" x="260" y="300">t0+10s</text>
+<text class="ts" x="460" y="300">t0+20s</text>
+<text class="ts" x="660" y="300">t0+30s</text>
+<circle class="dot" cx="80" cy="200" r="8"/>
+<circle class="dot" cx="280" cy="200" r="8"/>
+<circle class="dot" cx="480" cy="200" r="8"/>
+<circle class="dot" cx="680" cy="200" r="8"/>
+<text class="tm" x="80" y="180" text-anchor="middle">renew</text>
+<text class="tm" x="280" y="180" text-anchor="middle">renew</text>
+<text class="tm" x="480" y="180" text-anchor="middle">renew</text>
+<text class="tm" x="680" y="180" text-anchor="middle">renew</text>
+<circle class="dotb" cx="480" cy="120" r="8"/>
+<text class="tm" x="480" y="100" text-anchor="middle">missed</text>
+<text class="ts" x="520" y="130">if renewTime stalls, Ready may flip</text>
+</svg>

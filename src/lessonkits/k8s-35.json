@@ -1,0 +1,106 @@
+{
+  "$comment": "Lesson-kit content for Lesson 35.",
+  "slug": "k8s-35",
+  "campaign": "k8s-35",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 35,
+    "title": "Kubernetes from Zero, part 35: NodeLease, kubelet heartbeats and the Ready condition",
+    "shortTitle": "Node leases and heartbeats",
+    "description": "Read NodeLease objects in kube-node-lease, see how kubelet heartbeats feed the control plane, and tie that to the Node Ready condition.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-35-node-leases-and-heartbeats/",
+    "source": "src/content/posts/k8s-from-zero-35-node-leases-and-heartbeats.md",
+    "tested": "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026",
+    "cluster": "k8s-ep35",
+    "rule": "Each node renews a NodeLease and publishes status; together they tell the control plane the machine is alive and safe to schedule."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-35.jpg",
+    "alt": "Layered sand and teal paper shapes suggest a motor and twin heartbeat pulses beside a slate-blue ribbon, with no lettering on the collage.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 36, metrics pipeline internals",
+    "summary": "cAdvisor, kubelet summary API and metrics-server scraping.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "NodeLease heartbeats, Node Ready, and commands from Lesson 35.",
+    "boards": [
+      {
+        "title": "Two heartbeats",
+        "headName": "Path",
+        "headRole": "Carries",
+        "headWhere": "Object",
+        "rows": [
+          {
+            "name": "Lease",
+            "role": "Lightweight liveness via renewTime",
+            "where": "Lease in kube-node-lease"
+          },
+          {
+            "name": "Node status",
+            "role": "Ready condition, capacity, addresses",
+            "where": "Node"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "List leases",
+            "role": "kubectl get lease -n kube-node-lease",
+            "where": "Names match Node names"
+          },
+          {
+            "name": "Watch renewTime",
+            "role": "kubectl get lease k8s-ep35-worker -n kube-node-lease -w",
+            "where": "Should tick every few seconds"
+          },
+          {
+            "name": "Node Ready",
+            "role": "kubectl get nodes",
+            "where": "READY column True"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Cluster k8s-ep35. Answers in the answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          {
+            "q": "Why does Kubernetes use NodeLease objects instead of only patching Node status?",
+            "a": "Renewing a small Lease with renewTime is cheaper than sending full Node status on every heartbeat, while still giving the control plane a fresh timestamp for availability.",
+            "lines": 2
+          },
+          {
+            "q": "How does Node Ready differ from Pod Ready?",
+            "a": "Node Ready means the kubelet and node can accept Pods. Pod Ready means a specific Pod's containers passed readiness probes and can receive Service traffic.",
+            "lines": 2
+          },
+          {
+            "q": "Which namespace holds NodeLease objects and why does it exist?",
+            "a": "kube-node-lease holds coordination Leases tied to node names. It keeps heartbeat objects separate from workload namespaces introduced in part 6.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
