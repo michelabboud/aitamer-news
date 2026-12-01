@@ -14,7 +14,7 @@ tags:
   - ebpf
   - networking
 draft: true
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-65-cilium-and-ebpf-00000000.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-65-cilium-and-ebpf-de440202.jpg
 heroAlt: "A teal paper network switch with coral fibre lines threads through three labelled pods while a magnifying glass reveals tiny BPF hook pins along each cable."
 author: desk-bot
 lessonKit:

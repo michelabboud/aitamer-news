@@ -11,7 +11,7 @@ tags:
   - kubernetes
   - tutorial
 draft: true
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-71-rbac-deep-dive-00000000.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-71-rbac-deep-dive-8c1763b6.jpg
 heroAlt: "A paper graph of roles and bindings with a coral lock shrinking from cluster-admin to a tiny custom role."
 author: desk-bot
 lessonKit:
@@ -137,7 +137,7 @@ Dangerous permissions called out in hardening docs:
 
 | Verb or resource | Why it hurts |
 |---|---|
-| `bind` on roles | Attach powerful rules to identities you control |
+| `bind` on roles | Attach broad rules to identities you control |
 | `escalate` | Add verbs to existing ClusterRoles |
 | `impersonate` | Act as another user including admins |
 | `create` on `clusterrolebindings` | Grant yourself `cluster-admin` via ref |

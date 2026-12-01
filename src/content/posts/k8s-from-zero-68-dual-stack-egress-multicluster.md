@@ -11,7 +11,7 @@ tags:
   - kubernetes
   - tutorial
 draft: true
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-68-dual-stack-egress-multicluster-00000000.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-68-dual-stack-egress-multicluster-592c7fb9.jpg
 heroAlt: "Two parallel paper rivers, one teal and one coral, joining at a labelled service bridge."
 author: desk-bot
 lessonKit:

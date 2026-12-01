@@ -11,7 +11,7 @@ tags:
   - kubernetes
   - tutorial
 draft: true
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-70-securitycontext-and-pod-security-00000000.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-70-securitycontext-and-pod-security-7d97f26e.jpg
 heroAlt: "Layered paper armor on a pod figurine with a coral restricted label on the namespace door."
 author: desk-bot
 lessonKit:

@@ -13,7 +13,7 @@ tags:
   - gateway-api
   - ingress
 draft: true
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-66-gateway-api-deep-dive-00000000.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-66-gateway-api-deep-dive-c39f9243.jpg
 heroAlt: "A coral paper harbour gate with three lanes labelled class, gateway and route, with teal signal lights above each lane."
 author: desk-bot
 lessonKit:

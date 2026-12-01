@@ -11,7 +11,7 @@ tags:
   - kubernetes
   - tutorial
 draft: true
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-67-service-mesh-00000000.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-67-service-mesh-0298e976.jpg
 heroAlt: "A lattice of teal paper threads linking three pods through a translucent sidecar door."
 author: desk-bot
 lessonKit:

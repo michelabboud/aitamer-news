@@ -11,7 +11,7 @@ tags:
   - kubernetes
   - tutorial
 draft: true
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-69-security-threat-model-00000000.jpg
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-69-security-threat-model-d5074f69.jpg
 heroAlt: "Four stacked paper shields labelled cloud, cluster, container and code around a slate API server."
 author: desk-bot
 lessonKit:
