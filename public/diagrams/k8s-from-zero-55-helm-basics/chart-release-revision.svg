@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Helm chart, release and revision</title>
+<desc id="d">A chart is the packaged templates and default values. helm install of that chart under a name you choose creates a release at revision 1. Each later upgrade or rollback stores a new revision of the same release. helm history lists those revisions.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">Three words Helm keeps apart</text>
+<rect class="boxb" x="36" y="70" width="220" height="250" rx="10"/>
+<text class="th" x="146" y="104" text-anchor="middle">Chart</text>
+<text class="t" x="52" y="144">templates/</text>
+<text class="t" x="52" y="172">values.yaml</text>
+<text class="t" x="52" y="200">Chart.yaml</text>
+<text class="ts" x="52" y="248">The package. Versioned</text>
+<text class="ts" x="52" y="268">on its own semver.</text>
+<rect class="boxg" x="290" y="70" width="220" height="250" rx="10"/>
+<text class="th" x="400" y="104" text-anchor="middle">Release</text>
+<text class="tm" x="400" y="160" text-anchor="middle">happy-panda</text>
+<text class="t" x="306" y="200">One install, one name,</text>
+<text class="t" x="306" y="224">one namespace.</text>
+<text class="ts" x="306" y="268">helm status NAME</text>
+<rect class="boxc" x="544" y="70" width="220" height="250" rx="10"/>
+<text class="th" x="654" y="104" text-anchor="middle">Revision</text>
+<text class="t" x="560" y="150">1 install</text>
+<text class="t" x="560" y="178">2 upgrade</text>
+<text class="t" x="560" y="206">3 rollback</text>
+<text class="ts" x="560" y="256">helm history NAME</text>
+<text class="ts" x="560" y="276">lists each number.</text>
+<text class="t" x="36" y="370">helm install creates revision 1. helm upgrade and helm rollback each add the next number.</text>
+<text class="t" x="36" y="400">helm rollback NAME 1 restores the contents of revision 1 and records a new revision.</text>
+<text class="ts" x="36" y="440">We rendered locally on this VM. Install, upgrade and rollback were not sent to a cluster.</text>
+</svg>

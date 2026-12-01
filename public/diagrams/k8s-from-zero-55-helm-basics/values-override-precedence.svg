@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Helm values override precedence</title>
+<desc id="d">Helm merges values from least specific to most specific: the chart values.yaml, then a parent chart values file when this chart is a subchart, then values files passed with -f where the rightmost file wins, then --set which overrides the files. A local helm template of the scaffold chart showed replicas 4 when the second file said 4, and replicas 9 when --set replicaCount=9 followed that file.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">Later sources replace earlier ones</text>
+<text class="ts" x="24" y="58">Bottom is the default. Each layer above replaces it.</text>
+<rect class="boxc" x="180" y="80" width="440" height="58" rx="8"/>
+<text class="th" x="400" y="104" text-anchor="middle">--set</text>
+<text class="tm" x="400" y="124" text-anchor="middle">replicaCount=9</text>
+<text class="t" x="400" y="168" text-anchor="middle">overrides</text>
+<rect class="boxb" x="180" y="184" width="440" height="58" rx="8"/>
+<text class="th" x="400" y="208" text-anchor="middle">-f files, rightmost wins</text>
+<text class="tm" x="400" y="228" text-anchor="middle">a.yaml (2) then b.yaml (4) → 4</text>
+<text class="t" x="400" y="272" text-anchor="middle">overrides</text>
+<rect class="box" x="180" y="288" width="440" height="52" rx="8"/>
+<text class="th" x="400" y="320" text-anchor="middle">parent chart values, if this is a subchart</text>
+<text class="t" x="400" y="368" text-anchor="middle">overrides</text>
+<rect class="box" x="180" y="384" width="440" height="52" rx="8"/>
+<text class="th" x="400" y="416" text-anchor="middle">chart values.yaml</text>
+</svg>

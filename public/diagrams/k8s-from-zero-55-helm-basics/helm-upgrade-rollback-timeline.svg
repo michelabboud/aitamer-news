@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Helm upgrade and rollback timeline</title>
+<desc id="d">Revision 1 is the install. An upgrade with a new values file becomes revision 2 and changes only what differs. helm rollback to revision 1 writes revision 3 with the old contents. helm history shows the numbers. Passing --wait makes Helm wait up to --timeout, which defaults to 5m0s, before marking the release failed.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 2; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .ln { stroke: #b3bacb; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">Same release name, new revision each time</text>
+<line class="ln" x1="70" y1="150" x2="730" y2="150"/>
+<circle cx="120" cy="150" r="14" fill="#5b85b8"/>
+<circle cx="400" cy="150" r="14" fill="#6f8f68"/>
+<circle cx="680" cy="150" r="14" fill="#d9674f"/>
+<rect class="boxb" x="40" y="180" width="180" height="130" rx="8"/>
+<text class="th" x="130" y="208" text-anchor="middle">rev 1</text>
+<text class="t" x="56" y="236">helm install</text>
+<text class="ts" x="56" y="262">first number is</text>
+<text class="ts" x="56" y="280">always 1</text>
+<rect class="boxg" x="310" y="180" width="180" height="130" rx="8"/>
+<text class="th" x="400" y="208" text-anchor="middle">rev 2</text>
+<text class="t" x="326" y="236">helm upgrade -f</text>
+<text class="ts" x="326" y="262">least change that</text>
+<text class="ts" x="326" y="280">matches the new spec</text>
+<rect class="boxc" x="580" y="180" width="180" height="130" rx="8"/>
+<text class="th" x="670" y="208" text-anchor="middle">rev 3</text>
+<text class="t" x="596" y="236">helm rollback 1</text>
+<text class="ts" x="596" y="262">old contents,</text>
+<text class="ts" x="596" y="280">new revision number</text>
+<text class="tm" x="40" y="360">helm history RELEASE</text>
+<text class="t" x="40" y="392">--wait holds until workloads are ready, or until --timeout (default 5m0s) marks the release failed.</text>
+<text class="ts" x="40" y="432">Timeline follows the Helm using-helm page. This VM did not run upgrade or rollback on a cluster.</text>
+</svg>
