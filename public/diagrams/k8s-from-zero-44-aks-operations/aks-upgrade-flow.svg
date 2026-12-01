@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
+<title id="t">How AKS auto-upgrade moves a cluster forward</title>
+<desc id="d">Microsoft manages the control plane; auto-upgrade first upgrades the control plane Kubernetes version, then upgrades each agent pool one by one. The cluster auto-upgrade channel picks the target: patch stays on the same minor version, stable moves to the latest patch on minor N-1, rapid reaches the latest minor and patch. Node OS channels such as NodeImage patch images without changing Kubernetes. With planned maintenance, aksManagedAutoUpgradeSchedule ties channel-driven upgrades to a weekly or monthly window of at least four hours.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="480" rx="12"/>
+<text class="th" x="24" y="32">Auto-upgrade order and channels</text>
+<rect class="boxb" x="24" y="56" width="220" height="72" rx="10"/>
+<text class="t" x="134" y="82" text-anchor="middle">Control plane</text>
+<text class="ts" x="134" y="102" text-anchor="middle">Kubernetes version first</text>
+<rect class="boxs" x="280" y="56" width="160" height="72" rx="10"/>
+<text class="t" x="360" y="82" text-anchor="middle">Agent pool A</text>
+<text class="ts" x="360" y="102" text-anchor="middle">one by one</text>
+<rect class="boxs" x="468" y="56" width="160" height="72" rx="10"/>
+<text class="t" x="548" y="82" text-anchor="middle">Agent pool B</text>
+<text class="ts" x="548" y="102" text-anchor="middle">sequential</text>
+<path class="lnc" d="M244,92 L280,92" marker-end="url(#ahc)"/>
+<path class="ln" d="M440,92 L468,92" marker-end="url(#ah)"/>
+<text class="tc" x="24" y="150">Cluster channels (Kubernetes version)</text>
+<rect class="box" x="24" y="162" width="178" height="52" rx="8"/>
+<text class="tm" x="113" y="194" text-anchor="middle">patch</text>
+<rect class="boxc" x="214" y="162" width="178" height="52" rx="8"/>
+<text class="tm" x="303" y="194" text-anchor="middle">stable</text>
+<rect class="box" x="404" y="162" width="178" height="52" rx="8"/>
+<text class="tm" x="493" y="194" text-anchor="middle">rapid</text>
+<rect class="boxn" x="594" y="162" width="178" height="52" rx="8"/>
+<text class="tm" x="683" y="194" text-anchor="middle">none</text>
+<text class="ts" x="24" y="238">stable targets latest patch on minor N-1; AKS Automatic defaults to stable</text>
+<rect class="boxn" x="24" y="258" width="360" height="88" rx="10"/>
+<text class="t" x="40" y="284">Planned maintenance</text>
+<text class="ts" x="40" y="304">aksManagedAutoUpgradeSchedule</text>
+<text class="ts" x="40" y="324">window duration ≥ 4 hours recommended</text>
+<rect class="box" x="404" y="258" width="368" height="88" rx="10"/>
+<text class="t" x="420" y="284">Node OS channel NodeImage</text>
+<text class="ts" x="420" y="304">OS and image patches without K8s bump</text>
+<text class="ts" x="420" y="324">Linux unattended upgrades off when enabled</text>
+<text class="ts" x="24" y="380">Manual and automatic upgrades share the same process; allow 24h for channel changes to take effect</text>
+<rect class="boxd" x="24" y="396" width="748" height="64" rx="10" style="fill:none;stroke:#8a93a3;stroke-width:1.2"/>
+<text class="tm" x="40" y="424">az aks update --auto-upgrade-channel stable</text>
+<text class="ts" x="40" y="444">control plane and all pools upgrade together when auto-upgrade is on</text>
+</svg>
