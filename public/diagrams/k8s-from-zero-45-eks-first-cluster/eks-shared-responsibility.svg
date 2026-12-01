@@ -6,6 +6,7 @@
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
 .ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
 .th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
 .boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
 .boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
 .boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
