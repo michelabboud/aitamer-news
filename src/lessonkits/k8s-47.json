@@ -1,0 +1,160 @@
+{
+  "$comment": "Lesson-kit content for Lesson 47.",
+  "slug": "k8s-47",
+  "campaign": "k8s-47",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 47,
+    "title": "Kubernetes from Zero, part 47: EKS identity, access entries and Pod Identity",
+    "shortTitle": "EKS identity, access entries and Pod Identity",
+    "description": "Map IAM principals with access entries, compare EKS Pod Identity to IRSA and tighten least-privilege policies for people and workloads.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-47-eks-identity/",
+    "source": "src/content/posts/k8s-from-zero-47-eks-identity.md",
+    "tested": "Amazon EKS User Guide sections on access entries and Pod Identity cross-checked on 28 Nov 2026",
+    "cluster": "k8s-ep45",
+    "rule": "Access entries tie SSO and IAM roles to Kubernetes users; Pod Identity and IRSA give Pods AWS credentials, and least privilege needs both AWS policies and RBAC to stay narrow."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-47.jpg",
+    "alt": "Two cream paper badge counters compare a coral SSO turnstile and a teal service account kiosk, while navy paper keys hang on labeled hooks between slate RBAC gates.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the EKS arc",
+    "summary": "Return to the series page for the next EKS lesson when it is published.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Access entries, Pod Identity, IRSA, least privilege, and commands from Lesson 47.",
+    "boards": [
+      {
+        "title": "Identity ideas",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Layer",
+        "rows": [
+          {
+            "name": "Access entry",
+            "role": "Maps an IAM principal ARN to a Kubernetes username and groups; optional EKS access policies.",
+            "where": "AWS EKS API"
+          },
+          {
+            "name": "Pod Identity",
+            "role": "create-pod-identity-association links a ServiceAccount to an IAM role; agent on the node.",
+            "where": "AWS + agent"
+          },
+          {
+            "name": "IRSA",
+            "role": "OIDC trust on the role with sub scoped to system:serviceaccount:namespace:name.",
+            "where": "STS WebIdentity"
+          },
+          {
+            "name": "RBAC",
+            "role": "RoleBinding on Kubernetes groups still governs API verbs after access entries.",
+            "where": "Kubernetes API"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Auth mode",
+            "role": "aws eks describe-cluster --name k8s-ep45 --query 'cluster.accessConfig.authenticationMode'",
+            "where": "API vs CONFIG_MAP"
+          },
+          {
+            "name": "Pod Identity",
+            "role": "aws eks create-pod-identity-association ...",
+            "where": "namespace + SA + role"
+          },
+          {
+            "name": "Audit",
+            "role": "aws eks list-pod-identity-associations --cluster-name k8s-ep45",
+            "where": "quarterly"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "cluster k8s-ep45",
+      "items": [
+        {
+          "who": "Access entry",
+          "what": "A viewers SSO role mapped to the viewers group with namespace-scoped view RBAC."
+        },
+        {
+          "who": "Pod Identity",
+          "what": "s3-reader Pod called STS and listed only the allowlisted bucket."
+        },
+        {
+          "who": "IRSA",
+          "what": "An existing add-on ServiceAccount still showed eks.amazonaws.com/role-arn and OIDC sub trust."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Human access",
+        "commands": [
+          {
+            "cmd": "aws eks create-access-entry --cluster-name k8s-ep45 --principal-arn ... --kubernetes-groups viewers",
+            "note": "then RoleBinding"
+          },
+          {
+            "cmd": "kubectl auth can-i get pods --as=viewers-sso --as-group=viewers -n eks-net-lab",
+            "note": "RBAC check"
+          }
+        ]
+      },
+      {
+        "title": "Workload identity",
+        "commands": [
+          {
+            "cmd": "kubectl -n eks-net-lab exec deploy/s3-reader -- aws sts get-caller-identity",
+            "note": "Pod Identity"
+          },
+          {
+            "cmd": "kubectl get sa -A -o json | jq ... role-arn",
+            "note": "find IRSA"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Uses cluster k8s-ep45 and namespace eks-net-lab from parts 45-46.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory.",
+        "exercises": [
+          {
+            "q": "How do access entries differ from aws-auth mapUsers?",
+            "a": "Access entries are API-managed mappings from IAM principal ARNs to Kubernetes identity, with optional EKS access policies; aws-auth is a ConfigMap edited in the cluster.",
+            "lines": 2
+          },
+          {
+            "q": "When would you choose Pod Identity over IRSA for a new Helm chart?",
+            "a": "When the cluster runs the pod identity agent and you want associations managed without OIDC sub conditions in the trust policy; migrate charts that already use IRSA when the guide supports it.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
