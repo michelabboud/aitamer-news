@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
+<title id="t">Kustomize base and overlays per environment</title>
+<desc id="d">A shared base directory holds deployment.yaml and service.yaml. Overlays for dev and prod each list the base as a resource and add namespace, labels, and patches. kustomize build dev outputs three objects with dev replicas two; build prod outputs the same kinds with prod replicas five and a different image tag.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3528; stroke: #c9a86a; }
+  .panel { fill: #2a2e38; }
+  .ln { stroke: #9aa3b8; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #9aa3b8; }
+}
+</style>
+<rect class="bg" width="800" height="440"/>
+<text class="th" x="24" y="36">Base plus overlays</text>
+<text class="ts" x="24" y="56">One base, many rendered manifests</text>
+<rect class="boxb" x="40" y="80" width="200" height="120" rx="6"/>
+<text class="tc" x="56" y="104">base/</text>
+<text class="tm" x="56" y="126">kustomization.yaml</text>
+<text class="tm" x="56" y="146">deployment.yaml</text>
+<text class="tm" x="56" y="166">service.yaml</text>
+<rect class="boxs" x="280" y="72" width="220" height="136" rx="6"/>
+<text class="tc" x="296" y="96">overlays/dev</text>
+<text class="tm" x="296" y="118">resources: ../base</text>
+<text class="tm" x="296" y="138">namespace: k8s-from-zero</text>
+<text class="tm" x="296" y="158">replicas patch → 2</text>
+<text class="tm" x="296" y="178">commonLabels: env=dev</text>
+<rect class="boxn" x="520" y="72" width="220" height="136" rx="6"/>
+<text class="tc" x="536" y="96">overlays/prod</text>
+<text class="tm" x="536" y="118">resources: ../base</text>
+<text class="tm" x="536" y="138">namespace: k8s-from-zero</text>
+<text class="tm" x="536" y="158">replicas patch → 5</text>
+<text class="tm" x="536" y="178">images: tag v2</text>
+<path class="ln" d="M240 140 L280 140"/><polygon class="ah" points="280,140 272,136 272,144"/>
+<path class="ln" d="M240 140 L280 160" transform="translate(0,20)"/><polygon class="ah" points="280,180 272,176 272,184"/>
+<path class="lnc" d="M500 140 L540 140"/><polygon class="ah" points="540,140 532,136 532,144"/>
+<rect class="panel" x="40" y="240" width="720" height="170" rx="8"/>
+<text class="th" x="56" y="268">kustomize build</text>
+<text class="tm" x="56" y="296">$ kustomize build overlays/dev  →  Deployment web replicas=2  Service web</text>
+<text class="tm" x="56" y="322">$ kustomize build overlays/prod →  Deployment web replicas=5  image …:v2</text>
+<text class="ts" x="56" y="360">Patches and generators change the same base without copying YAML between folders.</text>
+<text class="ts" x="56" y="382">kubectl apply -k overlays/dev sends the built list to the API server.</text>
+</svg>
