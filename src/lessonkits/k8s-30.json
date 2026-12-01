@@ -10,7 +10,7 @@
     "description": "Follow a Pod to its pause sandbox and containers on the node, use crictl on CRI, and read static Pod manifests on the control plane.",
     "url": "https://aitamer.news/posts/k8s-from-zero-30-kubelet-cri-and-containerd/",
     "source": "src/content/posts/k8s-from-zero-30-kubelet-cri-and-containerd.md",
-    "tested": "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026",
+    "tested": "Lab steps for kind v1.37.0 on k8s-ep30; quoted crictl output in the post is illustrative unless you log your own run",
     "cluster": "k8s-ep30",
     "rule": "The kubelet on each node turns API objects into running workloads through CRI. containerd implements that interface; a Pod is one sandbox plus containers that join its namespaces."
   },

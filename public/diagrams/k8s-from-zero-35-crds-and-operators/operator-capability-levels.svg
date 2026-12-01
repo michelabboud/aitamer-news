@@ -1,7 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="t d">
 <title id="t">Operator capability levels one through five</title>
 <desc id="d">Level 1 installs operands via the API. Level 2 upgrades and reconfigures them. Level 3 surfaces insights such as metrics and dashboards. Level 4 monitors health and automatically repairs drift. Level 5 runs the full lifecycle including autoscaling and backup integration. The Operator Framework documents these maturity levels for comparing vendor operators.</desc>
-<style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.t{font-family:system-ui,sans-serif;font-size:13px;fill:#2b3445}.box{fill:#fff;stroke:#8a93a3;stroke-width:1.5}</style>
+<style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.t{font-family:system-ui,sans-serif;font-size:13px;fill:#2b3445}.box{fill:#fff;stroke:#8a93a3;stroke-width:1.5}
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+  .h { fill: #3a3424; stroke: #d9cbb0; }
+  .v { fill: #2a3a2c; stroke: #9bb693; }
+  .s { fill: #2a3a2c; stroke: #9bb693; }
+  .b { fill: #262e3f; stroke: #7d879a; }
+  .bb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+}
+</style>
 <rect class="bg" width="800" height="520" rx="12"/>
 <text class="th" x="24" y="32">Operator maturity (Operator Framework)</text>
 <rect class="box" x="40" y="64" width="720" height="64" rx="8"/><text class="t" x="56" y="102">5 — lifecycle: backup, failure recovery, autoscaling, version migrations</text>

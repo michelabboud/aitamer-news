@@ -10,7 +10,7 @@
     "description": "Follow kubeadm init and join, read the certificates and static Pod manifests on a kind control plane, and compare stacked versus external etcd for HA.",
     "url": "https://aitamer.news/posts/k8s-from-zero-32-kubeadm-cluster/",
     "source": "src/content/posts/k8s-from-zero-32-kubeadm-cluster.md",
-    "tested": "Every inspect command ran on kind cluster k8s-ep30 (v1.37.0) on 30 Nov 2026",
+    "tested": "Inspect-only kubeadm lab on k8s-ep30; sample openssl dates in the post are illustrative",
     "cluster": "k8s-ep30",
     "rule": "kubeadm init lays down PKI, kubeconfig files and static control-plane manifests; join registers nodes. On kind you can read that layout on the control-plane container."
   },

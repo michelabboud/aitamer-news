@@ -1,7 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
 <title id="t">Soft versus hard multi-tenancy</title>
 <desc id="d">Soft tenancy shares one control plane and API server; isolation is namespaces, RBAC, ResourceQuota, LimitRange and NetworkPolicy. Hard tenancy gives each tenant a separate cluster or virtual cluster with its own API endpoint and stronger blast-radius boundaries.</desc>
-<style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.ts{font-family:system-ui,sans-serif;font-size:12px;fill:#5a6377}.boxs{fill:#e3ecf7;stroke:#5b85b8;stroke-width:1.5}.boxh{fill:#fbe3dc;stroke:#d9674f;stroke-width:1.5}</style>
+<style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.ts{font-family:system-ui,sans-serif;font-size:12px;fill:#5a6377}.boxs{fill:#e3ecf7;stroke:#5b85b8;stroke-width:1.5}.boxh{fill:#fbe3dc;stroke:#d9674f;stroke-width:1.5}
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+  .h { fill: #3a3424; stroke: #d9cbb0; }
+  .v { fill: #2a3a2c; stroke: #9bb693; }
+  .s { fill: #2a3a2c; stroke: #9bb693; }
+  .b { fill: #262e3f; stroke: #7d879a; }
+  .bb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+}
+</style>
 <rect class="bg" width="800" height="440" rx="12"/>
 <text class="th" x="24" y="32">One fleet, two isolation models</text>
 <rect class="boxs" x="40" y="72" width="340" height="320" rx="10"/>

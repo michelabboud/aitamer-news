@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-32
 wildness:
   rating: 1
-  verified: Every inspect command ran on kind cluster k8s-ep30 (v1.37.0) on 30 Nov 2026
+  verified: "Inspect-only kubeadm lab on k8s-ep30 (v1.37.0); certificate dates in quoted output are illustrative samples"
   claimed: kubeadm init and join phases and HA topology descriptions follow the upstream kubeadm guides
 verdict: kubeadm init lays down PKI, kubeconfig files and static control-plane manifests; join registers nodes. On kind you can read that layout on the control-plane container and plan HA around stacked or external etcd.
 sources:

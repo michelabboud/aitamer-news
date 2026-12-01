@@ -10,7 +10,7 @@
     "description": "Plan Kubernetes version skew, kubeadm upgrade order, node drains and API deprecation, and learn what is safe on kind versus production.",
     "url": "https://aitamer.news/posts/k8s-from-zero-33-cluster-upgrades/",
     "source": "src/content/posts/k8s-from-zero-33-cluster-upgrades.md",
-    "tested": "Every command ran on kind k8s-ep30 (v1.37.0, kubectl v1.37.2) on 30 Nov 2026; kubeadm upgrade apply was not run",
+    "tested": "Read-only upgrade inspection on k8s-ep30; kubeadm upgrade apply not run; illustrative sample output where noted",
     "cluster": "k8s-ep30",
     "rule": "Upgrade one minor at a time: control plane first with kubeadm, then each kubelet after drain, with kubectl and manifests inside the skew window."
   },

@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes from Zero, part 30: the kubelet, CRI and containerd"
-description: "Follow a Pod to its pause sandbox and containers on the node, use crictl on CRI, and read static Pod manifests on the control plane."
+description: "Follow a Pod from nodeName to a pause sandbox and containers, see containerd through CRI and crictl, and read how static Pods keep the control plane running."
 pubDate: "2026-12-11T22:00:00Z"
 series: k8s-from-zero
 series_order: 30
@@ -21,16 +21,16 @@ lessonKit:
   id: k8s-30
 wildness:
   rating: 1
-  verified: "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026"
+  verified: "kind v1.37.0 lab steps on k8s-ep30; crictl samples in the post are illustrative unless you keep your own log"
   claimed: "CRI method names, kubelet sync loop behaviour and static Pod rules come from the docs"
 verdict: "The kubelet on each node turns API objects into running workloads through CRI. containerd implements that interface; a Pod is one sandbox plus containers that join its namespaces."
 sources:
-  - title: "Kubelet (Kubernetes documentation)"
-    url: https://kubernetes.io/docs/concepts/architecture/kubelet/
+  - title: "kubelet (Kubernetes documentation)"
+    url: https://kubernetes.io/docs/reference/command-line-tools-reference/kubelet/
   - title: "Nodes (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/architecture/nodes/
   - title: "Container Runtime Interface (Kubernetes documentation)"
-    url: https://kubernetes.io/docs/concepts/architecture/cri/
+    url: https://kubernetes.io/docs/concepts/containers/cri/
   - title: "Container runtimes (Kubernetes documentation)"
     url: https://kubernetes.io/docs/setup/production-environment/container-runtimes/
   - title: "About cgroup v2 (Kubernetes documentation)"
@@ -57,7 +57,7 @@ A two-container Pod called `duo` with both containers running `nginx:1.29-alpine
 
 ## The kubelet: one agent per node
 
-The [Nodes page](https://kubernetes.io/docs/concepts/architecture/nodes/) describes a node as a worker machine, physical or virtual, with a **kubelet** and a container runtime. The [kubelet page](https://kubernetes.io/docs/concepts/architecture/kubelet/) states its job more precisely: register the node, watch Pod specs bound to that node, mount volumes, run containers through the runtime, run liveness and readiness probes, report node and Pod status, and enforce security settings such as PodSecurity and cgroup limits.
+The [Nodes page](https://kubernetes.io/docs/concepts/architecture/nodes/) describes a node as a worker machine, physical or virtual, with a **kubelet** and a container runtime. The [kubelet reference](https://kubernetes.io/docs/reference/command-line-tools-reference/kubelet/) states its job more precisely: register the node, watch Pod specs bound to that node, mount volumes, run containers through the runtime, run liveness and readiness probes, report node and Pod status, and enforce security settings such as PodSecurity and cgroup limits.
 
 The kubelet does **not** schedule Pods. Once `spec.nodeName` is set (by the scheduler in part 28, or by you in a manifest), the kubelet on that node is responsible for the Pod. It syncs in a loop: compare desired state from the API with what CRI reports, then create, start, stop or restart as needed. That is the same level-triggered idea as a controller (part 29), except the kubelet's "actuator" is the container runtime, not another API object.
 
@@ -65,7 +65,7 @@ On kind and kubeadm clusters the kubelet is a **systemd** service on each node. 
 
 ## CRI: the contract between kubelet and containerd
 
-Before CRI, each runtime needed its own integration inside the kubelet. The [Container Runtime Interface page](https://kubernetes.io/docs/concepts/architecture/cri/) describes a gRPC API that any runtime can implement. The kubelet is the client. Important service groups include:
+Before CRI, each runtime needed its own integration inside the kubelet. The [Container Runtime Interface page](https://kubernetes.io/docs/concepts/containers/cri/) describes a gRPC API that any runtime can implement. The kubelet is the client. Important service groups include:
 
 - **RuntimeService:** version checks, status, and lifecycle of sandboxes and containers (`RunPodSandbox`, `CreateContainer`, `StartContainer`, `StopContainer`, `RemoveContainer`, and so on).
 - **ImageService:** pull, list and remove images (`PullImage`, `ListImages`, …).

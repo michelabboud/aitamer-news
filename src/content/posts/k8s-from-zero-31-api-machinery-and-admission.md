@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-31
 wildness:
   rating: 1
-  verified: "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026"
+  verified: "Admission/SSA on k8s-ep30 (v1.37.0); kubectl samples illustrative unless you capture your own session"
   claimed: "Admission ordering, webhook semantics, SSA conflict rules and Pod Security stages come from the docs"
 verdict: "Every write is authenticated, authorized and admitted before etcd sees it. Name field managers when you use server-side apply so controllers and humans do not fight over the same fields."
 sources:

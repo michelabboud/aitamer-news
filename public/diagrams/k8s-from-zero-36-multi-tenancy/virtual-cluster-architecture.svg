@@ -1,7 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
 <title id="t">Virtual cluster (vCluster) architecture</title>
 <desc id="d">A virtual cluster runs a nested kube-apiserver inside a namespace on a host cluster. Tenant kubectl talks to the virtual API; the vCluster syncer maps virtual Pods to host Pods. Capsule wraps multiple namespaces into a tenant with policy. Both patterns add harder isolation without provisioning full physical clusters per team.</desc>
-<style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.ts{font-family:system-ui,sans-serif;font-size:12px;fill:#5a6377}.boxh{fill:#e3ecf7;stroke:#5b85b8;stroke-width:1.5}.boxv{fill:#e5ede2;stroke:#6f8f68;stroke-width:1.5}.ln{stroke:#6b7385;stroke-width:1.6;fill:none}.ah{fill:#6b7385}</style>
+<style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.ts{font-family:system-ui,sans-serif;font-size:12px;fill:#5a6377}.boxh{fill:#e3ecf7;stroke:#5b85b8;stroke-width:1.5}.boxv{fill:#e5ede2;stroke:#6f8f68;stroke-width:1.5}.ln{stroke:#6b7385;stroke-width:1.6;fill:none}.ah{fill:#6b7385}
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+  .h { fill: #3a3424; stroke: #d9cbb0; }
+  .v { fill: #2a3a2c; stroke: #9bb693; }
+  .s { fill: #2a3a2c; stroke: #9bb693; }
+  .b { fill: #262e3f; stroke: #7d879a; }
+  .bb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+}
+</style>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
 <rect class="bg" width="800" height="480" rx="12"/>
 <text class="th" x="24" y="32">vCluster: tenant API inside a host namespace</text>

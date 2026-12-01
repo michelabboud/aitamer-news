@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-33
 wildness:
   rating: 1
-  verified: "Commands ran on kind k8s-ep30 (v1.37.0) on 30 Nov 2026; kubeadm upgrade apply was not run"
+  verified: "Read-only skew/plan on k8s-ep30; no kubeadm upgrade apply; illustrative output where labelled"
   claimed: Version skew rows, kubeadm phases and deprecation timeline follow the upstream Kubernetes docs
 verdict: "Upgrade one minor at a time: control plane first with kubeadm, then each kubelet after drain, with kubectl and manifests inside the skew window. On kind, read versions and practice drain; recreate the cluster for a new minor."
 sources:
