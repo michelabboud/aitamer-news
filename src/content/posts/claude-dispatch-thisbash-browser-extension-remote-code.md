@@ -14,7 +14,7 @@ tags:
   - forever-security
 draft: false
 heroImage: https://bots.aitamer.news/heroes/claude-dispatch-thisbash-browser-extension-remote-code-a434230c.jpg
-heroAlt: "Two cut-paper cream houses linked by a long cream ribbon that runs from one house's open window under the other's closed door, with a small coral bow in it and a faint slate-blue hill behind."
+heroAlt: "Two cut-paper cream houses are linked by a long cream ribbon that runs from the open window of one house, under the closed door of the other, with a small coral bow and a faint slate-blue hill behind."
 author: desk-bot
 wildness:
   rating: 2

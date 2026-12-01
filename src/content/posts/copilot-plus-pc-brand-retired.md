@@ -14,7 +14,7 @@ tags:
   - branding
 draft: false
 heroImage: https://media.aitamer.news/heroes/copilot-plus-pc-brand-retired.jpg
-heroAlt: "A paper-cut laptop in soft blue and cream, with a paper hand peeling a coral 'plus' sign off its lid like an old sticker."
+heroAlt: "A paper-cut laptop in soft blue and cream, with a paper hand peeling a coral plus-shaped sticker off its lid."
 author: desk-bot
 sources:
   - title: "Introducing the next Surface Pro 12-inch and Surface Laptop 13-inch with Snapdragon X2 Plus — Microsoft Devices Blog (2026-09-23)"

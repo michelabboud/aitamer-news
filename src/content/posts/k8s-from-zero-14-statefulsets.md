@@ -24,6 +24,9 @@ wildness:
   verified: "Every command ran on three-node kind v0.33.0 (node v1.37.0, kubectl v1.37.2), postgres:18-alpine, 10 Nov 2026"
   claimed: "Feature stages (maxUnavailable beta, Recreate alpha in v1.37) and the rollback caveat are from the docs"
 verdict: "Use a StatefulSet when each replica needs its own name and its own disk. Create the headless Service, keep claims on scale down, and back up the data."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "StatefulSets (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/
@@ -592,8 +595,6 @@ spec:
 - Pods start in ordinal order and stop in reverse; a Pod that is never Ready stops the line unless you choose `Parallel`.
 - Claims survive scale downs and deletion by default; `persistentVolumeClaimRetentionPolicy` changes that.
 - Running a database this way works for learning. Production needs replication, backups and tested restores, which later episodes cover.
-
-Next: Kubernetes from Zero, part 15, DaemonSets, Jobs and CronJobs, coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

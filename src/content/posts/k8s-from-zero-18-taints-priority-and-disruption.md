@@ -24,6 +24,9 @@ wildness:
   verified: "Every command ran on a four-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "Taint effects, priority ranges, preemption limits and drain behavior come from the Kubernetes docs"
 verdict: "Taint nodes to reserve them, give critical Pods a higher priority, and put a PodDisruptionBudget on every replicated app before anyone drains a node."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Taints and Tolerations (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/
@@ -523,8 +526,6 @@ spec:
 - PriorityClass ranks Pods; when the cluster is full, the scheduler preempts lower-priority Pods to place a higher one.
 - A PodDisruptionBudget limits voluntary disruptions, and only tools that use the Eviction API, such as `kubectl drain`, respect it.
 - Maintenance is cordon, drain, work, uncordon, with budgets that allow at least one disruption.
-
-Next: Kubernetes from Zero, part 19, Ingress and Gateway API basics, coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

@@ -24,6 +24,9 @@ wildness:
   verified: "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "Backoff timing, history-limit defaults, concurrency policies and feature stages come from the docs"
 verdict: "A DaemonSet keeps one Pod on each matching node. A Job runs Pods until enough succeed or retries run out. A CronJob creates Jobs on a schedule."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "DaemonSet (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/
@@ -591,8 +594,6 @@ spec:
 - A Job runs Pods to completion: `completions` and `parallelism` shape the work, `backoffLimit` caps retries, `Indexed` mode splits it by number.
 - `ttlSecondsAfterFinished` and history limits keep finished work from piling up.
 - A CronJob creates a Job per schedule tick; set `timeZone`, pick a `concurrencyPolicy`, and test with `--from=cronjob/`.
-
-Next: Kubernetes from Zero, part 16, init containers, sidecars and debugging a Pod with no shell, coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
