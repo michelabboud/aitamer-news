@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" role="img" aria-labelledby="t d">
+<title id="t">RPO and RTO on a timeline</title>
+<desc id="d">A horizontal timeline. An incident marks data loss at time T0. RPO (recovery point objective) is how far back in time an acceptable backup may be; a nightly Velero schedule implies up to 24 hours of API and volume loss unless snapshots are more frequent. RTO (recovery time objective) is how long until the service is healthy again after T0, including restore jobs and validation. Etcd snapshots before upgrades shrink RPO for control-plane state; restore drills measure real RTO.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.line { stroke: #6b7385; stroke-width: 2; }
+.inc { fill: #d9674f; }
+.rpo { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.2; }
+.rto { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.2; }
+</style>
+<rect class="bg" x="0" y="0" width="800" height="360" rx="12"/>
+<text class="th" x="24" y="36">Plan how much you can lose and how long recovery may take</text>
+<line class="line" x1="60" y1="200" x2="740" y2="200"/>
+<circle class="inc" cx="400" cy="200" r="8"/>
+<text class="t" x="410" y="188">incident</text>
+<rect class="rpo" x="220" y="120" width="180" height="56" rx="8"/>
+<text class="t" x="236" y="148">RPO window</text>
+<text class="ts" x="236" y="166">last good backup</text>
+<rect class="rto" x="400" y="230" width="200" height="56" rx="8"/>
+<text class="t" x="416" y="258">RTO window</text>
+<text class="ts" x="416" y="276">restore + validate</text>
+<text class="ts" x="60" y="320">Drills on kind use a throwaway namespace; production drills use change windows and communication plans.</text>
+</svg>

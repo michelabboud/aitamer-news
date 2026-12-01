@@ -5,14 +5,14 @@
   "lesson": {
     "seriesSlug": "k8s-from-zero",
     "number": 34,
-    "title": "Kubernetes from Zero, part 34: cloud-controller-manager and the split from kube-controller-manager",
-    "shortTitle": "cloud-controller-manager",
-    "description": "See which cloud work moved into cloud-controller-manager, why kind runs without one, and when the uninitialized cloud taint blocks scheduling.",
-    "url": "https://aitamer.news/posts/k8s-from-zero-34-cloud-controller-manager/",
-    "source": "src/content/posts/k8s-from-zero-34-cloud-controller-manager.md",
-    "tested": "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026",
-    "cluster": "k8s-ep34",
-    "rule": "Cluster-only controllers stay in kube-controller-manager; cloud provider integration lives in cloud-controller-manager, which kind does not need."
+    "title": "Kubernetes from Zero, part 34: backup, disaster recovery and Velero",
+    "shortTitle": "Backup and DR with Velero",
+    "description": "Separate etcd, API resource and volume backups, see how Velero moves cluster state to object storage, and run a small restore drill on kind.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-34-backup-and-dr-velero/",
+    "source": "src/content/posts/k8s-from-zero-34-backup-and-dr-velero.md",
+    "tested": "etcdctl snapshot and ConfigMap YAML restore drill on k8s-ep30, 1 Dec 2026; Velero server not installed on shared lab",
+    "cluster": "k8s-ep30",
+    "rule": "Back up etcd, API resources and volumes as separate scopes; Velero automates resource and volume copies when a server and object store are configured."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -20,116 +20,61 @@
   },
   "art": {
     "file": "art/art-k8s-34.jpg",
-    "alt": "A sand-coloured harbour with a teal control house and coral cables to worker boats, while an empty dashed cloud berth waits beside a navy ship's wheel.",
+    "alt": "Sand-coloured quay with teal storage vaults, a coral lifeboat with tape reels, and a slate-blue restore crane.",
     "credit": "© https://aitamer.news",
     "focus": "50% 45%"
   },
   "share": "Free to share with credit: © aitamer.news",
   "next": {
     "label": "Next in the series",
-    "title": "Next: Lesson 35, node leases and heartbeats",
-    "summary": "How NodeLease heartbeats relate to the Ready condition.",
+    "title": "Next: Lesson 35, CRDs and operators",
+    "summary": "CustomResourceDefinitions, the operator pattern, and kubebuilder maturity levels.",
     "url": "https://aitamer.news/series/k8s-from-zero/",
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "The CCM split, kind differences, cloud taint, and commands from Lesson 34.",
+    "intro": "Backup scopes, Velero flow, and RPO/RTO from Lesson 34.",
     "boards": [
       {
-        "title": "Who does cloud work",
-        "hint": "from the recap",
-        "headName": "Component",
-        "headRole": "Role",
-        "headWhere": "On kind",
+        "title": "Three backup scopes",
+        "hint": "from the table",
+        "headName": "Scope",
+        "headRole": "Tool",
+        "headWhere": "Use when",
         "rows": [
-          {
-            "name": "kube-controller-manager",
-            "role": "Cluster-local controllers: ReplicaSet, Deployment, Job, endpoints, and the rest.",
-            "where": "Static Pod on control plane"
-          },
-          {
-            "name": "cloud-controller-manager",
-            "role": "Node, route and service integration with a cloud API via provider plugins.",
-            "where": "Not installed"
-          },
-          {
-            "name": "kubelet",
-            "role": "Registers the Node; with --cloud-provider=external adds uninitialized taint.",
-            "where": "--cloud-provider= empty"
-          }
+          {"name": "etcd", "role": "etcdctl snapshot save", "where": "Control-plane loss or upgrade"},
+          {"name": "API objects", "role": "Velero or kubectl -o yaml", "where": "Namespace delete or bad rollout"},
+          {"name": "Volumes", "role": "Velero node agent or CSI snapshot", "where": "Stateful data on disk"}
         ]
       },
       {
-        "title": "Commands from the lab",
-        "hint": "from the cheat sheet",
+        "title": "Lab commands",
+        "hint": "k8s-ep30",
         "headName": "Task",
         "headRole": "Command",
         "headWhere": "Note",
         "rows": [
-          {
-            "name": "Find CCM",
-            "role": "kubectl get pods -n kube-system | grep -i cloud",
-            "where": "Expect no pod on kind"
-          },
-          {
-            "name": "Static manifests",
-            "role": "docker exec k8s-ep34-control-plane ls /etc/kubernetes/manifests/",
-            "where": "Four files, no CCM yaml"
-          },
-          {
-            "name": "Cloud metadata",
-            "role": "kubectl get nodes -o custom-columns=NAME:.metadata.name,PROVIDER:.spec.providerID",
-            "where": "providerID empty"
-          },
-          {
-            "name": "Pending LB",
-            "role": "kubectl expose deploy lb-demo --type=LoadBalancer",
-            "where": "EXTERNAL-IP stays pending"
-          }
+          {"name": "etcd snapshot", "role": "crictl exec etcdctl snapshot save", "where": "Inside etcd static Pod"},
+          {"name": "Restore drill", "role": "kubectl get -o yaml; apply", "where": "ConfigMap dr-marker"},
+          {"name": "Velero backup", "role": "velero backup create", "where": "Needs Velero server"}
         ]
       }
     ]
   },
   "homework": {
-    "intro": "The lesson uses cluster k8s-ep34 and namespace k8s-from-zero. Answers are in the answer key.",
-    "sections": [
-      {
-        "title": "Recall",
-        "hint": "Answer from memory, then check the lesson.",
-        "exercises": [
-          {
-            "q": "Why did Kubernetes move cloud controllers out of kube-controller-manager?",
-            "a": "So core Kubernetes stays vendor-neutral, cloud vendors can ship CCM on their own release cadence, and cloud credentials are scoped to CCM instead of the whole controller manager.",
-            "lines": 3
-          },
-          {
-            "q": "What three controller groups does the Cloud Controller Manager documentation describe?",
-            "a": "Node controller for instance metadata and health, route controller for cross-node networking routes, and service controller for cloud load balancers tied to Services.",
-            "lines": 3
-          },
-          {
-            "q": "When does the node.cloudprovider.kubernetes.io/uninitialized taint appear?",
-            "a": "When the kubelet registers a Node with --cloud-provider=external. CCM removes the taint after it sets providerID and cloud addresses. kind does not set this taint.",
-            "lines": 3
-          }
-        ]
-      },
-      {
-        "title": "Run this and explain",
-        "hint": "Run each command, then answer.",
-        "exercises": [
-          {
-            "q": "grep cloud-controller-manager in kube-system. What does an empty result tell you on kind?",
-            "a": "kind has no cloud API integration, so no CCM Pod runs. Cloud-specific reconciliation simply does not happen on this cluster.",
-            "lines": 2
-          },
-          {
-            "q": "Expose a Deployment with type LoadBalancer. Why does EXTERNAL-IP stay pending?",
-            "a": "No CCM or cloud integration creates a load balancer. kind only assigns a cluster IP and NodePort; external provisioning is absent.",
-            "lines": 2
-          }
-        ]
-      }
+    "intro": "Practice backup thinking on your kind lab.",
+    "exercises": [
+      {"n": 1, "prompt": "Save an etcd snapshot on your control-plane node and note the file size."},
+      {"n": 2, "prompt": "Export every Deployment in k8s-from-zero to YAML, delete one, and re-apply from the file."},
+      {"n": 3, "prompt": "Write one sentence each for RPO and RTO for your lab namespace."}
+    ]
+  },
+  "answerKey": {
+    "intro": "Answers follow the lesson; your cluster names will differ.",
+    "answers": [
+      {"n": 1, "text": "Use crictl exec into the etcd container with TLS flags from the lesson; snapshot path is inside the Pod."},
+      {"n": 2, "text": "kubectl get deploy -n k8s-from-zero -o yaml > /tmp/deploys.yaml; delete one Deployment; kubectl apply -f for that manifest only."},
+      {"n": 3, "text": "RPO: how old a backup may be; RTO: how long until the namespace is healthy again after restore."}
     ]
   }
 }
