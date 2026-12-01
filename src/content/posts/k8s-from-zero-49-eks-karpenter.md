@@ -235,6 +235,8 @@ kubectl -n kube-system logs deploy/karpenter --since=10m | grep -i consolidat
 
 **Karpenter** provisions from Pod demand, not fixed Auto Scaling groups. **NodePools** choose shapes and capacity; **EC2NodeClasses** wire networking and disks. Use **spot** with budgets and PDBs, and tune **consolidation** so savings do not break availability.
 
+*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), the [Karpenter documentation](https://karpenter.sh/docs/), and the [Amazon EKS User Guide](https://docs.aws.amazon.com/eks/latest/userguide/). Amazon Web Services and Amazon EKS are trademarks of Amazon.com, Inc. or its affiliates. Kubernetes® is a registered trademark of The Linux Foundation.*
+
 ```rail
 id: "scale-burst"
 items:
@@ -243,4 +245,30 @@ items:
     lines:
       - token: "kubectl apply -f burst.yaml"
         text: "Creates pending Pods that trigger Karpenter to launch matching nodes."
+```
+
+```rail
+id: "apply-nodepool"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "apply"
+        text: "Create or update NodePool and EC2NodeClass objects."
+      - token: "nodepool"
+        text: "Karpenter custom resource defining scheduling constraints."
+      - token: "ec2nodeclass"
+        text: "AWS-specific node image, subnet and security group wiring."
+```
+
+```rail
+id: "karpenter-logs"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "logs"
+        text: "Read Karpenter controller output for provisioning and consolidation decisions."
+      - token: "consolidat"
+        text: "Grep filter for consolidation events in recent log lines."
 ```

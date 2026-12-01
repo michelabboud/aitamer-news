@@ -1,18 +1,18 @@
 {
-  "$comment": "Lesson-kit content for Lesson 50.",
+  "$comment": "Lesson-kit content for Lesson 50. Every fact and command is copied from the lesson post.",
   "slug": "k8s-50",
   "campaign": "k8s-50",
   "lesson": {
     "seriesSlug": "k8s-from-zero",
     "number": 50,
     "title": "Kubernetes from Zero, part 50: EKS upgrades, extended support, add-ons and observability",
-    "shortTitle": "EKS operations",
+    "shortTitle": "EKS upgrades, support, add-ons and observability",
     "description": "Plan EKS control plane and node upgrades, read the 26-month support window, manage EKS add-ons, and wire Container Insights and managed Prometheus for operations.",
     "url": "https://aitamer.news/posts/k8s-from-zero-50-eks-operations/",
     "source": "src/content/posts/k8s-from-zero-50-eks-operations.md",
-    "tested": "EKS upgrade and observability docs opened 30 Nov 2026",
-    "cluster": "k8s-from-zero EKS",
-    "rule": "Control plane first, then nodes, then add-ons; watch support dates and observability during change."
+    "tested": "EKS upgrade and CloudWatch observability docs opened 30 Nov 2026",
+    "cluster": "k8s-from-zero",
+    "rule": "Upgrade the control plane first, then nodes and add-ons; standard support covers roughly 14 months and extended support adds another year at higher cost; Container Insights and AMP close the operations loop."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -27,61 +27,62 @@
   "share": "Free to share with credit: © aitamer.news",
   "next": {
     "label": "Next in the series",
-    "title": "Next: GKE and edge (Lesson 51)",
-    "summary": "The series continues with GKE and edge topics.",
+    "title": "Next: Lesson 51, GKE and edge",
+    "summary": "The series continues with Google Kubernetes Engine and edge patterns.",
     "url": "https://aitamer.news/series/k8s-from-zero/",
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Upgrade order and observability from Lesson 50.",
+    "intro": "Upgrades, support calendar, add-ons and observability from Lesson 50.",
     "boards": [
       {
         "title": "Upgrade order",
-        "hint": "EKS guide",
+        "hint": "from the recap",
         "headName": "Step",
-        "headRole": "Action",
-        "headWhere": "Tool",
+        "headRole": "What to change",
+        "headWhere": "Tooling",
         "rows": [
-          { "name": "1", "role": "Control plane version", "where": "aws eks update-cluster-version" },
-          { "name": "2", "role": "Node groups or AMIs", "where": "console or Karpenter" },
-          { "name": "3", "role": "EKS add-ons", "where": "aws eks update-addon" }
+          {
+            "name": "1",
+            "role": "Control plane Kubernetes version",
+            "where": "aws eks update-cluster-version"
+          },
+          {
+            "name": "2",
+            "role": "Node kubelet and AMI",
+            "where": "update-nodegroup-version or Karpenter"
+          },
+          {
+            "name": "3",
+            "role": "EKS add-ons",
+            "where": "aws eks update-addon"
+          },
+          {
+            "name": "4",
+            "role": "Application manifests",
+            "where": "GitOps / kubectl"
+          }
         ]
       }
     ],
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Version and add-ons",
         "commands": [
-          { "cmd": "aws eks describe-cluster --name NAME --query cluster.version", "note": "current" },
-          { "cmd": "aws eks describe-addon-versions --addon-name vpc-cni --kubernetes-version V", "note": "compat" },
-          { "cmd": "aws eks list-addons --cluster-name NAME", "note": "installed" }
+          {
+            "cmd": "aws eks describe-cluster --name k8s-from-zero --query cluster.version",
+            "note": "Current plane version"
+          },
+          {
+            "cmd": "aws eks describe-addon-versions --addon-name vpc-cni --kubernetes-version 1.32",
+            "note": "Compatible CNI build"
+          }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Use your org's non-production cluster first.",
-    "sections": [
-      {
-        "title": "Recall",
-        "exercises": [
-          {
-            "q": "What is the difference between standard and extended support on EKS?",
-            "a": "Standard support is the first calendar window after a Kubernetes version ships on EKS; extended support continues after that for clusters that have not upgraded, usually at higher cost, before the version is retired.",
-            "lines": 4
-          }
-        ]
-      },
-      {
-        "title": "Plan",
-        "exercises": [
-          {
-            "q": "List three signals you would watch in Container Insights during a control plane upgrade.",
-            "a": "Examples: API server error rate, pod restart count in canary namespace, node NotReady count, scheduler pending Pods spike.",
-            "lines": 4
-          }
-        ]
-      }
-    ]
+    "intro": "Document support runway without production changes.",
+    "sections": []
   }
 }
