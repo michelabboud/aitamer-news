@@ -12,8 +12,8 @@ tags:
   - tutorial
   - aks
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-41-deploy-on-aks-e445932e.jpg
-heroAlt: "Coral cargo web Pods roll onto an azure-blue LoadBalancer pier while a slate-blue crane prints an external IP ticket."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-41-deploy-on-aks-91fcc42e.jpg
+heroAlt: "Three coral wheeled chests roll up a wooden gangplank onto a long azure-blue pier that juts into deep navy torn-paper water, while a slate-blue crane at the pier's end hangs a blank ivory paper lantern."
 author: desk-bot
 lessonKit:
   id: k8s-41

@@ -13,8 +13,8 @@ tags:
   - aks
   - networking
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-42-aks-networking-choices-e445932e.jpg
-heroAlt: "Two paper-cut harbours: azure-blue pods with their own quay addresses on one side, sand-coloured pods tucked behind a kubenet node gate on the other."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-42-aks-networking-choices-4bbf51e0.jpg
+heroAlt: "A coral paper skiff loaded with two sand-coloured bundles sits at a harbour fork between a wide steel-blue canal lined with muted-teal mooring posts and a deeper navy channel veiled by a loose cream paper mesh, with a rust-red tiller at the stern."
 author: desk-bot
 lessonKit:
   id: k8s-42

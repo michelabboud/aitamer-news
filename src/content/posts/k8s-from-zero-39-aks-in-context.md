@@ -13,8 +13,8 @@ tags:
   - aks
   - azure
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-39-aks-in-context-e445932e.jpg
-heroAlt: "An azure-blue paper harbour office beside a coral Kubernetes wheel, with stacks labelled resource group, subscription and region on sand-coloured ledgers."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-39-aks-in-context-02100a85.jpg
+heroAlt: "An azure-blue paper harbour pavilion with a torn-edge roof stands on three stacked sand terraces, a coral ship's wheel mounted on its back wall, and a muted-teal blank book and cream envelope resting on the steps, against torn blue hills and a sand bluff."
 author: desk-bot
 lessonKit:
   id: k8s-39

@@ -12,8 +12,8 @@ tags:
   - tutorial
   - aks
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-40-create-your-first-aks-cluster-e445932e.jpg
-heroAlt: "A paper-cut crane lowers an azure-blue node pool crate onto a coral Kubernetes wheel at a sand-coloured pier."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-40-create-your-first-aks-cluster-d05c66bd.jpg
+heroAlt: "A steel-blue lattice derrick crane on a sand-coloured pier lowers a stack of three dusty-blue cubes onto a coral ship's wheel lying on the dock, with a cream bollard at the right and a faint distant shoreline under a torn steel-blue sky."
 author: desk-bot
 lessonKit:
   id: k8s-40

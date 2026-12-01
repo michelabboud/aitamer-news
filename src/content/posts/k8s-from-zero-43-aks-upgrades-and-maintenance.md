@@ -12,8 +12,8 @@ tags:
   - tutorial
   - aks
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-43-aks-upgrades-and-maintenance-e445932e.jpg
-heroAlt: "An azure-blue dry dock lifts a node while spare coral workers wait on the pier, under a slate-blue banner for planned maintenance."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-43-aks-upgrades-and-maintenance-2bfa86ea.jpg
+heroAlt: "A sulfur-yellow crane mounted on a weathered sand-coloured hull transfers a cluster of coral crates by a rust-red block-and-tackle into a dusty-blue hull beside it, with a dark-slate stack on the left and a muted-teal pontoon on the right in layered navy water."
 author: desk-bot
 lessonKit:
   id: k8s-43

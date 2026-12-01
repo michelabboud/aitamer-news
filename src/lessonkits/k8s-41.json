@@ -14,7 +14,7 @@
     "rule": "The workload APIs are unchanged; type LoadBalancer asks Azure for a public front end and an external IP."
   },
   "series": {"title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/"},
-  "art": {"file": "art/art-k8s-41.jpg", "alt": "Coral cargo web Pods roll onto an azure-blue LoadBalancer pier while a slate-blue crane prints an external IP ticket.", "credit": "© https://aitamer.news", "focus": "50% 45%"},
+  "art": {"file": "art/art-k8s-41.jpg", "alt": "Three coral wheeled chests roll up a wooden gangplank onto a long azure-blue pier that juts into deep navy torn-paper water, while a slate-blue crane at the pier's end hangs a blank ivory paper lantern.", "credit": "© https://aitamer.news", "focus": "50% 45%"},
   "share": "Free to share with credit: © aitamer.news",
   "next": {"label": "Next in the series", "title": "Next: Lesson 42, AKS networking choices", "summary": "CNI Overlay versus kubenet retirement.", "url": "https://aitamer.news/posts/k8s-from-zero-42-aks-networking-choices/", "urlLabel": "Lesson 42"},
   "cheatsheet": {"intro": "Publish on AKS from Lesson 41.", "boards": [{"title": "Service", "hint": "cheat sheet", "headName": "Task", "headRole": "Command", "headWhere": "Note", "rows": [{"name": "Apply", "role": "kubectl apply -f service-web-lb.yaml", "where": "type LoadBalancer"}, {"name": "Watch IP", "role": "kubectl get svc web -w", "where": "pending then public IP"}, {"name": "Test", "role": "curl http://$IP/", "where": "illustrative HTML"}]}, {"title": "kind vs AKS", "hint": "recap", "headName": "On kind", "headRole": "On AKS", "headWhere": "", "rows": [{"name": "Exposure", "role": "NodePort", "where": "LoadBalancer + Azure LB"}]}]},

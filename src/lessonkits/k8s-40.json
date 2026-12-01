@@ -14,7 +14,7 @@
     "rule": "A resource group scopes the cluster; az aks create adds nodes; get-credentials merges kubeconfig for kubectl."
   },
   "series": {"title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/"},
-  "art": {"file": "art/art-k8s-40.jpg", "alt": "A paper-cut crane lowers an azure-blue node pool crate onto a coral Kubernetes wheel at a sand-coloured pier.", "credit": "© https://aitamer.news", "focus": "50% 45%"},
+  "art": {"file": "art/art-k8s-40.jpg", "alt": "A steel-blue lattice derrick crane on a sand-coloured pier lowers a stack of three dusty-blue cubes onto a coral ship's wheel lying on the dock, with a cream bollard at the right and a faint distant shoreline under a torn steel-blue sky.", "credit": "© https://aitamer.news", "focus": "50% 45%"},
   "share": "Free to share with credit: © aitamer.news",
   "next": {"label": "Next in the series", "title": "Next: Lesson 41, deploy on AKS", "summary": "LoadBalancer Service and external IP.", "url": "https://aitamer.news/posts/k8s-from-zero-41-deploy-on-aks/", "urlLabel": "Lesson 41"},
   "cheatsheet": {"intro": "Quickstart commands from Lesson 40.", "boards": [{"title": "Create and connect", "hint": "cheat sheet", "headName": "Step", "headRole": "Command", "headWhere": "Output to expect", "rows": [{"name": "Cluster", "role": "az aks create -g $RG -n $NAME --node-count 1 --generate-ssh-keys", "where": "provisioningState Succeeded"}, {"name": "User pool", "role": "az aks nodepool add --mode User --node-count 1", "where": "system + user pools listed"}, {"name": "kubectl", "role": "az aks get-credentials; kubectl get nodes", "where": "two Ready nodes (illustrative)"}]}]},

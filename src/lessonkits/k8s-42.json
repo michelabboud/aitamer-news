@@ -14,7 +14,7 @@
     "rule": "Use Azure CNI Overlay for new clusters; kubenet retires 31 March 2028; plan non-overlapping pod, service, and VNet ranges."
   },
   "series": {"title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/"},
-  "art": {"file": "art/art-k8s-42.jpg", "alt": "Two paper-cut harbours: azure-blue pods with their own quay addresses on one side, sand-coloured pods tucked behind a kubenet node gate on the other.", "credit": "© https://aitamer.news", "focus": "50% 45%"},
+  "art": {"file": "art/art-k8s-42.jpg", "alt": "A coral paper skiff loaded with two sand-coloured bundles sits at a harbour fork between a wide steel-blue canal lined with muted-teal mooring posts and a deeper navy channel veiled by a loose cream paper mesh, with a rust-red tiller at the stern.", "credit": "© https://aitamer.news", "focus": "50% 45%"},
   "share": "Free to share with credit: © aitamer.news",
   "next": {"label": "Next in the series", "title": "Next: Lesson 43, AKS upgrades", "summary": "Kubernetes channels versus NodeImage.", "url": "https://aitamer.news/posts/k8s-from-zero-43-aks-upgrades-and-maintenance/", "urlLabel": "Lesson 43"},
   "cheatsheet": {"intro": "Networking from Lesson 42.", "boards": [{"title": "Models", "hint": "recap", "headName": "Model", "headRole": "Use when", "headWhere": "Retirement", "rows": [{"name": "Azure CNI Overlay", "role": "Default for new clusters; tight VNet", "where": "Supported"}, {"name": "kubenet", "role": "Legacy only", "where": "31 Mar 2028"}, {"name": "Flat Azure CNI", "role": "Pods need VNet-routable IPs", "where": "Plan IP space"}]}]},
