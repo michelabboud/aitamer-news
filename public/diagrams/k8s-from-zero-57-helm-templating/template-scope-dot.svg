@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Helm template scope and the dot</title>
+<desc id="d">At the top of a template the dot is the root, so .Values and .Release work. A with action sets the dot to the pipeline value for the duration of the block. Inside with .Values.favorite, .drink reads the map and .Release does not. The dollar variable stays at the root, so $.Release.Name still prints the release name. A local helm template of scope-chart printed drink coffee, food pizza and release lab.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">with narrows the dot. $ stays at the root.</text>
+<rect class="boxb" x="24" y="56" width="752" height="250" rx="10"/>
+<text class="th" x="44" y="86">root  $  and  .</text>
+<text class="tm" x="44" y="120">.Values.favorite.drink</text>
+<text class="tm" x="44" y="148">.Release.Name</text>
+<rect class="box" x="60" y="176" width="680" height="104" rx="8"/>
+<text class="th" x="80" y="204">inside with .Values.favorite</text>
+<text class="tm" x="80" y="232">.drink     .food</text>
+<text class="tm" x="80" y="258">$.Release.Name   stays "lab"</text>
+<rect class="boxg" x="24" y="324" width="360" height="110" rx="8"/>
+<text class="th" x="44" y="354">Rendered</text>
+<text class="tm" x="44" y="384">drink: "coffee"</text>
+<text class="tm" x="44" y="408">food: "pizza"</text>
+<rect class="boxc" x="404" y="324" width="372" height="110" rx="8"/>
+<text class="th" x="424" y="354">Also rendered</text>
+<text class="tm" x="424" y="384">release: "lab"</text>
+<text class="ts" x="424" y="412">release name from helm template lab</text>
+</svg>
