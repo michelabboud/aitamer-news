@@ -68,7 +68,7 @@ An `EncryptionConfiguration` that writes Secrets with KMS v2 and can still read 
 
 The [encryption at rest page](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/) says that, by default, the API server stores plain-text representations of resources in etcd. Encryption starts only when kube-apiserver is started with `--encryption-provider-config` pointing at a file whose first provider is something other than `identity`. A default kind node does not set that flag. You can see the static Pod manifest on the control-plane container, under `/etc/kubernetes/manifests/kube-apiserver.yaml`, and look for the flag. If it is absent, encryption is off.
 
-KMS v2 needs more than the file. The [KMS provider page](https://kubernetes.io/docs/tasks/administer-cluster/kms-provider/) says the plugin is a gRPC server on the same host as the API server, reached over a Unix socket. kind does not ship that plugin or a remote key service. Do not invent a socket path and expect the API server to become healthy.
+KMS v2 needs more than the file. The [KMS provider page](https://kubernetes.io/docs/tasks/administer-cluster/kms-provider/) says the plugin is a gRPC server on the same host as the API server, reached over a Unix socket. kind does not ship that plugin or a remote key service. A socket path with nothing listening leaves the API server unhealthy.
 
 The three operators install as ordinary controllers, with these limits:
 

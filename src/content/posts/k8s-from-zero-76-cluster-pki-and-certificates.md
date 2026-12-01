@@ -40,7 +40,7 @@ sources:
 
 [Part 75](https://aitamer.news/posts/k8s-from-zero-75-runtime-security-and-audit/) was about what a running Pod can do. This lesson is about the certificates the control plane uses to talk to itself. kubeadm clusters, including kind, keep those files on the control-plane node. Leaves default to one year. Certificate authorities default to ten. The failure mode people meet is a leaf that expired because the cluster was not upgraded and nobody renewed it.
 
-kind stores the files inside the control-plane container, under `/etc/kubernetes/pki`. You can read them with `docker exec` on a machine where Docker can see that container. This lesson does not paste output from a cluster, because none was run for the draft. The commands are the ones the kubeadm page documents. Run them on a cluster you can throw away before you run them on one you cannot.
+kind stores the files inside the control-plane container, under `/etc/kubernetes/pki`. You can read them with `docker exec` on a machine where Docker can see that container. The commands below are the ones the kubeadm page documents. The dates in that page's sample table are an illustration from 2020, not your cluster. Run the commands on a cluster you can throw away before you run them on one you cannot.
 
 ## What you will build
 

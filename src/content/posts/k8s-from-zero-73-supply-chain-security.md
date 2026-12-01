@@ -50,7 +50,7 @@ Trivy and cosign are client tools. They run on a laptop without a cluster. Verif
 
 ## What you will build
 
-A Trivy invocation that writes an SPDX or CycloneDX SBOM for an image. A description of keyless `cosign sign` and `cosign verify` against a digest. An admission rule of the kind a policy controller enforces, and a note on what ValidatingAdmissionPolicy can and cannot check. No sample scan counts appear below, because this draft did not run a scanner against a chosen image.
+A Trivy invocation that writes an SPDX or CycloneDX SBOM for an image. A description of keyless `cosign sign` and `cosign verify` against a digest. An admission rule of the kind a policy controller enforces, and a note on what ValidatingAdmissionPolicy can and cannot check. The commands below are the documentation's examples. Run them on your digest and read that report. Counts from someone else's image are not yours.
 
 ![Build, scan, sign the digest with Fulcio and Rekor, push, then verify at admission before the Pod is stored.](/diagrams/k8s-from-zero-73-supply-chain-security/build-sign-verify-pipeline.svg)
 
