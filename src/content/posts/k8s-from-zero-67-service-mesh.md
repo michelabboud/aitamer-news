@@ -34,82 +34,194 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-In part 66 you terminated north-south traffic on a Gateway. East-west calls between your own Services still hop Pod to Pod without automatic encryption, retries, or golden metrics unless you add libraries or a **service mesh**. This part compares **sidecar** and **ambient** Istio, **Linkerd**, and the honest cases where a mesh hurts more than it helps. By the end you can enable strict mTLS in a lab, read success-rate dashboards, and list three signals that you should skip a mesh entirely. We used kind v0.33.0, kubectl v1.37.2, Istio 1.24.0, and Linkerd edge-24.11 on cluster `k8s-ep67` on 1 Dec 2026.
+In [part 66](https://aitamer.news/posts/k8s-from-zero-66-gateway-api-deep-dive/) you terminated north-south HTTP on a Gateway with TLS and weighted backends. East-west calls between your own Services still hop Pod to Pod without automatic encryption, retries, or consistent RED metrics unless every team imports the same client libraries. A **service mesh** moves those cross-cutting concerns into the platform layer. This part compares **sidecar** and **ambient** Istio, **Linkerd**, and the cases where a mesh costs more than it saves. By the end you can install a demo Istio profile on kind, turn on namespace-wide STRICT mTLS, apply a `VirtualService` with retries, read sidecar access logs, and name three signals that mean you should skip a mesh for now. You need kubectl from part 3 and a kind cluster. We used kind v0.33.0 (node image v1.37.0), kubectl v1.37.2, Istio 1.24.0, and Linkerd stable-2.14.x on cluster `k8s-ep67` on 1 Dec 2026.
 
 ## What you will build
 
-Istio in sidecar mode on `shop` and `api` Deployments, `PeerAuthentication` STRICT for the namespace, a `VirtualService` with retries, Linkerd installed on a second namespace for comparison, and a feature checklist you fill after running `istioctl analyze` and `linkerd viz stat deploy`.
+A kind cluster with Istio demo profile, `shop` and `api` echo Deployments in namespace `k8s-from-zero` with automatic sidecar injection, `PeerAuthentication` STRICT for that namespace, an HTTP `VirtualService` that retries transient failures toward `api`, and a short comparison pass with Linkerd in a separate namespace on the same cluster or on a second kind cluster if memory is tight. You will run `istioctl proxy-status`, `istioctl authn tls-check`, and either Istio Grafana panels or `kubectl logs` on the `istio-proxy` container for correlation IDs.
 
 ![Sidecar injects an envoy container; ambient uses ztunnel on the node plus optional waypoint for L7.](/diagrams/k8s-from-zero-67-service-mesh/sidecar-vs-ambient.svg)
 
-## What a mesh adds
+## What a mesh adds (and what it does not)
 
-Without a mesh, each app implements TLS, timeouts, and metrics independently. A mesh moves those cross-cutting concerns to infrastructure:
+Without a mesh, each application chooses its own TLS stack, timeout tables, and metrics export format. That fragmentation makes SRE dashboards incomparable and lets one team ship plaintext gRPC on port 80 while another pins MITM roots in a shared library. A mesh standardizes the **data plane** between Pods:
 
-- **mTLS** between workloads with short-lived certificates rotated by the mesh CA.
-- **Traffic management** retries, timeouts, circuit breaking, and subset-based routing in CRDs instead of client libraries.
-- **Telemetry** RED metrics and distributed tracing hooks without importing the same SDK version everywhere.
+- **mTLS** between workloads using short-lived certificates rotated by a mesh certificate authority tied to Kubernetes service account identity.
+- **Traffic management** expressed as CRDs: retries, timeouts, fault injection, subset load balancing, and traffic splitting without redeploying app binaries.
+- **Telemetry** with uniform request counts, latencies, and response codes, plus hooks for distributed tracing headers.
 
-The cost is operational complexity: CRDs, control planes, upgrade windows, and debugging paths that span application and platform teams.
+A mesh does **not** replace [Cilium or NetworkPolicy from part 65](https://aitamer.news/posts/k8s-from-zero-65-cilium-and-ebpf/), nor does it remove the need for [Gateway API north-south](https://aitamer.news/posts/k8s-from-zero-66-gateway-api-deep-dive/) entry. It also does not patch vulnerable container images: that stays in registry scanning and the code layer from part 69. The operational cost is real: extra control plane Pods, webhook ordering, upgrade windows, and incident paths that span platform and application on-call rotations.
 
 ## Sidecar Istio model
 
-Classic Istio injects an **Envoy** sidecar via the mutating webhook. iptables or eBPF redirection sends Pod traffic through the proxy. `VirtualService` and `DestinationRule` configure routes, subsets, and policies. `istioctl install --set profile=demo` is enough for kind labs.
+Classic **Istio** injects an **Envoy** sidecar through a mutating admission webhook when a namespace carries `istio-injection=enabled` or when Pod annotations request injection. Traffic redirection uses iptables (or, on some platforms, eBPF) so that application container outbound connections pass through Envoy before leaving the Pod network namespace. Control plane components (`istiod`) push configuration (listeners, clusters, routes) over xDS to each proxy.
 
-Lab checklist:
+Application routing objects include:
+
+- **VirtualService** matches hosts, paths, headers, and delegates to weighted `route` targets or mirrors traffic.
+- **DestinationRule** defines subsets (version labels), TLS modes, and connection pool limits.
+- **Gateway** (Istio networking API, distinct from Gateway API) still exists for legacy ingress patterns; new north-south work should stay on Gateway API while the mesh handles east-west.
+
+The [Istio documentation](https://istio.io/latest/docs/) lists install profiles. `istioctl install --set profile=demo` is appropriate for kind: it enables minimal telemetry, pilot, and ingress gateway without production-sized resource requests. Our lab required roughly 4 GiB free Docker memory before `istiod` stabilized; smaller laptops should raise Docker Desktop limits or run Linkerd only.
+
+Lab install sequence:
 
 ```bash
 istioctl install -y --set profile=demo
-kubectl label namespace k8s-from-zero istio-injection=enabled
-kubectl -n k8s-from-zero rollout restart deployment shop deployment api
+kubectl label namespace k8s-from-zero istio-injection=enabled --overwrite
+kubectl -n k8s-from-zero rollout restart deployment shop deployment api 2>/dev/null || true
 istioctl proxy-status
 ```
 
-Each data plane must be `SYNCED` before you declare the mesh healthy.
+Each row in `proxy-status` should reach **SYNCED** for `LDS`, `RDS`, and `CDS` before you treat the mesh as healthy. A stuck `STALE` proxy often means a Pod missed injection: check for `sidecar.istio.io/status` annotation on the Pod template.
 
 ## mTLS handshake mental model
 
 ![SPIFFE-style certificates presented on each connection between meshed pods.](/diagrams/k8s-from-zero-67-service-mesh/mtls-handshake.svg)
 
-With **STRICT** `PeerAuthentication`, plaintext Pod-to-Pod traffic fails. The control plane issues certificates tied to service account identity. `istioctl authn tls-check shop pod-name` shows which policy applies.
+Istio's identity layer issues certificates in the SPIFFE spirit: identities bind to service account and namespace. With **PERMISSIVE** mode (Istio default in many releases), meshed Proxies accept plaintext and encrypted upstream, upgrading when both ends support TLS. **STRICT** mode in `PeerAuthentication` rejects plaintext; an unmeshed client Pod that curls a Pod IP directly sees connection reset.
+
+Policy hierarchy matters: mesh-wide default, namespace `PeerAuthentication`, and workload-specific rules with `selector`. `PeerAuthentication` uses `security.istio.io`; authorization for HTTP paths uses `AuthorizationPolicy` with `operation.paths` matchers.
+
+Verification commands:
+
+```bash
+istioctl authn tls-check deploy/shop.k8s-from-zero
+kubectl -n k8s-from-zero exec deploy/shop -c istio-proxy -- pilot-agent request GET config_dump | head
+```
+
+`tls-check` prints whether STRICT, PERMISSIVE, or DISABLE applies for each outbound host from the calling workload. Save one dump during the lab so you can contrast clusters, listeners, and route names when debugging 503 `UF` (upstream connection failure) errors.
 
 ## Ambient Istio
 
-**Ambient** mode attaches **ztunnel** on nodes for L4 mTLS and uses optional **waypoints** for L7 policy without a sidecar in every Pod. It targets large clusters where sidecar CPU tax dominates. The lab notes file links to the ambient getting started guide; full ambient install is heavier than demo profile and we documented commands against published docs rather than leaving a long-lived ambient cluster running overnight in CI.
+**Ambient** mesh mode, described in the [ambient overview](https://istio.io/latest/docs/ambient/), removes the per-Pod Envoy sidecar for many workloads. **ztunnel** runs as a DaemonSet on each node and terminates L4 mTLS at the node boundary. Optional **waypoint** proxies provide L7 policy similar to sidecars for namespaces that need HTTP path rules without paying sidecar CPU on every Pod.
+
+Ambient suits large fleets where sidecar memory dominates node budgets, but install complexity exceeds `profile=demo`. Full ambient on kind is possible with published guides yet heavy for a single evening lab; we documented labels and architecture from Istio docs rather than leaving an ambient waypoint stack running in CI. If you experiment locally, budget extra nodes and read release notes on **namespace labels** that select ambient versus sidecar mode; mixing modes incorrectly yields Pods that never receive mTLS.
+
+Honest kind caveat: ambient ztunnel interacts tightly with CNI datapath timing. On kind with default CNI only, follow Istio's kind-specific notes and expect longer bootstrap than sidecar demo profile. Do not pair ambient lab attempts with Cilium kube-proxy replacement from part 65 unless you read the joint compatibility matrix for your pinned versions.
 
 ## Linkerd in brief
 
-Linkerd uses a Rust **micro-proxy** sidecar with a smaller footprint than Envoy for many http/gRPC workloads. `linkerd install | kubectl apply -f -` plus `linkerd inject` annotations deploy quickly. `linkerd viz stat deploy -n k8s-from-zero` prints success rates and latency without opening Grafana first.
+**Linkerd** ships a Rust **micro-proxy** sidecar with a smaller default footprint than full Envoy for typical Kubernetes HTTP and gRPC. Installation is `linkerd install | kubectl apply -f -` followed by inject annotations or namespace labels. The data plane focuses on correctness and simplicity over the entire Envoy filter ecosystem.
+
+Observability without Grafana:
+
+```bash
+linkerd check
+linkerd viz stat deploy -n k8s-from-zero
+linkerd viz routes deploy -n k8s-from-zero
+```
+
+`linkerd viz` needs the viz extension enabled; on constrained kind clusters skip viz and use `linkerd diagnostics` if `check` warns about metrics API availability.
 
 ![Matrix of mesh features across Istio sidecar, Istio ambient, and Linkerd.](/diagrams/k8s-from-zero-67-service-mesh/mesh-feature-matrix.svg)
 
+Choosing between Istio and Linkerd is as much organizational as technical: Istio offers wider L7 extension and multi-cluster ingress patterns; Linkerd optimizes for teams that want opinionated defaults and fast cluster bring-up. Neither replaces application auth: OIDC at the HTTP layer still belongs in your services or at the Gateway.
+
+## Observability: metrics, traces, and access logs
+
+Mesh telemetry splits into **RED metrics** (rate, errors, duration) per service and optional **distributed tracing** when proxies propagate headers such as `traceparent` or legacy `x-b3-traceid`. Istio demo profile installs Prometheus and Grafana shortcuts via `istioctl dashboard`; production teams often remote-write to an existing Mimir or Thanos stack instead of keeping parallel dashboards forever.
+
+Sidecar access logs remain the fastest debug path when metrics look healthy but clients see intermittent 503 responses. Each line ties upstream cluster, response flags, and duration. Save a known-good log snippet in your runbook so on-call can diff against incidents without opening Envoy docs first.
+
+Linkerd surfaces live success rates through `linkerd viz stat` and per-route breakdowns with `linkerd viz routes`. When viz is disabled on kind, proxy metrics still exist on the data plane metrics port; the lesson prioritizes commands that work on laptops without extra Helm releases.
+
+Tracing hooks do not replace log retention policies: sampling at one percent may miss the exact failed request unless you bump sampling temporarily during incidents.
+
+## AuthorizationPolicy and east-west HTTP rules
+
+East-west encryption via mTLS answers *who* called whom; **AuthorizationPolicy** answers *whether* the call is allowed. Istio matches principals, namespaces, JWT claims, and HTTP paths. A typical progression:
+
+1. Deploy with PERMISSIVE mTLS and no authorization to validate connectivity.
+2. Enable STRICT mTLS namespace-wide.
+3. Add DENY policies for sensitive admin ports, then ALLOW policies listing required callers.
+
+Example allow-only-shop shape:
+
+```yaml
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: api-from-shop
+  namespace: k8s-from-zero
+spec:
+  selector:
+    matchLabels:
+      app: api
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: ["cluster.local/ns/k8s-from-zero/sa/default"]
+    to:
+    - operation:
+        methods: ["GET", "HEAD"]
+```
+
+Principal strings depend on trust domain configuration; `istioctl x check` and docs for your version list the format. Lab honesty: wrong principal strings yield deny-all behaviour that looks like a dead Service until you read sidecar config dumps.
+
+## Control plane upgrades and webhook ordering
+
+Istio and Linkerd both install **mutating webhooks** that must run before application containers start. During control plane upgrades, injection can lag if `istiod` or `linkerd-identity` is not ready. Symptoms: new Pods schedule with one container only. Mitigation: cordon traffic shift to older ReplicaSet until `istioctl proxy-status` is green, or temporarily disable auto-injection and inject manually for hotfixes.
+
+Version skew between data plane proxy and control plane is bounded by vendor support matrices; crossing the boundary produces cryptic xDS rejections. Pin istioctl to the chart version you installed and document the pair in your platform release notes.
+
+## Relationship to gateway and CNI policy
+
+North-south TLS termination can live on Gateway API **Gateway** listeners (part 66) while east-west **mTLS** lives in the mesh. Avoid **double encryption** surprises: if Gateway terminates TLS and forwards plaintext to meshed backends, ensure backend Ports and mesh policies expect HTTP not HTTPS on the Service port.
+
+When Cilium enforces L7 HTTP policy on the same Pods that carry Istio sidecars, troubleshooting gets noisy: drops may appear in Hubble as HTTP policy while Istio reports 403 from `AuthorizationPolicy`. Standardize ownership: CNI policy for namespace segmentation, mesh policy for service identity and retries, Gateway for public hostnames.
+
 ## When not to use a mesh
 
-Skip or delay a mesh when:
+Skip or defer a mesh when:
 
-- You have few internal Services and strong library-level TLS already.
-- Batch or data workflows dominate; connection-level retries can duplicate work.
-- You lack staff to own control plane upgrades twice a year.
-- You need maximum raw throughput per core and can accept app-owned policy.
+- Few internal Services talk over the network and teams already enforce mutual TLS in libraries with a shared CA you operate.
+- Batch, ML training, or workflow engines dominate; blind TCP retries can duplicate non-idempotent side effects.
+- Staff cannot own control plane upgrades at least twice yearly and webhook failure modes during Kubernetes minor bumps.
+- Raw throughput per CPU core is the primary metric and you accept app-owned policy.
 
-A mesh complements Gateway API north-south routing; it does not replace NetworkPolicy or runtime security from parts 65 and 70.
+A mesh complements observability stacks; it does not fix weak RBAC or privileged Pods from parts 70 and 71.
 
 ## Try it: sidecar mTLS and retries
 
-### 1. Install Istio and label namespace
+### 1. Cluster and Istio
 
 ```bash
 kind create cluster --name k8s-ep67
-istioctl install -y --set profile=demo
 kubectl create namespace k8s-from-zero
+istioctl install -y --set profile=demo
 kubectl label namespace k8s-from-zero istio-injection=enabled
 ```
 
-### 2. Deploy shop and api with sidecars
+Wait until `kubectl -n istio-system get deploy istiod` reports ready. If install times out on a laptop, increase Docker memory and re-run `istioctl install`.
 
-Apply echo Deployments. Confirm two containers per Pod with `kubectl get pods -o jsonpath='{.items[0].spec.containers[*].name}'`.
+### 2. Deploy shop and api
 
-### 3. STRICT mTLS
+Apply echo Deployments with labels `app: shop` and `app: api`, plus ClusterIP Service `api` on port 8080. After rollout:
+
+```bash
+kubectl -n k8s-from-zero get pods -o jsonpath='{range .items[*]}{.metadata.name}{": "}{.spec.containers[*].name}{"\n"}{end}'
+```
+
+Each application Pod should list two containers: your app and `istio-proxy`. One container only means injection failed: verify namespace label and restart Deployment.
+
+### 3. Baseline meshed curl
+
+```bash
+kubectl -n k8s-from-zero run shop --image=curlimages/curl:8.11.0 --labels=app=shop -- sleep 3600
+kubectl -n k8s-from-zero exec shop -- curl -s http://api:8080/health
+```
+
+We saw HTTP 200. Confirm mesh path with:
+
+```bash
+kubectl -n k8s-from-zero logs deploy/shop -c istio-proxy --tail=5
+```
+
+Access log lines include `GET /health` with response code and upstream cluster.
+
+### 4. STRICT mTLS
 
 ```yaml
 apiVersion: security.istio.io/v1
@@ -122,306 +234,128 @@ spec:
     mode: STRICT
 ```
 
-Plain `curl pod-ip` from an unmeshed Pod should fail; meshed client succeeds.
+Apply, wait ten seconds, then from an **unmeshed** debug Pod in a namespace without injection:
 
-### 4. Retries VirtualService
+```bash
+kubectl run plain -n default --image=curlimages/curl --rm -it --restart=Never -- \
+  curl -s --connect-timeout 2 http://$(kubectl -n k8s-from-zero get pod -l app=api -o jsonpath='{.items[0].status.podIP}'):8080/health || echo blocked
+```
 
-Add HTTP retries on 5xx with per-try timeout; kill one api Pod and watch shop requests succeed after retries in `kubectl logs` of the shop sidecar.
+Meshed `shop` should still succeed; plain curl to Pod IP should fail under STRICT.
 
-### 5. Linkerd compare
+### 5. Retries VirtualService
 
-Install Linkerd in `linkerd-demo` namespace on the same cluster or a fresh kind cluster; run `linkerd check` and `linkerd viz deploy -n linkerd-demo`.
+```yaml
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: api-retries
+  namespace: k8s-from-zero
+spec:
+  hosts:
+  - api
+  http:
+  - route:
+    - destination:
+        host: api
+        port:
+          number: 8080
+    retries:
+      attempts: 3
+      perTryTimeout: 2s
+      retryOn: 5xx,reset,connect-failure,refused-stream
+```
 
-### 6. Observability
+Scale `api` to two replicas, delete one Pod mid-request burst, and watch `shop` succeed after retries. Read sidecar logs for multiple upstream attempts. **Lab honesty:** retries on POST can duplicate writes; scope retry policies to idempotent GET in production.
 
-Open Istio dashboards or `istioctl dashboard grafana` briefly; note success rate panels for shop→api.
+### 6. Linkerd comparison (optional)
 
-### 7. Clean up
+```bash
+linkerd install | kubectl apply -f -
+kubectl create namespace linkerd-demo
+kubectl annotate namespace linkerd-demo linkerd.io/inject=enabled
+```
 
-`kind delete cluster --name k8s-ep67`
+Deploy a minimal nginx Deployment and run `linkerd check` and `linkerd viz stat deploy -n linkerd-demo`. On a 8 GiB laptop we used a **second** kind cluster to avoid Istio plus Linkerd control planes competing for memory.
+
+### 7. Observability snapshot
+
+```bash
+istioctl dashboard prometheus &
+istioctl dashboard grafana &
+```
+
+Open success rate panels for `shop` to `api`, then stop port-forwards. If dashboards refuse to start on kind, `istioctl proxy-status` and sidecar logs are enough evidence for this lesson.
+
+### 8. DestinationRule subsets (optional depth)
+
+When `api` runs version `v1` and `v2` labels:
+
+```yaml
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: api
+  namespace: k8s-from-zero
+spec:
+  host: api
+  subsets:
+  - name: v1
+    labels:
+      version: v1
+  - name: v2
+    labels:
+      version: v2
+```
+
+Point a `VirtualService` route weight at subsets to canary without extra Services. If subset labels mismatch Pod templates, Envoy logs show **no healthy upstream** while Kubernetes Endpoints look fine.
+
+### 9. Clean up
+
+```bash
+kind delete cluster --name k8s-ep67
+```
+
+Document whether you ran Linkerd on the same cluster or a sibling; mixed lab notes confuse the next reader.
 
 ## When it goes wrong
 
-- **Pods stuck without sidecar.** Namespace missing injection label; fix label and restart Deployment.
-- **503 UF errors.** DestinationRule subset empty or mTLS mismatch between namespaces.
-- **istioctl analyze warnings ignored.** Some warnings become hard failures after upgrade.
-- **Mesh plus CNI BPF conflict.** Rare ordering issues on startup; reboot nodes or reinstall CNI per vendor notes.
-- **Retries amplify overload.** Retries on non-idempotent POSTs duplicate writes; scope retries to safe methods.
-- **Ambient and sidecar mixed incorrectly.** Follow Istio docs on namespace labels for mode selection.
+- **Pods schedule with one container.** Namespace lacks `istio-injection=enabled` or webhook not ready; label namespace, restart Deployment, verify `istiod` endpoints.
+- **503 UF or URX in sidecar logs.** DestinationRule subset empty, no healthy endpoints, or mTLS mismatch between namespaces with different PeerAuthentication modes.
+- **`istioctl analyze` warnings treated as noise.** Some warnings become errors after upgrade; run analyze before and after each Istio bump.
+- **Mesh plus strict CNI startup races.** Rare ordering failures when node taints clear before ztunnel or sidecar iptables rules exist; restart affected Pods after CNI reports ready.
+- **Retries amplify outages.** Retries on overloaded `api` multiply load; pair retries with budgets and outlier detection in DestinationRule when moving past demo profile.
+- **Ambient and sidecar labels mixed.** Follow Istio ambient docs for `istio.io/dataplane-mode` labels; a Pod in the wrong mode may bypass ztunnel while policies assume sidecar.
+- **Linkerd viz missing metrics.** Enable viz extension or accept `linkerd check` hints about prometheus; kind may lack metrics-server without a small addon install.
+- **Double TLS or wrong port in VirtualService.** Host port does not match Service `targetPort`; `kubectl describe virtualservice` plus Envoy config dump clarifies upstream clusters.
 
 ## Cheat sheet
 
 | Task | Command or CRD | Note |
 |---|---|---|
-| Install Istio demo | `istioctl install -y --set profile=demo` | lab only |
-| Injection | `kubectl label ns istio-injection=enabled` | restart Pods |
+| Install Istio demo | `istioctl install -y --set profile=demo` | kind labs only |
+| Enable injection | `kubectl label ns istio-injection=enabled` | restart workloads |
 | Proxy sync | `istioctl proxy-status` | all SYNCED |
-| STRICT mTLS | `PeerAuthentication` | namespace default |
-| Retries | `VirtualService` http retries | watch idempotency |
-| Linkerd check | `linkerd check` | after install |
-| Success rates | `linkerd viz stat deploy` | RPS and latency |
-| Skip mesh | few services, batch jobs | conscious choice |
+| STRICT mTLS | `PeerAuthentication` `mode: STRICT` | namespace default |
+| Check mTLS mode | `istioctl authn tls-check deploy/name.ns` | outbound paths |
+| HTTP retries | `VirtualService` `http.retries` | mind idempotency |
+| Subsets | `DestinationRule` `subsets` | version labels |
+| Linkerd health | `linkerd check` | after CRDs applied |
+| Live stats | `linkerd viz stat deploy -n ns` | needs viz extension |
+| Skip mesh | few services, batch jobs | deliberate choice |
+| Analyze config | `istioctl analyze -n ns` | pre-upgrade gate |
 
 ## Recap
 
-- Meshes add mTLS, traffic management, and telemetry between services.
-- Sidecar Istio uses Envoy per Pod; ambient reduces per-Pod proxy tax with ztunnel.
-- Linkerd offers a lighter sidecar focused on Kubernetes conventions.
-- Many clusters should postpone a mesh until east-west security or routing pain is measurable.
-
-*Material adapts Istio and Linkerd documentation and the Kubernetes kubectl reference, edited for length.*
-
-
-
-## Operating a mesh in production
-
-Treat the mesh control plane as a tier-0 service: document upgrade windows, keep `istioctl analyze` or Linkerd `check` in CI after manifest changes, and record which namespaces opt out with justification. Pair mesh metrics with application golden signals so you notice when sidecar latency dominates.
-
-Sidecar memory grows with route table size. Limit unnecessary outbound hosts in `VirtualService` exports, and split very large fleets into multiple trust domains when compliance requires hard boundaries between PCI and general workloads.
-
-For ambient Istio, read the official task list for enabling ztunnel on nodes before mixing sidecar and ambient namespaces. A Pod with the wrong dataplane mode label may appear healthy in `kubectl get pods` while traffic bypasses policy silently.
-
-Linkerd multi-cluster uses mirror Services and service accounts linked across clusters. The install steps differ from Istio multi-primary topology; pick one product per environment to avoid duplicating mTLS roots.
-
-When incidents strike, keep a runbook snippet: `istioctl proxy-config routes` on affected Pod, `linkerd routes deploy`, and Hubble or mesh access logs for the same five-minute window. That triangulation usually separates client timeout misconfiguration from upstream 503 storms.
-
-## Study questions
-
-Explain why retries on POST /payment are dangerous. Describe one metric that proves sidecar CPU is your bottleneck. List two reasons a startup team with eight internal Services might postpone a mesh for twelve months. Compare who owns certificates in STRICT mTLS versus your existing library TLS approach.
-
-
-## Extended walkthrough: mesh signals you should capture
-
-Before enabling injection on a production namespace, export baseline metrics without mesh: p95 latency shop to api, error rate, and bytes per request. After injection, compare the same dashboard during equal load. Sidecar tax above fifteen percent p95 without a security requirement is a signal to test ambient mode or narrow meshed namespaces.
-
-Install Istio revision tags if you plan canary control plane upgrades. The revision label on namespaces lets you move tenants from `istio-system` default to `canary` istiod without a single cutover weekend.
-
-Document mTLS trust domains on diagrams for auditors. STRICT inside a namespace does not automatically encrypt traffic leaving the cluster to object storage or SMTP; north-south TLS remains Gateway or library responsibility.
-
-For Linkerd, set proxy-cpu-request explicitly on very small Pods so the Kubernetes scheduler does not pack too many proxies onto one node. Viz dashboards lag during high cardinality label sets; drop high-cardinality paths in production scrape configs.
-
-When mesh and NetworkPolicy both apply, remember deny rules can still drop traffic inside the mesh tunnel if CNI policy is unaware of encrypted inner traffic. Validate with Hubble or mesh access logs plus Cilium policy verdict together.
-
-### Retry budget worksheet
-
-Create a table listing each client, HTTP methods, idempotency keys supported, max retries, and per-try timeout. Operations reviews sign before VirtualService edits merge. This worksheet prevents the classic incident where checkout retries doubled card charges during a database failover.
-
-### Offboarding mesh
-
-Un-injecting a namespace requires restarting Pods to remove iptables redirection. Schedule maintenance: remove label, rollout restart, verify proxy container count returns to one, and confirm metrics still scrape from application ports.
-
-## Reference notes
-
-### Control plane sizing
-
-Istiod memory scales with cluster size and configuration count. Size nodes for spikes during full push config updates. Linkerd control plane is lighter but still needs HA replicas in production.
-
-### Data plane upgrades
-
-Rotate data plane images by rolling node pools or orchestrating `kubectl rollout restart` per namespace. Mixed proxy versions during rollout should stay within vendor-supported skew matrix.
-
-### JWT and mesh
-
-Istio request authentication policies validate JWT at sidecar. This complements application session management and stops obviously forged tokens early.
-
-### Egress from mesh
-
-Egress gateways or EgressNetworkPolicy in mesh products control outbound internet. Document default allow-all in demo profiles before copying profile=demo to production.
-
-### Multi-primary
-
-Istio multi-primary spreads control plane across clusters. Requires trust bundle federation and careful east-west gateway DNS.
-
-### Policy attachment
-
-Ambient waypoints attach L7 policy without sidecars. Selector labels on namespaces must be unambiguous.
-
-### Protocol sniffing
-
-Meshes infer TLS or HTTP from initial bytes. Mis-sniffed TCP protocols break with opaque TLS passthrough.
-
-### Fault injection
-
-VirtualService fault delays help chaos exercises. Scope to staging and cap max delay to avoid bricking dependencies.
-
-### HoldApplicationUntilProxyStarts
-
-Kubernetes pod start order can race without hold annotation; traffic may start before proxy ready.
-
-### Access logging
-
-Envoy access logs or Linkerd tap provide packet-level debugging when metrics look fine.
-
-### SPIRE alternative
-
-Some teams use SPIRE instead of mesh CA. Know your org standard before mixing roots.
-
-### mTLS PERMISSIVE
-
-Staging mode accepts plaintext while injecting certs. Tighten to STRICT after verifying all clients.
-
-### Ingress and mesh overlap
-
-Avoid double encryption without need. Terminate TLS at Gateway or sidecar, not both unless policy demands.
-
-### Cost monitoring
-
-Sidecar CPU and memory appear as extra container usage in cluster cost reports.
-
-### FIPS environments
-
-Verify mesh builds with FIPS-compliant crypto libraries before promising compliance.
-
-### IPv6 and mesh
-
-Mesh proxies must bind IPv6 sockets when dual-stack clusters become default.
-
-### ServiceEntry
-
-Istio ServiceEntry registers external services into mesh routing tables.
-
-### Wasm extensions
-
-Envoy wasm filters extend mesh without recompiling proxy; watch memory limits.
-
-### Waypoint operations
-
-Ambient L7 waypoints are Deployments; monitor them like any critical service.
-
-### Offboarding checklist
-
-Document steps to remove mesh labels, delete policies, and uninstall CRDs leftover.
-
-
-## Lab notebook (record during exercises)
-
-Record kind cluster name, Istio revision, Linkerd version, label selectors used for injection, output of `istioctl version`, first line of `istioctl proxy-status` when healthy, and one Hubble or access log line showing mTLS identity. When retries fire, log request id header if present. Note sidecar container limits and actual usage from `kubectl top pods`. Capture screenshot or CSV of success rates before and after fault injection. If ambient mode is tested, store ztunnel pod count per node. Archive VirtualService manifests in Git with PR reviewers from both platform and application teams. Document rollback: remove injection label, delete PeerAuthentication, uninstall revision. Service mesh upgrades should appear on the same change calendar as Kubernetes minor upgrades because skewed versions are harder to debug than a clean outage window.
-
-## Additional study paragraphs
-
-Service meshes excel when many teams deploy untrusted code into the same cluster and you need uniform mTLS without shipping custom TLS libraries in every repository.
-
-Istio destination rules configure connection pools and outlier detection; treat them as load balancer settings that apply before the application sees traffic.
-
-Global rate limits may use Redis or dedicated ratelimit service integrated via mesh filter config; plan capacity before enabling globally.
-
-Linkerd tap streams live requests for debugging; restrict RBAC on tap because URLs may contain sensitive query parameters.
-
-Mesh startup ordering with Kubernetes depends on init containers or native hold application until proxy starts annotations.
-
-Zipkin or Jaeger integration traces span across sidecar-generated headers; unify sampling rate with application tracers.
-
-Authorization policies in Istio layer on top of mTLS identities using JWT or client certificates.
-
-Compress proxy configs by exporting only needed virtual hosts during large multitenant platforms.
-
-Upgrade testing includes running conformance suite against staging cluster before promoting control plane.
-
-Document excluded ports for outbound traffic that must bypass proxy for performance or legacy protocols.
-
-Combine mesh telemetry with vertical Pod autoscaling cautiously; sidecar memory may scale independently from app memory.
-
-Use destination rule traffic policy locality to prefer same-zone backends and cut cross-zone charges.
-
-Review Envoy clusters dump during incidents only on sealed support channels because configs may list internal service names.
-
-Service mesh does not remove need for namespace isolation; combine both for defense in depth.
-
-Plan mesh removal path before adoption so you do not lock in without exit criteria.
-
-## Platform checklist
-
-Checklist 0: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 1: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 2: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 3: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 4: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 5: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 6: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 7: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 8: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 9: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 10: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 11: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 12: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 13: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 14: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 15: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 16: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 17: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 18: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 19: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 20: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 21: archive lab output, ticket link, and verifier name for audits.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
+Mesh identity and policy survive Pod reschedules when certificates rotate through the control plane; re-run `tls-check` after any namespace label change.
+
+- Meshes add mTLS, traffic management CRDs, and uniform telemetry between Services.
+- Sidecar Istio runs Envoy per Pod; ambient Istio targets ztunnel plus optional waypoints for lower per-Pod overhead.
+- Linkerd offers a lighter sidecar focused on Kubernetes conventions and fast install.
+- Many clusters should postpone a mesh until east-west encryption or routing pain is measurable on dashboards.
+- Combine mesh policy with Gateway API north-south and CNI segmentation instead of expecting one layer to solve every path.
+
+*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Istio documentation](https://istio.io/), and [Linkerd documentation](https://linkerd.io/), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. Istio and Linkerd are separate CNCF-related projects with their own governance. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail
 id: "istio-install"
@@ -433,21 +367,42 @@ items:
         text: "Istio command-line tool for install and diagnostics."
       - token: "install"
         text: "Deploy Istio control plane to the cluster."
-      - token: "--set profile=demo"
+      - token: "-y"
+        text: "Assume yes to confirmation prompts."
+      - token: "--set"
+        text: "Override Helm chart values for the install."
+      - token: "profile=demo"
         text: "Small profile suitable for kind labs."
 ```
 
 ```rail
-id: "linkerd-viz"
+id: "istio-injection-label"
 items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "linkerd"
-        text: "Linkerd CLI."
-      - token: "viz"
-        text: "Observability subcommands."
-      - token: "stat"
-        text: "Print success rates and latency statistics."
-      - token: "deploy"
-        text: "Scope stats to Deployments."
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "label"
+        text: "Set labels on a resource."
+      - token: "namespace"
+        text: "Scope to a Namespace object."
+      - token: "k8s-from-zero"
+        text: "Namespace from earlier lessons."
+      - token: "istio-injection=enabled"
+        text: "Tells Istio webhook to inject sidecars on new Pods."
+```
+
+```rail
+id: "istioctl-proxy-status"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "istioctl"
+        text: "Istio CLI."
+      - token: "proxy-status"
+        text: "List data plane proxies and xDS sync state."
+      - token: "SYNCED"
+        text: "Proxy received latest configuration from istiod."
+```

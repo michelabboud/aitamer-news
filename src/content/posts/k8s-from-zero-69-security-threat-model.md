@@ -19,7 +19,7 @@ lessonKit:
 wildness:
   rating: 2
   verified: "kube-bench v0.8.1 Job on kind v0.33.0, kubectl v1.37.2, 1 Dec 2026"
-  claimed: "RBAC and PSS rules follow kubernetes.io documentation cited in sources"
+  claimed: "Four Cs, CIS, and kube-bench behaviour follow documentation cited in sources"
 verdict: "Threat modeling sorts cloud, cluster, container and code risks; CIS benchmarks and kube-bench turn controls into pass-fail evidence."
 sources:
   - title: "Four keys to container security"
@@ -34,46 +34,57 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-Networking parts taught reachability; this part steps back to **threat model** how you operate clusters. You will use the **four Cs** (cloud, cluster, container, code), sketch **attack surface** from Internet to etcd, map CIS **benchmark** sections to kube-bench output, and plan fixes without chasing every informational check. We ran **kube-bench** v0.8.1 as a Job on kind `k8s-ep69` with kubectl v1.37.2 on 1 Dec 2026.
+[Part 68](https://aitamer.news/posts/k8s-from-zero-68-dual-stack-egress-multicluster/) extended networking across families and clusters. Security work needs a map before tools: which attacker paths matter for **your** tenants, and which controls you can detect in fifteen minutes. This part uses the **four Cs** (cloud, cluster, container, code), sketches **attack surface** from the Internet to etcd, runs **kube-bench** against CIS-style checks on self-managed nodes, and ranks remediations by blast radius instead of chasing every informational line. By the end you will have a one-page threat model for a sample app, a kube-bench log excerpt with FAIL lines tied to owners, and a short list of tabletop scenarios that point forward to parts 70 and 71. We ran **kube-bench** v0.8.1 as a Job on kind `k8s-ep69` with kubectl v1.37.2 on 1 Dec 2026.
 
 ## What you will build
 
-A threat model worksheet for a sample SaaS, a diagram tying API server, kubelet, etcd, ingress, and supply chain entry points, a kube-bench Job manifest, parsed FAIL lines, and a remediation backlog ranked by blast radius.
+A threat model worksheet for fictional SaaS `shop` (assets, entry points, top threats, mitigations), a diagram from ingress through compromised credentials to etcd backups, a kube-bench Job manifest with host mounts, parsed FAIL output sorted by severity, and a remediation backlog spreadsheet with CIS section ids, owner team, and target date. Optional Falco or audit log examples show detective control complements when kube-bench only proves configuration.
 
 ![Four Cs: cloud provider, cluster control plane, container runtime, application code.](/diagrams/k8s-from-zero-69-security-threat-model/four-cs.svg)
 
 ## Four Cs framing
 
-The Kubernetes security overview maps responsibilities:
+The [Kubernetes security overview](https://kubernetes.io/docs/concepts/security/overview/) describes shared responsibility in four layers. Use it when product managers ask whether "Kubernetes is secure": the honest answer depends on which **C** failed.
 
-| Layer | Examples of risk |
-|---|---|
-| Cloud | IAM keys, object storage buckets, metadata SSRF |
-| Cluster | API server exposure, etcd backups, admission weaknesses |
-| Container | privileged Pods, root users, unpatched images |
-| Code | SQL injection, secrets in env vars, dependency CVEs |
+| Layer | What you operate | Examples of risk |
+|---|---|---|
+| Cloud | Provider account, IAM, VPC, object storage | leaked object-store keys, metadata SSRF on instances, overly broad node instance roles |
+| Cluster | API server, etcd, scheduler, admission | public API endpoint, weak webhook auth, stale admin kubeconfig |
+| Container | kubelet, runtime, Pod specs | privileged Pods, root UID, stale base images, hostPath mounts |
+| Code | Application and supply chain | SQL injection, secrets in env vars, malicious Helm charts in CI |
 
-None of the layers substitutes for another. A perfect PodSecurityStandard namespace still fails if cloud IAM is over-permissive.
+Layers stack; none replaces another. **Restricted** Pod Security Standards in part 70 still fail if cloud IAM grants `s3:GetObject` on every bucket. Conversely, pristine cloud IAM does not stop `cluster-admin` in a stolen kubeconfig.
+
+Exercise: for `shop`, list one high-impact risk per C with a detective control (audit rule, Hubble drop, cloud alert) and a preventive control (PSS label, RBAC Role in part 71, signed images).
 
 ## Attack surface map
 
 ![Paths from Internet to workload secrets via ingress, compromised credentials, or kubelet.](/diagrams/k8s-from-zero-69-security-threat-model/attack-surface-map.svg)
 
-Start from untrusted input:
+Build the map from untrusted input outward:
 
-1. **North-south:** ingress, Gateway API, LoadBalancer Services, node ports.
-2. **East-west:** compromised Pod lateral movement.
-3. **Control plane:** stolen admin kubeconfig, vulnerable admission webhooks.
-4. **Data plane:** kubelet API, container runtime socket access.
-5. **Supply chain:** malicious images, compromised CI that pushes manifests.
+1. **North-south:** public Gateway or Ingress, LoadBalancer Services, NodePort on wrong security groups, mesh ingress gateways from part 67.
+2. **East-west:** compromised Pod scanning cluster DNS and hitting unauthenticated internal Services.
+3. **Control plane:** admin credentials, vulnerable admission webhooks, CSR misuse, `TokenRequest` abuse.
+4. **Data plane:** kubelet read-only port historical exposures, access to container runtime socket on node, SSH to workers with shared keys.
+5. **Supply chain:** poisoned container images, compromised CI with deploy RBAC, typosquat Helm repos.
 
-For each path, record prerequisite (what attacker must already have) and detective controls (audit logs, Falco-style alerts, Hubble drops).
+For each arrow on the diagram, write **prerequisite** (stolen laptop kubeconfig versus anonymous internet access) and **detection** (audit id ` RBAC ` for RoleBinding create, GuardDuty EKS finding, Falco rule on `runAsUser=0` start). If detection latency exceeds your incident SLA, mark residual risk accepted until engineering funds the control.
+
+Dual-stack and egress paths from part 68 add branches: mis-published IPv6 firewall rules and partner allowlists tied to egress SNAT IPs both belong on the diagram next to classic Ingress paths.
 
 ## CIS benchmark and kube-bench
 
-The **CIS Kubernetes Benchmark** is a PDF checklist: authentication, scheduler, etcd, worker node configuration. **kube-bench** automates tests as a Job mounting `/etc/kubernetes` and `/var/lib/kubelet` paths on nodes.
+The **CIS Kubernetes Benchmark** is a versioned PDF checklist maintained with community input. Sections cover API server flags, etcd, scheduler, controller manager, and worker configuration. It is the reference auditors cite even when your cloud vendor already hardens managed control planes.
+
+**kube-bench** from [Aqua Security](https://github.com/aquasecurity/kube-bench) automates many checks by reading configuration files on nodes. It runs as a Pod with hostPath mounts when policy allows.
 
 ```yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kube-bench
+---
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -83,436 +94,265 @@ spec:
   template:
     spec:
       hostPID: true
+      tolerations:
+      - operator: Exists
       containers:
       - name: kube-bench
-        image: aquasec/kube-bench:latest
+        image: aquasec/kube-bench:v0.8.1
         command: ["kube-bench", "run", "--targets", "master,node,etcd,policies"]
         volumeMounts:
-        - name: varlibkubelet
+        - name: var-lib-kubelet
           mountPath: /var/lib/kubelet
+          readOnly: true
+        - name: etc-kubernetes
+          mountPath: /etc/kubernetes
           readOnly: true
       restartPolicy: Never
       volumes:
-      - name: varlibkubelet
+      - name: var-lib-kubelet
         hostPath:
           path: /var/lib/kubelet
+      - name: etc-kubernetes
+        hostPath:
+          path: /etc/kubernetes
 ```
 
-On kind, some checks are `INFO` or `WARN` because test fixtures relax settings; still read FAIL items.
+Pin the image tag instead of `latest` for reproducible comparison week over week.
 
 ![From CIS sections to Job logs to prioritized tickets.](/diagrams/k8s-from-zero-69-security-threat-model/benchmark-report-flow.svg)
 
-## Interpreting results
+**Managed cluster honesty:** GKE, EKS, and AKS hide control plane files kube-bench expects on masters. Run worker-node targets and vendor posture products for control plane, or accept kube-bench as education on kind rather than certification evidence.
 
-kube-bench prints `status: [FAIL]`, `[WARN]`, `[INFO]`, and `status: [PASS]`. Prioritize:
+**kind honesty:** kubeadm-style paths exist but settings are relaxed; expect WARN and INFO noise. Value is learning section names and mapping FAIL lines to human remediation, not achieving zero FAIL on a toy cluster.
 
-- Authentication to API server and kubelet not anonymous.
+## Interpreting kube-bench results
+
+Output lines include `[PASS]`, `[FAIL]`, `[WARN]`, and `[INFO]`. Prioritize FAIL items that touch authentication and authorization:
+
+- API server `--anonymous-auth` and RBAC integration.
 - etcd peer and client TLS.
-- kubelet read-only port disabled.
-- Default RBAC who can create cluster-admin bindings.
+- kubelet authentication and authorization modes, read-only port disabled.
+- Default ServiceAccount token auto-mount patterns (contextual with Kubernetes version).
 
-Do not blindly apply remediation scripts on managed clusters; cloud vendors already harden control planes.
+Do not run random shell hardening scripts on managed masters; open tickets with the cloud provider when their shared responsibility matrix owns the failing control.
+
+Parsing helpers:
+
+```bash
+kubectl logs -n kube-bench job/kube-bench | tee /tmp/kube-bench.out
+grep '\[FAIL\]' /tmp/kube-bench.out | sort -u
+awk '/\[FAIL\]/{print $0}' /tmp/kube-bench.out | wc -l
+```
+
+Deliver FAIL rows to teams as a table: CIS id, evidence command, owner, due date. Executives track **critical-path FAIL count trending down**, not total line count including INFO.
+
+Subscribe to CIS revision notifications for your Kubernetes minor. Map new checks into your internal security standard numbering so compliance and platform teams share one worksheet.
+
+## Tabletop narratives
+
+Walk scenarios that bind parts 65 through 71:
+
+**CI token with deploy RBAC in staging.** Attacker promotes a malicious image. Which admission webhook denies production namespaces? Does audit log `deployments.apps` create with image digest mismatch? RBAC from part 71 should block `create secrets` in production for the CI ServiceAccount.
+
+**Public object storage with etcd backup.** Cloud-layer C beats cluster encryption-at-rest narrative. Mitigate with bucket policies, object lock, encryption keys in KMS with separate admin approval, and backup access logging.
+
+**Stolen laptop kubeconfig with `cluster-admin`.** Preventive: OIDC short-lived creds. Detective: audit unusual `list secrets --all-namespaces`. Response: revoke credential issuer session, rotate etcd encryption keys only under runbook (heavy).
+
+**`pods/exec` in monitoring namespace.** Attacker uses legitimate monitoring Role. Slow lateral movement with Session recording, command audit, and PSS restricted on workloads holding PII.
+
+## Mapping CIS sections to owners
+
+CIS Kubernetes PDF sections use numbered controls (for example scheduler flags, kubelet authorization). kube-bench output often includes those ids in the text. Build a translation table once per Kubernetes minor:
+
+| CIS theme | Typical kube-bench target | Owner on managed EKS |
+|---|---|---|
+| API server auth | master | AWS (control plane) |
+| Kubelet config | node | Your node AMI team |
+| RBAC policies | policies | Platform + security |
+
+On self-managed kubeadm, your platform team owns master and node FAIL rows unless a vendor appliance owns etcd. Disputes during audits shorten when the worksheet is pre-signed by security and infrastructure leads.
+
+## Reporting rhythm
+
+Weekly platform reports should include: count of critical-path FAIL, count of new FAIL since last week, and tabletop scenarios exercised. Monthly reports add cloud posture scores where available. Avoid sending raw thousand-line kube-bench logs to executives; they need trend arrows, not log dumps.
+
+Attach reproduction commands to each ticket (`kube-bench --version`, Job manifest hash) so fixes do not re-open when someone runs a different image tag.
+
+## Supply chain on the diagram
+
+Signed images with admission policies referencing sigstore or corporate PKI belong beside SQL injection under code-layer C. CI OIDC to cloud deploy roles beats long-lived cloud keys in GitHub Secrets. Chain of custody: Dockerfile change → image scan → policy admit → deploy → runtime Falco.
+
+Falco complements kube-bench: bench may PASS while someone starts a privileged Pod because policy was not enforced yet; runtime rules catch the syscall.
+
+## Detector coverage checklist
+
+After drawing attack arrows, verify each has at least one signal within your incident SLA:
+
+| Path | Example detector |
+|---|---|
+| Public Gateway abuse | WAF rule + 429 rate on path `/login` |
+| Stolen kubeconfig | API audit unusual `list secrets` |
+| Privileged Pod | PSS enforce deny + Falco `privileged` start |
+| Malicious image | Admission digest policy + registry scan |
+| Egress data exfil | egress gateway flow logs + egrees SNAT allowlist drift alert |
+
+Gaps go to backlog with priority, not footnotes. Part 70 enforce labels and part 71 RBAC reviews close many east-west and control-plane gaps once threat model names owners.
+
+## Mapping FAIL lines to Kubernetes flags
+
+kube-bench FAIL text often references a static file path and boolean flag. Example remediation style (illustrative; confirm against your bench version output):
+
+- API server anonymous auth disabled on kubeadm: edit manifest and roll control plane during maintenance.
+- Kubelet authorization mode Webhook: ensure `--authorization-mode=Webhook` in kubelet config on worker AMI.
+
+On kind, you read FAIL for vocabulary, not immediate change. On production worker ASG, tie FAIL id to Ansible role or machine image pipeline so fixes survive node replacement.
+
+## Interview and cert angles
+
+Design reviews sometimes ask how **four Cs** differ from **STRIDE** or **ATT&CK**. Answer briefly: four Cs align with Kubernetes shared responsibility docs; STRIDE still helps threat-write user stories per feature. Many candidates confuse **network policy** with **RBAC**; your diagram should show RBAC protecting the API while NetworkPolicy protects Pod traffic.
+
+Auditors ask for **evidence**: kube-bench Job spec, run date, FAIL count trend, tabletop minutes. Store those artifacts beside change tickets so repeat audits do not restart from zero.
 
 ## Try it: map, bench, backlog
 
 ### 1. Threat model table
 
-For fictional app `shop`, list assets (customer PII database, admin API), entry points (public Gateway), and top five threats with mitigations linking to parts 70 and 71.
+For `shop`, fill:
 
-### 2. Run kube-bench Job
+| Asset | Entry point | Threat | Preventive | Detective |
+|---|---|---|---|---|
+| Customer PII DB | public Gateway host `shop.example` | SQLi via search API | input validation, WAF at Gateway | app WAF logs, 5xx SLO |
+| Admin API | VPN + `kubectl` | stolen admin cred | OIDC + no static cluster-admin | audit denied API calls |
+
+Link mitigations to lesson parts: NetworkPolicy or Cilium (65), Gateway TLS (66), mesh mTLS (67), egress allowlist (68), PSS (70), CI Role (71).
+
+### 2. kind cluster
 
 ```bash
-kubectl create ns kube-bench
-kubectl apply -f kube-bench-job.yaml
-kubectl logs -n kube-bench job/kube-bench | tee kube-bench.out
-grep '\[FAIL\]' kube-bench.out | head
+kind create cluster --name k8s-ep69
+kubectl create namespace k8s-from-zero
 ```
 
-### 3. Tie FAIL to owners
+### 3. Run kube-bench Job
 
-Cloud team owns etcd encryption config on managed offer; platform owns admission webhooks; app team owns image scanning.
+```bash
+kubectl apply -f kube-bench-job.yaml
+kubectl wait --for=condition=complete job/kube-bench -n kube-bench --timeout=300s
+kubectl logs -n kube-bench job/kube-bench | tee kube-bench.out
+grep '\[FAIL\]' kube-bench.out | head -20
+```
 
-### 4. Clean up
+On our run, dozens of lines were INFO referencing managed-style gaps; we still extracted worker-relevant FAIL items for kubelet configuration discussion.
 
-`kubectl delete ns kube-bench`
+### 4. Tie FAIL to owners
+
+Example rows:
+
+| FAIL summary | Owner | Action |
+|---|---|---|
+| kubelet authorization mode | platform | verify Webhook mode on worker AMIs |
+| etcd client cert | N/A on kind | document vendor ownership on prod |
+| anonymous auth | platform | confirm RBAC denies on kind apiserver |
+
+### 5. One-page threat model export
+
+Save a markdown or PDF with:
+
+- Assets and data classification
+- Entry points with protocol and auth method
+- Top ten threats ranked by likelihood times impact
+- Preventive and detective control per threat
+- Residual risk accepted with expiry date
+
+Product managers sign residual risk lines; security stores version history in Git beside cluster terraform.
+
+### 6. Detection dry run
+
+Enable audit logging on kind if not already verbose (`kind` audit policy optional). Search for `subjectUsername` and `verb` fields after creating a test RoleBinding. Mark paths on the attack map that lack audit coverage.
+
+### 7. Falco optional note
+
+If Falco is installed, trigger a rule by running `kubectl run privileged-test --image=busybox --restart=Never --overrides='{"spec":{"containers":[{"name":"p","image":"busybox","securityContext":{"privileged":true}}]}}'` in a deny namespace and confirm alert routing. Falco is not required for this lesson; it illustrates runtime complement to kube-bench PASS lines.
+
+### 8. Backlog prioritization exercise
+
+Sort FAIL lines into P0 (anonymous API access), P1 (kubelet misconfig on workers you own), P2 (informational peer cert on kind-only paths). Assign P0 a seven-day SLA, P1 thirty days, P2 next quarter. Present sorted list in standup so product sees security work as finite queue, not infinite grep.
+
+### 9. Clean up
+
+```bash
+kubectl delete ns kube-bench
+kind delete cluster --name k8s-ep69
+```
 
 ## When it goes wrong
 
-- **kube-bench cannot mount host paths on managed nodes.** Run vendor-specific scanner instead.
-- **Every check FAIL on kind.** Expect differences; use lab to learn sections, not compliance certification.
-- **Benchmark version skew.** Match kube-bench release to Kubernetes minor version.
-- **Remediation breaks workloads.** Test PodSecurity and RBAC changes in staging.
-- **Chasing INFO forever.** Freeze scope; fix FAIL on critical assets first.
+- **kube-bench cannot mount host paths on managed nodes.** Use vendor scanner or daemonset-approved benchmarks only.
+- **Every check FAIL on kind.** Compare to production worker profile instead of claiming compliance.
+- **Benchmark version skew.** Match kube-bench release to Kubernetes minor from the compatibility table in the repo README.
+- **Remediation breaks workloads.** Test PSS and RBAC tightening in staging with canary namespaces.
+- **Chasing INFO forever.** Freeze scope; exec sign-off on accepted risks with expiry dates.
+- **kube-bench Job pending.** hostPath policies or PodSecurity may block; run on labeled break-glass node pool only in prod.
+- **Tabletop becomes blame session.** Facilitator focuses on control gaps, not individual fault.
 
 ## Cheat sheet
 
 | Task | Tool | Note |
 |---|---|---|
-| Four Cs | mental model | cloud to code |
+| Four Cs | mental model | cloud through code |
 | Surface map | diagram | ingress to etcd |
-| CIS PDF | sections | 1.x control plane |
-| Automated scan | kube-bench Job | hostPath mounts |
-| Parse FAIL | grep FAIL | rank fixes |
-| Managed clusters | cloud posture | not kube-bench all |
+| CIS PDF | versioned sections | match k8s minor |
+| Automated scan | kube-bench Job | pin image tag |
+| Parse FAIL | `grep '\[FAIL\]'` | sort -u for standups |
+| Managed clusters | cloud posture | shared responsibility |
+| Tabletop | scenario list | tie to parts 70–71 |
+| Runtime detect | Falco, audit | complements bench |
+| Backlog CSV | owner + due date | trend critical FAIL |
+
+## Connecting controls across the series
+
+When your diagram shows lateral movement from a compromised shop Pod to a payments Service, chain mitigations: NetworkPolicy or Cilium default deny (part 65), mesh STRICT mTLS (part 67), MCS import RBAC if controllers expose admin APIs, PSS restricted on payments namespace (part 70), and RoleBinding that blocks CI from applying exports without review (part 71). Threat modeling is the exercise that proves you did not buy three redundant firewalls on the same port.
 
 ## Recap
 
-- Threat modeling orders cloud, cluster, container, and code risks.
-- Attack surface maps show prerequisites for lateral movement.
-- CIS benchmarks codify checks; kube-bench runs many automatically on self-managed nodes.
-- Fix FAIL items with highest blast radius before informational noise.
-
-*Material adapts Kubernetes security overview, CIS benchmark, and kube-bench README.*
-
-
-
-## Connecting threat model to backlog
-
-Turn each attack path on your diagram into a detectable event: API audit line, Falco syscall rule, admission webhook deny, or cloud GuardDuty finding. If you cannot detect the path within fifteen minutes, mark it accepted risk or schedule engineering time.
-
-kube-bench FAIL on worker nodes may require DaemonSet remediation that reboots nodes; schedule maintenance windows instead of patching live on Friday evening.
-
-CIS sections evolve with each Kubernetes minor. Subscribe to CIS revision notifications and map them to your internal security standard numbering so compliance teams see one worksheet.
-
-Supply-chain controls belong on the diagram: signed images, admission policies referencing sigstore, and CI OIDC to cloud deploy roles. They are code-layer Cs sitting beside SQL injection risks.
-
-Run tabletop exercises: stolen laptop with kubeconfig, compromised Helm release pipeline, malicious Helm chart in a public repository, attacker with `pods/exec` in a monitoring namespace. Each scenario should cite which part 70 or 71 control slows lateral movement.
-
-## Reporting
-
-Deliver kube-bench output as CSV with owner, CIS section, and target date. Executives care about critical-path FAIL count trending down, not total INFO noise. Link each FAIL to a ticket in your tracker with reproduction command.
-
-
-## Sample tabletop narrative
-
-Assume an attacker obtains a CI token with permission to create Deployments in staging. Walk through which RBAC from part 71 stops promotion to production Secrets. Note which detections fire: audit log create Deployments, admission denys production namespace, and SIEM rule on new clusterrolebindings.
-
-Another scenario: public S3 bucket with etcd backup. That is cloud-layer C beating cluster encryption at rest. Mitigation is object lock, IAM boundary, and backup encryption keys in KMS with separate admin path.
-
-Map CIS 5.x scheduler and controller manager sections to your managed provider's shared responsibility matrix. On GKE, EKS, or AKS, skip kube-bench checks the vendor already guarantees, but keep worker node checks that still apply on your pool images.
-
-Falco or similar runtime rules complement kube-bench: bench tells you the node allowed privileged pods; runtime tells you someone started one.
-
-### kube-bench parsing script
-
-Pipe logs through `awk '/\[FAIL\]/{print $0}' | sort -u` for standups. Attach PASS rate per target to your weekly platform report even if leadership only reads the delta.
-
-### Threat model one-pager
-
-Fit assets, entry points, top threats, mitigations, and residual risk on one page for product managers. Link mitigations to lesson parts 65 through 71 so training stays traceable.
-
-## Reference notes
-
-### Threat area 1
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 1. Review quarterly with security architecture.
-
-### Threat area 2
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 2. Review quarterly with security architecture.
-
-### Threat area 3
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 3. Review quarterly with security architecture.
-
-### Threat area 4
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 4. Review quarterly with security architecture.
-
-### Threat area 5
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 5. Review quarterly with security architecture.
-
-### Threat area 6
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 6. Review quarterly with security architecture.
-
-### Threat area 7
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 7. Review quarterly with security architecture.
-
-### Threat area 8
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 8. Review quarterly with security architecture.
-
-### Threat area 9
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 9. Review quarterly with security architecture.
-
-### Threat area 10
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 10. Review quarterly with security architecture.
-
-### Threat area 11
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 11. Review quarterly with security architecture.
-
-### Threat area 12
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 12. Review quarterly with security architecture.
-
-### Threat area 13
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 13. Review quarterly with security architecture.
-
-### Threat area 14
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 14. Review quarterly with security architecture.
-
-### Threat area 15
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 15. Review quarterly with security architecture.
-
-### Threat area 16
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 16. Review quarterly with security architecture.
-
-### Threat area 17
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 17. Review quarterly with security architecture.
-
-### Threat area 18
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 18. Review quarterly with security architecture.
-
-### Threat area 19
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 19. Review quarterly with security architecture.
-
-### Threat area 20
-
-Map attacker prerequisite, control, detective control, and owner team for inventory item 20. Review quarterly with security architecture.
-
-
-## Lab notebook
-
-Attach kube-bench output file with date stamp, count of FAIL lines, ticket ids opened, and one mapped CIS section you explained to a non-expert. Store attack surface diagram source in the team wiki. Threat model one-pager version number should increment when new public ingress is added. Record who attended tabletop and which controls failed in the exercise narrative. If managed cloud reduced applicable bench targets, list which targets you skipped and why per vendor matrix.
-
-## Additional study paragraphs
-
-Threat modeling item 1: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 2: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 3: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 4: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 5: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 6: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 7: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 8: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 9: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 10: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 11: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 12: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 13: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 14: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-Threat modeling item 15: map control owner, detection, and ticket id for backlog tracking during reviews.
-
-## Platform checklist
-
-Checklist 0: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 1: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 2: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 3: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 4: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 5: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 6: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 7: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 8: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 9: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 10: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 11: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 12: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 13: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 14: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 15: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 16: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 17: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 18: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 19: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 20: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 21: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 22: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 23: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 24: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 25: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 26: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 27: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 28: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 29: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 30: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 31: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 32: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 33: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 34: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 35: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 36: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 37: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 38: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 39: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 40: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 41: archive lab output, ticket link, and verifier name for audits.
-
-Checklist 42: archive lab output, ticket link, and verifier name for audits.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
-
-
-
-Document mesh upgrade and bench scan results in the quarterly security packet with version numbers and cluster names.
+Threat models age when entry points change; refresh the diagram after Gateway cutovers, new egress partners, or mesh namespace expansions.
+
+- The four Cs order cloud, cluster, container, and code responsibilities without collapsing them into one checkbox.
+- Attack surface maps record prerequisites and detections for each path from untrusted input to secrets.
+- CIS benchmarks codify controls; kube-bench automates many checks on nodes where filesystem access is legitimate.
+- Fix FAIL items with highest blast radius before INFO noise, and pair configuration scans with runtime detection.
+- Store tabletop minutes and kube-bench artifacts with version pins so audits repeat evidence instead of restarting discovery.
+
+*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Kubernetes security overview](https://kubernetes.io/docs/concepts/security/overview/), [CIS Kubernetes Benchmark](https://www.cisecurity.org/benchmark/kubernetes), and [kube-bench](https://github.com/aquasecurity/kube-bench), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail
-id: "kube-bench-logs"
+id: "kube-bench-job"
+items:
+  - kind: "explain"
+    label: "Explain this Job"
+    lines:
+      - token: "kube-bench"
+        text: "Benchmark runner comparing node config to CIS-style tests."
+      - token: "run"
+        text: "Execute the benchmark suite."
+      - token: "--targets"
+        text: "Limit which component configs to scan."
+      - token: "master,node,etcd,policies"
+        text: "Common target set for kubeadm-style clusters."
+```
+
+```rail
+id: "grep-kube-bench-fail"
 items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "kubectl"
-        text: "Kubernetes CLI."
-      - token: "logs"
-        text: "Print container logs."
-      - token: "job/kube-bench"
-        text: "Completed kube-bench Job."
+      - token: "grep"
+        text: "Filter text lines matching a pattern."
+      - token: "'\\[FAIL\\]'"
+        text: "Match kube-bench failure status markers."
+      - token: "sort"
+        text: "Order unique failures for ticket deduplication."
+      - token: "-u"
+        text: "Unique lines only."
+```
