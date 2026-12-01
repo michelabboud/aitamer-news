@@ -1,0 +1,112 @@
+{
+  "$comment": "Lesson-kit content for Lesson 48.",
+  "slug": "k8s-48",
+  "campaign": "k8s-48",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 48,
+    "title": "Kubernetes from Zero, part 48: EKS storage with EBS, EFS, CSI and snapshots",
+    "shortTitle": "EKS storage with EBS, EFS and snapshots",
+    "description": "Choose block or shared file storage on Amazon EKS, read the EBS and EFS CSI drivers, StorageClasses and VolumeSnapshots for backup and clone.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-48-eks-storage/",
+    "source": "src/content/posts/k8s-from-zero-48-eks-storage.md",
+    "tested": "AWS EBS/EFS CSI user guides opened 30 Nov 2026; lab manifests drafted for EKS 1.32",
+    "cluster": "k8s-from-zero EKS",
+    "rule": "Block data with the EBS CSI driver; share with EFS; snapshot before risky changes."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-48.jpg",
+    "alt": "A coral paper crate of EBS blocks stacks beside a teal shared file cabinet on an EKS pier while a snapshot camera records both.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 49, Karpenter on EKS",
+    "summary": "Karpenter NodePools, spot capacity, consolidation and disruption budgets.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-49-eks-karpenter/",
+    "urlLabel": "Lesson page"
+  },
+  "cheatsheet": {
+    "intro": "EBS, EFS, CSI and snapshots from Lesson 48.",
+    "boards": [
+      {
+        "title": "Storage choices",
+        "hint": "from the lesson",
+        "headName": "Layer",
+        "headRole": "Use when",
+        "headWhere": "Provisioner",
+        "rows": [
+          {
+            "name": "gp3 EBS",
+            "role": "ReadWriteOnce databases and StatefulSets",
+            "where": "ebs.csi.aws.com"
+          },
+          {
+            "name": "EFS",
+            "role": "ReadWriteMany shared files",
+            "where": "efs.csi.aws.com"
+          },
+          {
+            "name": "VolumeSnapshot",
+            "role": "Point-in-time copy before change",
+            "where": "ebs.csi.aws.com snapshotter"
+          },
+          {
+            "name": "WaitForFirstConsumer",
+            "role": "Volume in same AZ as Pod",
+            "where": "default on gp3"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          { "cmd": "kubectl get storageclass", "note": "default gp3" },
+          { "cmd": "kubectl -n k8s-from-zero get pvc,pv", "note": "binding" },
+          { "cmd": "kubectl get volumesnapshot -A", "note": "snapshots" },
+          { "cmd": "kubectl -n kube-system get pods -l app.kubernetes.io/name=aws-ebs-csi-driver", "note": "driver health" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "EKS cluster with k8s-from-zero namespace. Answers in the answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "from the lesson",
+        "exercises": [
+          {
+            "q": "When do you pick EFS instead of gp3 EBS?",
+            "a": "When multiple Pods on multiple nodes need read-write access to the same files (ReadWriteMany). EBS is one node at a time for typical ReadWriteOnce workloads.",
+            "lines": 3
+          },
+          {
+            "q": "What does WaitForFirstConsumer change?",
+            "a": "Provisioning waits until a Pod is scheduled so the EBS volume is created in the same Availability Zone as that Pod.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Lab",
+        "hint": "on your cluster",
+        "exercises": [
+          {
+            "q": "Create a VolumeSnapshot of claim `data` and restore into `data-clone` with dataSource. How do you verify the clone has the same log lines?",
+            "a": "Mount data-clone in a Pod and run cat or wc on /data/log.txt; compare line count or checksum to the writer before the snapshot.",
+            "lines": 4
+          }
+        ]
+      }
+    ]
+  }
+}
