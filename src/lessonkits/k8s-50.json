@@ -1,0 +1,87 @@
+{
+  "$comment": "Lesson-kit content for Lesson 50.",
+  "slug": "k8s-50",
+  "campaign": "k8s-50",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 50,
+    "title": "Kubernetes from Zero, part 50: EKS upgrades, extended support, add-ons and observability",
+    "shortTitle": "EKS operations",
+    "description": "Plan EKS control plane and node upgrades, read the 26-month support window, manage EKS add-ons, and wire Container Insights and managed Prometheus for operations.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-50-eks-operations/",
+    "source": "src/content/posts/k8s-from-zero-50-eks-operations.md",
+    "tested": "EKS upgrade and observability docs opened 30 Nov 2026",
+    "cluster": "k8s-from-zero EKS",
+    "rule": "Control plane first, then nodes, then add-ons; watch support dates and observability during change."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-50.jpg",
+    "alt": "A slate upgrade ladder climbs a 26-month support timeline while three coral instrument panels watch add-ons, metrics and cost on the pier.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: GKE and edge (Lesson 51)",
+    "summary": "The series continues with GKE and edge topics.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Upgrade order and observability from Lesson 50.",
+    "boards": [
+      {
+        "title": "Upgrade order",
+        "hint": "EKS guide",
+        "headName": "Step",
+        "headRole": "Action",
+        "headWhere": "Tool",
+        "rows": [
+          { "name": "1", "role": "Control plane version", "where": "aws eks update-cluster-version" },
+          { "name": "2", "role": "Node groups or AMIs", "where": "console or Karpenter" },
+          { "name": "3", "role": "EKS add-ons", "where": "aws eks update-addon" }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          { "cmd": "aws eks describe-cluster --name NAME --query cluster.version", "note": "current" },
+          { "cmd": "aws eks describe-addon-versions --addon-name vpc-cni --kubernetes-version V", "note": "compat" },
+          { "cmd": "aws eks list-addons --cluster-name NAME", "note": "installed" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use your org's non-production cluster first.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          {
+            "q": "What is the difference between standard and extended support on EKS?",
+            "a": "Standard support is the first calendar window after a Kubernetes version ships on EKS; extended support continues after that for clusters that have not upgraded, usually at higher cost, before the version is retired.",
+            "lines": 4
+          }
+        ]
+      },
+      {
+        "title": "Plan",
+        "exercises": [
+          {
+            "q": "List three signals you would watch in Container Insights during a control plane upgrade.",
+            "a": "Examples: API server error rate, pod restart count in canary namespace, node NotReady count, scheduler pending Pods spike.",
+            "lines": 4
+          }
+        ]
+      }
+    ]
+  }
+}

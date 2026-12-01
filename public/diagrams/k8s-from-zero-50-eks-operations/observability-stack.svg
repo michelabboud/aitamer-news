@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">EKS observability stack</title>
+<desc id="d">Kubelets and cAdvisor expose metrics; the CloudWatch agent or ADOT collector scrapes Pod and node data into Container Insights dashboards and can remote-write to Amazon Managed Prometheus for long retention.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.node { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.obs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .ts { fill: #b3bacb; }
+  .node { fill: #243650; stroke: #8fb3d9; }
+  .obs { fill: #2a3a2c; stroke: #9bb693; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="400" rx="12"/>
+<text class="th" x="24" y="32">Metrics and logs path</text>
+<rect class="node" x="40" y="90" width="140" height="70" rx="8"/><text class="ts" x="72" y="130">Kubelet</text>
+<rect class="node" x="220" y="90" width="180" height="70" rx="8"/><text class="ts" x="248" y="122">CW agent / ADOT</text>
+<rect class="obs" x="440" y="70" width="160" height="110" rx="8"/><text class="ts" x="460" y="110">Container Insights</text>
+<rect class="obs" x="620" y="70" width="150" height="110" rx="8"/><text class="ts" x="636" y="110">AMP workspace</text>
+</svg>
