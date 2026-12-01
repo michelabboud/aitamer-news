@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Directory from helm create</title>
+<desc id="d">helm create demo-chart writes Chart.yaml, values.yaml, charts/, .helmignore and templates/. Templates include deployment, service, serviceaccount, ingress, hpa, httproute, NOTES.txt, a tests pod, and _helpers.tpl. Files whose names start with an underscore are helpers and are not emitted as manifests.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">demo-chart/ after helm create</text>
+<rect class="boxb" x="24" y="56" width="240" height="360" rx="10"/>
+<text class="th" x="44" y="86">chart root</text>
+<text class="tm" x="44" y="122">Chart.yaml</text>
+<text class="tm" x="44" y="150">values.yaml</text>
+<text class="tm" x="44" y="178">.helmignore</text>
+<text class="tm" x="44" y="206">charts/</text>
+<text class="ts" x="44" y="250">Chart.yaml on this run:</text>
+<text class="ts" x="44" y="272">apiVersion v2</text>
+<text class="ts" x="44" y="294">version 0.1.0</text>
+<text class="ts" x="44" y="316">appVersion 1.16.0</text>
+<text class="ts" x="44" y="338">type application</text>
+<rect class="boxg" x="288" y="56" width="488" height="360" rx="10"/>
+<text class="th" x="308" y="86">templates/</text>
+<text class="tm" x="308" y="122">deployment.yaml</text>
+<text class="tm" x="308" y="150">service.yaml</text>
+<text class="tm" x="308" y="178">serviceaccount.yaml</text>
+<text class="tm" x="540" y="122">ingress.yaml</text>
+<text class="tm" x="540" y="150">hpa.yaml</text>
+<text class="tm" x="540" y="178">httproute.yaml</text>
+<text class="tm" x="308" y="220">NOTES.txt</text>
+<text class="tm" x="308" y="248">tests/test-connection.yaml</text>
+<rect class="box" x="308" y="280" width="444" height="100" rx="8"/>
+<text class="tm" x="324" y="312">_helpers.tpl</text>
+<text class="t" x="324" y="342">Defines name, fullname, labels.</text>
+<text class="ts" x="324" y="364">A leading underscore means: helper, not a manifest.</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Helm render pipeline</title>
+<desc id="d">A chart directory goes through helm template, which loads _helpers.tpl, merges values, and prints YAML documents. That step does not contact the API server. helm install would send the same rendered manifests to the cluster and record a release. This lesson stopped at helm template.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">Render first. The cluster is a later step.</text>
+<rect class="boxb" x="36" y="80" width="160" height="90" rx="8"/>
+<text class="t" x="116" y="122" text-anchor="middle">chart dir</text>
+<text class="tm" x="116" y="146" text-anchor="middle">demo-chart/</text>
+<text class="th" x="220" y="132">→</text>
+<rect class="box" x="250" y="80" width="200" height="90" rx="8"/>
+<text class="t" x="350" y="122" text-anchor="middle">load helpers</text>
+<text class="tm" x="350" y="146" text-anchor="middle">_helpers.tpl</text>
+<text class="th" x="474" y="132">→</text>
+<rect class="boxg" x="504" y="80" width="260" height="90" rx="8"/>
+<text class="t" x="634" y="122" text-anchor="middle">helm template</text>
+<text class="tm" x="634" y="146" text-anchor="middle">YAML on stdout</text>
+<rect class="boxc" x="36" y="220" width="728" height="180" rx="10"/>
+<text class="th" x="56" y="256">What this VM did</text>
+<text class="t" x="56" y="292">helm template printed four documents and exited 0.</text>
+<text class="t" x="56" y="320">No kubeconfig was required for that command.</text>
+<text class="t" x="56" y="348">helm install would apply those manifests and store revision 1.</text>
+<text class="ts" x="56" y="380">We did not run helm install. Lesson 55 covers the release record.</text>
+</svg>

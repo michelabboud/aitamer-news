@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Templates plus values become a manifest</title>
+<desc id="d">helm template demo demo-chart merged the scaffold templates with default values. The render included a ServiceAccount, a ClusterIP Service on port 80, a Deployment with one replica and image nginx:1.16.0, and a test Pod. Passing --set service.type=LoadBalancer changed the Service type in that local render.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.tm { font-family: ui-monospace, monospace; font-size: 13px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">helm template demo demo-chart</text>
+<rect class="boxb" x="24" y="60" width="220" height="150" rx="10"/>
+<text class="th" x="134" y="92" text-anchor="middle">templates</text>
+<text class="tm" x="40" y="128">deployment.yaml</text>
+<text class="tm" x="40" y="156">service.yaml</text>
+<text class="ts" x="40" y="186">plus helpers</text>
+<text class="th" x="270" y="140">+</text>
+<rect class="box" x="300" y="60" width="200" height="150" rx="10"/>
+<text class="th" x="400" y="92" text-anchor="middle">values</text>
+<text class="tm" x="316" y="128">replicaCount: 1</text>
+<text class="tm" x="316" y="156">image: nginx</text>
+<text class="tm" x="316" y="184">type: ClusterIP</text>
+<text class="th" x="530" y="140">=</text>
+<rect class="boxg" x="556" y="60" width="220" height="150" rx="10"/>
+<text class="th" x="666" y="92" text-anchor="middle">YAML</text>
+<text class="t" x="572" y="124">ServiceAccount</text>
+<text class="t" x="572" y="148">Service :80</text>
+<text class="t" x="572" y="172">Deployment</text>
+<text class="t" x="572" y="196">test Pod</text>
+<rect class="boxc" x="24" y="240" width="752" height="180" rx="10"/>
+<text class="th" x="44" y="274">Names from this run</text>
+<text class="tm" x="44" y="310">name: demo-demo-chart</text>
+<text class="tm" x="44" y="338">replicas: 1</text>
+<text class="tm" x="44" y="366">image: "nginx:1.16.0"</text>
+<text class="tm" x="400" y="310">type: ClusterIP</text>
+<text class="tm" x="400" y="338">--set service.type=LoadBalancer</text>
+<text class="ts" x="400" y="370">same template, Service type changes</text>
+<text class="ts" x="400" y="392">Release name is the first argument: demo</text>
+</svg>
