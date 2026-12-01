@@ -563,7 +563,7 @@ Consumers override only documented exception fields with ticket ids. Hidden `pri
 
 ## Diagnostic commands beyond events
 
-```bash
+```bash rail=ep70-admission-debug
 kubectl get events -n pss-res --sort-by=.lastTimestamp | tail -8
 kubectl auth can-i create pods -n pss-res
 kubectl get ns pss-res -o jsonpath='{.metadata.labels}' ; echo
@@ -682,33 +682,185 @@ Document why each field is present in the PR description; future you will forget
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/), and [configure a security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail
-id: "pss-namespace-labels"
+id: "ep70-kind-setup"
 items:
   - kind: "explain"
-    label: "Explain these labels"
+    label: "Explain this command"
     lines:
-      - token: "pod-security.kubernetes.io/enforce"
-        text: "Profile that rejects Pods violating the standard."
+      - token: "kind"
+        text: "Local Kubernetes in Docker."
+      - token: "create"
+        text: "Start cluster k8s-ep70."
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "create"
+        text: "Create PSS lab namespaces."
+      - token: "label"
+        text: "Set pod-security.kubernetes.io enforce, warn, and audit labels."
+      - token: "privileged"
+        text: "Enforce profile allowing privileged Pods."
+      - token: "baseline"
+        text: "Middle PSS profile used for capability comparison."
       - token: "restricted"
-        text: "Most restrictive built-in profile in PSS tables."
-      - token: "warn"
-        text: "Admit but emit warnings for violations."
-      - token: "audit"
-        text: "Log violations without blocking or warning users."
+        text: "Strictest profile for hardened shop Deployment."
+      - token: "get"
+        text: "Confirm namespace labels before applying workloads."
+      - token: "--show-labels"
+        text: "Print enforcement labels beside namespace names."
 ```
 
 ```rail
-id: "securitycontext-nonroot"
+id: "bad-pod-apply"
 items:
   - kind: "explain"
-    label: "Explain this YAML"
+    label: "Explain this command"
     lines:
-      - token: "runAsNonRoot"
-        text: "Kubelet rejects images whose user is root unless overridden."
-      - token: "runAsUser"
-        text: "Numeric UID the container process uses."
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "apply"
+        text: "Create the deliberately weak Pod manifest."
+      - token: "-f"
+        text: "Manifest path."
+      - token: "bad-pod.yaml"
+        text: "Privileged plus hostPath Pod forbidden under restricted."
+```
+
+```rail
+id: "shop-deploy"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "apply"
+        text: "Create hardened nginx Deployment in pss-res."
+      - token: "rollout"
+        text: "Deployment rollout subcommands."
+      - token: "status"
+        text: "Wait until ReplicaSet reports ready Pods."
+      - token: "deploy/shop"
+        text: "Sample shop Deployment from the worked example."
+      - token: "jsonpath"
+        text: "Extract container securityContext for evidence."
       - token: "capabilities.drop"
-        text: "Remove Linux capabilities from the default set."
-      - token: "ALL"
-        text: "Drop every capability; common restricted pattern."
+        text: "Confirm ALL caps dropped on the running Pod."
+```
+
+```rail
+id: "cap-compare"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "run"
+        text: "Ephemeral Pod comparing capability rules."
+      - token: "NET_BIND_SERVICE"
+        text: "Capability baseline may allow on port 8080."
+      - token: "pss-base"
+        text: "Namespace with enforce=baseline."
+      - token: "pss-res"
+        text: "Namespace with enforce=restricted."
+      - token: "delete"
+        text: "Remove baseline captest Pod after the comparison."
+      - token: "--ignore-not-found"
+        text: "Skip delete errors if the Pod never admitted."
+```
+
+```rail
+id: "warn-namespace"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "create"
+        text: "Namespace for warn-only PSS exercise."
+      - token: "label"
+        text: "Set warn=restricted and audit=baseline without enforce."
+      - token: "apply"
+        text: "Re-run bad-pod.yaml to observe admission warnings."
+      - token: "get"
+        text: "Show Pod admitted despite warn output."
+      - token: "events"
+        text: "Capture Warn audit lines before flipping production enforce."
+```
+
+```rail
+id: "dry-run-server"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "apply"
+        text: "Submit manifests through the API admission chain."
+      - token: "--dry-run=server"
+        text: "Run validating admission without persisting objects."
+      - token: "bad-pod.yaml"
+        text: "Expect Forbidden against restricted enforce."
+      - token: "shop-deployment.yaml"
+        text: "Expect configured dry-run success for hardened chart."
+```
+
+```rail
+id: "can-i-pss"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "auth"
+        text: "Authorization probe subcommands."
+      - token: "can-i"
+        text: "Ask whether the current user may create pods."
+      - token: "pss-res"
+        text: "Restricted namespace from the lab setup."
+      - token: "create"
+        text: "Verb developers often assume implies workload admission."
+      - token: "pods"
+        text: "Resource type Pod Security admission still validates."
+```
+
+```rail
+id: "ep70-admission-debug"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "get"
+        text: "Fetch recent admission-related events."
+      - token: "events"
+        text: "Namespace events include PSS Forbidden and warn reasons."
+      - token: "--sort-by=.lastTimestamp"
+        text: "Chronological tail for troubleshooting Pending Pods."
+      - token: "jsonpath"
+        text: "Read enforce and warn labels on pss-res."
+      - token: ".metadata.labels"
+        text: "Confirm Pod Security labels match the chart namespace."
+```
+
+```rail
+id: "ep70-cleanup"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kind"
+        text: "Local cluster tooling."
+      - token: "delete"
+        text: "Remove cluster k8s-ep70 after labs."
+      - token: "cluster"
+        text: "Cluster subcommand."
+      - token: "--name"
+        text: "Name matching the create step."
+      - token: "k8s-ep70"
+        text: "Lab cluster from lesson transcripts."
 ```

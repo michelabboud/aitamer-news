@@ -204,7 +204,7 @@ Part 20 granted broad read for learning. Production tightens after observing aud
 
 Export RoleBindings in production namespaces, join to OIDC group owners in your identity provider, and delete bindings without active owners. Stale bindings are a fast path for former employees when SSO deprovisioning outpaces cluster RBAC.
 
-```bash
+```bash rail=rbac-export-review
 kubectl get rolebindings -n production -o json | jq -r '.items[] | [.metadata.name,.roleRef.name,.subjects[0].name] | @tsv'
 kubectl get clusterrolebindings -o json | jq -r '.items[] | select(.roleRef.name=="cluster-admin") | .metadata.name'
 ```
@@ -731,7 +731,31 @@ Save `portfolio-aggregation.yaml` containing the holder ClusterRole with empty r
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/), and [RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail
-id: "kubectl-auth-can-i"
+id: "ep71-kind-setup"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kind"
+        text: "Local Kubernetes in Docker."
+      - token: "create"
+        text: "Start cluster k8s-ep71."
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "create"
+        text: "Create k8s-from-zero, build, and production namespaces."
+      - token: "sa"
+        text: "ServiceAccount resources for CI and QA identities."
+      - token: "ci"
+        text: "Automation account receiving least-privilege Role later."
+      - token: "qa"
+        text: "Read-only automation identity for contrast tests."
+      - token: "get"
+        text: "Confirm ServiceAccounts exist before RoleBindings."
+```
+
+```rail
+id: "can-i-baseline"
 items:
   - kind: "explain"
     label: "Explain this command"
@@ -739,35 +763,239 @@ items:
       - token: "kubectl"
         text: "Kubernetes CLI."
       - token: "auth"
-        text: "Subcommands for authentication and authorization checks."
+        text: "Authorization diagnostics."
       - token: "can-i"
-        text: "Ask whether a subject may perform an action."
+        text: "List effective permissions for an impersonated subject."
+      - token: "--list"
+        text: "Print all allowed verb and resource pairs."
       - token: "--as"
-        text: "Impersonate a user or ServiceAccount for the check."
+        text: "Impersonate the build:ci ServiceAccount."
+      - token: "system:serviceaccount:build:ci"
+        text: "Fully qualified ServiceAccount name for impersonation."
+      - token: "-n"
+        text: "Namespace scope for namespace-scoped rules."
+      - token: "production"
+        text: "Namespace targeted by deploy Role in the lab."
 ```
 
 ```rail
-id: "rbac-aggregation-rule"
+id: "apply-ci-role"
 items:
   - kind: "explain"
-    label: "Explain this field"
+    label: "Explain this command"
     lines:
-      - token: "aggregationRule"
-        text: "Instructs the controller to copy rules from matching ClusterRoles."
-      - token: "clusterRoleSelectors"
-        text: "Label selectors that pick contributor ClusterRoles."
-      - token: "rules: []"
-        text: "Holder's rules are managed by the aggregation controller."
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "apply"
+        text: "Create Role and RoleBinding from ci-deploy-shop.yaml."
+      - token: "auth"
+        text: "Re-run can-i after binding changes."
+      - token: "can-i"
+        text: "Verify patch allowed on named Deployment only."
+      - token: "patch"
+        text: "Verb CI needs for rolling deploys."
+      - token: "deployments/shop"
+        text: "resourceNames scope limits blast radius."
+      - token: "deployments/not-shop"
+        text: "Negative test: patch denied on unrelated Deployment."
+      - token: "list"
+        text: "Verb that must stay denied for secrets."
+      - token: "secrets"
+        text: "Sensitive resource excluded from CI Role."
 ```
 
 ```rail
-id: "clusterrolebinding-admin-hunt"
+id: "escalation-tests"
 items:
   - kind: "explain"
-    label: "Explain this pipeline"
+    label: "Explain this command"
     lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "auth"
+        text: "Authorization probe."
+      - token: "can-i"
+        text: "Ask whether CI may use escalation verbs."
+      - token: "create"
+        text: "Verb for new clusterrolebindings."
+      - token: "clusterrolebindings"
+        text: "Binding that could grant cluster-admin if allowed."
+      - token: "escalate"
+        text: "Subresource that expands an existing ClusterRole."
+      - token: "impersonate"
+        text: "Verb that lets CI act as another user."
+      - token: "user:admin"
+        text: "Illustrative impersonation target that must stay denied."
+```
+
+```rail
+id: "qa-read"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "apply"
+        text: "Create qa-read Role and RoleBinding."
+      - token: "auth"
+        text: "Validate read versus exec separation."
+      - token: "can-i"
+        text: "Probe QA ServiceAccount permissions."
+      - token: "get"
+        text: "Allow listing or reading pods for monitoring."
+      - token: "pods/exec"
+        text: "Subresource QA should not receive for PII namespaces."
+```
+
+```rail
+id: "aggregation-lab"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "apply"
+        text: "Install portfolio aggregation manifests."
+      - token: "describe"
+        text: "Show effective rules after aggregation controller merges contributors."
+      - token: "clusterrole"
+        text: "Cluster-scoped Role resource."
+      - token: "portfolio-read"
+        text: "Holder ClusterRole with aggregationRule in the lab."
+      - token: "sed"
+        text: "Trim describe output for workshop notes."
+```
+
+```rail
+id: "secret-scoped"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "auth"
+        text: "Authorization probe."
+      - token: "can-i"
+        text: "Compare named Secret get versus list secrets."
+      - token: "get"
+        text: "Verb for one object when resourceNames is set."
+      - token: "secret/shop-config"
+        text: "Single Secret CI may read when Role uses resourceNames."
+      - token: "list"
+        text: "Verb that discovers all Secrets in a namespace."
+      - token: "secrets"
+        text: "Resource CI Roles should rarely list cluster-wide."
+```
+
+```rail
+id: "wildcard-hunt"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "get"
+        text: "Fetch all ClusterRoles as JSON."
+      - token: "clusterrole"
+        text: "Cluster-scoped role definitions."
       - token: "jq"
-        text: "Filter JSON for clusterrolebindings referencing cluster-admin."
+        text: "Filter rules where any verb equals star."
+      - token: "verbs"
+        text: "RBAC rule verb list to inspect."
+      - token: "*"
+        text: "Wildcard verb granting all API actions on matched resources."
+      - token: "sort"
+        text: "Alphabetical ClusterRole names for review queues."
+      - token: "head"
+        text: "Preview worst offenders without dumping entire fleet."
+```
+
+```rail
+id: "rbac-snapshot"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "get"
+        text: "Export binding objects for quarterly review."
+      - token: "rolebindings,clusterrolebindings"
+        text: "Both binding types in one request."
+      - token: "-A"
+        text: "All namespaces for RoleBindings."
+      - token: "-o"
+        text: "Serialize full objects."
+      - token: "yaml"
+        text: "Git-friendly format for hash and diff."
+      - token: "sha256sum"
+        text: "Fingerprint export for compliance tickets."
+      - token: "jq"
+        text: "Filter cluster-admin ClusterRoleBindings in the same snapshot."
+```
+
+```rail
+id: "rbac-export-review"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "get"
+        text: "Fetch RoleBindings or ClusterRoleBindings."
+      - token: "rolebindings"
+        text: "Namespace bindings to pair with IdP owners."
+      - token: "clusterrolebindings"
+        text: "Cluster-wide bindings for admin hunting."
+      - token: "jq"
+        text: "Format subjects and roleRef as TSV."
       - token: "cluster-admin"
-        text: "Built-in superuser ClusterRole; minimize bindings."
+        text: "Built-in superuser ClusterRole; each binding needs owner review."
+      - token: "select"
+        text: "Keep rows where roleRef names cluster-admin."
+```
+
+```rail
+id: "token-smoke"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "create"
+        text: "Mint a bound ServiceAccount token."
+      - token: "token"
+        text: "TokenRequest subresource for short-lived credentials."
+      - token: "ci"
+        text: "CI ServiceAccount from the build namespace."
+      - token: "--duration=600s"
+        text: "Ten-minute token for smoke tests only."
+      - token: "wc"
+        text: "Confirm non-empty token length without printing the secret."
+      - token: "-c"
+        text: "Character count column."
+```
+
+```rail
+id: "ep71-cleanup"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kind"
+        text: "Local cluster tooling."
+      - token: "delete"
+        text: "Remove lab cluster after binding exports."
+      - token: "cluster"
+        text: "Cluster subcommand."
+      - token: "--name"
+        text: "Cluster name flag."
+      - token: "k8s-ep71"
+        text: "Lab cluster from Try it step 1."
 ```

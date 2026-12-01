@@ -164,7 +164,7 @@ Do not run random shell hardening scripts on managed masters; open tickets with 
 
 Parsing helpers:
 
-```bash
+```bash rail=kube-bench-parse-transcript
 kubectl logs -n kube-bench job/kube-bench | tee /tmp/kube-bench.out
 grep '\[FAIL\]' /tmp/kube-bench.out | sort -u
 awk '/\[FAIL\]/{print $0}' /tmp/kube-bench.out | wc -l
@@ -202,7 +202,7 @@ On self-managed kubeadm, your platform team owns master and node FAIL rows unles
 
 ## Copy-paste grep patterns for standups
 
-```bash
+```bash rail=kube-bench-standup-grep
 # Unique FAIL lines for ticket titles
 grep '\[FAIL\]' kube-bench.out | sed 's/^\[FAIL\] //' | sort -u | wc -l
 # Count WARN without drowning standup
@@ -406,6 +406,8 @@ kind delete cluster --name k8s-ep69
 namespace "kube-bench" deleted
 namespace "shop" deleted
 Deleting cluster "k8s-ep69" ...
+```
+
 ## When it goes wrong
 
 - **kube-bench cannot mount host paths on managed nodes.** Use vendor scanner or daemonset-approved benchmarks only.
@@ -549,33 +551,219 @@ Reviewers occasionally ask for quantitative risk ranking. Use a simple 1–5 lik
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [Kubernetes security overview](https://kubernetes.io/docs/concepts/security/overview/), [CIS Kubernetes Benchmark](https://www.cisecurity.org/benchmark/kubernetes), and [kube-bench](https://github.com/aquasecurity/kube-bench), edited for length. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
 ```rail
-id: "kube-bench-job"
+id: "ep69-kind-setup"
 items:
   - kind: "explain"
-    label: "Explain this Job"
+    label: "Explain this command"
     lines:
-      - token: "kube-bench"
-        text: "Benchmark runner comparing node config to CIS-style tests."
-      - token: "run"
-        text: "Execute the benchmark suite."
-      - token: "--targets"
-        text: "Limit which component configs to scan."
-      - token: "master,node,etcd,policies"
-        text: "Common target set for kubeadm-style clusters."
+      - token: "kind"
+        text: "Runs Kubernetes in Docker for local labs."
+      - token: "create"
+        text: "Create a new cluster."
+      - token: "cluster"
+        text: "Cluster subcommand."
+      - token: "--name"
+        text: "Cluster name; kubeconfig context becomes kind- plus this name."
+      - token: "k8s-ep69"
+        text: "Lab cluster for lesson 69 transcripts."
+      - token: "kubectl"
+        text: "Kubernetes CLI after cluster exists."
+      - token: "cluster-info"
+        text: "Print control-plane endpoint URL."
+      - token: "create"
+        text: "Create namespace resources."
+      - token: "label"
+        text: "Attach metadata labels for selectors and policy."
+      - token: "namespace"
+        text: "Lab shop namespace from the threat-model narrative."
 ```
 
 ```rail
-id: "grep-kube-bench-fail"
+id: "kube-bench-apply"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "apply"
+        text: "Create or update resources from manifests."
+      - token: "-f"
+        text: "Manifest file path."
+      - token: "kube-bench-job.yaml"
+        text: "Job manifest with hostPath mounts for kube-bench."
+      - token: "wait"
+        text: "Block until Job condition is met."
+      - token: "--for=condition=complete"
+        text: "Wait for Job completion."
+      - token: "job/kube-bench"
+        text: "Benchmark Job in namespace kube-bench."
+      - token: "get"
+        text: "Fetch Pod status after the Job runs."
+      - token: "pods"
+        text: "Pod list for kube-bench completion check."
+      - token: "-o"
+        text: "Output format."
+      - token: "wide"
+        text: "Include node and IP columns."
+```
+
+```rail
+id: "kube-bench-logs"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "logs"
+        text: "Stream container output from a completed Job Pod."
+      - token: "-n"
+        text: "Namespace filter."
+      - token: "kube-bench"
+        text: "Namespace hosting the benchmark Job."
+      - token: "job/kube-bench"
+        text: "Job name from the lab manifest."
+      - token: "tee"
+        text: "Copy log output to a file while printing."
+      - token: "kube-bench.out"
+        text: "Local file for grep and standup snippets."
+      - token: "grep"
+        text: "Filter benchmark status lines."
+      - token: "'\\[FAIL\\]'"
+        text: "Match failure markers kube-bench prints."
+      - token: "sort"
+        text: "Order lines for deduplication."
+      - token: "-u"
+        text: "Keep one copy of each unique FAIL string."
+```
+
+```rail
+id: "kube-bench-parse-transcript"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "logs"
+        text: "Fetch kube-bench Job output."
+      - token: "tee"
+        text: "Save full transcript under /tmp for parsing."
+      - token: "grep"
+        text: "Extract FAIL lines for the backlog table."
+      - token: "awk"
+        text: "Pattern scan for counting FAIL rows."
+      - token: "wc"
+        text: "Count lines for weekly trend metrics."
+      - token: "-l"
+        text: "Line count only."
+```
+
+```rail
+id: "kube-bench-standup-grep"
 items:
   - kind: "explain"
     label: "Explain this command"
     lines:
       - token: "grep"
-        text: "Filter text lines matching a pattern."
-      - token: "'\\[FAIL\\]'"
-        text: "Match kube-bench failure status markers."
+        text: "Filter saved kube-bench output."
+      - token: "sed"
+        text: "Strip the FAIL prefix for ticket titles."
       - token: "sort"
-        text: "Order unique failures for ticket deduplication."
-      - token: "-u"
-        text: "Unique lines only."
+        text: "Order unique control descriptions."
+      - token: "wc"
+        text: "Count unique FAIL or WARN rows for standup."
+      - token: "awk"
+        text: "Select policy or RBAC-related FAIL lines only."
+```
+
+```rail
+id: "fail-backlog"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "while"
+        text: "Read kube-bench-fail.txt line by line in bash."
+      - token: "read"
+        text: "Load each unique FAIL string."
+      - token: "echo"
+        text: "Append owner and priority columns for CSV import."
+      - token: "platform-ami"
+        text: "Illustrative owner for worker kubelet checks."
+      - token: "P1"
+        text: "Priority tier for standup and remediation queue."
+      - token: "head"
+        text: "Preview first backlog rows without flooding the terminal."
+```
+
+```rail
+id: "audit-dry-run"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "create"
+        text: "Imperatively create RBAC objects for the audit exercise."
+      - token: "sa"
+        text: "ServiceAccount subject for the auditor identity."
+      - token: "role"
+        text: "Namespace Role with get, list, watch on pods."
+      - token: "rolebinding"
+        text: "Bind auditor SA to auditor-read Role."
+      - token: "get"
+        text: "Dump RoleBinding YAML for evidence storage."
+      - token: "events"
+        text: "Show Recent Normal events for object creates on kind."
+      - token: "--sort-by=.lastTimestamp"
+        text: "Chronological events for tabletop timing drills."
+```
+
+```rail
+id: "privileged-probe"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "run"
+        text: "Create a one-off Pod from CLI flags."
+      - token: "--overrides"
+        text: "Raw JSON patch to set privileged securityContext."
+      - token: "privileged"
+        text: "Dangerous capability set PSS restricted rejects."
+      - token: "shop"
+        text: "Namespace used in the shop threat-model narrative."
+      - token: "2>&1"
+        text: "Merge stderr into stdout for transcript capture."
+      - token: "head"
+        text: "Show only the admission Forbidden line in notes."
+```
+
+```rail
+id: "ep69-cleanup"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "Kubernetes CLI."
+      - token: "delete"
+        text: "Remove lab namespaces."
+      - token: "ns"
+        text: "Namespace shorthand."
+      - token: "--ignore-not-found"
+        text: "Skip errors if a namespace was already deleted."
+      - token: "kind"
+        text: "Local cluster tooling."
+      - token: "delete"
+        text: "Destroy the kind cluster and free Docker resources."
+      - token: "cluster"
+        text: "Cluster subcommand."
+      - token: "k8s-ep69"
+        text: "Lab cluster name from step 1."
 ```
