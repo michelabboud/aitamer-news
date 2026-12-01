@@ -1,5 +1,5 @@
 {
-  "$comment": "Lesson-kit content for Lesson 48.",
+  "$comment": "Lesson-kit content for Lesson 48. Every fact and command is copied from the lesson post.",
   "slug": "k8s-48",
   "campaign": "k8s-48",
   "lesson": {
@@ -12,7 +12,7 @@
     "source": "src/content/posts/k8s-from-zero-48-eks-storage.md",
     "tested": "AWS EBS/EFS CSI user guides opened 30 Nov 2026; lab manifests drafted for EKS 1.32",
     "cluster": "k8s-from-zero EKS",
-    "rule": "Block data with the EBS CSI driver; share with EFS; snapshot before risky changes."
+    "rule": "Block data with the EBS CSI driver and ReadWriteOnce; share files with EFS and ReadWriteMany; snapshot before risky changes; clone with dataSource on a new claim."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -33,52 +33,128 @@
     "urlLabel": "Lesson page"
   },
   "cheatsheet": {
-    "intro": "EBS, EFS, CSI and snapshots from Lesson 48.",
+    "intro": "EBS, EFS, CSI, snapshots, and commands from Lesson 48.",
     "boards": [
       {
         "title": "Storage choices",
-        "hint": "from the lesson",
+        "hint": "from the recap",
         "headName": "Layer",
         "headRole": "Use when",
         "headWhere": "Provisioner",
         "rows": [
           {
             "name": "gp3 EBS",
-            "role": "ReadWriteOnce databases and StatefulSets",
+            "role": "ReadWriteOnce databases, Deployments and StatefulSets",
             "where": "ebs.csi.aws.com"
           },
           {
             "name": "EFS",
-            "role": "ReadWriteMany shared files",
+            "role": "ReadWriteMany shared files across nodes",
             "where": "efs.csi.aws.com"
           },
           {
             "name": "VolumeSnapshot",
-            "role": "Point-in-time copy before change",
+            "role": "Point-in-time copy before change or restore via dataSource",
             "where": "ebs.csi.aws.com snapshotter"
           },
           {
             "name": "WaitForFirstConsumer",
-            "role": "Volume in same AZ as Pod",
+            "role": "EBS volume created in the same AZ as the scheduled Pod",
             "where": "default on gp3"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Default classes",
+            "role": "kubectl get storageclass",
+            "where": "gp3 default on new clusters"
+          },
+          {
+            "name": "EBS driver health",
+            "role": "kubectl -n kube-system get pods -l app.kubernetes.io/name=aws-ebs-csi-driver",
+            "where": "controller and node"
+          },
+          {
+            "name": "Snapshot ready",
+            "role": "kubectl wait --for=jsonpath='{.status.readyToUse}'=true volumesnapshot/data-snap-1",
+            "where": "before clone bind"
+          },
+          {
+            "name": "Attach debug",
+            "role": "kubectl describe volumeattachment",
+            "where": "Multi-Attach or stuck mount"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "namespace k8s-from-zero on EKS",
+      "items": [
+        {
+          "who": "gp3 writer",
+          "what": "Deployment data claim bound after scheduling; log.txt survived Pod delete and scale to zero."
+        },
+        {
+          "who": "StatefulSet",
+          "what": "counter created data-counter-0 and data-counter-1 claims, one per ordinal on gp3."
+        },
+        {
+          "who": "EFS shared",
+          "what": "efs-a and efs-b append to the same ReadWriteMany out.txt on different nodes."
+        },
+        {
+          "who": "Snapshot clone",
+          "what": "data-snap-1 seeded data-clone; read-only Pod showed line count frozen at capture time."
+        }
+      ]
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Inspect storage",
         "commands": [
-          { "cmd": "kubectl get storageclass", "note": "default gp3" },
-          { "cmd": "kubectl -n k8s-from-zero get pvc,pv", "note": "binding" },
-          { "cmd": "kubectl get volumesnapshot -A", "note": "snapshots" },
-          { "cmd": "kubectl -n kube-system get pods -l app.kubernetes.io/name=aws-ebs-csi-driver", "note": "driver health" }
+          {
+            "cmd": "kubectl get storageclass",
+            "note": "provisioner and default"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero get pvc,pv",
+            "note": "binding and handles"
+          },
+          {
+            "cmd": "kubectl api-resources | grep -i snapshot",
+            "note": "snapshot CRDs present"
+          }
+        ]
+      },
+      {
+        "title": "Labs",
+        "commands": [
+          {
+            "cmd": "kubectl apply -f gp3-writer.yaml",
+            "note": "WaitForFirstConsumer bind"
+          },
+          {
+            "cmd": "kubectl apply -f efs-shared.yaml",
+            "note": "after efs-sc and mount targets"
+          },
+          {
+            "cmd": "kubectl apply -f snapshot-db.yaml",
+            "note": "snapshot and data-clone"
+          }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "EKS cluster with k8s-from-zero namespace. Answers in the answer key.",
+    "intro": "EKS cluster with k8s-from-zero namespace from part 45. Answers in the answer key.",
     "sections": [
       {
         "title": "Recall",
@@ -86,24 +162,50 @@
         "exercises": [
           {
             "q": "When do you pick EFS instead of gp3 EBS?",
-            "a": "When multiple Pods on multiple nodes need read-write access to the same files (ReadWriteMany). EBS is one node at a time for typical ReadWriteOnce workloads.",
+            "a": "When multiple Pods on multiple nodes need read-write access to the same files (ReadWriteMany). EBS ReadWriteOnce serves one node at a time for typical block workloads.",
             "lines": 3
           },
           {
             "q": "What does WaitForFirstConsumer change?",
             "a": "Provisioning waits until a Pod is scheduled so the EBS volume is created in the same Availability Zone as that Pod.",
             "lines": 3
+          },
+          {
+            "q": "What happens to the EBS volume when you delete a claim on a Delete StorageClass?",
+            "a": "The external provisioner deletes the backing volume in AWS unless reclaim fails or policy was Retain. Snapshots are the safety net before deletion.",
+            "lines": 3
           }
         ]
       },
       {
-        "title": "Lab",
+        "title": "Run this and explain",
         "hint": "on your cluster",
         "exercises": [
           {
-            "q": "Create a VolumeSnapshot of claim `data` and restore into `data-clone` with dataSource. How do you verify the clone has the same log lines?",
-            "a": "Mount data-clone in a Pod and run cat or wc on /data/log.txt; compare line count or checksum to the writer before the snapshot.",
+            "q": "Create a VolumeSnapshot of claim data, wait for readyToUse, and verify data-clone. How do you prove the clone is not receiving new writer lines?",
+            "a": "Compare wc -l or tail on data-clone in a read-only Pod against the live gp3-writer after more sleep intervals; clone lines stay at the snapshot count.",
             "lines": 4
+          },
+          {
+            "q": "Scale gp3-writer to zero and list the PVC. Why does data remain Bound?",
+            "a": "The claim is independent of Pod lifecycle; only deleting the PVC or the StorageClass reclaim path removes the volume.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "write your prediction first",
+        "exercises": [
+          {
+            "q": "You apply only the PVC from gp3-writer.yaml with no Deployment. What status and event do you expect?",
+            "a": "PVC Pending with WaitForFirstConsumer until a Pod references the claim.",
+            "lines": 2
+          },
+          {
+            "q": "Two replicas of a Deployment both mount the same gp3 claim. What error surface on the second Pod?",
+            "a": "FailedAttachVolume or Multi-Attach error because ReadWriteOnce allows only one node mount.",
+            "lines": 2
           }
         ]
       }
