@@ -10,9 +10,9 @@
     "description": "CustomResourceDefinitions, the operator reconcile loop, a kubebuilder-sized sketch, and operator capability levels on kind k8s-ep30.",
     "url": "https://aitamer.news/posts/k8s-from-zero-35-crds-and-operators/",
     "source": "src/content/posts/k8s-from-zero-35-crds-and-operators.md",
-    "tested": "CRD crontabs.stable.example.com and CronTab demo on k8s-ep30 on 1 Dec 2026; CRD removed after capture",
+    "tested": "Quoted CRD output is illustrative and abridged. Sample cluster name is k8s-ep30. No lab log is attached",
     "cluster": "k8s-ep30",
-    "rule": "Register a CRD, confirm Established, create a custom resource, and understand operator reconcile maturity levels."
+    "rule": "Register a CRD, confirm Established, create a custom resource, and read operator capability levels."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -50,7 +50,7 @@
           {
             "name": "Established",
             "role": "kubectl get crd ... jsonpath conditions",
-            "where": "True on our lab"
+            "where": "True in the sample status"
           },
           {
             "name": "Create CR",

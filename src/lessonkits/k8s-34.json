@@ -5,12 +5,12 @@
   "lesson": {
     "seriesSlug": "k8s-from-zero",
     "number": 34,
-    "title": "Kubernetes from Zero, part 34: backup, disaster recovery and Velero",
+    "title": "Kubernetes from Zero, part 34: backup and DR with Velero",
     "shortTitle": "Backup and DR with Velero",
     "description": "Decide what to back up (etcd, API resources, volumes), follow Velero backup and restore flows, and practise etcd snapshots on kind.",
     "url": "https://aitamer.news/posts/k8s-from-zero-34-backup-and-dr-velero/",
     "source": "src/content/posts/k8s-from-zero-34-backup-and-dr-velero.md",
-    "tested": "etcd snapshot and kubectl export on kind k8s-ep30 (v1.37.0) on 1 Dec 2026; Velero not installed on shared lab",
+    "tested": "Quoted etcd and kubectl output is illustrative and abridged. This lesson does not install Velero. Sample cluster name is k8s-ep30. No lab log is attached",
     "cluster": "k8s-ep30",
     "rule": "Back up etcd, API resources and volumes as separate scopes; Velero automates resource and volume copies when a server and object store are configured."
   },
@@ -28,7 +28,7 @@
   "next": {
     "label": "Next in the series",
     "title": "Next: Lesson 35, CRDs and operators",
-    "summary": "CustomResourceDefinitions, the operator pattern, and kubebuilder maturity levels.",
+    "summary": "CustomResourceDefinitions, the operator pattern, and operator capability levels.",
     "url": "https://aitamer.news/series/k8s-from-zero/",
     "urlLabel": "Series page"
   },

@@ -10,7 +10,7 @@
     "description": "Follow kubeadm init and join, read the certificates and static Pod manifests on a kind control plane, and compare stacked versus external etcd for HA.",
     "url": "https://aitamer.news/posts/k8s-from-zero-32-kubeadm-cluster/",
     "source": "src/content/posts/k8s-from-zero-32-kubeadm-cluster.md",
-    "tested": "Inspect-only kubeadm lab on k8s-ep30; sample openssl dates in the post are illustrative",
+    "tested": "Quoted command output is illustrative and abridged, including certificate dates. Sample cluster name is k8s-ep30. No lab log is attached",
     "cluster": "k8s-ep30",
     "rule": "kubeadm init lays down PKI, kubeconfig files and static control-plane manifests; join registers nodes. On kind you can read that layout on the control-plane container."
   },
@@ -90,12 +90,12 @@
       }
     ],
     "steps": {
-      "title": "What the inspect lab showed",
+      "title": "Illustrative sample",
       "hint": "cluster k8s-ep30",
       "items": [
         {
           "who": "kubeadm",
-          "what": "kubeadm version -o short reported v1.37.0 on the control-plane container."
+          "what": "The sample kubeadm version -o short prints v1.37.0 on the control-plane container."
         },
         {
           "who": "Manifests",
@@ -121,7 +121,7 @@
         "commands": [
           {
             "cmd": "kubectl get nodes",
-            "note": "one control-plane, two workers in our lab"
+            "note": "one control-plane and two workers in the sample"
           },
           {
             "cmd": "docker exec k8s-ep30-control-plane kubeadm version -o short",
@@ -141,7 +141,7 @@
             "note": "mirror Pods"
           },
           {
-            "cmd": "kubectl get pod -n kube-system kube-apiserver-k8s-ep30-control-plane -o jsonpath='{.metadata.annotations.kubernetes\\.io/config\\.source}'",
+            "cmd": "kubectl get pod -n kube-system kube-apiserver-k8s-ep30-control-plane -o jsonpath='{.metadata.annotations.kubernetes\\.io/config\\.source}{\"\\n\"}'",
             "note": "should print file"
           }
         ]
@@ -154,7 +154,7 @@
             "note": "leaf and CA residual times"
           },
           {
-            "cmd": "docker exec k8s-ep30-control-plane openssl x509 -in /etc/kubernetes/pki/ca.crt -noout -subject -dates",
+            "cmd": "docker exec k8s-ep30-control-plane openssl x509 -in /etc/kubernetes/pki/ca.crt -noout -subject -issuer -dates",
             "note": "cluster CA validity"
           }
         ]
@@ -196,7 +196,7 @@
           },
           {
             "q": "Run kubeadm certs check-expiration. How long do the CAs last compared with the apiserver leaf certificate?",
-            "a": "On our node the CAs had about nine years left while apiserver and the other leaf certs had about 364 days, matching kubeadm's default ten-year CAs and one-year serving certificates.",
+            "a": "The sample expiry table shows CAs with about nine years left and apiserver plus the other leaf certs with about 364 days, matching kubeadm's default ten-year CAs and one-year serving certificates.",
             "lines": 3
           }
         ]

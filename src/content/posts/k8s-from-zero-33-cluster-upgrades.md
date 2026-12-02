@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-33
 wildness:
   rating: 1
-  verified: "Read-only skew/plan on k8s-ep30; no kubeadm upgrade apply; illustrative output where labelled"
+  verified: "Quoted command output is illustrative and abridged. This lesson does not run kubeadm upgrade apply. Sample cluster name is k8s-ep30. No lab log is attached."
   claimed: Version skew rows, kubeadm phases and deprecation timeline follow the upstream Kubernetes docs
 verdict: "Upgrade one minor at a time: control plane first with kubeadm, then each kubelet after drain, with kubectl and manifests inside the skew window. On kind, read versions and practice drain; recreate the cluster for a new minor."
 sources:
@@ -53,7 +53,7 @@ sources:
 
 **Reading time:** about 25 minutes. **Lab:** about 15 minutes on the cluster.
 
-In [part 32](https://aitamer.news/posts/k8s-from-zero-32-kubeadm-cluster/) you read how kubeadm lays down certificates, static control-plane manifests and join tokens. Production clusters do not stay on one minor release forever. An upgrade touches the API server, etcd, controller manager, scheduler, every kubelet, and every `kubectl` on an engineer's laptop. [Part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) already introduced `kubectl drain` and PodDisruptionBudgets for voluntary disruption; those ideas return here because node upgrades **are** voluntary disruption. This part explains the [version skew policy](https://kubernetes.io/releases/version-skew-policy/), the kubeadm upgrade order, how to spot deprecated API use before you jump a minor version, and what is safe on **kind** versus a real kubeadm cluster. You will read versions and metrics on the shared three-node kind lab `k8s-ep30`. You will **not** run `kubeadm upgrade apply` on that lab. The lab commands were run against kind v0.33.0 (node image v1.37.0) with kubectl v1.37.2 on 30 Nov 2026.
+In [part 32](https://aitamer.news/posts/k8s-from-zero-32-kubeadm-cluster/) you read how kubeadm lays down certificates, static control-plane manifests and join tokens. Production clusters do not stay on one minor release forever. An upgrade touches the API server, etcd, controller manager, scheduler, every kubelet, and every `kubectl` on an engineer's laptop. [Part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) already introduced `kubectl drain` and PodDisruptionBudgets for voluntary disruption; those ideas return here because node upgrades **are** voluntary disruption. This part explains the [version skew policy](https://kubernetes.io/releases/version-skew-policy/), the kubeadm upgrade order, how to spot deprecated API use before you jump a minor version, and what is safe on **kind** versus a real kubeadm cluster. You will read versions and metrics on the shared three-node kind lab `k8s-ep30`. Leave `kubeadm upgrade apply` off that shared lab. Quoted output in this lesson is illustrative and abridged.
 
 ## What you will build
 
@@ -183,7 +183,7 @@ Treat **production** upgrades as change windows: announce them, watch error budg
 
 ## Lab: read versions and plan without applying
 
-Context: namespace `k8s-from-zero`, cluster `k8s-ep30`. Every command ran 30 Nov 2026.
+Context: namespace `k8s-from-zero`, cluster name `k8s-ep30` in the samples. Quoted output below is illustrative and abridged.
 
 **1. Client and server versions.**
 
@@ -297,10 +297,10 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "kubeadm upgrade plan"
-        text: "List available target versions and preflight checks without changing the cluster."
       - token: "docker exec k8s-ep30-control-plane"
         text: "Run kubeadm inside the kind control-plane container."
+      - token: "kubeadm upgrade plan"
+        text: "List available target versions and preflight checks without changing the cluster."
 ```
 
 ```rail

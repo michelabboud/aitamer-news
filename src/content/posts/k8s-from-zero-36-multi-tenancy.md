@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-36
 wildness:
   rating: 1
-  verified: tenant-a quota and NetworkPolicy on k8s-ep30 on 1 Dec 2026; NetworkPolicy not end-to-end probed
+  verified: "Quoted quota output is illustrative and abridged. NetworkPolicy deny was not observed end-to-end. Sample cluster name is k8s-ep30. No lab log is attached."
   claimed: Multi-tenancy and vCluster or Capsule summaries follow upstream docs
 verdict: Ship a tenant kit for soft isolation; escalate to vCluster or Capsule when blast radius demands a separate API.
 sources:
@@ -46,7 +46,7 @@ sources:
 
 **Reading time:** about 25 minutes. **Lab:** about 15 minutes on the cluster.
 
-In [part 35](https://aitamer.news/posts/k8s-from-zero-35-crds-and-operators/) you registered a CRD and stored a custom resource. Real platforms host **many teams on one fleet**. **Multi-tenancy** is how you separate them: soft isolation with namespaces, RBAC, quotas and NetworkPolicy on a shared API server, or harder isolation with **virtual clusters** and products such as **Capsule**. This part lays out the tenant kit, practises quota enforcement on `k8s-ep30`, and summarises vCluster and Capsule from their upstream docs. Lab commands ran on kind v0.33.0 (v1.37.0) with kubectl v1.37.2 on 1 Dec 2026.
+In [part 35](https://aitamer.news/posts/k8s-from-zero-35-crds-and-operators/) you registered a CRD and stored a custom resource. Real platforms host **many teams on one fleet**. **Multi-tenancy** is how you separate them: soft isolation with namespaces, RBAC, quotas and NetworkPolicy on a shared API server, or harder isolation with **virtual clusters** and products such as **Capsule**. This part lays out the tenant kit, shows quota enforcement with sample commands on `k8s-ep30`, and summarises vCluster and Capsule from their upstream docs. Quoted output in this lesson is illustrative and abridged.
 
 ## What you will build
 
@@ -69,6 +69,8 @@ The [multi-tenancy guide](https://kubernetes.io/docs/concepts/security/multi-ten
 Quotas are enforced at **admission** time; they are not cgroup throttling. NetworkPolicy requires a CNI that implements rules. **kind** ships **kindnet**; it honours many ingress policies, but our lab did not complete an end-to-end ping test because quota admission blocked Pods without `requests.cpu` and `requests.memory`. Always specify requests when a quota tracks them.
 
 ## Lab on k8s-ep30
+
+Quoted output below is illustrative and abridged.
 
 **1. Namespaces and quota:**
 
@@ -97,7 +99,7 @@ NAME                   POD-SELECTOR   AGE
 default-deny-ingress   <none>         0s
 ```
 
-**3. Quota blocks Pods without requests** (observed on the lab):
+**3. Quota blocks Pods without requests** (illustrative error):
 
 ```bash rail=quota-forbidden
 kubectl run probe -n tenant-a --image=nginx:1.27-alpine --restart=Never
@@ -116,7 +118,7 @@ Add a **LimitRange** or pass `--requests=cpu=100m,memory=128Mi` before you test 
 kubectl delete namespace tenant-a tenant-b --wait=false
 ```
 
-We removed them after capture so `k8s-ep30` stays shared.
+Delete them when you finish so a shared cluster stays clean.
 
 ## LimitRange: make quotas ergonomic
 
@@ -160,10 +162,16 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "failed quota"
-        text: "ResourceQuota admission rejected the Pod because required resource requests were absent."
-      - token: "tenant-a-quota"
-        text: "The quota object that requires requests.cpu and requests.memory on new Pods."
+      - token: "kubectl run"
+        text: "Create a Pod from the command line."
+      - token: "probe"
+        text: "The Pod name in the illustrative forbidden response."
+      - token: "-n tenant-a"
+        text: "Create it in the tenant namespace whose quota requires requests.cpu and requests.memory."
+      - token: "--image=nginx:1.27-alpine"
+        text: "The container image. The illustrative error is Forbidden from quota admission, because this command sets no requests."
+      - token: "--restart=Never"
+        text: "Run a single Pod, which is what ResourceQuota counts here."
 ```
 
 ```rail

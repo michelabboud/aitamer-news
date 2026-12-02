@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-35
 wildness:
   rating: 1
-  verified: CRD crontabs.stable.example.com and CronTab demo on k8s-ep30 on 1 Dec 2026; CRD deleted after capture
+  verified: "Quoted CRD output is illustrative and abridged. Sample cluster name is k8s-ep30. No lab log is attached."
   claimed: CRD admission and capability levels follow upstream docs
 verdict: Register CRDs with a structural schema, run operators that reconcile custom kinds, and compare maturity with operator capability levels.
 sources:
@@ -46,7 +46,7 @@ sources:
 
 **Reading time:** about 25 minutes. **Lab:** about 15 minutes on the cluster.
 
-In [part 34](https://aitamer.news/posts/k8s-from-zero-34-backup-and-dr-velero/) you backed up etcd, API objects and volume data. Most production platforms also expose **custom APIs**: a database operator speaks `PostgresCluster`, a certificate manager speaks `Certificate`, and your platform team may ship its own kinds. Those types start with a **CustomResourceDefinition (CRD)** and often end with an **operator** that reconciles them like built-in controllers. This part explains how CRDs extend the API, what the reconcile loop does, a **kubebuilder-sized** controller sketch, and the **operator capability levels** from the Operator Framework. You will install a sample CRD on `k8s-ep30`, create a `CronTab` instance, and read its status. Lab commands ran on kind v0.33.0 (v1.37.0) with kubectl v1.37.2 on 1 Dec 2026.
+In [part 34](https://aitamer.news/posts/k8s-from-zero-34-backup-and-dr-velero/) you backed up etcd, API objects and volume data. Most production platforms also expose **custom APIs**: a database operator speaks `PostgresCluster`, a certificate manager speaks `Certificate`, and your platform team may ship its own kinds. Those types start with a **CustomResourceDefinition (CRD)** and often end with an **operator** that reconciles them like built-in controllers. This part explains how CRDs extend the API, what the reconcile loop does, a **kubebuilder-sized** controller sketch, and the **operator capability levels** from the Operator Framework. The sample commands install a CRD on cluster name `k8s-ep30`, create a `CronTab` instance, and read its status. Quoted output in this lesson is illustrative and abridged.
 
 ## What you will build
 
@@ -90,6 +90,8 @@ The [Operator Framework](https://sdk.operatorframework.io/docs/overview/operator
 ![Levels five through one from full lifecycle down to install-only.](/diagrams/k8s-from-zero-35-crds-and-operators/operator-capability-levels.svg)
 
 ## Lab: CRD and instance on k8s-ep30
+
+Quoted output below is illustrative and abridged.
 
 **1. Register the CRD** (adapted from the [CRD task doc](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)):
 
@@ -140,7 +142,7 @@ kubectl delete crontab demo -n k8s-from-zero
 kubectl delete crd crontabs.stable.example.com
 ```
 
-We deleted the CRD after capture so the shared lab stays clean.
+Delete the CRD when you finish so a shared lab stays clean.
 
 ## kubectl explain and API discovery
 
@@ -169,7 +171,7 @@ After the CRD is **Established**, `kubectl explain crontab` returns the OpenAPI 
 - **Operators** run the same **reconcile** loop as core controllers.
 - **Kubebuilder** scaffolds Go types, RBAC and manager wiring.
 - **Capability levels** describe how much lifecycle automation an operator claims.
-- Our lab proved **Established** and stored a `CronTab` in `k8s-from-zero`.
+- The sample status condition is **Established**, and the sample stores a `CronTab` in `k8s-from-zero`.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [CustomResourceDefinition concepts](https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/); the [CRD task guide](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/); and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Operator capability level text comes from the [Operator Framework documentation](https://sdk.operatorframework.io/docs/overview/operator-capabilities/), and Kubebuilder guidance from the [Kubebuilder book](https://book.kubebuilder.io/); those sites carry their own copyright and licence terms. We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation, the CNCF, the Operator Framework or Kubebuilder.*
 
@@ -190,9 +192,9 @@ items:
     label: "Explain this command"
     lines:
       - token: "kubectl apply"
-        text: "Create a CronTab custom resource after the CRD is Established."
-      - token: "CronTab"
-        text: "A custom kind registered by the CRD; kubectl uses the lowercase plural crontab."
+        text: "Create the custom resource after the CRD is Established."
+      - token: "crontab-demo.yaml"
+        text: "The manifest for a CronTab. kubectl stores it under the lowercase plural crontab."
       - token: "kubectl get crontab"
         text: "List the stored custom resource in namespace k8s-from-zero."
 ```

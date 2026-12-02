@@ -10,7 +10,7 @@
     "description": "Plan Kubernetes version skew, kubeadm upgrade order, node drains and API deprecation, and learn what is safe on kind versus production.",
     "url": "https://aitamer.news/posts/k8s-from-zero-33-cluster-upgrades/",
     "source": "src/content/posts/k8s-from-zero-33-cluster-upgrades.md",
-    "tested": "Read-only upgrade inspection on k8s-ep30; kubeadm upgrade apply not run; illustrative sample output where noted",
+    "tested": "Quoted command output is illustrative and abridged. This lesson does not run kubeadm upgrade apply. Sample cluster name is k8s-ep30. No lab log is attached",
     "cluster": "k8s-ep30",
     "rule": "Upgrade one minor at a time: control plane first with kubeadm, then each kubelet after drain, with kubectl and manifests inside the skew window."
   },
@@ -118,7 +118,7 @@
           {
             "name": "Deprecated APIs",
             "role": "kubectl get --raw /metrics | grep apiserver_requested_deprecated_apis",
-            "where": "endpoints v1 on our cluster"
+            "where": "endpoints v1 in the sample metric"
           },
           {
             "name": "Plan only",
@@ -134,7 +134,7 @@
       }
     ],
     "steps": {
-      "title": "What the lab showed",
+      "title": "Illustrative sample",
       "hint": "cluster k8s-ep30",
       "items": [
         {
@@ -197,7 +197,7 @@
         "exercises": [
           {
             "q": "How far may kubectl differ from the API server minor version?",
-            "a": "Within one minor version older or newer, per the version skew policy. On our lab, kubectl 1.37.2 against API server 1.37.0 is supported.",
+            "a": "Within one minor version older or newer, per the version skew policy. The sample versions are kubectl 1.37.2 and API server 1.37.0, which that policy allows.",
             "lines": 2
           },
           {

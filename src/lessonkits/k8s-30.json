@@ -10,9 +10,9 @@
     "description": "Follow a Pod to its pause sandbox and containers on the node, use crictl on CRI, and read static Pod manifests on the control plane.",
     "url": "https://aitamer.news/posts/k8s-from-zero-30-kubelet-cri-and-containerd/",
     "source": "src/content/posts/k8s-from-zero-30-kubelet-cri-and-containerd.md",
-    "tested": "Lab steps for kind v1.37.0 on k8s-ep30; quoted crictl output in the post is illustrative unless you log your own run",
+    "tested": "Quoted command output is illustrative and abridged. Sample cluster name is k8s-ep30. No lab log is attached",
     "cluster": "k8s-ep30",
-    "rule": "The kubelet on each node turns API objects into running workloads through CRI. containerd implements that interface; a Pod is one sandbox plus containers that join its namespaces."
+    "rule": "The kubelet turns API objects into workloads through CRI. crictl ps lists the two app containers; crictl pods lists the sandbox."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -94,7 +94,7 @@
           {
             "name": "cgroup driver",
             "role": "docker exec <node> grep cgroupDriver /var/lib/kubelet/config.yaml",
-            "where": "systemd on our cluster"
+            "where": "systemd in the sample kubelet config"
           },
           {
             "name": "Events from the kubelet",
@@ -105,20 +105,20 @@
       }
     ],
     "steps": {
-      "title": "What the lab showed",
-      "hint": "cluster k8s-ep30, three nodes",
+      "title": "Illustrative sample",
+      "hint": "abridged output, cluster name k8s-ep30",
       "items": [
         {
           "who": "Runtimes",
-          "what": "All three nodes reported containerd 2.3.4 and kubelet v1.37.0."
+          "what": "The sample lists containerd 2.3.4 and kubelet v1.37.0 on all three nodes."
         },
         {
           "who": "Pod duo",
-          "what": "A Pod with containers a and b, both nginx:1.29-alpine, ran 2/2 on k8s-ep30-control-plane. Events came from the kubelet: Pulled, Created, Started for each container."
+          "what": "The sample Pod has containers a and b, both nginx:1.29-alpine, 2/2 on k8s-ep30-control-plane. Sample events come from the kubelet: Pulled, Created, Started for each container."
         },
         {
           "who": "CRI view",
-          "what": "crictl showed one sandbox and two running containers with the same image ID sha256:812d47f806db497c53f9b47e76bdab38bcf5d724c69d3986df5ee4336c210559."
+          "what": "The sample crictl pods row is one sandbox. crictl ps lists two app containers with the same image ID sha256:812d47f806db497c53f9b47e76bdab38bcf5d724c69d3986df5ee4336c210559."
         },
         {
           "who": "Static manifests",
@@ -209,8 +209,8 @@
         "hint": "Run each command, then answer.",
         "exercises": [
           {
-            "q": "Run crictl ps for Pod duo and note how many containers are RUNNING versus SANDBOX. Why is there an extra entry?",
-            "a": "You should see two app containers plus the pause sandbox container. The sandbox is not one of your declared containers in the Pod spec; the runtime creates it so the Pod has a stable network namespace.",
+            "q": "Run crictl pods and crictl ps for Pod duo. How many app containers does crictl ps list, and where is the sandbox?",
+            "a": "crictl ps lists the two app containers. The sandbox is a separate CRI object; crictl pods lists it, and crictl inspectp reads its network namespace. The pause process is that sandbox, and it does not appear as an extra crictl ps row.",
             "lines": 3
           },
           {

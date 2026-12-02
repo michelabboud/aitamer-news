@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-31
 wildness:
   rating: 1
-  verified: "Admission/SSA on k8s-ep30 (v1.37.0); kubectl samples illustrative unless you capture your own session"
+  verified: "Quoted kubectl output is illustrative and abridged. Sample cluster name is k8s-ep30. No lab log is attached."
   claimed: "Admission ordering, webhook semantics, SSA conflict rules and Pod Security stages come from the docs"
 verdict: "Every write is authenticated, authorized and admitted before etcd sees it. Name field managers when you use server-side apply so controllers and humans do not fight over the same fields."
 sources:
@@ -53,7 +53,7 @@ sources:
 
 **Reading time:** about 25 minutes. **Lab:** about 20 minutes on the cluster.
 
-In [part 30](https://aitamer.news/posts/k8s-from-zero-30-kubelet-cri-and-containerd/) you followed a Pod from the API to containerd on a node. Every change still begins at the **kube-apiserver**: clients send HTTP requests, and the server decides whether to accept them. [Part 20](https://aitamer.news/posts/k8s-from-zero-20-rbac-and-serviceaccounts/) introduced authentication and RBAC; this part connects that gate to **admission** (built-in plugins, webhooks and in-tree policies) and to **server-side apply**, which tracks who owns each field. By the end you can read a forbidden response as auth versus admission, list where webhooks would register, watch two field managers collide on `replicas`, and use `kubectl auth can-i` the way you did when you first learned RBAC. You need the three-node kind cluster from part 3 and the `k8s-from-zero` namespace. We tested on kind v0.33.0 (node image v1.37.0) with kubectl v1.37.2; our cluster is called `k8s-ep30`.
+In [part 30](https://aitamer.news/posts/k8s-from-zero-30-kubelet-cri-and-containerd/) you followed a Pod from the API to containerd on a node. Every change still begins at the **kube-apiserver**: clients send HTTP requests, and the server decides whether to accept them. [Part 20](https://aitamer.news/posts/k8s-from-zero-20-rbac-and-serviceaccounts/) introduced authentication and RBAC; this part connects that gate to **admission** (built-in plugins, webhooks and in-tree policies) and to **server-side apply**, which tracks who owns each field. By the end you can read a forbidden response as auth versus admission, list where webhooks would register, watch two field managers collide on `replicas`, and use `kubectl auth can-i` the way you did when you first learned RBAC. You need the three-node kind cluster from part 3 and the `k8s-from-zero` namespace. Sample commands use the name `k8s-ep30`. Quoted output in this lesson is illustrative and abridged.
 
 ## What you will build
 
@@ -243,7 +243,7 @@ Each apply names a **manager** with `--field-manager`. The default for kubectl i
 
 ## Try it: SSA conflict, trace and admission
 
-Set your context namespace to `k8s-from-zero`.
+Set your context namespace to `k8s-from-zero`. Quoted output below is illustrative and abridged.
 
 1. **Create a Deployment with the first field manager.**
 
@@ -472,8 +472,8 @@ items:
         text: "The two-container Pod from part 30."
       - token: "-o jsonpath="
         text: "Print fields from the live object."
-      - token: "'{.spec.volumes[0].name}'"
-        text: "The first volume name; kube-api-access shows the ServiceAccount token volume admission injected."
+      - token: "{.spec.volumes[0].name}"
+        text: "The first volume name. kube-api-access is the ServiceAccount token volume admission injected."
 ```
 
 ```rail

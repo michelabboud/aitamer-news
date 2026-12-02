@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-32
 wildness:
   rating: 1
-  verified: "Inspect-only kubeadm lab on k8s-ep30 (v1.37.0); certificate dates in quoted output are illustrative samples"
+  verified: "Quoted command output is illustrative and abridged, including certificate dates. Sample cluster name is k8s-ep30. No lab log is attached."
   claimed: kubeadm init and join phases and HA topology descriptions follow the upstream kubeadm guides
 verdict: kubeadm init lays down PKI, kubeconfig files and static control-plane manifests; join registers nodes. On kind you can read that layout on the control-plane container and plan HA around stacked or external etcd.
 sources:
@@ -49,7 +49,7 @@ sources:
 
 **Reading time:** about 25 minutes. **Lab:** about 15 minutes on the cluster.
 
-In [part 30](https://aitamer.news/posts/k8s-from-zero-30-kubelet-cri-and-containerd/) you opened a control-plane node and listed the static manifests for etcd, the API server, the controller manager and the scheduler. Those files are the footprint of **kubeadm**, the supported tool for bootstrapping a conformant Kubernetes control plane. This part explains what `kubeadm init` and `kubeadm join` actually do, which certificates they leave behind, how those static Pods relate to HA designs, and what you can read from a running node without rebuilding a cluster. You will not run `init` on production hardware here; you will **inspect** the three-node kind cluster from [part 3](https://aitamer.news/posts/k8s-from-zero-03-your-local-lab/), named `k8s-ep30` in our lab, and tie each directory back to the upstream docs. The commands in the lab were run against kind v0.33.0 (node image v1.37.0) with kubectl v1.37.2 on 30 Nov 2026.
+In [part 30](https://aitamer.news/posts/k8s-from-zero-30-kubelet-cri-and-containerd/) you opened a control-plane node and listed the static manifests for etcd, the API server, the controller manager and the scheduler. Those files are the footprint of **kubeadm**, the supported tool for bootstrapping a conformant Kubernetes control plane. This part explains what `kubeadm init` and `kubeadm join` actually do, which certificates they leave behind, how those static Pods relate to HA designs, and what you can read from a running node without rebuilding a cluster. You will **inspect** the three-node kind cluster from [part 3](https://aitamer.news/posts/k8s-from-zero-03-your-local-lab/). Sample commands use the name `k8s-ep30`. Quoted output in this lesson is illustrative and abridged, and each directory maps back to the upstream docs.
 
 ## What you will build
 
@@ -93,13 +93,13 @@ Leaf certificates are short-lived (about a year); the CAs last about ten years. 
 
 ![Three certificate authorities from kubeadm init: cluster ca signs the API server serving certificate and client kubeconfigs; etcd-ca signs etcd server, peer, and health check certificates; front-proxy-ca signs the front-proxy client used by the API aggregation layer. Service account signing uses sa.key, not a certificate. Leaf certs last about a year; CAs about ten years.](/diagrams/k8s-from-zero-32-kubeadm-cluster/certs-generated.svg)
 
-On our node, `kubeadm certs check-expiration` reported **364 days** left on every leaf cert and **9 years** on `ca`, `etcd-ca` and `front-proxy-ca`, matching that pattern.
+An illustrative `kubeadm certs check-expiration` table shows about **364 days** left on every leaf cert and about **9 years** on `ca`, `etcd-ca` and `front-proxy-ca`, matching that pattern.
 
 ## Static Pods: where kubeadm meets the kubelet
 
 kubeadm does not run the API server as a systemd binary. It drops Pod manifests, and the kubelet treats them as **static Pods** (see the [Static Pod section](https://kubernetes.io/docs/concepts/workloads/pods/#static-pods) and part 30). Each control-plane component therefore appears twice: as a file on disk and as a mirror Pod in `kube-system` owned by the Node.
 
-The API server manifest on our cluster referenced the generated cert paths explicitly, including `--client-ca-file=/etc/kubernetes/pki/ca.crt`, `--etcd-certfile=/etc/kubernetes/pki/apiserver-etcd-client.crt`, and `--proxy-client-cert-file=/etc/kubernetes/pki/front-proxy-client.crt`, which ties the running Pod back to the PKI tree kubeadm laid down minutes earlier.
+The API server static manifest names the generated cert paths explicitly, including `--client-ca-file=/etc/kubernetes/pki/ca.crt`, `--etcd-certfile=/etc/kubernetes/pki/apiserver-etcd-client.crt`, and `--proxy-client-cert-file=/etc/kubernetes/pki/front-proxy-client.crt`, which ties the mirror Pod back to the PKI tree kubeadm writes at init.
 
 ## HA control plane topologies
 
@@ -115,7 +115,7 @@ Adding a second control-plane node with kubeadm is `kubeadm join` with `--contro
 
 ## Lab: read kubeadm’s work on kind
 
-Use the cluster from part 3. Our lab name is `k8s-ep30` (three nodes). Every command below ran on 30 Nov 2026.
+Use the cluster from part 3. Sample commands use the name `k8s-ep30` (three nodes). Quoted output below is illustrative and abridged.
 
 Confirm the nodes and that the control-plane node carries the kubeadm label and taint:
 
@@ -154,10 +154,14 @@ kubectl get pods -n kube-system -l tier=control-plane
 ```
 
 ```text
-etcd.yaml
-kube-apiserver.yaml
-kube-controller-manager.yaml
-kube-scheduler.yaml
+total 28
+drwxr-xr-x 1 root root 4096 Nov 30 22:42 .
+drwxr-xr-x 1 root root 4096 Nov 30 22:42 ..
+-rw------- 1 root root 2612 Nov 30 22:42 etcd.yaml
+-rw------- 1 root root 3968 Nov 30 22:42 kube-apiserver.yaml
+-rw------- 1 root root 3268 Nov 30 22:42 kube-controller-manager.yaml
+-rw------- 1 root root 1726 Nov 30 22:42 kube-scheduler.yaml
+
 NAME                                             READY   STATUS    RESTARTS   AGE
 etcd-k8s-ep30-control-plane                      1/1     Running   0          14m
 kube-apiserver-k8s-ep30-control-plane            1/1     Running   0          14m
@@ -211,7 +215,7 @@ notAfter=Nov 30 22:42:01 2027 GMT
 docker exec k8s-ep30-control-plane kubeadm certs check-expiration
 ```
 
-The command printed one-year residual time on `apiserver`, `apiserver-etcd-client`, `front-proxy-client`, the etcd member certs, and the component kubeconfigs, plus **9y** on each certificate authority, consistent with the diagram above.
+An illustrative reading of that table is about one year of residual time on `apiserver`, `apiserver-etcd-client`, `front-proxy-client`, the etcd member certs, and the component kubeconfigs, plus **9y** on each certificate authority, consistent with the diagram above.
 
 ### Bootstrap discovery object
 
@@ -249,7 +253,7 @@ On workers, join also configures the kubelet with `clusterDNS` and `clusterDomai
 | Static manifests | `/etc/kubernetes/manifests/` | etcd, apiserver, controller-manager, scheduler |
 | Mirror Pods | `kubectl get pods -n kube-system -l tier=control-plane` | owned by Node |
 | PKI tree | `/etc/kubernetes/pki/` | cluster and etcd CAs plus leaf certs |
-| Cert expiry | `kubeadm certs check-expiration` | leaf ~1y, CA ~10y on our node |
+| Cert expiry | `kubeadm certs check-expiration` | leaf about 1y, CA about 10y in the sample |
 | Cluster CA | `/etc/kubernetes/pki/ca.crt` | signs API server and clients |
 | Join discovery | `kube-public/cluster-info` | CA and endpoint for workers |
 | Control-plane taint | `node-role.kubernetes.io/control-plane` | default NoSchedule |
@@ -302,8 +306,8 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "ls /etc/kubernetes/manifests/"
-        text: "Static Pod sources kubeadm wrote for etcd and the core control plane."
+      - token: "ls -la /etc/kubernetes/manifests/"
+        text: "Long listing of the static Pod sources kubeadm writes for etcd and the core control plane."
       - token: "kubectl get pods -n kube-system -l tier=control-plane"
         text: "Mirror Pods the kubelet created from those files."
 ```

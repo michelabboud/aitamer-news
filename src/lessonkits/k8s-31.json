@@ -10,7 +10,7 @@
     "description": "Trace API writes through auth, RBAC admission and SSA; run kubectl auth can-i and field-manager conflicts on kind.",
     "url": "https://aitamer.news/posts/k8s-from-zero-31-api-machinery-and-admission/",
     "source": "src/content/posts/k8s-from-zero-31-api-machinery-and-admission.md",
-    "tested": "Admission and SSA lab on k8s-ep30; example kubectl output is illustrative unless you capture your own session",
+    "tested": "Quoted kubectl output is illustrative and abridged. Sample cluster name is k8s-ep30. No lab log is attached",
     "cluster": "k8s-ep30",
     "rule": "Every API write is authenticated, authorized, admitted and then persisted. Admission can reject or patch objects; server-side apply records which manager owns each field."
   },
@@ -120,7 +120,7 @@
       }
     ],
     "steps": {
-      "title": "What the lab showed",
+      "title": "Illustrative sample",
       "hint": "cluster k8s-ep30, namespace k8s-from-zero",
       "items": [
         {
