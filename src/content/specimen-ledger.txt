@@ -1611,3 +1611,9 @@
 1608 anthropic-edk-ii-pxe-cve-2026-97631-18-year-firmware-flaw
 1609 baidu-unlimited-svg-image-to-editable-svg-open-model
 1610 did-you-know-google-search-history-ai-training-opt-out
+1611 amazon-ergo-1-1t-open-weights-coding-model-bedrock-license
+1612 docker-sandboxes-cve-2026-136998-agent-kit-update-redirects-api-keys
+1613 bytedance-seed-audio-1-5-video-dubbing-stems-six-minutes
+1614 openai-aws-reinvent-daybreak-bedrock-gpt-6-2-cyber-coming-soon
+1615 ai2-dr-tulu-2-4b-open-deep-research-agent-simulated-search
+1616 cloudflare-r2-default-bandwidth-limit-100-gbps-throttling-429
