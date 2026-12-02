@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-34
 wildness:
   rating: 1
-  verified: "Quoted etcd and kubectl output is illustrative and abridged. This lesson does not install Velero. Sample cluster name is k8s-ep30. No lab log is attached."
+  verified: "Illustrative, abridged etcd and kubectl output. Velero is not installed. No lab log."
   claimed: Velero workflow and etcd snapshot steps follow upstream documentation
 verdict: Back up etcd, API intent, and volume data; use Velero for namespaced restore; measure RPO and RTO with restore drills.
 sources:

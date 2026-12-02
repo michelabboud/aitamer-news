@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-32
 wildness:
   rating: 1
-  verified: "Quoted command output is illustrative and abridged, including certificate dates. Sample cluster name is k8s-ep30. No lab log is attached."
+  verified: "Illustrative, abridged output, including certificate dates. No lab log."
   claimed: kubeadm init and join phases and HA topology descriptions follow the upstream kubeadm guides
 verdict: kubeadm init lays down PKI, kubeconfig files and static control-plane manifests; join registers nodes. On kind you can read that layout on the control-plane container and plan HA around stacked or external etcd.
 sources:

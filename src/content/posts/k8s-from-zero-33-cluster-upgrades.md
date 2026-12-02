@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-33
 wildness:
   rating: 1
-  verified: "Quoted command output is illustrative and abridged. This lesson does not run kubeadm upgrade apply. Sample cluster name is k8s-ep30. No lab log is attached."
+  verified: "Illustrative, abridged output. Does not run kubeadm upgrade apply. No lab log."
   claimed: Version skew rows, kubeadm phases and deprecation timeline follow the upstream Kubernetes docs
 verdict: "Upgrade one minor at a time: control plane first with kubeadm, then each kubelet after drain, with kubectl and manifests inside the skew window. On kind, read versions and practice drain; recreate the cluster for a new minor."
 sources:

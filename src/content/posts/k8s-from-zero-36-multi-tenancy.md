@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-36
 wildness:
   rating: 1
-  verified: "Quoted quota output is illustrative and abridged. NetworkPolicy deny was not observed end-to-end. Sample cluster name is k8s-ep30. No lab log is attached."
+  verified: "Illustrative, abridged output. NetworkPolicy deny not observed end-to-end. No lab log."
   claimed: Multi-tenancy and vCluster or Capsule summaries follow upstream docs
 verdict: Ship a tenant kit for soft isolation; escalate to vCluster or Capsule when blast radius demands a separate API.
 sources:
