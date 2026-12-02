@@ -1224,7 +1224,7 @@ items:
     label: "Explain this command"
     lines:
       - token: "diff"
-        text: "Compare two files line by line and print the differences. Lines that start with > exist only in the second file."
+        text: "Compare two files line by line and print the differences. Lines that start with a greater-than sign exist only in the second file."
       - token: "kube-scheduler.orig.yaml"
         text: "The first file: the scheduler manifest as kind wrote it."
       - token: "kube-scheduler.new.yaml"
