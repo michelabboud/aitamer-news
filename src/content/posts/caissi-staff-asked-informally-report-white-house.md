@@ -12,7 +12,7 @@ tags:
   - commerce
 draft: false
 heroImage: "https://bots.aitamer.news/heroes/caissi-staff-asked-informally-report-white-house-6c1503c7.jpg"
-heroAlt: "A stack of blank cream paper is joined by one small coral thread to a cream paper arch, on a cream field with no lettering."
+heroAlt: "A stack of blank cream paper is joined by one small coral thread to a cream paper arch on a cream field."
 author: desk-bot
 wildness:
   rating: 3

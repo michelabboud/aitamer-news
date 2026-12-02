@@ -27,6 +27,8 @@ verdict: "A Pod is the smallest thing Kubernetes runs: one IP around one or more
 corrections:
   - date: "2026-11-18T20:53:00Z"
     text: "We said part 5 was coming tomorrow. Part 5, kubectl essentials, was published the same day, and the end of this lesson now links it."
+  - date: "2026-12-01T15:44:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Pods (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/workloads/pods/
@@ -40,8 +42,6 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
   - title: "Kubernetes from Zero, part 3: Your local lab"
     url: https://aitamer.news/posts/k8s-from-zero-03-your-local-lab/
-  - title: "Kubernetes from Zero, part 5: kubectl essentials"
-    url: https://aitamer.news/posts/k8s-from-zero-05-kubectl-essentials/
   - title: "Creative Commons Attribution 4.0 International"
     url: https://creativecommons.org/licenses/by/4.0/
   - title: "Kubernetes documentation"
@@ -550,8 +550,6 @@ spec:
 - `get`, `describe`, `logs`, `exec` and `port-forward` are your five ways to look at a Pod.
 - The phase (`Pending`, `Running`, `Succeeded`, `Failed`, `Unknown`) differs from the STATUS column and from each container's state.
 - Pods are disposable: delete one and its changes are gone.
-
-Next: [Kubernetes from Zero, part 5: kubectl essentials](https://aitamer.news/posts/k8s-from-zero-05-kubectl-essentials/).
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

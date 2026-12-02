@@ -24,6 +24,9 @@ wildness:
   verified: "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "Access-mode rules, reclaim policy behaviour and CSI details come from the Kubernetes docs"
 verdict: "A Pod asks for storage with a PersistentVolumeClaim; a StorageClass makes the PersistentVolume. Check the reclaim policy before you delete a claim."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Volumes (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/storage/volumes/
@@ -542,8 +545,6 @@ spec:
 - A StorageClass names a provisioner (on clouds, a CSI driver) and creates volumes on demand; `WaitForFirstConsumer` waits for the Pod's node.
 - Access modes say who may mount: RWO per node, RWX many nodes, RWOP one Pod. Your driver decides which you get.
 - Reclaim policy decides the data's fate: `Delete` by default, `Retain` when a person must decide.
-
-Next: Kubernetes from Zero, part 14, StatefulSets, coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

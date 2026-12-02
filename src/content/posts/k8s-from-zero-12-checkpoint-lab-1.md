@@ -24,6 +24,9 @@ wildness:
   verified: "Built, broke and graded the full solution on kind v0.33.0, node v1.37.0, kubectl v1.37.2, 10 Nov 2026"
   claimed: "CKAD format and domains come from the Linux Foundation page and the CNCF curriculum; tasks are our own"
 verdict: "If you can build this app from an empty namespace in 45 minutes and every check passes, you have the foundations; if a check fails, the table tells you which part to reread."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Certified Kubernetes Application Developer (CKAD) (Linux Foundation Training)"
     url: https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/
@@ -507,8 +510,6 @@ These are failures we hit or caused on purpose while building the lab.
 - A grading script that reads the API is a good habit for any lab, and for real clusters too.
 - Readiness and graceful shutdown together gave zero failed requests during a full rolling restart in our lab.
 - The counter vanished when Redis restarted, because nothing in arc 1 keeps data outside a container.
-
-Next: part 13, volumes, PersistentVolumes and StorageClasses, the start of arc 2, where your Pods get storage that outlives them. Coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

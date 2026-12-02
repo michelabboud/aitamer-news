@@ -72,7 +72,7 @@ Groups                                              [kubeadm:cluster-admins syst
 
 The group `kubeadm:cluster-admins` is bound to the built-in ClusterRole `cluster-admin`, which allows everything. That is why every command so far in this series has worked.
 
-Kubernetes has no User object. Users and groups come from whatever authenticates them, such as certificates or an identity provider. Workloads are different: they get a ServiceAccount, a namespaced API object, and its identity looks like `system:serviceaccount:<namespace>:<name>` ([Service Accounts](https://kubernetes.io/docs/concepts/security/service-accounts/)).
+Kubernetes has no User object. Users and groups come from whatever authenticates them, such as certificates or an identity provider. Workloads are different: they get a ServiceAccount, a namespaced API object, and its identity looks like `system:serviceaccount:NAMESPACE:NAME` ([Service Accounts](https://kubernetes.io/docs/concepts/security/service-accounts/)).
 
 RBAC itself has four object kinds ([Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)):
 
@@ -430,7 +430,7 @@ Delete the binding and create a new one. The docs explain why: this way, permiss
 
 - **The binding exists, the subject still has no access.** A ServiceAccount subject needs the namespace of the ServiceAccount, which is not always the binding's namespace. We ran `kubectl create rolebinding helper-wrong-ns -n k8s-from-zero --role=pod-reader --serviceaccount=default:helper`. The binding was created, but it grants a ServiceAccount `helper` in the namespace `default`, and ours lives in `k8s-from-zero`, so `can-i` stayed at `no`. `kubectl get rolebinding -o wide` shows the subject as `default/helper`, which gives it away.
 
-- **An app logs 403 Forbidden.** Read the message as the RBAC sentence, as in step 3, then reproduce it with `kubectl auth can-i <verb> <resource> -n <namespace> --as=system:serviceaccount:<namespace>:<name>`. Grant the missing verb and resource with the smallest Role that works. The [RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/) page lists what to avoid, such as wildcard rules and granting `cluster-admin` to workloads.
+- **An app logs 403 Forbidden.** Read the message as the RBAC sentence, as in step 3, then reproduce it with `kubectl auth can-i <verb> <resource> -n <namespace> --as=system:serviceaccount:NAMESPACE:NAME`. Grant the missing verb and resource with the smallest Role that works. The [RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/) page lists what to avoid, such as wildcard rules and granting `cluster-admin` to workloads.
 
 ## Cheat sheet
 
@@ -485,8 +485,6 @@ roleRef:
 - Roles and ClusterRoles hold rules; RoleBindings grant them in one namespace, ClusterRoleBindings everywhere. A ClusterRole plus a RoleBinding is how you reuse `view`, `edit` and `admin` per namespace.
 - A ServiceAccount is a Pod's identity. Its token is mounted by the kubelet, bound to the Pod, and rotated; turn it off with `automountServiceAccountToken: false` when the app does not call the API.
 - Read a 403 message as who, what, which, where, and reproduce it with `kubectl auth can-i --as`.
-
-Next: part 21, troubleshooting Pods, where you will break Pods in six common ways and fix each one. Coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
@@ -588,7 +586,7 @@ items:
       - token: "whoami"
         text: "Show who you are to the cluster. The whoami docs say it checks who you are and your attributes (groups, extra); with --as, it shows the impersonated subject."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
   - kind: "explain"
     label: "Explain this command"
     lines:
@@ -607,7 +605,7 @@ items:
       - token: "k8s-from-zero"
         text: "The namespace name."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
 ```
 
 ```rail
@@ -702,7 +700,7 @@ items:
       - token: "k8s-from-zero"
         text: "The namespace name."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
   - kind: "explain"
     label: "Explain this command"
     lines:
@@ -757,7 +755,7 @@ items:
       - token: "k8s-from-zero"
         text: "The namespace name."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
   - kind: "explain"
     label: "Explain this command"
     lines:
@@ -776,7 +774,7 @@ items:
       - token: "kube-system"
         text: "The namespace name."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
   - kind: "explain"
     label: "Explain this command"
     lines:
@@ -795,7 +793,7 @@ items:
       - token: "k8s-from-zero"
         text: "The namespace name."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
   - kind: "explain"
     label: "Explain this command"
     lines:
@@ -810,7 +808,7 @@ items:
       - token: "nodes"
         text: "The resource type."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
 ```
 
 ```rail
@@ -845,7 +843,7 @@ items:
       - token: "k8s-from-zero"
         text: "The namespace name."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
   - kind: "explain"
     label: "Explain this command"
     lines:
@@ -864,7 +862,7 @@ items:
       - token: "kube-system"
         text: "The namespace name."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
   - kind: "explain"
     label: "Explain this command"
     lines:
@@ -883,7 +881,7 @@ items:
       - token: "k8s-from-zero"
         text: "The namespace name."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
 ```
 
 ```rail
@@ -914,7 +912,7 @@ items:
       - token: "nodes"
         text: "The resource type."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
 ```
 
 ```rail
@@ -936,7 +934,7 @@ items:
       - token: "k8s-from-zero"
         text: "The namespace name."
       - token: "--as=system:serviceaccount:k8s-from-zero:inspector"
-        text: "The subject to impersonate, written as a service account: system:serviceaccount:<namespace>:<name>."
+        text: "The subject to impersonate, written as a service account: system:serviceaccount:NAMESPACE:NAME."
 ```
 
 ```rail

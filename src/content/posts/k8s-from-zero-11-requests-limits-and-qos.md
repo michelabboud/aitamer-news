@@ -24,6 +24,9 @@ wildness:
   verified: "Ran every example on kind v0.33.0, node v1.37.0, kubectl v1.37.2, cgroup v2 node, 10 Nov 2026"
   claimed: "Eviction order and the oom_score_adj formula come from kubernetes.io docs; we did not fill a node"
 verdict: "Set requests so the scheduler can place you, set a memory limit you can live with, and remember that CPU over the limit slows down while memory over the limit gets killed."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Resource Management for Pods and Containers (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/
@@ -562,8 +565,6 @@ spec:
 - QoS classes come from requests and limits, and set eviction order and OOM scores: BestEffort first, Guaranteed last.
 - LimitRange fills in defaults and enforces bounds per container; ResourceQuota caps a namespace's total.
 - Quota errors on a Deployment show up on its ReplicaSet, not on the Deployment.
-
-Next: part 12, the first checkpoint lab, where you build a two-tier app with everything from parts 1 to 11 and grade it with a script. Coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

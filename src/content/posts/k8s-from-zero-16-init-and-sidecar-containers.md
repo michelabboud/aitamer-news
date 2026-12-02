@@ -24,6 +24,9 @@ wildness:
   verified: "Every command ran on a kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "Start and stop ordering rules, probe support and ephemeral container limits come from the Kubernetes docs"
 verdict: "Use init containers for steps that must finish first and native sidecars for helpers that run alongside. Debug a shell-less Pod with kubectl debug."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Init Containers (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/workloads/pods/init-containers/
@@ -516,8 +519,6 @@ spec:
 - A native sidecar is an init container with `restartPolicy: Always`: it starts first, runs alongside the app, and stops last, and it lets Jobs complete.
 - Sidecar, ambassador and adapter are three ways to add a helper that shares the Pod's network and volumes.
 - `kubectl debug --target` adds an ephemeral container with tools to a Pod that has none.
-
-Next: Kubernetes from Zero, part 17, scheduling basics, coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

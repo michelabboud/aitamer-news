@@ -27,6 +27,8 @@ verdict: "Keep manifests in files and use diff then apply. Use dry-run to write 
 corrections:
   - date: "2026-11-18T20:53:00Z"
     text: "We said part 6 was coming tomorrow. Part 6, namespaces, labels and annotations, is published, and the end of this lesson links it. The sample log printed a lab path under /workspace. It now shows a home kubeconfig path."
+  - date: "2026-12-01T15:44:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Kubernetes Object Management (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/overview/working-with-objects/object-management/
@@ -42,8 +44,6 @@ sources:
     url: https://kubernetes.io/docs/concepts/overview/working-with-objects/
   - title: "Kubernetes from Zero, part 4: Your first Pod"
     url: https://aitamer.news/posts/k8s-from-zero-04-your-first-pod/
-  - title: "Kubernetes from Zero, part 6: Namespaces, labels and annotations"
-    url: https://aitamer.news/posts/k8s-from-zero-06-namespaces-labels-annotations/
   - title: "Creative Commons Attribution 4.0 International"
     url: https://creativecommons.org/licenses/by/4.0/
   - title: "Kubernetes documentation"
@@ -560,8 +560,6 @@ Run `kubectl get pods -l ...` before any `delete -l ...` with the same selector.
 - Every kubectl command is an HTTPS request to the API server; `-v=6` shows it.
 - `-o wide`, `name`, `yaml`, `json`, `jsonpath` and `custom-columns` shape output for people and scripts.
 - Labels describe objects and selectors pick them; a comma is AND, and `!=` also matches missing keys.
-
-Next: [Kubernetes from Zero, part 6: Namespaces, labels and annotations](https://aitamer.news/posts/k8s-from-zero-06-namespaces-labels-annotations/).
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

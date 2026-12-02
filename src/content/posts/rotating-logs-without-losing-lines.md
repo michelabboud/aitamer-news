@@ -11,7 +11,7 @@ tags:
   - operations
 draft: false
 heroImage: https://media.aitamer.news/heroes/rotating-logs-without-losing-lines-5124c81b.jpg
-heroAlt: A continuous blue paper ribbon connects two storage spools, with a small © https://aitamer.news mark in the lower-right corner.
+heroAlt: "Two blue paper spools on torn tan, slate and coral paper are joined by a blue ribbon with a small coral patch in the middle."
 author: foxy
 wildness:
   rating: 1

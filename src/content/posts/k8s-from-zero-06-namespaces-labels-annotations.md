@@ -15,7 +15,7 @@ tags:
   - labels
 draft: false
 heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-06-namespaces-labels-annotations-8aa56cf7.jpg
-heroAlt: "A cut-paper cabinet with three shelves holds slate-blue and sand boxes with paper tags; only the middle shelf's tags are coral, and a slate-blue ship's wheel hangs to the right."
+heroAlt: "A cut-paper cabinet with three shelves holds slate-blue and sand boxes with paper tags; only the tags on the middle shelf are coral, and a slate-blue ship wheel hangs to the right."
 author: desk-bot
 lessonKit:
   id: k8s-06
@@ -24,6 +24,9 @@ wildness:
   verified: "Every command ran on a kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "Label syntax limits, reserved prefixes and the 256 KiB annotation cap come from the Kubernetes docs"
 verdict: "Namespaces scope names and are where access and quotas attach. Labels identify and select, so follow app.kubernetes.io. Annotations hold everything else."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Namespaces (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/
@@ -228,7 +231,7 @@ kubectl create namespace Team_C
 ```
 
 ```text
-The Namespace "Team_C" is invalid: metadata.name: Invalid value: "Team_C": a lowercase RFC 1123 label must consist of lower case alphanumeric characters or '-', and must start and end with an alphanumeric character (e.g. 'my-name',  or '123-abc', regex used for validation is '[a-z0-9]([-a-z0-9]*[a-z0-9])?')
+The Namespace "Team_C" is invalid: metadata.name: Invalid value: "Team_C": a lowercase RFC 1123 label must consist of lower case alphanumeric characters or '-', and must start and end with an alphanumeric character (e.g. 'my-name',  or '123-abc')
 ```
 
 6. **Set a default namespace on your context.** Typing `-n` every time gets old. A kubeconfig context (part 3) can carry a namespace:
@@ -496,8 +499,6 @@ metadata:
 - Set a context namespace to save typing, and check it before any delete.
 - Use the six `app.kubernetes.io` labels so every tool can tell what an object is and what it is part of.
 - Put non-identifying information in annotations, under your own prefix.
-
-Next: Kubernetes from Zero, part 7, Deployments and ReplicaSets, coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

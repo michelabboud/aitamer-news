@@ -23,6 +23,9 @@ wildness:
   verified: "Every command ran on a kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 10 Nov 2026"
   claimed: "Defaults for maxSurge, maxUnavailable, progressDeadlineSeconds and history come from the Kubernetes docs"
 verdict: "Run Pods through a Deployment. Change the Pod template to roll out, watch rollout status, and fix a bad release by applying the last good file."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Deployments (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/
@@ -550,8 +553,6 @@ spec:
 - Only changes to the Pod template start a rollout; `maxSurge` and `maxUnavailable` set its pace.
 - `kubectl rollout status` tells you when a rollout is done or stuck, and a stuck rollout leaves the old Pods serving.
 - `rollout undo` brings back an old template as a new revision; then fix the file so `apply` and the cluster agree.
-
-Next: Kubernetes from Zero, part 8, Services, coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

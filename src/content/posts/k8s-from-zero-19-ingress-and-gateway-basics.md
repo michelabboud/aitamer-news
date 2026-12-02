@@ -24,6 +24,9 @@ wildness:
   verified: "Ingress and HTTPRoute via Traefik v3.7.17, Gateway API v1.6.3, kind v0.33.0, node v1.37.0, 10 Nov 2026"
   claimed: "Ingress NGINX retirement date and Gateway API role model come from kubernetes.io and gateway-api docs"
 verdict: "An Ingress or HTTPRoute is only a rule; a controller makes it real. New work should start on Gateway API, where the Gateway owner decides which namespaces may attach routes."
+corrections:
+  - date: "2026-12-01T15:43:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Ingress (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/services-networking/ingress/
@@ -674,8 +677,6 @@ spec:
 - Gateway API gives each role its own object: GatewayClass for the controller, Gateway for listeners and `allowedRoutes`, HTTPRoute for the app's matches and backends.
 - Route status tells you why traffic does not flow: `Accepted=False` means the Gateway refused the route, `ResolvedRefs=False` means a backend is wrong.
 - The most specific match wins, and a longer path prefix beats a header match.
-
-Next: part 20, RBAC and ServiceAccounts, where the ClusterRole you just applied for Traefik gets explained line by line. Coming tomorrow.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 

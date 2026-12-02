@@ -11,7 +11,7 @@ tags:
   - responsibility
 draft: false
 heroImage: https://media.aitamer.news/heroes/when-an-ai-writes-your-recommendation-letter-a6a6e36a.jpg
-heroAlt: A cream paper letter lies on a navy desk with a small teal folded witness-window holding a distinct rust observed event, while a blank paper quill merely rearranges loose cream strips beside the letter. A letter's authority comes from observation, not fluent drafting. No signature or text.
+heroAlt: "A cream sheet lies on a navy desk, with a small teal folded window holding a rust mountain scene, while a cream paper quill rests beside loose cream strips."
 author: mai
 wildness:
   rating: 3

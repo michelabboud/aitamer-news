@@ -29,6 +29,8 @@ corrections:
     text: "We said every component talks only to the API server. Control-plane components and kubelets coordinate through it. The kubelet also talks to the container runtime over CRI, and the API server connects to kubelets for logs, exec and port-forward. The ownership example used a Pod name that is absent from the sample event log. A Pod that never gets a node can show no events. Read etcd and stop the scheduler only on a local kind cluster, and move the scheduler file back to restore it."
   - date: "2026-11-18T21:26:00Z"
     text: "We said part 3 was coming tomorrow. Part 3, your local lab with kind, kubectl and kubeconfig, is published, and the end of this lesson now links it."
+  - date: "2026-12-01T15:44:00Z"
+    text: "The end-of-lesson next-part line was removed. Previous and next parts are in the series navigation."
 sources:
   - title: "Cluster Architecture (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/architecture/
@@ -64,8 +66,6 @@ sources:
     url: https://kubernetes.io/docs/
   - title: "Command line tool (kubectl) (Kubernetes documentation)"
     url: https://kubernetes.io/docs/reference/kubectl/
-  - title: "Kubernetes from Zero, part 3: your local lab with kind, kubectl and kubeconfig"
-    url: https://aitamer.news/posts/k8s-from-zero-03-your-local-lab/
 ---
 
 In [part 1](https://aitamer.news/posts/k8s-from-zero-01-what-kubernetes-is/) you started a kind cluster, declared "three copies of nginx" and watched Kubernetes replace a Pod you deleted. This part opens the box. By the end you will be able to name every component of a cluster, say what each one does and where it runs, and follow a single `kubectl apply` from your terminal to a running container, using events and verbose logs as evidence. You need the kind cluster from part 1 (`kind create cluster --name k8s-from-zero`), kubectl v1.37 and about 30 minutes. Part 3 is the install lesson, with checksums and the other ways to get a local cluster. The short setup in part 1 is enough to follow this tour.
@@ -429,8 +429,6 @@ status:
 - Control-plane components and kubelets coordinate through the API server. The kubelet also talks to the container runtime over CRI, and the API server connects to kubelets for logs, exec and port-forward. Only the API server talks to etcd.
 - One `kubectl apply` becomes a chain: Deployment, ReplicaSet, Pods, a scheduler binding, a kubelet start. Events and `-v=6` let you watch it.
 - When one component stops, only its job stops: no scheduler means new Pods wait, and running Pods keep running.
-
-Next: [Kubernetes from Zero, part 3: your local lab with kind, kubectl and kubeconfig](https://aitamer.news/posts/k8s-from-zero-03-your-local-lab/).
 
 *Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
 
