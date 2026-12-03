@@ -1617,3 +1617,7 @@
 1614 openai-aws-reinvent-daybreak-bedrock-gpt-6-2-cyber-coming-soon
 1615 ai2-dr-tulu-2-4b-open-deep-research-agent-simulated-search
 1616 cloudflare-r2-default-bandwidth-limit-100-gbps-throttling-429
+1617 gemini-4-live-and-live-translate-realtime-voice-models
+1618 amazon-athena-duckdb-preview-duckdb-scales-open-source-2027
+1619 tech-firms-back-us-post-quantum-guidance-nsa-advisory
+1620 claude-finds-dozens-of-rust-compiler-soundness-bugs-borrow-checker
