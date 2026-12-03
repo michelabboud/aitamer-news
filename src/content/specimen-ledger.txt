@@ -1621,3 +1621,8 @@
 1618 amazon-athena-duckdb-preview-duckdb-scales-open-source-2027
 1619 tech-firms-back-us-post-quantum-guidance-nsa-advisory
 1620 claude-finds-dozens-of-rust-compiler-soundness-bugs-borrow-checker
+1621 minimax-m4-flagship-api-m-plan-weights-to-follow
+1622 langflow-1-13-1-ibm-bulletin-29-cves-rce-upgrade
+1623 subquadratic-subq-savant-1-4-4m-token-context-preview
+1624 mistral-output-marking-watermarking-detect-api-c2pa
+1625 aws-ai-factories-claude-openai-models-on-premises-bedrock
