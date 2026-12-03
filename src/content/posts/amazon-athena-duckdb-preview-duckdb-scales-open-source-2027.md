@@ -1,7 +1,7 @@
 ---
 title: "Amazon Athena now runs on DuckDB in preview, and DuckDB Scales is due as open source in 2027"
 description: "Athena's DuckDB engine is in preview in five Regions, with AWS claiming up to 2x speed and 50% lower cost. DuckDB Scales is due as open source in 2027."
-pubDate: "2026-12-03T08:07:00Z"
+pubDate: "2026-12-03T08:37:00Z"
 section: devops
 subsection: duckdb
 tags:

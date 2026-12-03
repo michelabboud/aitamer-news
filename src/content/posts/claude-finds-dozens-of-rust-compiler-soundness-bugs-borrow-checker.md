@@ -1,7 +1,7 @@
 ---
 title: "Claude found several dozen soundness bugs in the Rust compiler, including a borrow-checker hole dating to 2019"
 description: "Anthropic asked Claude to prove safe Rust is type-safe and got dozens of compiler bugs back. One lets safe code read freed memory; a fix is in progress."
-pubDate: "2026-12-03T09:07:00Z"
+pubDate: "2026-12-03T09:37:00Z"
 section: rust
 subsection: ai
 tags:

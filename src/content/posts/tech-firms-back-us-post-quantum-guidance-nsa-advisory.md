@@ -1,7 +1,7 @@
 ---
 title: "Eight tech companies back the US push to move to post-quantum cryptography now, as the NSA urges immediate action"
 description: "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle back new US guidance to speed the move to NIST post-quantum algorithms."
-pubDate: "2026-12-03T08:37:00Z"
+pubDate: "2026-12-03T09:07:00Z"
 section: general
 subsection: security
 tags:
