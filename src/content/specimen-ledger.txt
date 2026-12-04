@@ -1631,3 +1631,6 @@
 1628 docker-vmm-ga-windows-bind-mounts-19-5x-search-vs-wsl2
 1629 google-medgemma-2-open-health-model-tool-calling-hai-def-terms
 1630 ideogram-cli-images-video-svg-for-coding-agents
+1631 doordash-breach-automated-ai-tools-contact-data-dashers
+1632 ai2-molmo-3-open-vision-models-3d-grounding-depth
+1633 black-forest-labs-flux-3-1-image-fast-editing-4k
