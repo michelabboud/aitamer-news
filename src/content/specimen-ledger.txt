@@ -1626,3 +1626,8 @@
 1623 subquadratic-subq-savant-1-4-4m-token-context-preview
 1624 mistral-output-marking-watermarking-detect-api-c2pa
 1625 aws-ai-factories-claude-openai-models-on-premises-bedrock
+1626 qwen4-35b-a3b-open-weights-apache-2-0-1m-context
+1627 deepseek-systemic-risk-policy-open-weights-tiers-safety-margin
+1628 docker-vmm-ga-windows-bind-mounts-19-5x-search-vs-wsl2
+1629 google-medgemma-2-open-health-model-tool-calling-hai-def-terms
+1630 ideogram-cli-images-video-svg-for-coding-agents
