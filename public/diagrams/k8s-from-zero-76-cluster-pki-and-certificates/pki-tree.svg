@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="t d">
+<title id="t">kubeadm certificate authorities and the certificates they sign</title>
+<desc id="d">kubeadm keeps three certificate authorities on the control plane node: the cluster CA, the etcd CA, and the front-proxy CA. The cluster CA signs the API server certificate, the API server kubelet client certificate, and the admin kubeconfig. The etcd CA signs etcd server, peer, and healthcheck certificates. The front-proxy CA signs the front-proxy client used when the API server proxies to aggregated APIs. Leaf certificates default to 1 year. CA certificates default to 10 years.</desc>
+
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="500" rx="12"/>
+<text class="th" x="24" y="32">Three authorities. Leaves expire first.</text>
+<rect class="boxc" x="24" y="60" width="240" height="200" rx="10"/>
+<text class="tc" x="38" y="84">cluster CA</text>
+<text class="ts" x="38" y="102">/etc/kubernetes/pki/ca</text>
+<text class="ts" x="38" y="120">signs apiserver</text>
+<text class="ts" x="38" y="138">signs apiserver-kubelet-</text>
+<text class="ts" x="38" y="156">client</text>
+<text class="ts" x="38" y="174">signs admin.conf</text>
+<text class="ts" x="38" y="192">signs controller-manager</text>
+<text class="ts" x="38" y="210">and scheduler kubeconfigs</text>
+<text class="ts" x="38" y="228">CA default: 10 years</text>
+<rect class="boxb" x="280" y="60" width="240" height="200" rx="10"/>
+<text class="tm" x="294" y="84">etcd CA</text>
+<text class="ts" x="294" y="102">pki/etcd/ca</text>
+<text class="ts" x="294" y="120">signs etcd-server</text>
+<text class="ts" x="294" y="138">signs etcd-peer</text>
+<text class="ts" x="294" y="156">signs etcd-healthcheck-</text>
+<text class="ts" x="294" y="174">client</text>
+<text class="ts" x="294" y="192">signs apiserver-etcd-</text>
+<text class="ts" x="294" y="210">client</text>
+<text class="ts" x="294" y="228">separate from cluster CA</text>
+<rect class="boxn" x="536" y="60" width="240" height="200" rx="10"/>
+<text class="tm" x="550" y="84">front-proxy CA</text>
+<text class="ts" x="550" y="102">pki/front-proxy-ca</text>
+<text class="ts" x="550" y="120">signs front-proxy-client</text>
+<text class="ts" x="550" y="138">used when apiserver</text>
+<text class="ts" x="550" y="156">calls an aggregated API</text>
+<text class="ts" x="550" y="174">not the kubelet client</text>
+<text class="ts" x="550" y="192">leaf default: 1 year</text>
+<text class="ts" x="550" y="210">kubeadm certs</text>
+<text class="ts" x="550" y="228">check-expiration lists them</text>
+<rect class="panel" x="24" y="284" width="752" height="180" rx="10"/>
+<text class="tm" x="38" y="308">What is not in this tree</text>
+<text class="ts" x="38" y="326">The kubelet client certificate on a worker lives under</text>
+<text class="ts" x="38" y="344">/var/lib/kubelet/pki and rotates through the certificates API.</text>
+<text class="ts" x="38" y="362">kubeadm certs check-expiration does not list kubelet.conf</text>
+<text class="ts" x="38" y="380">for that reason. ServiceAccount tokens are a different key.</text>
+<text class="ts" x="38" y="398">An external CA means kubeadm will not renew the leaves.</text>
+
+</svg>

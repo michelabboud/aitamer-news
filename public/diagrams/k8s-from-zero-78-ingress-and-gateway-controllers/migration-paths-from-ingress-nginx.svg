@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
+<title id="t">Two migration paths away from ingress-nginx</title>
+<desc id="d">Path A keeps the Ingress API and swaps the controller for one that still implements networking.k8s.io Ingress, such as Traefik or Contour. Annotations specific to ingress-nginx do not move with you. Path B moves the route to Gateway API: a Gateway and HTTPRoutes, implemented by NGINX Gateway Fabric, Envoy Gateway, Traefik, or Contour. The Kubernetes steering statement said none of the alternatives are direct drop-in replacements. Check for the ingress-nginx pods before you plan.</desc>
+
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="480" rx="12"/>
+<text class="th" x="24" y="32">Keep Ingress, or move to Gateway. Neither is automatic.</text>
+<rect class="boxn" x="24" y="64" width="360" height="200" rx="10"/>
+<text class="tm" x="38" y="88">path A, stay on Ingress</text>
+<text class="ts" x="38" y="106">pick a maintained controller</text>
+<text class="ts" x="38" y="124">Traefik or Contour, others</text>
+<text class="ts" x="38" y="142">rewrite nginx annotations</text>
+<text class="ts" x="38" y="160">snippets do not carry</text>
+<text class="ts" x="38" y="178">test host and path rules</text>
+<text class="ts" x="38" y="196">then remove ingress-nginx</text>
+<text class="ts" x="38" y="214">the Ingress objects stay</text>
+<rect class="boxc" x="410" y="64" width="366" height="200" rx="10"/>
+<text class="tc" x="424" y="88">path B, Gateway API</text>
+<text class="ts" x="424" y="106">GatewayClass for the</text>
+<text class="ts" x="424" y="124">controller you install</text>
+<text class="ts" x="424" y="142">Gateway listeners</text>
+<text class="ts" x="424" y="160">HTTPRoute per host</text>
+<text class="ts" x="424" y="178">NGINX Gateway Fabric,</text>
+<text class="ts" x="424" y="196">Envoy Gateway, Traefik</text>
+<text class="ts" x="424" y="214">lesson 19 is the API</text>
+<rect class="panel" x="24" y="290" width="752" height="150" rx="10"/>
+<text class="tm" x="38" y="314">How to see if you are affected</text>
+<text class="ts" x="38" y="332">kubectl get pods -A -l app.kubernetes.io/name=ingress-nginx</text>
+<text class="ts" x="38" y="350">The retirement posts tell you to run that with admin rights.</text>
+<text class="ts" x="38" y="368">Images and charts remain available. They do not get patches.</text>
+<text class="ts" x="38" y="386">InGate, the proposed replacement, was also retired.</text>
+
+</svg>

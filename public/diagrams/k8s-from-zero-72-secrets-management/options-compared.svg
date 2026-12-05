@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Four controls for secret material</title>
+<desc id="d">Encryption at rest changes what etcd stores and still leaves a Secret in the API. External Secrets creates that Secret from an outside store. Sealed Secrets puts ciphertext in git and only the controller key can unseal it, into a Secret. The Secrets Store CSI driver can mount files into the Pod and skip the Secret object unless sync is enabled. kind can run the controllers. It does not include a cloud KMS or a provider account.</desc>
+
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">Where the plaintext sits, for each option</text>
+<rect class="boxc" x="20" y="56" width="185" height="200" rx="10"/>
+<text class="tc" x="34" y="80">etcd encryption</text>
+<text class="ts" x="34" y="98">API: a Secret</text>
+<text class="ts" x="34" y="116">etcd: ciphertext</text>
+<text class="ts" x="34" y="134">git: do not commit</text>
+<text class="ts" x="34" y="152">needs: API flag</text>
+<text class="ts" x="34" y="170">KMS: remote KEK</text>
+<text class="ts" x="34" y="188">kind: no plugin</text>
+<rect class="boxb" x="215" y="56" width="185" height="200" rx="10"/>
+<text class="tm" x="229" y="80">External Secrets</text>
+<text class="ts" x="229" y="98">API: a Secret</text>
+<text class="ts" x="229" y="116">source: outside</text>
+<text class="ts" x="229" y="134">git: the blueprint</text>
+<text class="ts" x="229" y="152">needs: credentials</text>
+<text class="ts" x="229" y="170">refresh interval</text>
+<text class="ts" x="229" y="188">kind: install only</text>
+<rect class="boxs" x="410" y="56" width="185" height="200" rx="10"/>
+<text class="tm" x="424" y="80">Sealed Secrets</text>
+<text class="ts" x="424" y="98">API: a Secret</text>
+<text class="ts" x="424" y="116">git: ciphertext</text>
+<text class="ts" x="424" y="134">key: controller</text>
+<text class="ts" x="424" y="152">scope: strict</text>
+<text class="ts" x="424" y="170">author cannot</text>
+<text class="ts" x="424" y="188">decrypt later</text>
+<rect class="boxn" x="605" y="56" width="175" height="200" rx="10"/>
+<text class="tm" x="619" y="80">CSI store</text>
+<text class="ts" x="619" y="98">files in the Pod</text>
+<text class="ts" x="619" y="116">Secret: optional</text>
+<text class="ts" x="619" y="134">needs: provider</text>
+<text class="ts" x="619" y="152">driver: privileged</text>
+<text class="ts" x="619" y="170">tmpfs on Linux</text>
+<text class="ts" x="619" y="188">kind: no backend</text>
+<rect class="panel" x="20" y="276" width="760" height="160" rx="10"/>
+<text class="tm" x="34" y="300">A practical pairing</text>
+<text class="ts" x="34" y="318">If a Secret object exists, encrypt it in etcd.</text>
+<text class="ts" x="34" y="336">If the value already lives in a store, sync it.</text>
+<text class="ts" x="34" y="354">If the value is born next to the manifest, seal it.</text>
+<text class="ts" x="34" y="372">If the Pod should not have a Secret object, mount it.</text>
+<text class="ts" x="34" y="390">None of the four replaces RBAC on get secrets.</text>
+
+</svg>
