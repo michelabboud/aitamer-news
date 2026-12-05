@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" role="img" aria-labelledby="t d">
+<title id="t">Overlay versus routed pod networking</title>
+<desc id="d">Overlay CNIs encapsulate Pod traffic in UDP tunnels across the node network, so any L3 underlay works. Routed CNIs advertise per-node Pod CIDRs into the fabric with BGP or static routes, so packets stay unencapsulated when the network supports it. kindnet uses a simple bridge and route model similar to many labs.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.ov { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.rt { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.4; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .ov { fill: #4a2d2a; stroke: #e8806b; }
+  .rt { fill: #243650; stroke: #8fb3d9; }
+  .ln { stroke: #9aa3b8; }
+}
+</style>
+<rect class="bg" width="800" height="380"/>
+<text class="th" x="24" y="36">Two ways Pod IPs cross the datacenter</text>
+<rect class="ov" x="40" y="64" width="340" height="240" rx="8"/>
+<text class="t" x="56" y="92">Overlay (VXLAN, Geneve, …)</text>
+<text class="ts" x="56" y="120">Pod packet → encap on egress node</text>
+<text class="ts" x="56" y="144">→ underlay UDP → decap on remote node</text>
+<text class="ts" x="56" y="168">Works on plain cloud VPCs; extra header cost</text>
+<text class="tm" x="56" y="200">Examples: Flannel VXLAN, Calico VXLAN mode</text>
+<rect class="rt" x="420" y="64" width="340" height="240" rx="8"/>
+<text class="t" x="436" y="92">Routed (BGP, cloud route tables)</text>
+<text class="ts" x="436" y="120">Pod CIDR per node advertised to fabric</text>
+<text class="ts" x="436" y="144">→ underlay forwards Pod IP directly</text>
+<text class="ts" x="436" y="168">Needs network support; often lower latency</text>
+<text class="tm" x="436" y="200">Examples: Calico BGP, cloud CNI integrations</text>
+<text class="ts" x="40" y="340">Kubernetes only requires every Pod IP is reachable from every other Pod IP; the CNI plugin implements how.</text>
+</svg>
