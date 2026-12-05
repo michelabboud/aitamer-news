@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="t d">
+<title id="t">Removed Kubernetes API versions by release, and what is only deprecated</title>
+<desc id="d">A timeline from 1.25 to 1.37. Releases that stopped serving beta APIs include 1.25 removing policy/v1beta1 PodDisruptionBudget and batch/v1beta1 CronJob; further releases removed other beta groups through 1.32. Below the line, v1 Endpoints remains served on 1.37 but is deprecated since 1.33 in favour of EndpointSlice. GA v1 APIs are not removed within a major version.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.dc { fill: #d9674f; }
+.dg { fill: #a3aab8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .ln { stroke: #aab2c2; }
+  .dc { fill: #e8806b; }
+  .dg { fill: #6b7385; }
+  .panel { fill: #232a38; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="500" rx="12"/>
+<text class="th" x="24" y="32" text-anchor="start">Removals hit beta APIs; stable v1 APIs get warnings, not removals</text>
+<line class="ln" x1="30" y1="120" x2="794" y2="120"/>
+<text class="tm" x="69" y="104" text-anchor="middle">1.25</text>
+<text class="tm" x="185" y="104" text-anchor="middle">1.27</text>
+<text class="tm" x="301" y="104" text-anchor="middle">1.29</text>
+<text class="tm" x="417" y="104" text-anchor="middle">1.32</text>
+<text class="tm" x="533" y="104" text-anchor="middle">1.37</text>
+<rect class="boxc" x="40" y="140" width="700" height="120" rx="10"/>
+<text class="t" x="56" y="168" text-anchor="start">Removed beta groups (examples)</text>
+<text class="ts" x="56" y="192" text-anchor="start">1.25: policy/v1beta1 PodDisruptionBudget, batch/v1beta1 CronJob</text>
+<text class="ts" x="56" y="212" text-anchor="start">1.26 to 1.32: flowcontrol and autoscaling beta versions (see migration guide)</text>
+<text class="ts" x="56" y="232" text-anchor="start">policy/v1beta1 no longer exists on 1.37; kubectl apply with it fails immediately</text>
+<rect class="boxb" x="40" y="290" width="700" height="90" rx="10"/>
+<text class="t" x="56" y="318" text-anchor="start">Deprecated but still served on 1.37</text>
+<text class="ts" x="56" y="342" text-anchor="start">v1 Endpoints (deprecated since 1.33; prefer discovery.k8s.io/v1 EndpointSlice)</text>
+<text class="ts" x="56" y="362" text-anchor="start">apiserver_requested_deprecated_apis metric counts live use (our lab saw endpoints v1)</text>
+<rect class="panel" x="24" y="410" width="752" height="70" rx="10"/>
+<text class="t" x="40" y="438" text-anchor="start">Before kubeadm upgrade apply: fix manifests and Helm charts; one minor version per step.</text>
+<text class="ts" x="40" y="460" text-anchor="start">Migrate PDBs to policy/v1; CronJobs to batch/v1 before jumping past the removal release.</text>
+</svg>

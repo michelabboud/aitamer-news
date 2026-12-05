@@ -1,0 +1,101 @@
+{
+  "$comment": "Lesson-kit content for Lesson 34. Every fact and command is copied from the lesson post.",
+  "slug": "k8s-34",
+  "campaign": "k8s-34",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 34,
+    "title": "Kubernetes from Zero, part 34: backup and DR with Velero",
+    "shortTitle": "Backup and DR with Velero",
+    "description": "Decide what to back up (etcd, API resources, volumes), follow Velero backup and restore flows, and practise etcd snapshots on kind.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-34-backup-and-dr-velero/",
+    "source": "src/content/posts/k8s-from-zero-34-backup-and-dr-velero.md",
+    "tested": "Quoted etcd and kubectl output is illustrative and abridged. This lesson does not install Velero. Sample cluster name is k8s-ep30. No lab log is attached",
+    "cluster": "k8s-ep30",
+    "rule": "Back up etcd, API resources and volumes as separate scopes; Velero automates resource and volume copies when a server and object store are configured."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-34.jpg",
+    "alt": "Layered sand-coloured paper filing drawers with a teal vault door and a coral ribbon reaching toward a muted slate-blue cloud shape.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 35, CRDs and operators",
+    "summary": "CustomResourceDefinitions, the operator pattern, and operator capability levels.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Backup scopes, Velero flow, and RPO/RTO from Lesson 34.",
+    "boards": [
+      {
+        "title": "Three backup scopes",
+        "hint": "from the table",
+        "headName": "Scope",
+        "headRole": "Tool",
+        "headWhere": "Use when",
+        "rows": [
+          {"name": "etcd", "role": "etcdctl snapshot save", "where": "Control-plane loss or upgrade"},
+          {"name": "API objects", "role": "Velero or kubectl -o yaml", "where": "Namespace delete or bad rollout"},
+          {"name": "Volumes", "role": "Velero node agent or CSI snapshot", "where": "Stateful data on disk"}
+        ]
+      },
+      {
+        "title": "Lab commands",
+        "hint": "k8s-ep30",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {"name": "etcd snapshot", "role": "crictl exec etcdctl snapshot save", "where": "Inside etcd static Pod"},
+          {"name": "Export namespace", "role": "kubectl get all,cm,secret,pvc -o yaml", "where": "Intent layer only"},
+          {"name": "Velero backup", "role": "velero backup create", "where": "Needs Velero server"}
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Practice backup thinking on kind cluster k8s-ep30. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Name the three backup scopes the lesson separates and one tool for each.",
+            "a": "etcd state with etcdctl snapshot save; API intent with Velero or kubectl export; volume bytes with Velero node agent or CSI snapshots.",
+            "lines": 3
+          },
+          {
+            "q": "What is the difference between RPO and RTO?",
+            "a": "RPO is how much data you may lose, measured as time since the last good backup. RTO is how long until the service is healthy again after a disaster.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Save an etcd snapshot on your control-plane node and note the file size.",
+            "a": "Exec into the etcd static Pod with the TLS flags from the lesson; snapshot save writes a file such as /tmp/k8s-ep30-snap.db inside the Pod. Copy it off the node before you treat it as durable.",
+            "lines": 3
+          },
+          {
+            "q": "Export workloads from k8s-from-zero with kubectl -o yaml. What does the export not include?",
+            "a": "It captures API objects, not bytes on PersistentVolumes. Restoring only YAML without volume backup recreates empty disks.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

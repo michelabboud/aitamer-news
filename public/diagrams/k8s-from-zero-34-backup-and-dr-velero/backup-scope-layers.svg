@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">Three backup scopes: etcd, API resources, and volumes</title>
+<desc id="d">Three stacked layers. Bottom: etcd holds the authoritative cluster state; back it up with etcdctl snapshot save before control-plane upgrades, as in part 27. Middle: Kubernetes API resources in etcd (Deployments, Secrets, CRDs); tools such as Velero export selected objects to object storage. Top: Pod volumes and persistent data; Velero with a node agent or a volume snapshot provider copies block or file data. None of the layers replaces the others; disaster recovery plans name an RPO and RTO for each.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.layer1 { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.layer2 { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.layer3 { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .layer1 { fill: #243650; stroke: #8fb3d9; }
+  .layer2 { fill: #2a3a2c; stroke: #9bb693; }
+  .layer3 { fill: #4a2d2a; stroke: #e8806b; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="36">Cluster recovery needs three different backups</text>
+<rect class="layer1" x="48" y="300" width="704" height="88" rx="10"/>
+<text class="t" x="64" y="328">etcd (control plane database)</text>
+<text class="ts" x="64" y="350">snapshot save; restore with etcdctl snapshot restore in part 27</text>
+<rect class="layer2" x="48" y="190" width="704" height="88" rx="10"/>
+<text class="t" x="64" y="218">API resources (desired state in etcd)</text>
+<text class="ts" x="64" y="240">Velero Backup objects; optional schedules and hooks</text>
+<rect class="layer3" x="48" y="80" width="704" height="88" rx="10"/>
+<text class="t" x="64" y="108">Volumes and persistent files</text>
+<text class="ts" x="64" y="130">node agent file backup or CSI volume snapshots</text>
+</svg>

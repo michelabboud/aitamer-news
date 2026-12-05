@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
+<title id="t">Operator reconcile loop</title>
+<desc id="d">Watch events enqueue a desired custom resource. The controller compares desired spec with observed state, then creates or updates child resources such as Deployments or Services, and writes status back to the custom resource. Errors requeue with exponential backoff. This is the same controller pattern as built-in resources, implemented with controller-runtime or kubebuilder.</desc>
+<style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.t{font-family:system-ui,sans-serif;font-size:14px;fill:#2b3445}.ts{font-family:system-ui,sans-serif;font-size:12px;fill:#5a6377}.box{fill:#fff;stroke:#8a93a3;stroke-width:1.5}.boxs{fill:#e5ede2;stroke:#6f8f68;stroke-width:1.5}.ln{stroke:#6b7385;stroke-width:1.6;fill:none}.ah{fill:#6b7385}
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+  .h { fill: #3a3424; stroke: #d9cbb0; }
+  .v { fill: #2a3a2c; stroke: #9bb693; }
+  .s { fill: #2a3a2c; stroke: #9bb693; }
+  .b { fill: #262e3f; stroke: #7d879a; }
+  .bb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+}
+</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bg" width="800" height="480" rx="12"/>
+<text class="th" x="24" y="32">Reconcile: observe, diff, act, update status</text>
+<rect class="box" x="80" y="80" width="160" height="64" rx="8"/><text class="t" x="160" y="118" text-anchor="middle">Watch / Informer</text>
+<rect class="boxs" x="320" y="80" width="160" height="64" rx="8"/><text class="t" x="400" y="118" text-anchor="middle">Reconcile()</text>
+<rect class="box" x="560" y="80" width="160" height="64" rx="8"/><text class="t" x="640" y="118" text-anchor="middle">Child resources</text>
+<line class="ln" x1="240" y1="112" x2="320" y2="112" marker-end="url(#ah)"/>
+<line class="ln" x1="480" y1="112" x2="560" y2="112" marker-end="url(#ah)"/>
+<rect class="box" x="80" y="220" width="640" height="200" rx="10"/>
+<text class="ts" x="96" y="256">1. Read custom resource spec (desired)</text>
+<text class="ts" x="96" y="284">2. List owned Deployments, Services, PVCs (observed)</text>
+<text class="ts" x="96" y="312">3. Create, patch or delete until observed matches desired</text>
+<text class="ts" x="96" y="340">4. Patch .status.conditions and requeue if not ready</text>
+</svg>
