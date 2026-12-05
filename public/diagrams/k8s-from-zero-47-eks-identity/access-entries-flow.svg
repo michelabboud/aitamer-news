@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
+<title id="t">From IAM principal to Kubernetes API via an access entry</title>
+<desc id="d">A developer signs in through IAM Identity Center and receives a role session. EKS access entries map that role ARN to a Kubernetes username and optional groups such as viewers. Optional EKS access policies scope AWS-side cluster APIs. The API server authenticates the bearer token, then RBAC checks whether the groups may perform the verb on the resource.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 2; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="440" rx="12"/>
+<text class="th" x="24" y="32">Access entries: IAM → Kubernetes identity</text>
+<rect class="boxb" x="24" y="56" width="160" height="88" rx="8"/>
+<text class="t" x="40" y="84">SSO role</text>
+<text class="ts" x="40" y="108">arn:...:role/ViewersSSO</text>
+<rect class="boxc" x="216" y="48" width="200" height="104" rx="8"/>
+<text class="t" x="232" y="76">EKS access entry</text>
+<text class="ts" x="232" y="100">username: viewers-sso</text>
+<text class="ts" x="232" y="120">groups: [viewers]</text>
+<text class="ts" x="232" y="140">+ AmazonEKSViewPolicy</text>
+<rect class="boxs" x="448" y="56" width="160" height="88" rx="8"/>
+<text class="t" x="464" y="84">RBAC</text>
+<text class="ts" x="464" y="108">RoleBinding → view</text>
+<rect class="box" x="640" y="56" width="136" height="88" rx="8"/>
+<text class="t" x="656" y="84">API server</text>
+<text class="ts" x="656" y="108">allows get/list</text>
+<path class="ln" d="M184 100 L216 100 M416 100 L448 100 M608 100 L640 100"/>
+<rect class="box" x="24" y="200" width="752" height="200" rx="10"/>
+<text class="t" x="40" y="228">Compared with aws-auth ConfigMap mapUsers</text>
+<text class="ts" x="40" y="256">Entries are API objects; IAM Identity Center ARNs audit cleanly.</text>
+<text class="ts" x="40" y="280">Kubernetes groups on the entry match RoleBinding subjects.</text>
+<text class="ts" x="40" y="304">EKS access policies are separate from in-cluster admin ClusterRoles.</text>
+<text class="ts" x="40" y="336">authenticationMode API stops edits to aws-auth for humans.</text>
+</svg>

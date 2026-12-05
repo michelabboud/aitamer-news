@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" role="img" aria-labelledby="t d">
+<title id="t">Kubernetes version support on EKS</title>
+<desc id="d">A new Kubernetes version on EKS receives standard support for about 14 months, then extended support for about 12 more months before the version is retired from the platform calendar.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.std { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ext { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .ts { fill: #b3bacb; }
+  .std { fill: #2a3a2c; stroke: #9bb693; }
+  .ext { fill: #3a3326; stroke: #d9cbb0; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="360" rx="12"/>
+<text class="th" x="24" y="32">Standard then extended support</text>
+<rect class="std" x="40" y="100" width="320" height="60" rx="8"/>
+<text class="ts" x="56" y="135">Standard support ~14 months</text>
+<rect class="ext" x="380" y="100" width="320" height="60" rx="8"/>
+<text class="ts" x="396" y="135">Extended support ~12 months</text>
+<text class="ts" x="40" y="220">Dates are version-specific on the EKS kubernetes-versions page.</text>
+</svg>

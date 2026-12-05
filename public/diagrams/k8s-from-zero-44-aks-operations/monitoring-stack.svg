@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">Azure monitoring layers for an AKS cluster</title>
+<desc id="d">Container Insights on AKS uses the Azure Monitor agent in a DaemonSet to collect stdout, stderr, and Kubernetes events into Log Analytics. Azure Monitor managed service for Prometheus scrapes pod and node metrics with PromQL-compatible storage and pairs with Azure Managed Grafana or portal dashboards. Application Insights adds APM and OpenTelemetry traces for workloads. Control plane logs flow through diagnostic settings into the same workspace.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.4; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="460" rx="12"/>
+<text class="th" x="24" y="32">From cluster to dashboards</text>
+<rect class="boxb" x="24" y="56" width="752" height="72" rx="10"/>
+<text class="t" x="400" y="88" text-anchor="middle">AKS cluster (nodes, control plane, workloads)</text>
+<rect class="boxs" x="48" y="160" width="220" height="88" rx="10"/>
+<text class="t" x="158" y="192" text-anchor="middle">Container Insights</text>
+<text class="ts" x="158" y="212" text-anchor="middle">logs + K8s events</text>
+<text class="ts" x="158" y="232" text-anchor="middle">AMA DaemonSet per node</text>
+<rect class="boxs" x="290" y="160" width="220" height="88" rx="10"/>
+<text class="t" x="400" y="192" text-anchor="middle">Managed Prometheus</text>
+<text class="ts" x="400" y="212" text-anchor="middle">PromQL metrics</text>
+<text class="ts" x="400" y="232" text-anchor="middle">pod and node scrape</text>
+<rect class="boxn" x="532" y="160" width="220" height="88" rx="10"/>
+<text class="t" x="642" y="192" text-anchor="middle">App Insights</text>
+<text class="ts" x="642" y="212" text-anchor="middle">traces and APM</text>
+<text class="ts" x="642" y="232" text-anchor="middle">OpenTelemetry</text>
+<path class="ln" d="M158,128 L158,160"/><path class="ln" d="M400,128 L400,160"/><path class="ln" d="M642,128 L642,160"/>
+<rect class="box" x="200" y="290" width="400" height="56" rx="10"/>
+<text class="t" x="400" y="324" text-anchor="middle">Log Analytics workspace</text>
+<rect class="box" x="120" y="380" width="240" height="56" rx="10"/>
+<text class="t" x="240" y="414" text-anchor="middle">Azure portal dashboards</text>
+<rect class="box" x="440" y="380" width="240" height="56" rx="10"/>
+<text class="t" x="560" y="414" text-anchor="middle">Managed Grafana</text>
+<path class="ln" d="M400,346 L400,380"/><path class="ln" d="M320,346 L240,380"/><path class="ln" d="M480,346 L560,380"/>
+<text class="tm" x="24" y="270">Diagnostic settings: control plane logs → same workspace</text>
+</svg>

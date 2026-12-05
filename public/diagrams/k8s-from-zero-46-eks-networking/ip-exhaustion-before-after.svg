@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">Subnet IP exhaustion before and after prefix delegation</title>
+<desc id="d">Before prefix delegation each small ENI on a dense node burns secondary IPv4 addresses from the subnet until the subnet runs out of assignable IPs even though empty slots remain on other nodes. After enabling PREFIX_DELEGATION, highlighted, the VPC CNI requests a /28 IPv4 prefix per ENI and hands Pod addresses from that prefix, so one node scales to many more Pods per subnet slice.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxw { fill: #f8eaea; stroke: #b9503a; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 2; }
+.ln { stroke: #6b7385; stroke-width: 2; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxw { fill: #3a2828; stroke: #e8806b; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">Subnet 10.0.48.0/22 — why dense clusters run dry</text>
+<rect class="boxw" x="24" y="60" width="360" height="320" rx="10"/>
+<text class="t" x="40" y="88">Before: one IP per Pod on the ENI</text>
+<text class="ts" x="40" y="116">3 nodes × ~15 secondary IPs ≈ 45 Pods</text>
+<text class="ts" x="40" y="140">before the /22 subnet is tight.</text>
+<text class="ts" x="40" y="172">New Pod stays Pending:</text>
+<text class="tm" x="40" y="196" font-family="ui-monospace,monospace" font-size="12" fill="#b9503a">Failed to assign IP address to sandbox</text>
+<text class="ts" x="40" y="240">kubectl get events shows the CNI</text>
+<text class="ts" x="40" y="264">could not find a free VPC address.</text>
+<path class="ln" d="M400 220 L420 220"/>
+<text class="th" x="430" y="228">→</text>
+<rect class="boxg" x="424" y="60" width="352" height="320" rx="10"/>
+<text class="t" x="440" y="88">After: PREFIX_DELEGATION</text>
+<text class="ts" x="440" y="116">Each compatible node gets a /28</text>
+<text class="ts" x="440" y="140">prefix (up to 16 addresses) per ENI slot.</text>
+<text class="ts" x="440" y="176">ENABLE_PREFIX_DELEGATION=true</text>
+<text class="ts" x="440" y="200">WARM_PREFIX_TARGET sets spare prefixes.</text>
+<text class="ts" x="440" y="236">Same subnet now carries more Pods</text>
+<text class="ts" x="440" y="260">without growing the CIDR.</text>
+<text class="ts" x="440" y="296">Still plan headroom: services, ELBs,</text>
+<text class="ts" x="440" y="320">and future node groups share the VPC.</text>
+</svg>
