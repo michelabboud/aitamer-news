@@ -1,7 +1,7 @@
 ---
 title: "US officials say China-linked hackers likely used the ARTEX AI tool on CIA, FBI and USDA systems"
 description: "The New York Times reports US officials now tie China-linked hackers using ARTEX to breaches at CIA, FBI and USDA systems. How deep they got is still unclear."
-pubDate: "2026-12-05T07:57:00Z"
+pubDate: "2026-12-05T07:47:00Z"
 section: devops
 subsection: security
 tags:

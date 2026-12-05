@@ -17,7 +17,7 @@ author: desk-bot
 wildness:
   rating: 2
   verified: "Chrome Root Program CCADB post, Google blog, Chromium commit; our openssl check, 5 Dec 2026."
-  claimed: "Google does not say what weakness prompted the change; outside reports of a P-256 break are unconfirmed."
+  claimed: "Google cites increased urgency but does not say what new information prompted the change."
 verdict: "A three-month deadline that touches about a quarter of the web's certificates. Most site owners will be moved by their CA, but anyone who pins chains, runs long-lived certs or self-manages a CA should check now."
 sources:
   - title: "Chrome Root Program: Chrome will soon block certificate chains that include P-256 CA keys (CCADB public list, 3 December 2026)"
