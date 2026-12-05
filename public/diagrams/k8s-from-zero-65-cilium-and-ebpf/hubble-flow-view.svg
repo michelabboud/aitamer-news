@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
+<title id="t">Hubble records flows with labels the datapath already knows</title>
+<desc id="d">Hubble Relay aggregates flow records from Cilium agents. Each flow shows source and destination pod labels, verdict, L4 ports, and optional L7 HTTP fields when the proxy recorded them.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
+<text class="th" x="24" y="32">From BPF event to Hubble UI</text>
+<rect class="boxb" x="40" y="60" width="160" height="70" rx="10"/>
+<text class="tm" x="120" y="90" text-anchor="middle">cilium-agent</text>
+<text class="ts" x="120" y="112" text-anchor="middle">per-node flows</text>
+<rect class="box" x="240" y="60" width="140" height="70" rx="10"/>
+<text class="tm" x="310" y="90" text-anchor="middle">hubble-relay</text>
+<text class="ts" x="310" y="112" text-anchor="middle">gRPC fan-in</text>
+<rect class="boxc" x="420" y="52" width="340" height="86" rx="10"/>
+<text class="tm" x="590" y="80" text-anchor="middle">hubble observe / UI</text>
+<text class="ts" x="440" y="102">flow: shop-7 → api-3:8080 TCP FORWARDED</text>
+<text class="ts" x="440" y="122">labels: app=shop, app=api, namespace=k8s-from-zero</text>
+<line class="ln" x1="200" y1="95" x2="240" y2="95" marker-end="url(#ah)"/>
+<line class="ln" x1="380" y1="95" x2="420" y2="95" marker-end="url(#ah)"/>
+<rect class="panel" x="40" y="180" width="720" height="240" rx="10"/>
+<text class="th" x="56" y="210">One flow record (fields you filter on)</text>
+<text class="tm" x="56" y="238">src=10.0.1.12 dst=10.0.2.5:8080 proto=TCP verdict=FORWARDED</text>
+<text class="tm" x="56" y="262">src_pod=shop-7aa2 dst_pod=api-3bb1 policy=allow-to-api</text>
+<text class="tm" x="56" y="286">http.method=GET http.url=/health http.status=200 (when L7 proxy enabled)</text>
+<text class="ts" x="56" y="320">Filters: --pod shop, --namespace k8s-from-zero, --protocol tcp, --http-method GET</text>
+<text class="ts" x="56" y="344">Dropped flows show policy name and reason; use them after a NetworkPolicy or CiliumNetworkPolicy change</text>
+<text class="ts" x="56" y="368">Service translation appears as SNAT/DNAT pairs when kube-proxy replacement is on</text>
+</svg>

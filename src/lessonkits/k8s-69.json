@@ -1,0 +1,140 @@
+{
+  "$comment": "Lesson-kit content for Lesson 69. Facts and commands copied from the lesson post.",
+  "slug": "k8s-69",
+  "campaign": "k8s-69",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 69,
+    "title": "Kubernetes from Zero, part 69: security threat model for clusters",
+    "shortTitle": "Security threat model, CIS, kube-bench",
+    "description": "Use the four Cs, map attack surface, run CIS benchmarks, and interpret kube-bench reports.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-69-security-threat-model/",
+    "source": "src/content/posts/k8s-from-zero-69-security-threat-model.md",
+    "tested": "kube-bench v0.8.1 Job on kind v0.33.0, kubectl v1.37.2, 1 Dec 2026",
+    "cluster": "k8s-ep69",
+    "rule": "Threat modeling sorts cloud, cluster, container and code risks; CIS benchmarks and kube-bench turn controls into pass-fail evidence."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-69.jpg",
+    "alt": "Four stacked paper shields labelled cloud, cluster, container and code around a slate API server.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "cheatsheet": {
+    "intro": "Four Cs, attack surface, CIS, kube-bench parsing, and Try it commands from Lesson 69.",
+    "boards": [
+      {
+        "title": "Threat model",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Four Cs",
+            "role": "Cloud, cluster, container, and code layer risks; none replaces another.",
+            "where": "shared responsibility"
+          },
+          {
+            "name": "Attack surface",
+            "role": "Map entry points with prerequisite and detective per arrow.",
+            "where": "north-south, east-west"
+          },
+          {
+            "name": "kube-bench",
+            "role": "Automates CIS checks on nodes; pin image tag; parse FAIL not INFO volume.",
+            "where": "Job with hostPath"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from Try it",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "kind cluster",
+            "role": "kind create cluster --name k8s-ep69",
+            "where": "lesson cluster"
+          },
+          {
+            "name": "Run bench",
+            "role": "kubectl apply -f kube-bench-job.yaml",
+            "where": "namespace kube-bench"
+          },
+          {
+            "name": "Parse FAIL",
+            "role": "grep '\\[FAIL\\]' kube-bench.out | sort -u",
+            "where": "standup queue"
+          },
+          {
+            "name": "Audit dry run",
+            "role": "kubectl create rolebinding auditor-read ...",
+            "where": "events vs audit"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Lesson 69 threat model and kube-bench lab.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "memory",
+        "exercises": [
+          {
+            "q": "State the lesson verdict.",
+            "a": "Threat modeling sorts cloud, cluster, container and code risks; CIS benchmarks and kube-bench turn controls into pass-fail evidence.",
+            "lines": 2
+          },
+          {
+            "q": "Name the lab cluster.",
+            "a": "k8s-ep69",
+            "lines": 1
+          },
+          {
+            "q": "What does kube-bench FAIL on managed masters often mean?",
+            "a": "Document CSP ownership; ticket worker FAIL you own.",
+            "lines": 1
+          }
+        ]
+      },
+      {
+        "title": "Run this",
+        "hint": "lab",
+        "exercises": [
+          {
+            "q": "What grep extracts FAIL lines?",
+            "a": "grep '\\[FAIL\\]' kube-bench.out",
+            "lines": 1
+          },
+          {
+            "q": "First step after kind create?",
+            "a": "Create k8s-from-zero and shop namespaces.",
+            "lines": 1
+          },
+          {
+            "q": "One tabletop scenario from the lesson?",
+            "a": "Stolen CI token or public etcd backup bucket.",
+            "lines": 1
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 70, securityContext and PSS",
+    "summary": "securityContext and Pod Security Standards",
+    "url": "https://aitamer.news/posts/k8s-from-zero-70-securitycontext-and-pod-security/",
+    "urlLabel": "Lesson 70"
+  }
+}
