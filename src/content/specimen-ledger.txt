@@ -1644,3 +1644,6 @@
 1641 fish-audio-s3-pro-transcribe-stream-2-voice-agents
 1642 artificial-analysis-tokedex-open-source-llm-router-gateway
 1643 alibaba-cloud-cli-errors-prompted-ai-agents-for-local-data
+1644 openai-anthropic-unreleased-models-found-cryptography-weaknesses-pqc-2027
+1645 microsoft-mai-transcribe-2-5-65-languages-10-cents-hour
+1646 openai-mcpfs-mcp-servers-as-read-only-filesystem
