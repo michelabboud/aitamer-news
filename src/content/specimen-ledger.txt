@@ -1647,3 +1647,5 @@
 1644 openai-anthropic-unreleased-models-found-cryptography-weaknesses-pqc-2027
 1645 microsoft-mai-transcribe-2-5-65-languages-10-cents-hour
 1646 openai-mcpfs-mcp-servers-as-read-only-filesystem
+1647 amazon-chronos-3-text-steered-forecasting-open-weights
+1648 anthropic-kaplan-pretraining-loss-curve-pacing-reply
