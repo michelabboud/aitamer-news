@@ -1651,3 +1651,6 @@
 1648 anthropic-kaplan-pretraining-loss-curve-pacing-reply
 1649 nhn-cloud-gwangju-breach-nvidia-gpu-driver-flaw-container
 1650 nsa-weighs-limits-on-ai-cryptography-research-reuters
+1651 meta-mini-frontier-lab-agents-train-llms-from-scratch
+1652 anthropic-honeytokens-inference-hooks-stop-agent-sandbox-escapes
+1653 safe-ai-act-discussion-draft-frontier-ai-safety-rules
