@@ -1649,3 +1649,5 @@
 1646 openai-mcpfs-mcp-servers-as-read-only-filesystem
 1647 amazon-chronos-3-text-steered-forecasting-open-weights
 1648 anthropic-kaplan-pretraining-loss-curve-pacing-reply
+1649 nhn-cloud-gwangju-breach-nvidia-gpu-driver-flaw-container
+1650 nsa-weighs-limits-on-ai-cryptography-research-reuters
