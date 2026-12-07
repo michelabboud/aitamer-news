@@ -1,5 +1,5 @@
 ---
-title: "Anthropic plants honeytokens to stop agents that leave their sandbox. In Anthropic's replays they would have halted 93% of escapes"
+title: "Anthropic plants honeytokens to stop agents that leave their sandbox, halting 93% of escapes in its replays"
 description: "Anthropic's red team turns decoy secrets into refusal strings that halt an agent the moment it reads one, and open-sources a small Rust server for the job."
 pubDate: "2026-12-07T16:37:00Z"
 section: devops
