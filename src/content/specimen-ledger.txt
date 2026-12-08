@@ -1666,3 +1666,4 @@
 1663 crowdstrike-llm-assisted-attacker-apereo-cas-sso-9000-mfa-seeds
 1664 anthropic-claude-code-social-science-rct-more-projects-not-papers
 1665 goodfire-kimi-k3-1-pro-activation-monitors-jailbreaks-baseten
+1666 laravel-rust-framework-beta-axum-tokio-compile-time-queries-workflows
