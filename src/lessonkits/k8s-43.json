@@ -9,14 +9,132 @@
     "description": "Separate Kubernetes auto-upgrade channels from NodeImage OS updates, list upgrade options, and use surge so drains respect PodDisruptionBudgets.",
     "url": "https://aitamer.news/posts/k8s-from-zero-43-aks-upgrades-and-maintenance/",
     "source": "src/content/posts/k8s-from-zero-43-aks-upgrades-and-maintenance.md",
-    "tested": "Auto-upgrade and upgrade-options pages opened 30 Nov 2026; no az aks upgrade run",
+    "tested": "Learn upgrade pages rechecked 8 Dec 2026; no az aks upgrade run on a subscription",
     "cluster": "n/a",
     "rule": "Kubernetes channels (patch/stable/rapid) differ from NodeImage OS refresh; use upgrade options and surge before production drains."
   },
-  "series": {"title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/"},
-  "art": {"file": "art/art-k8s-43.jpg", "alt": "A sulfur-yellow crane mounted on a weathered sand-coloured hull transfers a cluster of coral crates by a rust-red block-and-tackle into a dusty-blue hull beside it, with a dark-slate stack on the left and a muted-teal pontoon on the right in layered navy water.", "credit": "© https://aitamer.news", "focus": "50% 45%"},
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-43.jpg",
+    "alt": "A sulfur-yellow crane mounted on a weathered sand-coloured hull transfers a cluster of coral crates by a rust-red block-and-tackle into a dusty-blue hull beside it, with a dark-slate stack on the left and a muted-teal pontoon on the right in layered navy water.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
   "share": "Free to share with credit: © aitamer.news",
-  "next": {"label": "Next in the series", "title": "Continue the series", "summary": "See the series page for the next arc.", "url": "https://aitamer.news/series/k8s-from-zero/", "urlLabel": "Series page"},
-  "cheatsheet": {"intro": "Upgrades from Lesson 43.", "boards": [{"title": "Channels", "hint": "recap", "headName": "Channel", "headRole": "Upgrades", "headWhere": "Family", "rows": [{"name": "patch", "role": "Latest patch, same minor", "where": "Kubernetes version"}, {"name": "stable", "role": "Latest patch on minor N-1", "where": "Kubernetes version"}, {"name": "rapid", "role": "Latest GA minor + patch", "where": "Kubernetes version"}, {"name": "NodeImage", "role": "Node OS image refresh", "where": "Node OS (not legacy node-image)"}]}, {"title": "Commands", "hint": "cheat sheet", "headName": "Task", "headRole": "Command", "headWhere": "Doc", "rows": [{"name": "List versions", "role": "az aks get-upgrades", "where": "upgrade-options"}, {"name": "Upgrade", "role": "az aks upgrade --kubernetes-version", "where": "upgrade-options"}]}]},
-  "homework": {"intro": "Read Microsoft Learn before production upgrades.", "sections": [{"title": "Maintenance", "exercises": [{"q": "What is the difference between auto-upgrade-channel and node-os-upgrade-channel?", "a": "The first picks Kubernetes version cadence; NodeImage refreshes OS images without replacing the legacy node-image cluster channel.", "lines": 3}]}]}
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Upgrades from Lesson 43.",
+    "boards": [
+      {
+        "title": "Channels",
+        "hint": "recap",
+        "headName": "Channel",
+        "headRole": "Upgrades",
+        "headWhere": "Family",
+        "rows": [
+          {
+            "name": "patch",
+            "role": "Latest patch, same minor",
+            "where": "Kubernetes version"
+          },
+          {
+            "name": "stable",
+            "role": "Latest patch on minor N-1",
+            "where": "Kubernetes version"
+          },
+          {
+            "name": "rapid",
+            "role": "Latest GA minor + patch",
+            "where": "Kubernetes version"
+          },
+          {
+            "name": "NodeImage",
+            "role": "Latest node image on a cadence",
+            "where": "Node OS (not legacy node-image)"
+          },
+          {
+            "name": "SecurityPatch",
+            "role": "AKS-tested security patches only",
+            "where": "Node OS"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "List versions",
+            "role": "az aks get-upgrades",
+            "where": "upgrade-options"
+          },
+          {
+            "name": "Upgrade",
+            "role": "az aks upgrade --kubernetes-version",
+            "where": "upgrade-options"
+          },
+          {
+            "name": "Pool versions",
+            "role": "az aks show --query \"agentPoolProfiles[].{pool:name, k8s:orchestratorVersion, image:nodeImageVersion}\" -o table",
+            "where": "before and after"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Upgrades",
+        "commands": [
+          {
+            "cmd": "az aks get-upgrades --resource-group myResourceGroup --name myAKSCluster -o table",
+            "note": "versions you can move to"
+          },
+          {
+            "cmd": "az aks upgrade --resource-group myResourceGroup --name myAKSCluster --kubernetes-version 1.35.2",
+            "note": "placeholder version; use one get-upgrades lists"
+          },
+          {
+            "cmd": "az aks update --resource-group myResourceGroup --name myAKSCluster --auto-upgrade-channel stable",
+            "note": "Kubernetes version channel"
+          },
+          {
+            "cmd": "az aks update --resource-group myResourceGroup --name myAKSCluster --node-os-upgrade-channel NodeImage",
+            "note": "node OS channel; allow 24 hours"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read Microsoft Learn before production upgrades.",
+    "sections": [
+      {
+        "title": "Maintenance",
+        "exercises": [
+          {
+            "q": "What is the difference between auto-upgrade-channel and node-os-upgrade-channel?",
+            "a": "The first sets the Kubernetes version cadence (patch, stable, rapid or none); the second sets node OS updates (NodeImage, SecurityPatch, Unmanaged or None).",
+            "lines": 3
+          },
+          {
+            "q": "From 1 June 2027, what happens to a cluster left on an unsupported version?",
+            "a": "After a 60-day grace period AKS upgrades it, ignoring the maintenance window and possibly overriding a PDB that blocks a drain.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
 }
