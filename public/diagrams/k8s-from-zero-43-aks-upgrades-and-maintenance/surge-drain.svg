@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-labelledby="t d">
 <title id="t">Surge nodes before cordon and drain</title>
-<desc id="d">Extra VMs join the pool so workloads move before an old node is cordoned and drained, similar spirit to voluntary drain practice on kind.</desc>
+<desc id="d">Extra VMs join the pool so workloads move before an old node is cordoned and drained, the same idea as the voluntary drain practised on kind in part 37.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }

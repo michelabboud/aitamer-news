@@ -47,14 +47,14 @@
 <text class="tm" x="220" y="118" text-anchor="middle">patch | stable | rapid | none</text>
 <rect class="boxs" x="40" y="230" width="360" height="150" rx="10"/>
 <text class="th" x="220" y="258" text-anchor="middle">Node OS / image</text>
-<text class="tm" x="220" y="288" text-anchor="middle">NodeImage channel (recommended)</text>
-<text class="ts" x="220" y="310" text-anchor="middle">not legacy node-image channel</text>
+<text class="tm" x="220" y="288" text-anchor="middle">NodeImage (Automatic default)</text>
+<text class="ts" x="220" y="310" text-anchor="middle">use instead of legacy node-image</text>
 <rect class="box" x="440" y="60" width="340" height="320" rx="10"/>
 <text class="th" x="610" y="88" text-anchor="middle">Examples</text>
 <text class="ts" x="610" y="120" text-anchor="middle">patch: stay on same minor</text>
 <text class="ts" x="610" y="148" text-anchor="middle">stable: N-1 minor + latest patch</text>
 <text class="ts" x="610" y="176" text-anchor="middle">rapid: latest minor + patch</text>
-<text class="ts" x="610" y="220" text-anchor="middle">Automatic mode: stable fixed</text>
+<text class="ts" x="610" y="220" text-anchor="middle">Automatic: stable preset</text>
 <text class="ts" x="610" y="260" text-anchor="middle">NodeImage: refresh OS without</text>
 <text class="ts" x="610" y="280" text-anchor="middle">bumping Kubernetes minor</text>
 

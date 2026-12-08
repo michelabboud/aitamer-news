@@ -51,7 +51,7 @@
 <rect class="boxs" x="360" y="130" width="100" height="45" rx="10"/>
 <text class="ts" x="410" y="158" text-anchor="middle">+surge</text>
 <rect class="box" x="490" y="130" width="100" height="45" rx="10"/>
-<text class="ts" x="540" y="158" text-anchor="middle">cordone</text>
+<text class="ts" x="540" y="158" text-anchor="middle">cordon</text>
 <rect class="boxc" x="620" y="130" width="100" height="45" rx="10"/>
 <text class="ts" x="670" y="158" text-anchor="middle">drain</text>
 <text class="ts" x="550" y="230" text-anchor="middle">PDBs can block drain (part 37 on kind)</text>
