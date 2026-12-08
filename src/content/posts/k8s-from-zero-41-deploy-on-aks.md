@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-41
 wildness:
   rating: 2
-  verified: "Service spec checked against kubernetes.io and Microsoft Learn; apply not run without AKS cluster, 30 Nov 2026"
+  verified: "Specs checked vs kubernetes.io and Learn 8 Dec 2026; image smoke-tested; not applied on an AKS cluster"
   claimed: "LoadBalancer behaviour from kubernetes.io Service docs and Microsoft Learn networking topics"
 verdict: "The workload APIs are unchanged; type LoadBalancer asks Azure for a public front end and an external IP."
 sources:
@@ -27,6 +27,10 @@ sources:
     url: https://learn.microsoft.com/en-us/azure/aks/configure-load-balancer-standard
   - title: "Network concepts for Kubernetes and AKS (Microsoft Learn)"
     url: https://learn.microsoft.com/en-us/azure/aks/concepts-network
+  - title: "Use an internal load balancer with AKS (Microsoft Learn)"
+    url: https://learn.microsoft.com/en-us/azure/aks/internal-lb
+  - title: "Deploy an AKS cluster using Azure CLI (Microsoft Learn)"
+    url: https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-cli
   - title: "Use a LoadBalancer service (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer
   - title: "kubectl reference (Kubernetes documentation)"
@@ -37,7 +41,7 @@ sources:
 
 On AKS the same `Deployment` YAML runs as on kind. Publishing diverges: the [Kubernetes Service](https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer) concept for `type: LoadBalancer` asks the cloud controller to provision an external load balancer and IP. AKS implements that with **Azure Standard Load Balancer** resources in the `MC_*` resource group ([configure Standard Load Balancer](https://learn.microsoft.com/en-us/azure/aks/configure-load-balancer-standard)).
 
-Wildness 2: no live cluster in the lab. **Illustrative** command output only.
+aitamer.news did not apply these manifests to an AKS cluster for this lesson, so every output block is labelled **illustrative**. The container image was pulled and started locally on 8 Dec 2026 to confirm it serves HTTP and answers `/health` on port 8080. Addresses use the documentation range 203.0.113.0/24; your cluster gets a real Azure public IP.
 
 ## What you will build
 
@@ -73,10 +77,17 @@ spec:
         kubernetes.azure.com/mode: user
       containers:
       - name: web
-        image: ghcr.io/azure-samples/aks-store-demo/store-front:latest
+        image: ghcr.io/azure-samples/aks-store-demo/store-front:2.2.0
         ports:
         - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          periodSeconds: 3
 ```
+
+This is the `store-front` container from Microsoft's AKS Store sample, which the Learn quickstart deploys as `:latest`. The lesson pins release `2.2.0` so a rerun next month starts the same image, and keeps the quickstart's readiness probe on `/health`, so the Service only sends traffic to Pods that answer. On its own, without the sample's order and product services, the storefront page loads but its product calls fail; that is fine for proving the network path.
 
 ```bash rail=apply-deploy
 kubectl create namespace k8s-from-zero --dry-run=client -o yaml | kubectl apply -f -
@@ -112,11 +123,11 @@ kubectl -n k8s-from-zero get svc web
 kubectl -n k8s-from-zero get svc web -w
 ```
 
-**Illustrative progression:**
+**Illustrative progression** (`-w` prints a new line each time the Service changes; press Ctrl+C to stop watching):
 
 ```text
 web   LoadBalancer   10.0.41.10   <pending>     80/TCP   20s
-web   LoadBalancer   10.0.41.10   20.64.8.71    80/TCP   4m10s
+web   LoadBalancer   10.0.41.10   203.0.113.41  80/TCP   1m12s
 ```
 
 ![Watch EXTERNAL-IP on kubectl get svc.](/diagrams/k8s-from-zero-41-deploy-on-aks/service-watch.svg)
@@ -149,23 +160,23 @@ If curl fails while EXTERNAL-IP exists:
 
 ```bash rail=endpoints
 kubectl -n k8s-from-zero get endpoints web -o wide
-kubectl -n k8s-from-zero describe pod -l app=web | rg -A2 "Readiness"
+kubectl -n k8s-from-zero get pods -l app=web -o wide
 ```
 
-Empty endpoints mean selector mismatch or failing readiness probes.
+Empty endpoints mean the Service selector matches no Pods, or the matching Pods are not `Ready` because the `/health` readiness probe is failing. The `READY` column (`1/1` versus `0/1`) tells you which.
 
 ## Internal and private variants (reference)
 
-Not every Service should be public. **ClusterIP** stays in-cluster. Private load balancers use annotations on the Standard Load Balancer page. This lesson keeps a public IP to mirror the quickstart `store-front` Service.
+Not every Service should be public. **ClusterIP** stays in-cluster. For an Azure load balancer that only has a private IP in the cluster's virtual network, the [internal load balancer](https://learn.microsoft.com/en-us/azure/aks/internal-lb) page adds the annotation `service.beta.kubernetes.io/azure-load-balancer-internal: "true"` to a `type: LoadBalancer` Service. This lesson keeps a public IP to mirror the quickstart `store-front` Service.
 
 ## Traffic path (reference)
 
-For a browser client hitting `http://20.64.8.71/` **illustrative**:
+For a browser client hitting the illustrative `http://203.0.113.41/`:
 
-1. Azure Standard Load Balancer receives TCP/80.
-2. LB health probes reach Ready endpoints matching the Service selector.
-3. kube-proxy on each node programmes rules toward Pod IPs on the overlay (part 42).
-4. Return traffic SNATs through the node as documented for overlay.
+1. The Azure Standard Load Balancer in the `MC_*` group receives TCP port 80 on its public frontend IP.
+2. It spreads connections across the cluster's nodes, using health probes to skip nodes that do not answer.
+3. On the node, the Service rules (kube-proxy, or Cilium on clusters that use the Cilium data plane) forward the connection to a `Ready` Pod that matches `app: web`, on port 8080.
+4. The Pod answers over the same connection.
 
 When debugging, split **Azure** (LB blade, frontend IP, health probes) from **Kubernetes** (`Endpoints`, readiness). A healthy LB with no backends still returns errors.
 
@@ -178,7 +189,7 @@ kubectl get events -n k8s-from-zero --field-selector involvedObject.name=web
 
 ## Quickstart store Service (comparison)
 
-Learn's `store-front` Service matches the same pattern: `type: LoadBalancer`, port 80, `targetPort` on the container. The lesson shrinks the manifest to one `web` Deployment but the cloud behaviour is identical. Multiple LoadBalancers mean multiple public IPs and billing meters.
+Learn's `store-front` Service matches the same pattern: `type: LoadBalancer`, port 80, `targetPort` 8080 on the container. The lesson shrinks the manifest to one `web` Deployment but the cloud behaviour is identical. Each extra `LoadBalancer` Service gets its own frontend public IP, and each public IP is billed.
 
 ## Security and cost notes
 
@@ -206,13 +217,13 @@ while [[ $(date -u +%s) -le $endtime ]]; do
 done
 ```
 
-**Illustrative print:** `EXTERNAL-IP: 20.64.8.71` once Azure assigns the address.
+**Illustrative print:** `EXTERNAL-IP: 203.0.113.41` once Azure assigns the address.
 
 ## When it goes wrong
 
-- **Long `<pending>`:** public IP quota, subnet exhaustion, or Azure provider lag.
-- **502 with IP set:** no Ready endpoints behind the Service.
-- **Pending Pods:** missing `kubernetes.azure.com/mode: user` on a one-node system-only cluster.
+- **Long `<pending>`:** read the events in `kubectl describe svc web`. Public IP quota and permission errors from the cloud provider show up there.
+- **Connection refused or timeout with the IP set:** no `Ready` endpoints behind the Service. Check `kubectl get endpoints web`.
+- **Pending Pods:** the Deployment's `kubernetes.azure.com/mode: user` nodeSelector needs the User pool from part 40. Without one, the scheduler reports FailedScheduling.
 - **Wrong kube context:** `kubectl get nodes` shows kind instead of AKS VMSS names.
 - **Forgotten cleanup:** delete the Service or the resource group to drop LB charges.
 
@@ -227,7 +238,7 @@ kubectl -n k8s-from-zero delete svc web
 kubectl -n k8s-from-zero get svc
 ```
 
-**Illustrative:** only ClusterIP Services remain if you delete the LoadBalancer.
+**Illustrative:** `No resources found in k8s-from-zero namespace.` The `web` Service was the only one, and Azure releases its public IP shortly after.
 
 ## Cheat sheet
 
@@ -261,3 +272,155 @@ The Standard Load Balancer page documents annotations for internal LBs, outbound
 - kind taught **NodePort**; AKS teaches watching the Service until Azure assigns the address.
 
 *Command explanations and quoted passages from Microsoft Learn are © Microsoft Corporation, licensed under the Creative Commons Attribution 4.0 International Licence (https://creativecommons.org/licenses/by/4.0/); we shortened and edited some passages. Code samples referenced from Learn are licensed under the MIT Licence unless stated otherwise. Microsoft® and Azure® are registered trademarks of Microsoft Corporation. aitamer.news is not affiliated with or endorsed by Microsoft Corporation.*
+
+```rail
+id: "deploy-yaml"
+items:
+  - kind: "explain"
+    label: "Explain this manifest"
+    lines:
+      - token: "kind: Deployment"
+        text: "The same workload object you used on kind. AKS does not change it."
+      - token: "replicas: 2"
+        text: "Two Pods, so the Service has more than one backend."
+      - token: "app: web"
+        text: "The label the ReplicaSet selects and the Service will select."
+      - token: "kubernetes.io/os: linux"
+        text: "Schedule only on Linux nodes."
+      - token: "kubernetes.azure.com/mode: user"
+        text: "An AKS node label: schedule only on User pool nodes, keeping the app off the system pool."
+      - token: "store-front:2.2.0"
+        text: "The AKS Store sample's web front end, pinned to release 2.2.0."
+      - token: "containerPort: 8080"
+        text: "The port the container listens on. The Service's targetPort points here."
+      - token: "readinessProbe"
+        text: "The kubelet calls GET /health on port 8080. Until it succeeds the Pod is not Ready and gets no Service traffic."
+```
+
+```rail
+id: "apply-deploy"
+items:
+  - kind: "explain"
+    label: "Explain these commands"
+    lines:
+      - token: "kubectl create namespace k8s-from-zero --dry-run=client -o yaml"
+        text: "Print the Namespace manifest without creating anything."
+      - token: "kubectl apply -f -"
+        text: "Apply that manifest from stdin. Unlike create, this does not fail if the namespace already exists."
+      - token: "kubectl apply -f deployment-web.yaml"
+        text: "Create the Deployment from the file you saved."
+      - token: "rollout status deployment/web"
+        text: "Wait until the new Pods are available, then exit."
+      - token: "get pods -o wide"
+        text: "Show the Pods with their node, which should be the userpool1 node."
+```
+
+```rail
+id: "svc-yaml"
+items:
+  - kind: "explain"
+    label: "Explain this manifest"
+    lines:
+      - token: "kind: Service"
+        text: "A stable front for a set of Pods."
+      - token: "type: LoadBalancer"
+        text: "Ask the cloud provider for an external load balancer. On AKS that is an Azure Standard Load Balancer with a public IP."
+      - token: "app: web"
+        text: "The selector: Ready Pods with this label become the Service's endpoints."
+      - token: "port: 80"
+        text: "The port clients connect to on the external IP."
+      - token: "targetPort: 8080"
+        text: "The container port traffic is forwarded to."
+```
+
+```rail
+id: "apply-svc"
+items:
+  - kind: "explain"
+    label: "Explain these commands"
+    lines:
+      - token: "kubectl apply -f service-web-lb.yaml"
+        text: "Create the Service from the file you saved."
+      - token: "get svc web"
+        text: "Show the Service once. EXTERNAL-IP starts as pending."
+      - token: "-w"
+        text: "Watch: keep the command running and print a line whenever the Service changes. Press Ctrl+C to stop."
+```
+
+```rail
+id: "curl"
+items:
+  - kind: "explain"
+    label: "Explain these commands"
+    lines:
+      - token: "IP=$("
+        text: "Store the output of the command inside the parentheses in the shell variable IP."
+      - token: "-o jsonpath='{.status.loadBalancer.ingress[0].ip}'"
+        text: "Print only the first external IP the cloud provider wrote into the Service status."
+      - token: "curl -sS"
+        text: "Fetch the page quietly, but still show errors."
+      - token: "\"http://$IP/\""
+        text: "Port 80 on the external IP."
+      - token: "head -n 6"
+        text: "Show only the first 6 lines of the HTML."
+```
+
+```rail
+id: "endpoints"
+items:
+  - kind: "explain"
+    label: "Explain these commands"
+    lines:
+      - token: "get endpoints web"
+        text: "List the Pod IPs and ports currently behind the Service. Empty means nothing will answer."
+      - token: "get pods -l app=web"
+        text: "List the Pods the selector should match, with their READY column."
+```
+
+```rail
+id: "describe-svc"
+items:
+  - kind: "explain"
+    label: "Explain these commands"
+    lines:
+      - token: "describe svc web"
+        text: "Show the Service in detail, including the load balancer ingress and recent events."
+      - token: "get events"
+        text: "List events in the namespace."
+      - token: "--field-selector involvedObject.name=web"
+        text: "Keep only events about objects named web, such as the Service's load balancer events."
+```
+
+```rail
+id: "watch-loop"
+items:
+  - kind: "explain"
+    label: "Explain this script"
+    lines:
+      - token: "runtime=\"5 minutes\""
+        text: "How long to keep polling."
+      - token: "date -ud \"$runtime\" +%s"
+        text: "GNU date: the time five minutes from now, as seconds since 1970."
+      - token: "while"
+        text: "Loop until the deadline passes."
+      - token: "{.items[*].status.conditions[?(@.type==\"Ready\")].status}"
+        text: "For every web Pod, print the status of its Ready condition: True or False."
+      - token: "grep -q False"
+        text: "If any Pod is not Ready yet, wait 10 seconds and poll again."
+      - token: "{.status.loadBalancer.ingress[0].ip}"
+        text: "Then read the external IP from the Service."
+      - token: "test -n \"$IP\" \u0026\u0026 break"
+        text: "Stop as soon as the IP is set; otherwise keep polling."
+```
+
+```rail
+id: "cleanup"
+items:
+  - kind: "explain"
+    label: "Explain these commands"
+    lines:
+      - token: "delete svc web"
+        text: "Delete the Service. The cloud provider then removes its load balancer rules and releases the public IP."
+      - token: "get svc"
+        text: "Confirm no Service is left in the namespace."
+```
