@@ -1660,3 +1660,9 @@
 1657 cognition-devin-red-teaming-ga-live-app-pentests-fix-prs
 1658 interoperable-context-letter-openai-microsoft-nvidia-notion
 1659 anthropic-fellows-hhh-robots-claude-simulated-robot-safety-gap
+1660 hashicorp-ci-breach-release-signing-keys-pin-terraform-providers
+1661 pgvector-1-0-iterative-hnsw-scans-default-upgrade-notes
+1662 cohere-transcribe-2-nano-open-weights-asr-apache-2
+1663 crowdstrike-llm-assisted-attacker-apereo-cas-sso-9000-mfa-seeds
+1664 anthropic-claude-code-social-science-rct-more-projects-not-papers
+1665 goodfire-kimi-k3-1-pro-activation-monitors-jailbreaks-baseten
