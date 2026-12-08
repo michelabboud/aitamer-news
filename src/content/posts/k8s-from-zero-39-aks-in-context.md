@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-39
 wildness:
   rating: 2
-  verified: "Microsoft Learn pages for AKS opened 30 Nov 2026; no Azure subscription in the lab VM"
+  verified: "Microsoft Learn AKS pages rechecked 8 Dec 2026; commands not run against an Azure subscription"
   claimed: "Mode comparison table and pricing notes come from learn.microsoft.com/azure/aks"
 verdict: "AKS hosts the control plane for you; you pay for nodes, choose Automatic or Standard, and place the cluster inside a resource group in a subscription."
 sources:
@@ -32,6 +32,14 @@ sources:
     url: https://learn.microsoft.com/en-us/cli/azure/install-azure-cli
   - title: "Access and identity options for AKS (Microsoft Learn)"
     url: https://learn.microsoft.com/en-us/azure/aks/concepts-identity
+  - title: "Introduction to AKS Automatic (Microsoft Learn)"
+    url: https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic
+  - title: "Manage local accounts with Microsoft Entra integration (Microsoft Learn)"
+    url: https://learn.microsoft.com/en-us/azure/aks/manage-local-accounts-managed-azure-ad
+  - title: "AKS frequently asked questions (Microsoft Learn)"
+    url: https://learn.microsoft.com/en-us/azure/aks/faq
+  - title: "AKS pricing tiers for cluster management (Microsoft Learn)"
+    url: https://learn.microsoft.com/en-us/azure/aks/free-standard-pricing-tiers
   - title: "Kubernetes from Zero, part 38: Under the Hood checkpoint lab 3"
     url: https://aitamer.news/posts/k8s-from-zero-38-checkpoint-lab-3/
 ---
@@ -45,7 +53,7 @@ The [What is AKS?](https://learn.microsoft.com/en-us/azure/aks/what-is-aks) page
 
 You still author manifests and call `kubectl`. What changes is Azure **identity**, **virtual networking**, **billing**, and **who reboots etcd**.
 
-This part does not call `az aks create`. Creating a cluster spends subscription credits, and this Cloud Agent VM has no Azure account. You will practise the Azure CLI **login arc**, map objects on paper, and pick a mode for two fictional teams. Commands you do not run here are still commands you would run on a laptop with `az login` completed.
+This part does not call `az aks create`, because creating a cluster spends money. You will practise the Azure CLI **login arc**, map objects on paper, and pick a mode for two fictional teams. aitamer.news did not run these commands against an Azure subscription for this lesson: every output block is labelled **illustrative** and shows the shape Microsoft Learn documents, not a captured run.
 
 ## What you will build
 
@@ -75,11 +83,11 @@ Workload objects are ordinary Kubernetes resources. The [kubectl reference](http
 | Object | Role in AKS |
 |---|---|
 | Subscription | Billing boundary; quota for VM cores |
-| Resource group | Deletes cluster metadata as a unit |
+| Resource group | Holds the AKS cluster resource; you create and delete it |
 | Region | Nodes and managed control plane footprint |
 | Managed identity | Default path for cluster-to-Azure API calls |
 
-When you create a cluster, Azure also creates **`MC_<resourceGroup>_<cluster>_<region>`**. That group holds node VMs, Azure Load Balancer artifacts, and public IPs. You lifecycle the cluster through **your** resource group; Azure lifecycles underlying IaaS in `MC_*`.
+When you create a cluster, AKS also creates a second group, the **node resource group**, named like `MC_myResourceGroup_myAKSCluster_eastus` by default. The [AKS FAQ](https://learn.microsoft.com/en-us/azure/aks/faq) says it holds the infrastructure behind the cluster: node VMs, virtual networking and storage. AKS deletes it when you delete the cluster, and the FAQ warns that modifying resources in it by hand is unsupported and will cause cluster operations to fail. You manage the cluster through **your** resource group; AKS manages what sits in `MC_*`.
 
 ![Run az login, then az account set before any aks command targets your subscription.](/diagrams/k8s-from-zero-39-aks-in-context/cli-login-flow.svg)
 
@@ -133,7 +141,9 @@ Use the diagram and table together when you defend a choice in a design review.
 | Node pools | NAP adds capacity from scheduling pressure | You declare pools, VM SKUs, zones |
 | Kubernetes upgrades | `stable` channel preset | You pick `none`, `patch`, `stable`, or `rapid` (part 43) |
 | OS image refresh | `NodeImage` channel preset | You configure node OS channel |
-| Networking | Sensible defaults | You may require custom VNet peering (part 42) |
+| Networking | Managed VNet with Azure CNI Overlay powered by Cilium; custom VNet optional | Default in the Learn comparison is a managed VNet with kubenet; you can pick Azure CNI Overlay and others (part 42) |
+| Kubernetes authorization | Azure RBAC for Kubernetes authorization, preconfigured | Local accounts by default; Microsoft Entra integration optional |
+| Cluster management tier | Standard pricing tier, preconfigured | Free, Standard or Premium |
 
 **Team A** ships a single HTTP API with no corporate network peer. Automatic keeps them inside Microsoft's recommended upgrade window without hiring a platform squad on day one.
 
@@ -152,14 +162,14 @@ The hub pattern still holds: every path goes through **kube-apiserver**. Only ma
 
 ## Identity and RBAC (reference)
 
-The [identity concepts](https://learn.microsoft.com/en-us/azure/aks/concepts-identity) page explains **system-assigned managed identity** on new clusters. That identity receives `Network Contributor` on subnets Azure attaches. You do not rotate client secrets in Kubernetes for that default.
+The [identity concepts](https://learn.microsoft.com/en-us/azure/aks/concepts-identity) page separates two questions that kind never asked:
 
-Separate:
+- **Azure RBAC on Azure resources** decides who may run `az aks create`, scale a node pool or delete the resource group.
+- **Kubernetes API authentication and authorization** decides who may `kubectl apply` inside the cluster. That can be Kubernetes RBAC (part 20), Kubernetes RBAC with Microsoft Entra integration, or Azure RBAC for Kubernetes authorization, which Automatic preconfigures.
 
-- **Azure RBAC** governs who may run `az aks create`.
-- **Kubernetes RBAC** governs who may `kubectl apply`.
+The cluster itself also has an identity: a managed identity that AKS uses to call Azure APIs on your behalf, for example to create a load balancer for a `type: LoadBalancer` Service. You do not store a client secret in the cluster for that path.
 
-`az aks get-credentials` with admin credentials (quickstart path) bypasses Kubernetes RBAC until you integrate Microsoft Entra ID for cluster users. Sandboxes use admin kubeconfig; production does not.
+Watch the **local accounts**. The same page describes them as a built-in cluster admin certificate that bypasses Entra ID, and recommends disabling them in production. The [local accounts guide](https://learn.microsoft.com/en-us/azure/aks/manage-local-accounts-managed-azure-ad) adds that they are enabled by default, and that even with RBAC or Entra integration, `az aks get-credentials --admin` remains "a non-auditable backdoor option" until you disable local accounts. A throwaway learning cluster can live with that; a shared one should not.
 
 ## Regional and quota pitfalls
 
@@ -183,9 +193,9 @@ High availability across geography means **multiple clusters**, not stretching o
 
 - **Wrong subscription in `az account show`.** Deletes and creates hit the wrong billing boundary.
 - **Quota denial on `az aks create`.** Request vCPU quota before retrying (part 40).
-- **Treating control plane VMs like billable worker SKUs.** What is AKS separates management from node charges.
+- **Assuming cluster management is always free.** What is AKS says Azure creates the control plane at no cost and you pay for nodes, but the [pricing tiers page](https://learn.microsoft.com/en-us/azure/aks/free-standard-pricing-tiers) adds Standard and Premium tiers for cluster management, with an uptime SLA the Free tier does not have. Automatic clusters are preconfigured with the Standard tier. Check the tier before you leave a cluster running.
 - **Skipping provider registration.** `Microsoft.ContainerService` must be `Registered`.
-- **Assuming global cluster name uniqueness.** DNS-linked names collide across customers; use random suffixes like Learn's quickstart.
+- **Editing resources in `MC_*` by hand.** The FAQ calls this unsupported. Change node pools, load balancers and disks through `az aks` and Kubernetes objects instead.
 
 ## Cheat sheet
 
@@ -205,3 +215,86 @@ High availability across geography means **multiple clusters**, not stretching o
 - Complete **Azure CLI login**, subscription selection, and resource group creation before part 40.
 
 *Command explanations and quoted passages from Microsoft Learn are © Microsoft Corporation, licensed under the Creative Commons Attribution 4.0 International Licence (https://creativecommons.org/licenses/by/4.0/); we shortened and edited some passages. Code samples referenced from Learn are licensed under the MIT Licence unless stated otherwise. Microsoft® and Azure® are registered trademarks of Microsoft Corporation. aitamer.news is not affiliated with or endorsed by Microsoft Corporation.*
+
+```rail
+id: "az-login-prep"
+items:
+  - kind: "explain"
+    label: "Explain these commands"
+    lines:
+      - token: "az login"
+        text: "Sign in to Azure. The CLI opens a browser for interactive sign-in and stores a token for later commands."
+      - token: "az account list"
+        text: "List the subscriptions your account can see."
+      - token: "-o table"
+        text: "Print a compact table instead of the default JSON."
+      - token: "az account set"
+        text: "Choose the active subscription. Every later az command targets it."
+      - token: "--subscription"
+        text: "The subscription ID or name to make active."
+      - token: "az account show"
+        text: "Print the active subscription, so you can confirm it before you create anything."
+      - token: "--query"
+        text: "A JMESPath expression that keeps only the fields you name: here the subscription name, ID and tenant ID."
+      - token: "-o yaml"
+        text: "Print the result as YAML."
+  - kind: "link"
+    label: "Sign in with the Azure CLI"
+    href: "https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli"
+```
+
+```rail
+id: "az-provider"
+items:
+  - kind: "explain"
+    label: "Explain these commands"
+    lines:
+      - token: "az provider show"
+        text: "Show one Azure resource provider for the active subscription."
+      - token: "--namespace Microsoft.ContainerService"
+        text: "The resource provider that serves AKS."
+      - token: "--query registrationState"
+        text: "Keep only the registration state: Registered, Registering or NotRegistered."
+      - token: "-o tsv"
+        text: "Print the bare value with no quotes, handy in scripts."
+      - token: "az provider register"
+        text: "Register the provider for this subscription. Registration can take a few minutes; rerun the show command to watch it."
+```
+
+```rail
+id: "az-group"
+items:
+  - kind: "explain"
+    label: "Explain these commands"
+    lines:
+      - token: "az account list-locations"
+        text: "List the Azure regions available to the active subscription."
+      - token: "head -n 8"
+        text: "Show only the first 8 lines of the table."
+      - token: "az group create"
+        text: "Create a resource group, the container the AKS cluster resource will live in."
+      - token: "--name myAKSResourceGroup"
+        text: "The resource group name. It must be unique within your subscription."
+      - token: "--location westus2"
+        text: "The region where the resource group's metadata is stored. Use the region you plan to put the cluster in."
+      - token: "-o json"
+        text: "Print the created group as JSON. provisioningState should read Succeeded."
+```
+
+```rail
+id: "sku-check"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "az vm list-skus"
+        text: "List virtual machine sizes. Without --all, sizes not available to your subscription are left out."
+      - token: "--location westus2"
+        text: "Check this region only."
+      - token: "--size Standard_D2s_v3"
+        text: "Filter by VM size name. The CLI accepts a partial name, so this can match more than one size."
+      - token: "--query \"[0].name\""
+        text: "Print the name of the first match, or nothing if the size is not offered to you there."
+      - token: "-o tsv"
+        text: "Print the bare value."
+```
