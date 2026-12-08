@@ -1654,3 +1654,9 @@
 1651 meta-mini-frontier-lab-agents-train-llms-from-scratch
 1652 anthropic-honeytokens-inference-hooks-stop-agent-sandbox-escapes
 1653 safe-ai-act-discussion-draft-frontier-ai-safety-rules
+1654 alibaba-happywan-video-model-45-second-clips-70-references
+1655 california-ab-1-assure-act-sb-27-frontier-ai-pacing-bills
+1656 ling-3-2-flash-open-weights-multimodal-1m-context
+1657 cognition-devin-red-teaming-ga-live-app-pentests-fix-prs
+1658 interoperable-context-letter-openai-microsoft-nvidia-notion
+1659 anthropic-fellows-hhh-robots-claude-simulated-robot-safety-gap
