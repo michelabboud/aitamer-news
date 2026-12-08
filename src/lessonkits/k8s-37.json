@@ -10,7 +10,7 @@
     "description": "Shrink safely: cordon and drain a node, respect PodDisruptionBudgets, remove a kind worker, and read how Cluster Autoscaler scale-down works in the cloud.",
     "url": "https://aitamer.news/posts/k8s-from-zero-37-scaling-down-the-cluster/",
     "source": "src/content/posts/k8s-from-zero-37-scaling-down-the-cluster.md",
-    "tested": "Lab on kind v0.33.0 (v1.37.0, kubectl v1.37.2, containerd 2.3.4): cordon, drain, remove node, 30 Nov 2026",
+    "tested": "Every lesson command ran 8 Dec 2026 on kind v0.33.0 (node v1.37.0, kubectl v1.37.3, containerd 2.3.4), cluster k8s-ep37",
     "cluster": "k8s-ep37",
     "rule": "Voluntary scale-down is cordon, then drain, then delete the Node and the machine behind it."
   },
@@ -26,9 +26,9 @@
   },
   "share": "Free to share with credit: © aitamer.news",
   "next": {
-    "label": "Lesson 38",
-    "title": "Next in the series",
-    "summary": "Continue on the Kubernetes from Zero series page.",
+    "label": "Next in the series",
+    "title": "Next: Lesson 38, Under the Hood checkpoint lab 3",
+    "summary": "A timed five-station lab: etcd health, FailedScheduling, owner references, drain dry-run and static Pod manifests.",
     "url": "https://aitamer.news/series/k8s-from-zero/",
     "urlLabel": "Series page"
   },
@@ -70,16 +70,28 @@
         "title": "Lab on k8s-ep37",
         "commands": [
           {
-            "cmd": "kubectl cordon k8s-ep37-worker2 && kubectl drain k8s-ep37-worker2 --ignore-daemonsets --delete-emptydir-data",
-            "note": "evict web Pods to the other worker"
+            "cmd": "kubectl cordon k8s-ep37-worker2",
+            "note": "stop new Pods landing on worker2"
           },
           {
-            "cmd": "docker rm -f k8s-ep37-worker2 && kubectl delete node k8s-ep37-worker2",
-            "note": "shrink to two nodes"
+            "cmd": "kubectl drain k8s-ep37-worker2 --ignore-daemonsets --delete-emptydir-data --grace-period=30 --timeout=120s",
+            "note": "evict the web Pods; the ReplicaSet recreates them on the other worker"
           },
           {
-            "cmd": "kubectl drain k8s-ep37-worker --ignore-daemonsets --delete-emptydir-data --dry-run=server",
-            "note": "PDB minAvailable 4 blocks eviction"
+            "cmd": "docker rm -f k8s-ep37-worker2",
+            "note": "remove the kind node container"
+          },
+          {
+            "cmd": "kubectl delete node k8s-ep37-worker2",
+            "note": "remove the Node object from the API"
+          },
+          {
+            "cmd": "kubectl drain k8s-ep37-worker --ignore-daemonsets --delete-emptydir-data --dry-run=server 2>&1 | head -20",
+            "note": "with the minAvailable 4 PDB, every eviction is refused"
+          },
+          {
+            "cmd": "kubectl delete pdb web-pdb -n k8s-from-zero",
+            "note": "clean up the PDB"
           }
         ]
       }

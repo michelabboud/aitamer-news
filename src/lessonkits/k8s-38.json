@@ -10,7 +10,7 @@
     "description": "A timed five-station lab on kind k8s-ep38: etcd health, FailedScheduling, owner references, drain dry-run, and static Pod manifests.",
     "url": "https://aitamer.news/posts/k8s-from-zero-38-checkpoint-lab-3/",
     "source": "src/content/posts/k8s-from-zero-38-checkpoint-lab-3.md",
-    "tested": "All five stations on kind v0.33.0 (v1.37.0, kubectl v1.37.2), cluster k8s-ep38, 30 Nov 2026",
+    "tested": "All five stations and check-lab3.sh (5 of 5) ran 8 Dec 2026 on kind v0.33.0 (node v1.37.0, kubectl v1.37.3), cluster k8s-ep38",
     "cluster": "k8s-ep38",
     "rule": "Five quick checks on k8s-ep38: etcd readyz, scheduler FailedScheduling, ownerReferences, drain dry-run, static manifests."
   },

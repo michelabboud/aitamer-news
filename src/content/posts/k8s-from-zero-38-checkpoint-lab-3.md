@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-38
 wildness:
   rating: 1
-  verified: "All five stations and check-lab3.sh on kind v0.33.0 (v1.37.0, kubectl v1.37.2), cluster k8s-ep38, 30 Nov 2026"
+  verified: "Run 8 Dec 2026: all five stations and check-lab3.sh (5/5) on kind v0.33.0, node v1.37.0, kubectl v1.37.3"
   claimed: "CKA exam format notes from the Linux Foundation page; task set is our own from parts 27-37"
 verdict: "Five quick checks on k8s-ep38 prove you can read etcd health, scheduler messages, ownership, voluntary disruption dry-run output, and kubeadm static manifests."
 sources:
@@ -42,7 +42,7 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-The Under the Hood arc closes here. [Part 37](https://aitamer.news/posts/k8s-from-zero-37-scaling-down-the-cluster/) drained a worker on kind; parts 27 to 36 traced etcd, the scheduler, controllers, and the node stack. This checkpoint is a **25-minute lab** with five stations and a short grading script. It borrows the spirit of the [CKA](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) performance exam without using its confidential tasks: work from the cluster and the official docs only. You need kind v0.33.0, kubectl v1.37.2, and Docker. We tested on a two-node cluster named `k8s-ep38` (one control plane, one worker) and the namespace `k8s-from-zero`.
+The Under the Hood arc closes here. [Part 37](https://aitamer.news/posts/k8s-from-zero-37-scaling-down-the-cluster/) drained a worker on kind; parts 27 to 36 traced etcd, the scheduler, controllers, and the node stack. This checkpoint is a **25-minute lab** with five stations and a short grading script. It borrows the spirit of the [CKA](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) performance exam without using its confidential tasks: work from the cluster and the official docs only. You need kind v0.33.0, kubectl v1.37, and Docker. Every command below was run on 8 Dec 2026 on a two-node cluster named `k8s-ep38` (one control plane, one worker, node image v1.37.0, kubectl v1.37.3) in the namespace `k8s-from-zero`. The output blocks are copied from that run; your Pod names will differ.
 
 ## What you will build
 
@@ -87,7 +87,7 @@ House rules:
 
 ## Station 1: etcd health
 
-The API server aggregates health. Illustrative reference output from our 30 Nov run:
+The API server aggregates health checks, including its connection to etcd. Output from the 8 Dec run:
 
 ```bash rail=readyz-verbose
 kubectl get --raw '/readyz?verbose' | grep -E 'etcd'
@@ -122,16 +122,20 @@ YAML
 kubectl describe pod too-big -n k8s-from-zero | tail -8
 ```
 
-Reference output (trimmed; illustrative, from 30 Nov):
+Output from the 8 Dec run (the last 8 lines of `describe`):
 
 ```text
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
 Events:
   Type     Reason            Age   From               Message
   ----     ------            ----  ----               -------
-  Warning  FailedScheduling  ...   default-scheduler  0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s). preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.
+  Warning  FailedScheduling  5s    default-scheduler  0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint(s). preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.
 ```
 
-The control-plane taint explains the second clause; the worker lacks 64 CPUs.
+The control-plane taint explains the second clause; the worker lacks 64 CPUs. If you create `too-big` before the worker is `Ready`, the first event reads `2 node(s) had untolerated taint(s)` instead, because a joining node carries the `node.kubernetes.io/not-ready` taint. That happened on the first attempt of the 8 Dec run; deleting the Pod and applying it again once both nodes were `Ready` gave the message above.
 
 ## Station 3: Owner references
 
@@ -142,13 +146,16 @@ kubectl -n k8s-from-zero create deployment lab-web --image=registry.k8s.io/pause
 kubectl -n k8s-from-zero get pods -o custom-columns=NAME:.metadata.name,OWNER:.metadata.ownerReferences[0].kind,CTRL:.metadata.ownerReferences[0].controller
 ```
 
-Illustrative reference output (from 30 Nov):
+Output from the 8 Dec run:
 
 ```text
 NAME                       OWNER        CTRL
-lab-web-7df989c858-5nrz6   ReplicaSet   true
-lab-web-7df989c858-h6bgv   ReplicaSet   true
+lab-web-7df989c858-pv7hh   ReplicaSet   true
+lab-web-7df989c858-qq47l   ReplicaSet   true
+too-big                    <none>       <none>
 ```
+
+The two `lab-web` Pods name a `ReplicaSet` as their controlling owner. `too-big` from station 2 has no owner at all: you created it directly, so nothing will recreate it if it is deleted.
 
 ## Station 4: Drain dry-run
 
@@ -159,26 +166,31 @@ kubectl -n k8s-from-zero scale deploy lab-web --replicas=4
 kubectl drain k8s-ep38-worker --ignore-daemonsets --delete-emptydir-data --dry-run=server --timeout=30s 2>&1 | head -12
 ```
 
-Reference output (trimmed; illustrative, from 30 Nov):
+Output from the 8 Dec run (the `scale` line, then all of the drain output):
 
 ```text
+deployment.apps/lab-web scaled
 node/k8s-ep38-worker cordoned (server dry run)
-Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-g7j9k, kube-system/kube-proxy-k5ljt
-evicting pod k8s-from-zero/lab-web-... (server dry run)
-...
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-nfsjr, kube-system/kube-proxy-htzdq
+evicting pod k8s-from-zero/lab-web-7df989c858-xs5wn (server dry run)
+evicting pod k8s-from-zero/lab-web-7df989c858-pv7hh (server dry run)
+evicting pod k8s-from-zero/lab-web-7df989c858-cznqm (server dry run)
+evicting pod k8s-from-zero/lab-web-7df989c858-qq47l (server dry run)
 node/k8s-ep38-worker drained (server dry run)
 ```
 
-No Pod was evicted; `(server dry run)` marks simulation. If a PDB from part 37 still blocks eviction on your laptop, the dry-run output shows the same errors as a real drain.
+No Pod was evicted and the node was not cordoned: `kubectl get nodes` straight afterwards still showed `k8s-ep38-worker` as plain `Ready`. `(server dry run)` marks every simulated step. The Pending `too-big` Pod is not listed because it is not on the worker. If a PDB from part 37 still blocks eviction on your laptop, the dry-run output shows the same errors as a real drain.
 
 ## Station 5: Static Pod manifests
 
 On kind, control-plane components are manifest files on disk. The mirror Pods in `kube-system` list the Node as owner:
 
 ```bash rail=static-manifests
-kubectl -n kube-system get pod kube-apiserver-k8s-ep38-control-plane -o jsonpath='{.metadata.ownerReferences[0].kind}'
+kubectl -n kube-system get pod kube-apiserver-k8s-ep38-control-plane -o jsonpath='{.metadata.ownerReferences[0].kind}{"\n"}'
 docker exec k8s-ep38-control-plane ls /etc/kubernetes/manifests
 ```
+
+Output from the 8 Dec run:
 
 ```text
 Node
@@ -214,7 +226,18 @@ docker exec "$CP" ls /etc/kubernetes/manifests 2>/dev/null | grep -q kube-schedu
 echo "Score: $pass / 5"
 ```
 
-Our run scored **5 / 5**.
+The 8 Dec run of this exact script printed:
+
+```text
+PASS station 1 etcd
+PASS station 2 FailedScheduling
+PASS station 3 owner
+PASS station 4 drain dry-run
+PASS station 5 static manifests
+Score: 5 / 5
+```
+
+Clean up with `kind delete cluster --name k8s-ep38` when you are done.
 
 ## When it goes wrong
 
@@ -293,4 +316,129 @@ items:
         text: "Apiserver validates and prints eviction steps without changing Pods."
       - token: "--timeout=30s"
         text: "Stop retrying blocked evictions after 30 seconds even in dry-run."
+```
+
+```rail
+id: "readyz-verbose"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl get --raw"
+        text: "Send a GET to an API server path and print the raw response, with your kubeconfig credentials."
+      - token: "'/readyz?verbose'"
+        text: "The readiness endpoint. verbose lists every individual check with a plus sign for passing ones."
+      - token: "grep -E 'etcd'"
+        text: "Keep only the lines about etcd: the storage connection and its readiness check."
+  - kind: "link"
+    label: "Kubernetes API health endpoints"
+    href: "https://kubernetes.io/docs/reference/using-api/health-checks/"
+```
+
+```rail
+id: "too-big-pod"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl apply -f -"
+        text: "Create the Pod from the manifest on stdin."
+      - token: "<<'YAML'"
+        text: "A here document: the lines up to YAML are passed on stdin."
+      - token: "name: too-big"
+        text: "A bare Pod with no controller, so nothing recreates it."
+      - token: "image: registry.k8s.io/pause:3.10"
+        text: "A tiny image that just sleeps. The image never matters here because the Pod is never scheduled."
+      - token: "cpu: \"64\""
+        text: "A request for 64 CPUs. The scheduler only places a Pod on a node whose allocatable CPU can cover its requests."
+      - token: "kubectl describe pod too-big"
+        text: "Show the Pod's details and recent events, including the scheduler's FailedScheduling message."
+      - token: "tail -8"
+        text: "Print only the last 8 lines, where the events are."
+```
+
+```rail
+id: "lab-web-owner"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "create deployment lab-web"
+        text: "Create a Deployment named lab-web. Its Pods get the label app=lab-web."
+      - token: "--image=registry.k8s.io/pause:3.10"
+        text: "The same tiny pause image used elsewhere in the lab."
+      - token: "--replicas=2"
+        text: "Two Pods, so there are two ownerReferences to read."
+      - token: "get pods"
+        text: "List every Pod in the namespace."
+      - token: "-o custom-columns="
+        text: "Print only the columns you name, each as HEADER:field path."
+      - token: "OWNER:.metadata.ownerReferences[0].kind"
+        text: "The kind of the first owner. For Deployment Pods that is the ReplicaSet."
+      - token: "CTRL:.metadata.ownerReferences[0].controller"
+        text: "true when that owner is the managing controller of the Pod."
+  - kind: "link"
+    label: "Owners and dependents"
+    href: "https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/"
+```
+
+```rail
+id: "static-manifests"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "-n kube-system"
+        text: "Control-plane Pods live in kube-system."
+      - token: "get pod kube-apiserver-k8s-ep38-control-plane"
+        text: "The mirror Pod the kubelet posts for the API server static Pod. Its name ends with the node name."
+      - token: "{.metadata.ownerReferences[0].kind}"
+        text: "Print the owner's kind. A mirror Pod is owned by its Node."
+      - token: "{\"\\n\"}"
+        text: "Add a newline, so the next command's output starts on its own line."
+      - token: "docker exec k8s-ep38-control-plane"
+        text: "Run a command inside the kind container that is the control-plane node."
+      - token: "ls /etc/kubernetes/manifests"
+        text: "The kubelet's static Pod directory. Each YAML file here becomes a static Pod."
+  - kind: "link"
+    label: "Create static Pods"
+    href: "https://kubernetes.io/docs/tasks/configure-pod-container/static-pod/"
+```
+
+```rail
+id: "check-lab3-script"
+items:
+  - kind: "explain"
+    label: "Explain this script"
+    lines:
+      - token: "#!/bin/sh"
+        text: "Run the file with the POSIX shell."
+      - token: "pass=0"
+        text: "A counter for passing stations."
+      - token: "grep -q 'etcd ok'"
+        text: "Station 1: quiet grep succeeds only if readyz reports the etcd check as passing."
+      - token: "&&"
+        text: "Run the next command only if the previous one succeeded, so every check in a station must pass."
+      - token: "pass=$((pass+1))"
+        text: "Shell arithmetic: add one to the counter."
+      - token: "||"
+        text: "Run the FAIL echo if any command in the chain failed."
+      - token: "{.status.phase}"
+        text: "Station 2: too-big must still be Pending."
+      - token: "grep -q FailedScheduling"
+        text: "and its events must contain a FailedScheduling message."
+      - token: "-l app=lab-web"
+        text: "Station 3: select the Deployment's Pods by label."
+      - token: "{.items[0].metadata.ownerReferences[0].controller}"
+        text: "The first Pod's controller flag, which must be true."
+      - token: "--dry-run=server --timeout=20s"
+        text: "Station 4: simulate a drain on the server and stop retrying after 20 seconds."
+      - token: "grep -q 'server dry run'"
+        text: "Pass if the simulated eviction lines appear."
+      - token: "grep -q etcd.yaml"
+        text: "Station 5: the etcd manifest must be on disk."
+      - token: "grep -q kube-scheduler.yaml"
+        text: "and so must the scheduler manifest."
+      - token: "echo \"Score: $pass / 5\""
+        text: "Print the final score."
 ```

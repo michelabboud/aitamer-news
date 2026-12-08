@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-37
 wildness:
   rating: 1
-  verified: "Lab on kind v0.33.0 (v1.37.0, kubectl v1.37.2, containerd 2.3.4): cordon, drain, remove node, 30 Nov 2026"
+  verified: "Run 8 Dec 2026: kind v0.33.0, node v1.37.0, kubectl v1.37.3, containerd 2.3.4; drain, PDB, node removal"
   claimed: "Cluster Autoscaler defaults come from kubernetes.io and the Cluster Autoscaler FAQ on GitHub"
 verdict: "Scaling down is voluntary disruption: cordon so nothing new lands, drain so workloads move with respect to PDBs, then delete the Node and the machine behind it."
 sources:
@@ -43,7 +43,7 @@ sources:
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-In [part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) you met **voluntary disruption**: an action someone chooses on purpose, such as draining a node for an upgrade or **scaling down the cluster**. That is different from a crash or a cloud VM that disappears. In the Under the Hood arc you have traced etcd, the scheduler, controllers, and the kubelet; this is lesson 11 of 12 in that arc. This part closes the shrink side of node life: how to remove a worker without surprising the apps on it. By the end you can cordon a node, drain it with the Eviction API, see a PodDisruptionBudget block an unsafe drain, remove a kind worker container, and explain what Cluster Autoscaler does on AKS or EKS when a node has been empty too long. You need kind v0.33.0, kubectl v1.37.2, and Docker so you can delete a kind node container. We tested on a three-node cluster named `k8s-ep37` (one control plane, two workers) and the namespace `k8s-from-zero`.
+In [part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) you met **voluntary disruption**: an action someone chooses on purpose, such as draining a node for an upgrade or **scaling down the cluster**. That is different from a crash or a cloud VM that disappears. In the Under the Hood arc you have traced etcd, the scheduler, controllers, and the kubelet; this is lesson 11 of 12 in that arc. This part closes the shrink side of node life: how to remove a worker without surprising the apps on it. By the end you can cordon a node, drain it with the Eviction API, see a PodDisruptionBudget block an unsafe drain, remove a kind worker container, and explain what Cluster Autoscaler does on AKS or EKS when a node has been empty too long. You need kind v0.33.0, kubectl v1.37, and Docker so you can delete a kind node container. Every command below was run on 8 Dec 2026 on a three-node cluster named `k8s-ep37` (one control plane, two workers, node image v1.37.0, kubectl v1.37.3) in the namespace `k8s-from-zero`. The output blocks are copied from that run; your Pod names and ages will differ.
 
 ## What you will build
 
@@ -56,7 +56,7 @@ A four-replica `web` Deployment on `registry.k8s.io/pause:3.10`, spread across t
 The [safely drain a node task](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/) describes the sequence operators follow before a node leaves:
 
 1. **Cordon** (`kubectl cordon`) sets `spec.unschedulable` so no new Pods are placed on the node. Running Pods stay.
-2. **Drain** (`kubectl drain`) evicts remaining Pods (respecting DaemonSets unless you pass `--ignore-daemonsets`, and respecting PDBs). The Eviction API gives each Pod a graceful termination.
+2. **Drain** (`kubectl drain`) evicts the remaining Pods through the Eviction API, so each Pod gets a graceful termination and PodDisruptionBudgets are respected. Drain refuses to start while DaemonSet Pods sit on the node unless you pass `--ignore-daemonsets`, and it never deletes DaemonSet Pods, because their controller would recreate them on the same node.
 3. **Delete the Node object** so the API no longer lists the machine. On a cloud cluster you also delete the VM or remove it from the node group; on kind you remove the Docker container that backs the node.
 
 The [safely drain a node task](https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/) also applies when you remove a worker from the API: drain first so controllers can reschedule stateless Pods elsewhere. Stateful workloads need extra care (volumes, ordering), which this lesson does not cover.
@@ -89,12 +89,17 @@ kubectl get pods -n k8s-from-zero -o wide
 
 ```text
 NAME                     STATUS   ROLES           AGE   VERSION
-k8s-ep37-control-plane   Ready    control-plane   30s   v1.37.0
-k8s-ep37-worker          Ready    <none>          21s   v1.37.0
-k8s-ep37-worker2         Ready    <none>          21s   v1.37.0
+k8s-ep37-control-plane   Ready    control-plane   28s   v1.37.0
+k8s-ep37-worker          Ready    <none>          18s   v1.37.0
+k8s-ep37-worker2         Ready    <none>          17s   v1.37.0
+NAME                   READY   STATUS    RESTARTS   AGE   IP           NODE               NOMINATED NODE   READINESS GATES
+web-86d8686cfb-2frhw   1/1     Running   0          1s    10.244.1.2   k8s-ep37-worker    <none>           <none>
+web-86d8686cfb-867pk   1/1     Running   0          1s    10.244.2.3   k8s-ep37-worker2   <none>           <none>
+web-86d8686cfb-rdnbm   1/1     Running   0          1s    10.244.1.3   k8s-ep37-worker    <none>           <none>
+web-86d8686cfb-wt2nn   1/1     Running   0          1s    10.244.2.2   k8s-ep37-worker2   <none>           <none>
 ```
 
-Illustrative output from our 30 Nov reference run: four `web` Pods split across `k8s-ep37-worker` and `k8s-ep37-worker2` (two on each). Your Pod names differ; the pattern is what matters.
+The scheduler spread the four `web` Pods two per worker. Your Pod names differ; the pattern is what matters.
 
 Cordon and drain `worker2`:
 
@@ -105,13 +110,16 @@ kubectl drain k8s-ep37-worker2 --ignore-daemonsets --delete-emptydir-data --grac
 
 ```text
 node/k8s-ep37-worker2 cordoned
-Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-fn2v7, kube-system/kube-proxy-5kst9
-evicting pod k8s-from-zero/web-678fc4f97c-tp74l
-evicting pod k8s-from-zero/web-678fc4f97c-p922n
-pod/web-678fc4f97c-tp74l evicted
-pod/web-678fc4f97c-p922n evicted
+node/k8s-ep37-worker2 already cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-wdjf7, kube-system/kube-proxy-4g42j
+evicting pod k8s-from-zero/web-86d8686cfb-wt2nn
+evicting pod k8s-from-zero/web-86d8686cfb-867pk
+pod/web-86d8686cfb-wt2nn evicted
+pod/web-86d8686cfb-867pk evicted
 node/k8s-ep37-worker2 drained
 ```
+
+The second line comes from `drain`: it cordons the node itself, so after a manual `cordon` it reports `already cordoned`. The kindnet and kube-proxy Pods stay, because they belong to DaemonSets.
 
 List nodes and Pods again. `worker2` shows `SchedulingDisabled` until you delete it. All four `web` Pods run on `k8s-ep37-worker`:
 
@@ -119,6 +127,20 @@ List nodes and Pods again. `worker2` shows `SchedulingDisabled` until you delete
 kubectl get nodes
 kubectl get pods -n k8s-from-zero -o wide
 ```
+
+```text
+NAME                     STATUS                     ROLES           AGE   VERSION
+k8s-ep37-control-plane   Ready                      control-plane   35s   v1.37.0
+k8s-ep37-worker          Ready                      <none>          25s   v1.37.0
+k8s-ep37-worker2         Ready,SchedulingDisabled   <none>          24s   v1.37.0
+NAME                   READY   STATUS    RESTARTS   AGE   IP           NODE              NOMINATED NODE   READINESS GATES
+web-86d8686cfb-2frhw   1/1     Running   0          8s    10.244.1.2   k8s-ep37-worker   <none>           <none>
+web-86d8686cfb-ffqz9   1/1     Running   0          1s    10.244.1.5   k8s-ep37-worker   <none>           <none>
+web-86d8686cfb-rdnbm   1/1     Running   0          8s    10.244.1.3   k8s-ep37-worker   <none>           <none>
+web-86d8686cfb-w6n8t   1/1     Running   0          1s    10.244.1.4   k8s-ep37-worker   <none>           <none>
+```
+
+The two evicted Pods were not moved. The ReplicaSet noticed it was two short and created two new Pods (`ffqz9` and `w6n8t`), and the scheduler placed them on the only schedulable worker.
 
 Remove the kind node container, then delete the Node object:
 
@@ -132,8 +154,8 @@ kubectl get nodes
 k8s-ep37-worker2
 node "k8s-ep37-worker2" deleted
 NAME                     STATUS   ROLES           AGE   VERSION
-k8s-ep37-control-plane   Ready    control-plane   39s   v1.37.0
-k8s-ep37-worker          Ready    <none>          30s   v1.37.0
+k8s-ep37-control-plane   Ready    control-plane   35s   v1.37.0
+k8s-ep37-worker          Ready    <none>          25s   v1.37.0
 ```
 
 The cluster now has two nodes and four healthy Pods. That is a voluntary scale-down on a laptop: one fewer worker, same workload.
@@ -162,12 +184,22 @@ YAML
 kubectl drain k8s-ep37-worker --ignore-daemonsets --delete-emptydir-data --dry-run=server 2>&1 | head -20
 ```
 
-Reference output (trimmed; illustrative, from 30 Nov):
+Output from the 8 Dec run (trimmed: drain printed 20 lines before `head` closed the pipe, and the retry block repeats every 5 seconds):
 
 ```text
-error when evicting pods/"web-678fc4f97c-jz689" -n "k8s-from-zero" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+poddisruptionbudget.policy/web-pdb created
+node/k8s-ep37-worker cordoned (server dry run)
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-jgszn, kube-system/kube-proxy-4s7pq
+evicting pod k8s-from-zero/web-86d8686cfb-w6n8t (server dry run)
+evicting pod k8s-from-zero/web-86d8686cfb-ffqz9 (server dry run)
+evicting pod k8s-from-zero/web-86d8686cfb-rdnbm (server dry run)
+evicting pod k8s-from-zero/web-86d8686cfb-2frhw (server dry run)
+error when evicting pods/"web-86d8686cfb-w6n8t" -n "k8s-from-zero" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"web-86d8686cfb-rdnbm" -n "k8s-from-zero" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
 ...
 ```
+
+`kubectl get pdb -n k8s-from-zero` explains why: `MIN AVAILABLE 4`, `ALLOWED DISRUPTIONS 0`. With `--dry-run=server` the API server runs the same eviction checks but changes nothing, so the node is not really cordoned afterwards. The `| head -20` is what ends the command: without a `--timeout`, drain keeps retrying.
 
 `kubectl drain` keeps retrying until the timeout unless you use `--disable-eviction` (not recommended). The fix is to lower the PDB, scale the Deployment down first, or add another node so evictions stay within `minAvailable`. Delete the PDB when you finish the exercise: `kubectl delete pdb web-pdb -n k8s-from-zero`.
 
@@ -179,7 +211,8 @@ Managed clusters often run the **Cluster Autoscaler** (CA). The [node autoscalin
 
 ## When it goes wrong
 
-- **Drain hangs on DaemonSet Pods.** Pass `--ignore-daemonsets` as the drain task documents, or set `--timeout` if you need drain to stop retrying.
+- **Drain refuses to start because of DaemonSet Pods.** Pass `--ignore-daemonsets`, as the drain task documents. Drain leaves those Pods in place either way.
+- **Drain retries for ever.** Without `--timeout`, a blocked eviction is retried every 5 seconds. Set `--timeout=120s` (or similar) so a maintenance script fails instead of hanging.
 - **Drain waits forever on PDB.** Check `kubectl get pdb -A`, reduce `minAvailable`, or add capacity before maintenance.
 - **Pods stay on a cordoned node.** Something with a static `nodeName`, a DaemonSet, or a finished Job may remain. List Pods on the node with a field selector and delete or move them by hand.
 - **You deleted the Node but the VM still runs.** On kind, always `docker rm` the node container. On a cloud provider, deleting the Node object alone does not always terminate the billable instance; follow the provider node pool delete path too.
@@ -314,4 +347,80 @@ items:
         text: "The Node API object."
       - token: "k8s-ep37-worker2"
         text: "The drained worker to remove from the API."
+```
+
+```rail
+id: "get-nodes-pods-ep37"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl"
+        text: "The Kubernetes command-line client."
+      - token: "get"
+        text: "List resources in a table."
+      - token: "nodes"
+        text: "The Node objects: one control plane and two workers in this cluster."
+      - token: "get"
+        text: "Second command: list resources again."
+      - token: "pods"
+        text: "The Pod resource type."
+      - token: "-n k8s-from-zero"
+        text: "Look in the lesson namespace."
+      - token: "-o wide"
+        text: "Add columns such as Pod IP and NODE, so you can see which worker runs each Pod."
+  - kind: "link"
+    label: "kubectl get reference"
+    href: "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_get/"
+```
+
+```rail
+id: "after-drain"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl get nodes"
+        text: "The drained worker now shows Ready,SchedulingDisabled: healthy, but cordoned."
+      - token: "kubectl get pods"
+        text: "List the Pods again to see where the replacements landed."
+      - token: "-n k8s-from-zero"
+        text: "The lesson namespace."
+      - token: "-o wide"
+        text: "Show the NODE column. Every web Pod should now be on k8s-ep37-worker."
+```
+
+```rail
+id: "pdb-block-drain"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "kubectl apply -f -"
+        text: "Create or update the object read from stdin."
+      - token: "<<'YAML'"
+        text: "A here document: the lines up to YAML are the manifest passed on stdin. The quotes stop the shell from expanding anything inside."
+      - token: "apiVersion: policy/v1"
+        text: "PodDisruptionBudget has been GA in policy/v1 since Kubernetes 1.21."
+      - token: "kind: PodDisruptionBudget"
+        text: "Limits how many matching Pods may be down at once during voluntary disruption such as a drain."
+      - token: "minAvailable: 4"
+        text: "At least four web Pods must stay available. With exactly four replicas, no eviction is allowed."
+      - token: "app: web"
+        text: "The selector. kubectl create deployment web labels its Pods app=web."
+      - token: "kubectl drain k8s-ep37-worker"
+        text: "Try to empty the last worker that runs the web Pods."
+      - token: "--ignore-daemonsets"
+        text: "Leave kindnet and kube-proxy, which are DaemonSet Pods, in place."
+      - token: "--delete-emptydir-data"
+        text: "Allow evicting Pods that use emptyDir volumes, whose data is lost."
+      - token: "--dry-run=server"
+        text: "Send the requests with server-side dry run: the API server runs every check, including the PDB, and persists nothing."
+      - token: "2>&1"
+        text: "Merge stderr into stdout so the eviction errors reach the pipe."
+      - token: "head -20"
+        text: "Print the first 20 lines and exit. That also stops drain, which would otherwise retry every 5 seconds."
+  - kind: "link"
+    label: "Pod disruption budgets"
+    href: "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/"
 ```
