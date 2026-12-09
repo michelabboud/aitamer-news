@@ -85,15 +85,49 @@ Before you apply a CRD on a shared cluster, announce it: deleting a CRD removes 
 
 ## Operator capability levels
 
-The [Operator Framework](https://sdk.operatorframework.io/docs/overview/operator-capabilities/) ranks operators from **level 1** (install an operand) through **level 5** (full lifecycle: backup, upgrades, failure recovery). Use the levels when you compare a vendor Helm chart with a true operator, or when you design your own CRD surface.
+The [Operator Framework](https://sdk.operatorframework.io/docs/overview/operator-capabilities/) ranks operators from **level 1** (basic install) through **level 5** (auto pilot: auto-scaling, auto-healing, auto-tuning and abnormality detection). In between: level 2 seamless upgrades, level 3 full lifecycle (backup and restore, fail-over), level 4 deep insights (monitoring, alerting, metrics). Use the levels when you compare a vendor Helm chart with a true operator, or when you design your own CRD surface.
 
-![Levels five through one from full lifecycle down to install-only.](/diagrams/k8s-from-zero-35-crds-and-operators/operator-capability-levels.svg)
+![Levels one through five: basic install, seamless upgrades, full lifecycle, deep insights, auto pilot.](/diagrams/k8s-from-zero-35-crds-and-operators/operator-capability-levels.svg)
 
 ## Lab: CRD and instance on k8s-ep30
 
 Quoted output below is illustrative and abridged.
 
-**1. Register the CRD** (adapted from the [CRD task doc](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)):
+**1. Register the CRD** (adapted from the [CRD task doc](https://kubernetes.io/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions/)). Save as `crontab-crd.yaml`. `x-kubernetes-preserve-unknown-fields: true` on `spec` is what lets this teaching CRD keep fields the schema does not name:
+
+```yaml
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: crontabs.stable.example.com
+spec:
+  group: stable.example.com
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              x-kubernetes-preserve-unknown-fields: true
+              properties:
+                cronSpec:
+                  type: string
+                image:
+                  type: string
+                replicas:
+                  type: integer
+  scope: Namespaced
+  names:
+    plural: crontabs
+    singular: crontab
+    kind: CronTab
+    shortNames:
+      - ct
+```
 
 ```bash rail=crd-apply-35
 kubectl apply -f crontab-crd.yaml
@@ -115,7 +149,18 @@ kubectl get crd crontabs.stable.example.com -o jsonpath='{.status.conditions[?(@
 True
 ```
 
-**3. Create a CronTab in the teaching namespace:**
+**3. Create a CronTab in the teaching namespace.** Save as `crontab-demo.yaml`:
+
+```yaml
+apiVersion: stable.example.com/v1
+kind: CronTab
+metadata:
+  name: demo
+  namespace: k8s-from-zero
+spec:
+  cronSpec: '* * * * */5'
+  image: dummy:1
+```
 
 ```bash rail=crontab-create
 kubectl apply -f crontab-demo.yaml

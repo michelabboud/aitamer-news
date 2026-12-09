@@ -118,7 +118,7 @@
         },
         {
           "who": "CRI view",
-          "what": "The sample crictl pods row is one sandbox. crictl ps lists two app containers with the same image ID sha256:812d47f806db497c53f9b47e76bdab38bcf5d724c69d3986df5ee4336c210559."
+          "what": "The sample crictl pods row is one sandbox. crictl ps lists two app containers, both from nginx:1.29-alpine."
         },
         {
           "who": "Static manifests",
@@ -161,7 +161,7 @@
           },
           {
             "cmd": "docker exec k8s-ep30-control-plane crictl inspectp e283dc2b85231",
-            "note": "network namespace path in status"
+            "note": "sandbox state, IP and namespace options"
           }
         ]
       },

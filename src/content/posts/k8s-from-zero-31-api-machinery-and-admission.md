@@ -1,6 +1,6 @@
 ---
 title: "Kubernetes from Zero, part 31: API machinery and admission"
-description: "Trace API writes through auth, RBAC admission and SSA; run kubectl auth can-i and field-manager conflicts on kind."
+description: "Trace API writes through authentication, RBAC, admission and SSA; run kubectl auth can-i and field-manager conflicts on kind."
 pubDate: "2026-12-12T22:00:00Z"
 series: k8s-from-zero
 series_order: 31
@@ -125,9 +125,9 @@ yes
 
 ## Admission: mutating, then validating
 
-The [Dynamic Admission Control](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/) documentation lists dozens of built-in **admission plugins** compiled into the API server. They enforce defaults (PriorityClass copies `value` into `spec.priority` on Pods, part 28), enforce policy (ResourceQuota, LimitRange from part 11), and integrate security (Pod Security admission, documented in Kubernetes security guides).
+The [Admission Control in Kubernetes](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/) documentation lists dozens of built-in **admission plugins** compiled into the API server. They enforce defaults (PriorityClass copies `value` into `spec.priority` on Pods, part 28), enforce policy (ResourceQuota, LimitRange from part 11), and integrate security (Pod Security admission, documented in Kubernetes security guides).
 
-Beyond those plugins, Kubernetes supports **admission webhooks** ([Admission Webhooks Good Practices](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/)):
+Beyond those plugins, Kubernetes supports **admission webhooks** ([Dynamic Admission Control](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/)):
 
 - A **MutatingAdmissionWebhook** is registered cluster-wide in a `MutatingWebhookConfiguration`. The API server may call an HTTPS endpoint you run. The webhook returns a patch or approves without change. Mutators run in a defined order with built-in mutators.
 - A **ValidatingAdmissionWebhook** is registered in a `ValidatingWebhookConfiguration`. It may only allow or deny. It runs after all mutation.
@@ -229,7 +229,7 @@ kubectl apply -f restricted-pod-with-app.yaml --dry-run=server
 pod/vap-test created (server dry run)
 ```
 
-The error names the **policy** and **binding**, which helps you distinguish VAP from Pod Security or a webhook's rejection. Pod Security Admission (used on many clusters; see the [Pod Security standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/)) is another validating step: it compares the Pod spec to the namespace label `pod-security.kubernetes.io/enforce`. We briefly labeled the namespace `restricted` and saw `Forbidden: violates PodSecurity "restricted:latest"` on an unhardened Pod; that is validating admission, not RBAC.
+The error names the **policy** and **binding**, which helps you distinguish VAP from Pod Security or a webhook's rejection. Pod Security Admission (used on many clusters; see the [Pod Security standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/)) is another validating step: it compares the Pod spec to the namespace label `pod-security.kubernetes.io/enforce`. If you label the namespace `pod-security.kubernetes.io/enforce=restricted`, an unhardened Pod is rejected with a message of the form `Error from server (Forbidden): pods "x" is forbidden: violates PodSecurity "restricted:latest": …`; that is validating admission, not RBAC.
 
 **Server dry-run** (`--dry-run=server`) is the right tool to test admission without etcd writes (part 5). Client dry-run never leaves your laptop.
 
@@ -290,7 +290,7 @@ kubectl apply --server-side --field-manager=team-b -f ssa-deploy-patch.yaml
 ```
 
 ```text
-Error from server: Apply failed with 1 conflict: conflict with "team-a": .spec.replicas
+Error from server (Conflict): Apply failed with 1 conflict: conflict with "team-a" using apps/v1: .spec.replicas
 Please review the fields above--they currently have other managers. Here
 are the ways you can resolve this warning:
 * If you intend to manage all of these fields, please re-run the apply
@@ -321,13 +321,12 @@ kubectl get deploy ssa-flag -o yaml --show-managed-fields=true | grep -E 'manage
 
 ```text
     manager: team-a
-        f:replicas: {}
     manager: team-b
         f:replicas: {}
   replicas: 3
 ```
 
-Both managers appear; **team-b** won `spec.replicas` after the forced apply. The Deployment controller remains its own manager on other fields (for example status).
+Both managers appear; **team-b** won `spec.replicas` after the forced apply. team-a stays listed for the fields it still owns. The Deployment controller remains its own manager on other fields (for example status).
 
 5. **Trace HTTP on a server dry-run create.**
 
@@ -356,7 +355,7 @@ Pod `duo` from part 30 is safe to delete separately.
 
 ## Going deeper: webhooks in production
 
-When you install cert-manager, OPA Gatekeeper, Kyverno or your own operator, they usually register `ValidatingWebhookConfiguration` or `MutatingWebhookConfiguration` objects and run a TLS server the API server calls. The [Admission Webhooks Good Practices](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/) page covers timeouts, failure policy (`Ignore` versus `Fail`), idempotency and avoiding overlap with VAP for the same rule.
+When you install cert-manager, OPA Gatekeeper, Kyverno or your own operator, they usually register `ValidatingWebhookConfiguration` or `MutatingWebhookConfiguration` objects and run a TLS server the API server calls. The [Admission Webhook Good Practices](https://kubernetes.io/docs/concepts/cluster-administration/admission-webhooks-good-practices/) page covers timeouts, failure policy (`Ignore` versus `Fail`), idempotency and re-checking mutations with a validating webhook or policy.
 
 Webhook calls add latency on the critical path. Keep webhook endpoints highly available, use narrow `objectSelector` or `namespaceSelector` rules, and prefer in-tree or VAP checks when they suffice. Mutating webhooks must be **idempotent** because an object may be retried.
 

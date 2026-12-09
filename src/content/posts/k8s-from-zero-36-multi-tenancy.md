@@ -66,16 +66,30 @@ The [multi-tenancy guide](https://kubernetes.io/docs/concepts/security/multi-ten
 - **LimitRange** defaults so bare `kubectl run` cannot bypass quotas.
 - **NetworkPolicy** default-deny plus explicit allow rules ([NetworkPolicy concept](https://kubernetes.io/docs/concepts/services-networking/network-policies/)).
 
-Quotas are enforced at **admission** time; they are not cgroup throttling. NetworkPolicy requires a CNI that implements rules. **kind** ships **kindnet**. This lesson does not probe the deny end to end; on a CNI that enforces NetworkPolicy (Calico, Cilium) the request should time out. Always specify requests when a quota tracks them.
+Quotas are enforced at **admission** time; they are not cgroup throttling. NetworkPolicy requires a CNI that implements rules. **kind** ships **kindnet**. This lesson does not probe the deny end to end. On a CNI that enforces NetworkPolicy (Calico, Cilium), a connection from another namespace to a Pod in `tenant-a` should time out. Always specify requests when a quota tracks them.
 
 ## Lab on k8s-ep30
 
 Quoted output below is illustrative and abridged.
 
-**1. Namespaces and quota:**
+**1. Namespaces and quota.** Save as `tenant-a-quota.yaml`:
+
+```yaml
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: tenant-a-quota
+  namespace: tenant-a
+spec:
+  hard:
+    pods: "4"
+    requests.cpu: "1"
+    requests.memory: 1Gi
+```
 
 ```bash rail=tenant-quota-36
 kubectl create namespace tenant-a
+kubectl create namespace tenant-b
 kubectl apply -f tenant-a-quota.yaml
 kubectl describe quota tenant-a-quota -n tenant-a
 ```
@@ -87,7 +101,19 @@ requests.cpu     0     1
 requests.memory  0     1Gi
 ```
 
-**2. NetworkPolicy default deny ingress:**
+**2. NetworkPolicy default deny ingress.** Save as `tenant-a-deny-ingress.yaml`:
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: tenant-a
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+```
 
 ```bash rail=tenant-netpol
 kubectl apply -f tenant-a-deny-ingress.yaml
@@ -110,7 +136,7 @@ Error from server (Forbidden): pods "probe" is forbidden: failed quota: tenant-a
 must specify requests.cpu for: probe; requests.memory for: probe
 ```
 
-Add a **LimitRange** or pass `--requests=cpu=100m,memory=128Mi` before you test networking.
+Add a **LimitRange**, or give the Pod `resources.requests` in a manifest, before you test networking.
 
 **4. Cleanup on shared labs:** delete tenant namespaces when finished:
 
@@ -150,7 +176,7 @@ Neither was installed on `k8s-ep30`; read their docs before enabling on producti
 
 - **Soft tenancy** combines namespace, RBAC, quota, LimitRange and NetworkPolicy on one apiserver.
 - **Quotas** fail at admission when requests are missing; add LimitRange for ergonomics.
-- This lesson does not probe the deny end to end; on a CNI that enforces NetworkPolicy (Calico, Cilium) the request should time out.
+- **NetworkPolicy** default-deny is shown as a manifest only; this lesson does not probe it. On a CNI that enforces it (Calico, Cilium), a connection from another namespace should time out.
 - **vCluster** and **Capsule** add harder isolation without a cluster per team.
 - Remove teaching namespaces on shared labs when done.
 
@@ -182,6 +208,8 @@ items:
     lines:
       - token: "kubectl create namespace tenant-a"
         text: "Create an isolated namespace for the soft-tenancy lab."
+      - token: "kubectl create namespace tenant-b"
+        text: "Create the second tenant namespace named in the cleanup command."
       - token: "kubectl describe quota"
         text: "Show hard limits for pods, CPU and memory requests."
 ```

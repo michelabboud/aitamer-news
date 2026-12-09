@@ -245,7 +245,7 @@ docker exec k8s-ep30-control-plane kubeadm upgrade plan 2>&1 | head -8
 error: [upgrade/health] FATAL: preflight checks failed
 ```
 
-We stopped here; we did **not** pass `--ignore-preflight-errors` and we did **not** run `kubeadm upgrade apply`. On production hardware you fix the failing health check Job (often image pull or addon readiness) before continuing.
+Stop here: do **not** pass `--ignore-preflight-errors` and do **not** run `kubeadm upgrade apply` on the shared lab. On production hardware you fix the failing health check Job (often image pull or addon readiness) before continuing.
 
 ## When it goes wrong
 

@@ -88,7 +88,7 @@ Cgroups matter for limits and for stability. The [cgroup v2 documentation](https
 
 From the runtime's point of view, a Pod is not one container. CRI creates a **pod sandbox** first: a lightweight "pause" container that owns the Pod's network namespace (and usually IPC and other shared namespaces). Each container in `spec.containers` is then created **inside** that sandbox so they share the same IP, the same loopback interface, and optional shared memory.
 
-That is why `crictl pods` lists the sandbox ID, and `crictl ps` lists the app containers that joined it. The illustrative sample uses sandbox **`e283dc2b85231`** for containers **`a`** and **`b`**, both from image **`nginx:1.29-alpine`**, sharing one CNI network namespace path under `/var/run/netns/`.
+That is why `crictl pods` lists the sandbox ID, and `crictl ps` lists the app containers that joined it. The illustrative sample uses sandbox **`e283dc2b85231`** for containers **`a`** and **`b`**, both from image **`nginx:1.29-alpine`**, sharing the sandbox's network namespace.
 
 The kubelet sets `pod.status.podIP` from the sandbox network. It maps probe results, restarts and exit codes from CRI into `containerStatuses`. When a container fails its liveness probe or exits, the kubelet restarts that container according to `restartPolicy`, usually inside the **same** sandbox so the IP does not churn for a Running Pod.
 
@@ -178,7 +178,7 @@ docker exec k8s-ep30-control-plane crictl pods --name duo && docker exec k8s-ep3
 
 ```text
 POD ID              CREATED             STATE              NAME                NAMESPACE           ATTEMPT             RUNTIME
-e283dc2b85231       5m                  Ready              duo                 k8s-from-zero       0                   runc
+e283dc2b85231       5m                  Ready              duo                 k8s-from-zero       0                   (default)
 CONTAINER ID        IMAGE                CREATED             STATE               NAME                ATTEMPT             POD ID
 a1b2c3d4e5f6        nginx:1.29-alpine    5m                  Running             a                   0                   e283dc2b85231
 b2c3d4e5f6a7        nginx:1.29-alpine    5m                  Running             b                   0                   e283dc2b85231
@@ -188,38 +188,24 @@ Container IDs in this block are illustrative and abridged; your cluster will pri
 
 `crictl ps` lists two running app containers, `a` and `b`. Read the sandbox with `crictl pods`, then pass that ID to `crictl ps --pod` and `crictl inspectp`.
 
-Inspect image IDs for both app containers:
-
-```bash rail=crictl-inspect-images
-docker exec k8s-ep30-control-plane sh -c 'for c in a b; do crictl ps -q --name $c | xargs -r crictl inspect | grep -E "^name:|image:"; done'
-```
-
-```text
-name: a
-    image: sha256:812d47f806db497c53f9b47e76bdab38bcf5d724c69d3986df5ee4336c210559
-name: b
-    image: sha256:812d47f806db497c53f9b47e76bdab38bcf5d724c69d3986df5ee4336c210559
-```
-
-Both containers share the same resolved image digest.
-
-5. **Inspect the sandbox network.** The sandbox status shows which namespace paths containers join:
+5. **Inspect the sandbox.** The status JSON shows state, Pod IP and namespace options:
 
 ```bash rail=crictl-inspect-sandbox
-docker exec k8s-ep30-control-plane crictl inspectp e283dc2b85231 | python3 -c "import json,sys; d=json.load(sys.stdin); print('logDir', d['status'].get('log_directory','')); print('network', d['status'].get('linux',{}).get('namespaces',[]))"
+docker exec k8s-ep30-control-plane crictl inspectp e283dc2b85231 | python3 -c "import json,sys; s=json.load(sys.stdin)['status']; print('state', s['state']); print('ip', s['network']['ip']); print('namespaces', s['linux']['namespaces']['options'])"
 ```
 
 ```text
-logDir
-network [{'type': 'pid'}, {'type': 'ipc'}, {'type': 'uts'}, {'type': 'mount'}, {'path': '/var/run/netns/cni-df4c350a-0703-c49c-55a5-103af3460ab7', 'type': 'network'}]
+state SANDBOX_READY
+ip 10.244.0.12
+namespaces {'ipc': 'POD', 'network': 'POD', 'pid': 'CONTAINER', 'targetId': '', 'usernsOptions': {'gids': [], 'mode': 'NODE', 'uids': []}}
 ```
 
-The `network` entry is the CNI-created interface namespace both nginx containers share.
+`network: POD` means every container joins the sandbox's network namespace, so both nginx containers share one Pod IP. `pid: CONTAINER` means each container keeps its own process namespace.
 
 6. **Optional: stop one container and watch the kubelet repair it.** This step needs a second terminal watching `kubectl get pod duo -w`. Find the container ID for `a`, then:
 
 ```bash rail=crictl-stop-restart
-CID=$(docker exec k8s-ep30-control-plane crictl ps -q --name a)
+CID=$(docker exec k8s-ep30-control-plane crictl ps -q --pod e283dc2b85231 --name '^a$')
 docker exec k8s-ep30-control-plane crictl stop "$CID"
 sleep 5
 kubectl get pod duo
@@ -385,22 +371,6 @@ items:
 ```
 
 ```rail
-id: "crictl-inspect-images"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "sh"
-        text: "Run a shell on the node."
-      - token: "-c"
-        text: "Read the command string that follows."
-      - token: "crictl ps -q --name"
-        text: "Print container IDs for containers named a or b."
-      - token: "crictl inspect"
-        text: "Show JSON details for a container, including the resolved image digest."
-```
-
-```rail
 id: "crictl-inspect-sandbox"
 items:
   - kind: "explain"
@@ -411,7 +381,7 @@ items:
       - token: "e283dc2b85231"
         text: "The sandbox ID used in this illustrative sample."
       - token: "python3"
-        text: "Print log directory and linux.namespaces from the sandbox status JSON."
+        text: "Print the sandbox state, IP and linux.namespaces.options from the status JSON."
 ```
 
 ```rail
@@ -420,8 +390,10 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "crictl ps -q --name a"
-        text: "Get the container ID for container a."
+      - token: "crictl ps -q --pod"
+        text: "Get the ID of the running container in the duo sandbox."
+      - token: "--name '^a$'"
+        text: "Match the container name exactly; --name is an unanchored regular expression, so a bare a would also match kube-apiserver."
       - token: "crictl stop"
         text: "Stop a running container through CRI. The kubelet sees the failure and recreates the container."
 ```

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="t d">
 <title id="t">Operator capability levels one through five</title>
-<desc id="d">Level 1 installs operands via the API. Level 2 upgrades and reconfigures them. Level 3 surfaces insights such as metrics and dashboards. Level 4 monitors health and automatically repairs drift. Level 5 runs the full lifecycle including autoscaling and backup integration. The Operator Framework documents these maturity levels for comparing vendor operators.</desc>
+<desc id="d">The Operator Framework ranks operators from level 1 (basic install) through level 5 (auto pilot: auto-scaling, auto-healing, auto-tuning and abnormality detection). In between: level 2 seamless upgrades, level 3 full lifecycle (backup and restore, fail-over), level 4 deep insights (monitoring, alerting, metrics). Use the levels when you compare a vendor Helm chart with a true operator, or when you design your own CRD surface.</desc>
 <style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.t{font-family:system-ui,sans-serif;font-size:13px;fill:#2b3445}.box{fill:#fff;stroke:#8a93a3;stroke-width:1.5}
 @media (prefers-color-scheme: dark) {
   .bg { fill: #1c2230; }
@@ -23,10 +23,10 @@
 }
 </style>
 <rect class="bg" width="800" height="520" rx="12"/>
-<text class="th" x="24" y="32">Operator maturity (Operator Framework)</text>
-<rect class="box" x="40" y="64" width="720" height="64" rx="8"/><text class="t" x="56" y="102">5 — lifecycle: backup, failure recovery, autoscaling, version migrations</text>
-<rect class="box" x="40" y="140" width="720" height="64" rx="8"/><text class="t" x="56" y="178">4 — monitoring: health checks, metrics, alerts, automated repair</text>
-<rect class="box" x="40" y="216" width="720" height="64" rx="8"/><text class="t" x="56" y="254">3 — insights: metrics, logs, dashboards, SLO surfacing</text>
-<rect class="box" x="40" y="292" width="720" height="64" rx="8"/><text class="t" x="56" y="330">2 — day-2: patch versions, vertical resize, configuration updates</text>
-<rect class="box" x="40" y="368" width="720" height="64" rx="8"/><text class="t" x="56" y="406">1 — install: deploy the operand from a custom resource</text>
+<text class="th" x="24" y="32">Operator capability levels one through five</text>
+<rect class="box" x="40" y="64" width="720" height="64" rx="8"/><text class="t" x="56" y="102">5 — auto pilot: auto-scaling, auto-healing, auto-tuning, abnormality detection</text>
+<rect class="box" x="40" y="140" width="720" height="64" rx="8"/><text class="t" x="56" y="178">4 — deep insights: monitoring, alerting, metrics</text>
+<rect class="box" x="40" y="216" width="720" height="64" rx="8"/><text class="t" x="56" y="254">3 — full lifecycle: backup and restore, fail-over</text>
+<rect class="box" x="40" y="292" width="720" height="64" rx="8"/><text class="t" x="56" y="330">2 — seamless upgrades: operand and operator upgrades</text>
+<rect class="box" x="40" y="368" width="720" height="64" rx="8"/><text class="t" x="56" y="406">1 — basic install: provisioning and configuration</text>
 </svg>

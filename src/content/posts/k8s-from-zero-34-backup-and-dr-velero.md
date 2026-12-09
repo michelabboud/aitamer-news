@@ -61,7 +61,7 @@ Kubernetes clusters fail in different ways, and each failure class needs a diffe
 
 **API resources** are the YAML-shaped intent: Deployments, Services, Ingresses, ConfigMaps, Secrets, CRD instances, and namespaces. Tools like **[Velero](https://velero.io/docs/)** walk the API, serialise matching objects, optionally run hooks, and store tarballs in object storage. The same intent often lives in Git when you use GitOps; Velero still matters for cluster-scoped objects, namespaces you forgot to commit, and Secrets that never entered the repo. `kubectl get --all-namespaces -o yaml` is a blunt export; Velero adds filters, schedules, and restore mapping.
 
-**Volume data** is whatever your Pods wrote through a **PersistentVolume**: database files, uploaded blobs, Prometheus TSDB blocks. The PVC and PV objects are in etcd; the bytes on disk are not. You need **VolumeSnapshot** objects (when the CSI driver supports them), or Velero’s **restic** or **CSI** integrations, or vendor backup of the underlying disk. Restoring only a Deployment manifest with a bound PVC recreates an **empty** disk.
+**Volume data** is whatever your Pods wrote through a **PersistentVolume**: database files, uploaded blobs, Prometheus TSDB blocks. The PVC and PV objects are in etcd; the bytes on disk are not. You need **VolumeSnapshot** objects (when the CSI driver supports them), or Velero’s **file system backup** (Kopia) or **CSI snapshot** integrations, or vendor backup of the underlying disk. Restoring only a Deployment manifest with a bound PVC recreates an **empty** disk.
 
 ![Velero Backup custom resources write tarballs to object storage; Restore custom resources read them back into a target cluster.](/diagrams/k8s-from-zero-34-backup-and-dr-velero/velero-backup-restore-flow.svg)
 
@@ -80,7 +80,7 @@ Schedules are contracts: if marketing promises “at most one hour of lost order
 Velero is a CNCF-style backup tool for Kubernetes (see the [Velero documentation](https://velero.io/docs/)). You install:
 
 - A **Velero server** Deployment in a `velero` namespace.
-- A **node agent** (formerly restic integration) on each node when you back up volume filesystems.
+- A **node agent** (it replaced the old restic DaemonSet) on each node when you back up volume filesystems.
 - A **BackupStorageLocation** pointing at S3-compatible storage (or another supported provider).
 
 An administrator creates a **`Backup`** custom resource (or runs `velero backup create`). The controller lists API objects, optionally executes **hooks** (freeze a database, flush buffers), snapshots selected volumes, and writes a tarball. **`Restore`** reads that tarball into the same cluster or a DR cluster. `velero schedule create` turns the same spec into cron-like backups.
@@ -111,7 +111,7 @@ Snapshot saved at /tmp/k8s-ep30-snap.db
 Server version 3.7.0
 ```
 
-An illustrative size for this snapshot is about **3.0 MB**. A real file depends on the database. Store it off the node: copy with `docker cp`, encrypt at rest, and test restore in a lab before you rely on it. Secrets in etcd are stored encoded; anyone with the snapshot file can read them, which is why the [Kubernetes etcd page](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/) recommends encryption at rest and treating snapshots like crown jewels.
+An illustrative size for this snapshot is about **3.0 MB**. A real file depends on the database. Store it off the node: copy it out of the etcd container first, encrypt at rest, and test restore in a lab before you rely on it. Secrets in etcd are stored encoded; anyone with the snapshot file can read them, which is why the [Kubernetes etcd page](https://kubernetes.io/docs/tasks/administer-cluster/configure-upgrade-etcd/) recommends encryption at rest and treating snapshots like crown jewels.
 
 You can confirm a namespace key still exists under the `registry` prefix:
 
@@ -193,7 +193,7 @@ With Velero, a minimal drill looks like: create a labeled test Deployment, run `
 |---|---|---|
 | etcd snapshot | `crictl exec` into etcd Pod, `etcdctl snapshot save` | certificates under `/etc/kubernetes/pki/etcd` |
 | List namespace workloads | `kubectl get all -n NS` | intent layer |
-| Export namespace YAML | `kubectl get all,cm,secret,pvc -n NS -o yaml` | no volume bytes |
+| Export namespace YAML | `kubectl get all,cm,secret,ingress,pvc -n NS -o yaml` | no volume bytes |
 | Velero backup | `velero backup create NAME` | needs Velero installed |
 | Velero restore | `velero restore create --from-backup NAME` | drill in staging |
 | Check backup age | file `mtime` or `velero backup get` | compare to RPO |
