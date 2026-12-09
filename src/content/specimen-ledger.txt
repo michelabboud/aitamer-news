@@ -1667,3 +1667,11 @@
 1664 anthropic-claude-code-social-science-rct-more-projects-not-papers
 1665 goodfire-kimi-k3-1-pro-activation-monitors-jailbreaks-baseten
 1666 laravel-rust-framework-beta-axum-tokio-compile-time-queries-workflows
+1667 nemesiis-cve-2026-142748-iis-asp-net-pre-auth-rce-found-with-daybreak
+1668 google-nano-banana-3-object-edits-layers-transparent-backgrounds
+1669 meta-muse-ember-1-1-half-cost-per-task-price-cut
+1670 aisi-kimi-k3-1-pro-matches-claude-mythos-5-on-cyber-ranges
+1671 harnesstax-coding-agent-harness-cost-claude-code-codex-pi
+1672 anthropic-usage-policy-bans-claude-for-new-cryptographic-attacks
+1673 linux-cve-2026-143532-tcp-so-reuseport-port-hijack-unprivileged
+1674 google-magenta-realtime-3-open-weights-live-accompaniment
