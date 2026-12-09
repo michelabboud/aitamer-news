@@ -206,7 +206,7 @@ After the CRD is **Established**, `kubectl explain crontab` returns the OpenAPI 
 |---|---|---|
 | List CRDs | `kubectl get crd` | cluster-wide |
 | Describe schema | `kubectl explain crontab` | after CRD Established |
-| Create instance | `kubectl apply -f crontab.yaml` | namespaced |
+| Create instance | `kubectl apply -f crontab-demo.yaml` | namespaced |
 | Watch reconcile | operator logs | Deployment ownerReferences |
 | Scaffold operator | `kubebuilder create api` | see Kubebuilder book |
 

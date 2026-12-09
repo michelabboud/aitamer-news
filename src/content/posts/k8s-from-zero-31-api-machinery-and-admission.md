@@ -290,7 +290,7 @@ kubectl apply --server-side --field-manager=team-b -f ssa-deploy-patch.yaml
 ```
 
 ```text
-Error from server (Conflict): Apply failed with 1 conflict: conflict with "team-a" using apps/v1: .spec.replicas
+error: Apply failed with 1 conflict: conflict with "team-a": .spec.replicas
 Please review the fields above--they currently have other managers. Here
 are the ways you can resolve this warning:
 * If you intend to manage all of these fields, please re-run the apply
