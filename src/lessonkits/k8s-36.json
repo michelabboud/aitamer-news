@@ -10,7 +10,7 @@
     "description": "Soft tenancy with namespaces, RBAC, quotas and NetworkPolicy; hard tenancy with vCluster and Capsule on kind.",
     "url": "https://aitamer.news/posts/k8s-from-zero-36-multi-tenancy/",
     "source": "src/content/posts/k8s-from-zero-36-multi-tenancy.md",
-    "tested": "Quoted output is illustrative and abridged. NetworkPolicy deny was not observed end-to-end. Sample cluster name is k8s-ep30. No lab log is attached",
+    "tested": "Quoted output is illustrative and abridged. This lesson does not probe the NetworkPolicy deny end to end. No lab log is attached",
     "cluster": "k8s-ep30",
     "rule": "Bundle namespace, RBAC, quota, LimitRange and NetworkPolicy for soft tenancy; use vCluster or Capsule when you need harder isolation."
   },
@@ -49,7 +49,7 @@
           {
             "name": "NetworkPolicy",
             "role": "default-deny-ingress",
-            "where": "applied, not end-to-end probed"
+            "where": "illustrative manifest; deny not probed in this lesson"
           }
         ]
       }

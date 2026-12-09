@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-36
 wildness:
   rating: 1
-  verified: "Illustrative, abridged output. NetworkPolicy deny not observed end-to-end. No lab log."
+  verified: "Illustrative, abridged output. This lesson does not probe the deny. No lab log."
   claimed: Multi-tenancy and vCluster or Capsule summaries follow upstream docs
 verdict: Ship a tenant kit for soft isolation; escalate to vCluster or Capsule when blast radius demands a separate API.
 sources:
@@ -66,7 +66,7 @@ The [multi-tenancy guide](https://kubernetes.io/docs/concepts/security/multi-ten
 - **LimitRange** defaults so bare `kubectl run` cannot bypass quotas.
 - **NetworkPolicy** default-deny plus explicit allow rules ([NetworkPolicy concept](https://kubernetes.io/docs/concepts/services-networking/network-policies/)).
 
-Quotas are enforced at **admission** time; they are not cgroup throttling. NetworkPolicy requires a CNI that implements rules. **kind** ships **kindnet**; it honours many ingress policies, but our lab did not complete an end-to-end ping test because quota admission blocked Pods without `requests.cpu` and `requests.memory`. Always specify requests when a quota tracks them.
+Quotas are enforced at **admission** time; they are not cgroup throttling. NetworkPolicy requires a CNI that implements rules. **kind** ships **kindnet**. This lesson does not probe the deny end to end; on a CNI that enforces NetworkPolicy (Calico, Cilium) the request should time out. Always specify requests when a quota tracks them.
 
 ## Lab on k8s-ep30
 
@@ -150,7 +150,7 @@ Neither was installed on `k8s-ep30`; read their docs before enabling on producti
 
 - **Soft tenancy** combines namespace, RBAC, quota, LimitRange and NetworkPolicy on one apiserver.
 - **Quotas** fail at admission when requests are missing; add LimitRange for ergonomics.
-- **kind** NetworkPolicy support is real but test carefully on your CNI; our ingress deny was applied, not fully probed.
+- This lesson does not probe the deny end to end; on a CNI that enforces NetworkPolicy (Calico, Cilium) the request should time out.
 - **vCluster** and **Capsule** add harder isolation without a cluster per team.
 - Remove teaching namespaces on shared labs when done.
 

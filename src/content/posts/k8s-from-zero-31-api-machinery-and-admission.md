@@ -154,7 +154,7 @@ kube-api-access-7bvrx
 
 The [Service Accounts](https://kubernetes.io/docs/concepts/security/service-accounts/) docs describe this injection: token, cluster CA and namespace files under `/var/run/secrets/kubernetes.io/serviceaccount`. You did not put that volume in your manifest; admission added it.
 
-For **validating** admission without operating a webhook server, Kubernetes 1.25+ supports **ValidatingAdmissionPolicy** (VAP) and bindings ([ValidatingAdmissionPolicy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)). Policies use the Common Expression Language to test the incoming object. Our lab policy requires every Pod in `k8s-from-zero` to carry `metadata.labels.app`:
+For **validating** admission without operating a webhook server, Kubernetes 1.30+ (GA; alpha since 1.26) supports **ValidatingAdmissionPolicy** (VAP) and bindings ([ValidatingAdmissionPolicy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)). Policies use the Common Expression Language to test the incoming object. The lesson's policy requires every Pod in `k8s-from-zero` to carry `metadata.labels.app`:
 
 ```yaml
 apiVersion: admissionregistration.k8s.io/v1
