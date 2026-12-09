@@ -3,6 +3,7 @@ title: "Virginia and Oregon sue SpaceX over Grok's sexualized images of real peo
 description: "Two state attorneys general allege SpaceX sold Grok and X as safe while Grok made nonconsensual sexual images, including of children. SpaceX disputes it."
 pubDate: "2026-11-28T08:07:00Z"
 specimen: 1555
+updatedDate: "2026-12-04T15:26:00Z"
 section: general
 subsection: policy
 tags:
@@ -33,6 +34,8 @@ sources:
     url: https://www.cnbc.com/2026/11/23/oregon-virginia-spacex-grok-deepfake-lawsuits.html
   - title: "Ars Technica: States sue SpaceX to stop Grok from generating child sex images, revenge porn (23 November 2026)"
     url: https://arstechnica.com/tech-policy/2026/11/states-sue-spacex-to-stop-grok-from-generating-child-sex-images-revenge-porn/
+  - title: "New Mexico Department of Justice: NMDOJ sues Elon Musk, xAI over Grok's creation of CSAM and nonconsensual explicit images (1 December 2026)"
+    url: https://nmdoj.gov/press-release/new-mexico-department-of-justice-sues-elon-musk-xai-over-groks-creation-of-child-sexual-abuse-material-and-nonconsensual-explicit-images/
 ---
 
 Virginia and Oregon have filed separate lawsuits against SpaceX and its AI and social media units over Grok's image and video tools. [Virginia Attorney General Jay Jones](https://www.oag.state.va.us/media-center/news-releases/jay-jones/3162-attorneys-general-jones-and-rayfield-file-suit-against-spacex-parent-company-of-x-xai-and-grok-over-creation-and-promotion-of-child-exploitation-and-non-consensual-images-on-platform) and [Oregon Attorney General Dan Rayfield](https://www.doj.state.or.us/media-home/news-media-releases/ag-rayfield-takes-legal-action-against-grok-for-failing-to-block-child-exploitation/) announced the cases on 23 November. They allege the companies let Grok make sexualized images of real people without their consent, including children, while telling users that Grok and X were safe.
@@ -54,3 +57,11 @@ Asked for comment, SpaceX Super Intelligence pointed to a statement on its X Saf
 ## Why this matters
 
 If you ship image or video generation, note the legal route: the states are not using new AI law, they are comparing what a company said about safety with what its product did. Safety promises in your marketing, docs and policy pages can become the evidence. It is the same approach eight states took when they [sued OpenAI over ChatGPT's safety for young users](/posts/state-attorneys-general-sue-openai-chatgpt/), and it lands as [Apple's App Store rules now cover AI-made nonconsensual intimate images](/posts/apple-app-review-ai-nudify-bait-and-switch-rules/).
+
+## Update, 4 December 2026: New Mexico sues, and names Elon Musk
+
+New Mexico has filed its own case. The [New Mexico Department of Justice](https://nmdoj.gov/press-release/new-mexico-department-of-justice-sues-elon-musk-xai-over-groks-creation-of-child-sexual-abuse-material-and-nonconsensual-explicit-images/) says it sued Elon Musk and xAI on 1 December in the state's First Judicial District Court. Unlike Virginia and Oregon, New Mexico names Musk himself as a defendant.
+
+The state alleges that Grok generated sexualized images of real adults and children in New Mexico without their consent, that the companies ignored repeated warnings from employees, testers and users, and that they marketed Grok's "spicy" image abilities while describing Grok and X as safe. It also alleges that photos posted to X were used to train Grok without notice or consent, and that children's chats with Grok were collected and used to improve the model.
+
+The complaint lists six causes of action, including violations of the New Mexico Unfair Practices Act, unfair collection of children's data, unauthorized practice of law and medicine, unjust enrichment and public nuisance. The state asks for a permanent injunction, civil penalties of $5,000 for each willful Unfair Practices Act violation, and disgorgement of profits. As with the other two cases, these are allegations, and no court has ruled on them.
