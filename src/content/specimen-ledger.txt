@@ -1676,3 +1676,4 @@
 1673 linux-cve-2026-143532-tcp-so-reuseport-port-hijack-unprivileged
 1674 google-magenta-realtime-3-open-weights-live-accompaniment
 1675 anthropic-workload-authorization-grants-agent-identity-mcp-beta
+1676 shopify-rust-storefront-renderer-ai-agents-specs-rewrite
