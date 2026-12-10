@@ -1,0 +1,232 @@
+{
+  "$comment": "Lesson-kit content for Lesson 31. Every fact and command is copied from the lesson post. The post is prepared on a separate branch.",
+  "slug": "k8s-31",
+  "campaign": "k8s-31",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 31,
+    "title": "Kubernetes from Zero, part 31: API machinery and admission",
+    "shortTitle": "API machinery and admission",
+    "description": "Trace API writes through auth, RBAC admission and SSA; run kubectl auth can-i and field-manager conflicts on kind.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-31-api-machinery-and-admission/",
+    "source": "src/content/posts/k8s-from-zero-31-api-machinery-and-admission.md",
+    "tested": "Quoted kubectl output is illustrative and abridged. Sample cluster name is k8s-ep30. No lab log is attached",
+    "cluster": "k8s-ep30",
+    "rule": "Every API write is authenticated, authorized, admitted and then persisted. Admission can reject or patch objects; server-side apply records which manager owns each field."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-31.jpg",
+    "alt": "A sand-coloured paper gatehouse with teal admission counters, navy turnstiles and coral request tickets in one queue toward a slate-blue ledger vault.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 32, kubeadm cluster",
+    "summary": "Bootstrap a multi-node cluster with kubeadm.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "The API request path, auth checks, admission hooks, server-side apply and the commands from Lesson 31.",
+    "boards": [
+      {
+        "title": "Inside one write request",
+        "hint": "from the recap",
+        "headName": "Stage",
+        "headRole": "What happens",
+        "headWhere": "Where you see it",
+        "rows": [
+          {
+            "name": "Authentication",
+            "role": "Turns credentials into a user name and groups; without it the server returns 401.",
+            "where": "kubectl auth whoami"
+          },
+          {
+            "name": "Authorization",
+            "role": "RBAC checks verb, resource, apiGroup and namespace; denial is 403 Forbidden.",
+            "where": "kubectl auth can-i"
+          },
+          {
+            "name": "Mutating admission",
+            "role": "Plugins or webhooks may patch the object (defaults, ServiceAccount volumes, limits).",
+            "where": "MutatingWebhookConfiguration; describe pod volumes"
+          },
+          {
+            "name": "Validating admission",
+            "role": "Plugins, webhooks, PodSecurity or ValidatingAdmissionPolicy may reject the object.",
+            "where": "Forbidden messages; ValidatingAdmissionPolicy name in errors"
+          },
+          {
+            "name": "Persistence",
+            "role": "The API server writes to etcd with resourceVersion and managedFields for SSA.",
+            "where": "metadata.resourceVersion; --show-managed-fields"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Who am I",
+            "role": "kubectl auth whoami",
+            "where": "admin on kind"
+          },
+          {
+            "name": "Check permission",
+            "role": "kubectl auth can-i list pods --as=system:serviceaccount:<ns>:<sa> -n <ns>",
+            "where": "before and after RoleBinding"
+          },
+          {
+            "name": "Server dry-run",
+            "role": "kubectl apply -f file.yaml --dry-run=server",
+            "where": "full admission, no store"
+          },
+          {
+            "name": "Verbose HTTP",
+            "role": "kubectl apply -f file.yaml -v=6 2>&1 | grep verb=",
+            "where": "GET discovery, POST create"
+          },
+          {
+            "name": "First SSA owner",
+            "role": "kubectl apply --server-side --field-manager=team-a -f deploy.yaml",
+            "where": "manager name in managedFields"
+          },
+          {
+            "name": "SSA conflict",
+            "role": "second apply with different manager on same field",
+            "where": "conflict with \"team-a\": .spec.replicas"
+          },
+          {
+            "name": "Take a field",
+            "role": "kubectl apply --server-side --field-manager=team-b --force-conflicts -f patch.yaml",
+            "where": "replicas changes"
+          },
+          {
+            "name": "List webhooks",
+            "role": "kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations",
+            "where": "empty on a fresh kind cluster"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "Illustrative sample",
+      "hint": "cluster k8s-ep30, namespace k8s-from-zero",
+      "items": [
+        {
+          "who": "Identity",
+          "what": "kubernetes-admin with group kubeadm:cluster-admins; demo-sa could not list pods until a Role and RoleBinding granted get and list."
+        },
+        {
+          "who": "Admission",
+          "what": "No webhook configurations on the cluster; a ValidatingAdmissionPolicy denied a Pod without metadata.labels.app; the ServiceAccount admission plugin injected kube-api-access volume into pod duo."
+        },
+        {
+          "who": "Server-side apply",
+          "what": "team-a set replicas to 2; team-b changing replicas to 3 conflicted until --force-conflicts; final replicas was 3 with both managers listed in managedFields."
+        },
+        {
+          "who": "Request trace",
+          "what": "kubectl -v=6 showed GET openapi, GET namespace, POST with dryRun=All and fieldManager=kubectl-client-side-apply on a server dry-run create."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Auth",
+        "commands": [
+          {
+            "cmd": "kubectl auth whoami",
+            "note": "caller identity"
+          },
+          {
+            "cmd": "kubectl auth can-i list pods --as=system:serviceaccount:k8s-from-zero:demo-sa -n k8s-from-zero",
+            "note": "no until RoleBinding"
+          }
+        ]
+      },
+      {
+        "title": "Admission",
+        "commands": [
+          {
+            "cmd": "kubectl apply -f restricted-pod.yaml --dry-run=server",
+            "note": "VAP denies missing app label"
+          },
+          {
+            "cmd": "kubectl get validatingwebhookconfigurations,mutatingwebhookconfigurations",
+            "note": "none on fresh kind"
+          }
+        ]
+      },
+      {
+        "title": "Server-side apply",
+        "commands": [
+          {
+            "cmd": "kubectl apply --server-side --field-manager=team-a -f ssa-deploy.yaml",
+            "note": "first owner"
+          },
+          {
+            "cmd": "kubectl apply --server-side --field-manager=team-b --force-conflicts -f ssa-deploy-patch.yaml",
+            "note": "take replicas"
+          },
+          {
+            "cmd": "kubectl get deploy ssa-flag -o yaml --show-managed-fields=true",
+            "note": "managers on .spec.replicas"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses the three-node kind cluster k8s-ep30 and the namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "In what order does the API server handle a create request from kubectl?",
+            "a": "Authenticate the caller, authorize the verb and resource with RBAC, run mutating admission (built-in plugins and any mutating webhooks), run validating admission (built-in plugins, validating webhooks, PodSecurity, ValidatingAdmissionPolicy and similar), then persist the object to etcd and return it with a new resourceVersion and managedFields for server-side apply.",
+            "lines": 4
+          },
+          {
+            "q": "What is the difference between a mutating and a validating admission webhook?",
+            "a": "A mutating webhook may return a JSON patch that changes the object before it is stored; order matters because each mutator sees the result of prior mutators. A validating webhook only approves or denies; it cannot change the object. Validating hooks run after all mutators.",
+            "lines": 3
+          },
+          {
+            "q": "What does a field manager name mean in server-side apply?",
+            "a": "Each server-side apply call names a manager (for example kubectl or a controller). The API server records that manager as owning the fields it sent in managedFields. Another manager changing an owned field without sending the same value causes a conflict until one side uses --force-conflicts or stops managing the field.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Apply the same Deployment with field managers team-a and team-b changing replicas without --force-conflicts. What error do you get and which field is named?",
+            "a": "The second apply fails with an Apply conflict naming conflict with \"team-a\": .spec.replicas, because team-a still owns that field from the first server-side apply.",
+            "lines": 2
+          },
+          {
+            "q": "Create a Pod with --dry-run=server that violates your ValidatingAdmissionPolicy. Does etcd get a new object?",
+            "a": "No. --dry-run=server runs authentication, authorization and admission but does not persist. The request fails at validation with the policy name in the error, and no Pod is stored.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

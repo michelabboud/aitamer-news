@@ -1683,3 +1683,10 @@
 1680 openai-chatgpt-query-energy-water-emissions-report
 1681 google-anneal-rust-formal-verifier-lean-4-agent-skills-alpha
 1682 minimax-code-report-eight-harnesses-same-model-token-gap
+1683 k8s-from-zero-30-kubelet-cri-and-containerd
+1684 k8s-from-zero-31-api-machinery-and-admission
+1685 k8s-from-zero-32-kubeadm-cluster
+1686 k8s-from-zero-33-cluster-upgrades
+1687 k8s-from-zero-34-backup-and-dr-velero
+1688 k8s-from-zero-35-crds-and-operators
+1689 k8s-from-zero-36-multi-tenancy

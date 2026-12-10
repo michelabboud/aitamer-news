@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="t d">
+<title id="t">Tenant kit: namespace, RBAC, quota, network policy</title>
+<desc id="d">For each tenant namespace the platform applies a Namespace, RoleBindings scoped to that namespace, a ResourceQuota capping pods and compute, a LimitRange for defaults, and NetworkPolicy for ingress and egress. Our lab created tenant-a with a pod quota of four and default-deny-ingress policy.</desc>
+<style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.t{font-family:system-ui,sans-serif;font-size:13px;fill:#2b3445}.box{fill:#fff;stroke:#8a93a3;stroke-width:1.5}
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+  .h { fill: #3a3424; stroke: #d9cbb0; }
+  .v { fill: #2a3a2c; stroke: #9bb693; }
+  .s { fill: #2a3a2c; stroke: #9bb693; }
+  .b { fill: #262e3f; stroke: #7d879a; }
+  .bb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+}
+</style>
+<rect class="bg" width="800" height="500" rx="12"/>
+<text class="th" x="24" y="32">Platform bundle per tenant</text>
+<rect class="box" x="40" y="72" width="720" height="56" rx="8"/><text class="t" x="56" y="106">Namespace + labels (tenant=a)</text>
+<rect class="box" x="40" y="140" width="720" height="56" rx="8"/><text class="t" x="56" y="174">RoleBinding → tenant admin group</text>
+<rect class="box" x="40" y="208" width="720" height="56" rx="8"/><text class="t" x="56" y="242">ResourceQuota: pods 4, cpu 1, memory 1Gi</text>
+<rect class="box" x="40" y="276" width="720" height="56" rx="8"/><text class="t" x="56" y="310">LimitRange: default requests/limits</text>
+<rect class="box" x="40" y="344" width="720" height="56" rx="8"/><text class="t" x="56" y="378">NetworkPolicy: default-deny-ingress (+ egress rules)</text>
+</svg>
