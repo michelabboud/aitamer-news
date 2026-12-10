@@ -1,9 +1,9 @@
 ---
 title: "Ferrite is a Rust LLM engine for DGX Spark whose GPU kernels are Rust too"
-description: "Ferrite is a Rust LLM engine for DGX Spark with Rust GPU kernels. Since 0.1.0 it added Intel Arc Pro B70 and 16 GB RTX targets. Experimental, Apache-2.0."
+description: "Ferrite is a Rust LLM engine with Rust GPU kernels for DGX Spark and RTX cards. It now serves Qwen4-35B-A3B and withdrew its own 8K speed figures."
 pubDate: "2026-11-09T18:07:00Z"
 specimen: 1402
-updatedDate: "2026-11-15T07:30:00Z"
+updatedDate: "2026-12-10T15:34:00Z"
 section: rust
 subsection: inference
 tags:
@@ -40,6 +40,16 @@ sources:
     url: https://github.com/BHCC2025/ferrite/releases/tag/v0.4.3
   - title: "Ferrite 0.6.0 release notes"
     url: https://github.com/BHCC2025/ferrite/releases/tag/v0.6.0
+  - title: "Ferrite v0.12.0 release (5 December 2026)"
+    url: https://github.com/BHCC2025/ferrite/releases/tag/v0.12.0
+  - title: "Ferrite v0.12.2 release: withdrawn 8K figures (7 December 2026)"
+    url: https://github.com/BHCC2025/ferrite/releases/tag/v0.12.2
+  - title: "Ferrite v0.12.3 release (7 December 2026)"
+    url: https://github.com/BHCC2025/ferrite/releases/tag/v0.12.3
+  - title: "Ferrite v0.13.0 release (7 December 2026)"
+    url: https://github.com/BHCC2025/ferrite/releases/tag/v0.13.0
+  - title: "Ferrite v0.13.1 release (9 December 2026)"
+    url: https://github.com/BHCC2025/ferrite/releases/tag/v0.13.1
 ---
 
 [Ferrite](https://github.com/BHCC2025/ferrite) is a new LLM inference engine for NVIDIA's DGX Spark (GB10) that is written in Rust from the HTTP server down to the GPU kernels. Version 0.1.0 was [released](https://github.com/BHCC2025/ferrite/releases/tag/v0.1.0) at 01:11 UTC on 9 November under Apache-2.0.
@@ -91,3 +101,13 @@ Prebuilt binaries are still for DGX Spark only; the B70 and RTX targets build fr
 ## Update, 15 November 2026: Ferrite 0.6.0 adds a 16 GB RTX 5060 Ti path for Qwen3.8-Flash-Next
 
 [Ferrite 0.6.0](https://github.com/BHCC2025/ferrite/releases/tag/v0.6.0), published 14 November (UTC), adds an experimental second engine, `fe-server --engine fnext`, for Qwen3.8-Flash-Next in the ISTA-DASLab IQ1_M GGUF (58.4 GB). The always-used weights and the K/V cache sit on the card, while the routed experts stay in the memory-mapped GGUF, fill LRU slots on the card and run on the CPU when they miss. Two cards run in tensor parallel. The release notes report 135 tokens per second on code with MTP drafting across two cards on the author's EPYC 7313 host, and 84 to 85 on one card inside a 28 GiB memory limit. Those are the project's own numbers on its own setup; we have not run them, and IQ1_M is a very low-bit quant, so check output quality on your own tasks.
+
+## Update, 10 December 2026: Qwen4-35B-A3B support, and Ferrite withdraws its own 8K speed figures
+
+[Ferrite 0.12.0](https://github.com/BHCC2025/ferrite/releases/tag/v0.12.0), released 5 December, added experimental, text-only support for Qwen4-35B-A3B, served from an Apache-2.0 NVFP4 checkpoint as shipped, on one DGX Spark, on several Blackwell RTX cards, or on one 16 GB RTX 5060 Ti with the CPU computing the experts that do not fit on the card. [0.13.0](https://github.com/BHCC2025/ferrite/releases/tag/v0.13.0) added a one-command installer, `scripts/install-qwen4.sh`, that picks the setup, builds from source without `sudo` and sends a test request. The DFlash2 drafter has no stated licence, so the installer downloads it only if you say yes. As with any script piped to a shell, read it first.
+
+The more useful part is a correction. In [0.12.2](https://github.com/BHCC2025/ferrite/releases/tag/v0.12.2) the maintainer withdrew the 8K-prompt speeds published with 0.12.0 and 0.12.1. The long test prompts had no real task, so the model repeated one sentence, with up to 94% of a reply's 8-word sequences repeated, and speculative drafting accepts repeated text almost whole. The withdrawn single-request figures were 108.6 tokens per second on code and 141.7 on prose. Re-measured with real tasks, one DGX Spark gives 130.4 on code and 51.7 on prose, and [0.12.3](https://github.com/BHCC2025/ferrite/releases/tag/v0.12.3) adds that a task which rewrites code from the long prompt itself runs at about half that speed, 66.7. The test gate now fails any speed cell whose reply repeats more than 10% of its 8-word sequences.
+
+[0.13.1](https://github.com/BHCC2025/ferrite/releases/tag/v0.13.1), on 9 December, reports about 10% faster decoding on one DGX Spark with output identical to 0.12.1, for example 138.7 tokens per second on short code and 58.0 on short prose, mostly from a screened FP8 copy of the output layer that falls back to full precision whenever the screen cannot settle the choice. All figures are the maintainer's own.
+
+If you benchmark speculative decoding yourself, check that the replies are not repeating themselves before you trust a speedup.
