@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
+<title id="t">Velero backup and restore path</title>
+<desc id="d">Left to right. The Velero server in the cluster watches Backup custom resources. For a backup it reads API objects from etcd through the Kubernetes API, writes JSON manifests and metadata to object storage, and asks the node agent or snapshot plugin to copy volume data. For a restore, Restore custom resources pull the same tarball back, recreate namespaced resources in order, and reattach volumes. Object storage sits outside the cluster; losing only worker nodes does not destroy backups if the bucket survives.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #efe8da; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #3a3424; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path fill="#6b7385" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="800" height="480" rx="12"/>
+<text class="th" x="24" y="36">Velero moves API state and volume data to object storage</text>
+<rect class="boxb" x="40" y="80" width="160" height="100" rx="10"/>
+<text class="t" x="56" y="108">Velero server</text>
+<text class="ts" x="56" y="132">Backup / Restore CRs</text>
+<rect class="box" x="260" y="80" width="160" height="100" rx="10"/>
+<text class="t" x="276" y="108">Kubernetes API</text>
+<text class="ts" x="276" y="132">lists objects</text>
+<rect class="boxs" x="480" y="60" width="280" height="140" rx="10"/>
+<text class="t" x="496" y="100">Object storage</text>
+<text class="ts" x="496" y="124">S3-compatible bucket</text>
+<text class="ts" x="496" y="144">backups/ restores/</text>
+<line class="ln" x1="200" y1="130" x2="260" y2="130"/>
+<line class="ln" x1="420" y1="130" x2="480" y2="130"/>
+<rect class="boxb" x="40" y="260" width="200" height="90" rx="10"/>
+<text class="t" x="56" y="290">Node agent</text>
+<text class="ts" x="56" y="312">Pod volume files</text>
+<line class="ln" x1="140" y1="180" x2="140" y2="260"/>
+<line class="ln" x1="140" y1="350" x2="340" y2="350"/>
+<line class="ln" x1="340" y1="350" x2="340" y2="200"/>
+<line class="ln" x1="340" y1="200" x2="480" y2="200"/>
+<text class="ts" x="40" y="380">Restore recreates resources, then data, into a target cluster or namespace.</text>
+</svg>

@@ -1,0 +1,225 @@
+{
+  "$comment": "Lesson-kit content for Lesson 30. Every fact and command is copied from the lesson post. The post is prepared on a separate branch.",
+  "slug": "k8s-30",
+  "campaign": "k8s-30",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 30,
+    "title": "Kubernetes from Zero, part 30: the kubelet, CRI and containerd",
+    "shortTitle": "The kubelet, CRI and containerd",
+    "description": "Follow a Pod to its pause sandbox and containers on the node, use crictl on CRI, and read static Pod manifests on the control plane.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-30-kubelet-cri-and-containerd/",
+    "source": "src/content/posts/k8s-from-zero-30-kubelet-cri-and-containerd.md",
+    "tested": "Quoted command output is illustrative and abridged. Sample cluster name is k8s-ep30. No lab log is attached",
+    "cluster": "k8s-ep30",
+    "rule": "The kubelet turns API objects into workloads through CRI. crictl ps lists the two app containers; crictl pods lists the sandbox."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-30.jpg",
+    "alt": "A sand-coloured paper quay where a teal kubelet winch lowers two coral crates into one slate-blue pause hull, while a navy container runtime crane holds shared network lines between them.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 31, API machinery and admission",
+    "summary": "API machinery and admission, how requests are validated and stored.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "The kubelet, CRI, containerd, pod sandboxes, static Pods, and the commands from Lesson 30.",
+    "boards": [
+      {
+        "title": "How a Pod runs on a node",
+        "hint": "from the recap",
+        "headName": "Piece",
+        "headRole": "What the lesson says",
+        "headWhere": "Where to see it",
+        "rows": [
+          {
+            "name": "kubelet",
+            "role": "Watches Pods bound to its node, syncs desired state, and calls the container runtime through CRI to start, stop, and report status.",
+            "where": "systemd unit kubelet"
+          },
+          {
+            "name": "CRI",
+            "role": "A gRPC API between the kubelet and the runtime. The kubelet never shells out to docker; it uses RunPodSandbox, CreateContainer, StartContainer and the rest.",
+            "where": "unix:///run/containerd/containerd.sock"
+          },
+          {
+            "name": "Sandbox",
+            "role": "One pause container per Pod holds network, IPC, and other shared namespaces. App containers join the sandbox.",
+            "where": "crictl pods, crictl inspectp"
+          },
+          {
+            "name": "containerd",
+            "role": "Pulls images, runs shims, and talks to runc. Kubernetes uses the k8s.io namespace.",
+            "where": "containerd:// on the Node status"
+          },
+          {
+            "name": "Static Pod",
+            "role": "A manifest file on disk that the kubelet runs directly and mirrors to the API as a Pod owned by the Node.",
+            "where": "/etc/kubernetes/manifests/"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Runtime on every node",
+            "role": "kubectl get nodes -o custom-columns=NAME:.metadata.name,RUNTIME:.status.nodeInfo.containerRuntimeVersion,KUBELET:.status.nodeInfo.kubeletVersion",
+            "where": "containerd version and kubelet version"
+          },
+          {
+            "name": "What CRI sees",
+            "role": "docker exec <node> crictl pods; crictl ps; crictl inspectp <sandbox-id>",
+            "where": "same socket as the kubelet"
+          },
+          {
+            "name": "Static control plane",
+            "role": "docker exec <cp> ls /etc/kubernetes/manifests/",
+            "where": "etcd, apiserver, controller-manager, scheduler"
+          },
+          {
+            "name": "cgroup driver",
+            "role": "docker exec <node> grep cgroupDriver /var/lib/kubelet/config.yaml",
+            "where": "systemd in the sample kubelet config"
+          },
+          {
+            "name": "Events from the kubelet",
+            "role": "kubectl describe pod <name> | tail",
+            "where": "Pulled, Created, Started from kubelet"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "Illustrative sample",
+      "hint": "abridged output, cluster name k8s-ep30",
+      "items": [
+        {
+          "who": "Runtimes",
+          "what": "The sample lists containerd 2.3.4 and kubelet v1.37.0 on all three nodes."
+        },
+        {
+          "who": "Pod duo",
+          "what": "The sample Pod has containers a and b, both nginx:1.29-alpine, 2/2 on k8s-ep30-control-plane. Sample events come from the kubelet: Pulled, Created, Started for each container."
+        },
+        {
+          "who": "CRI view",
+          "what": "The sample crictl pods row is one sandbox. crictl ps lists two app containers, both from nginx:1.29-alpine."
+        },
+        {
+          "who": "Static manifests",
+          "what": "On the control-plane node, /etc/kubernetes/manifests held etcd.yaml, kube-apiserver.yaml, kube-controller-manager.yaml and kube-scheduler.yaml."
+        },
+        {
+          "who": "cgroup driver",
+          "what": "kubelet config on the node had cgroupDriver: systemd."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Cluster and Pod",
+        "commands": [
+          {
+            "cmd": "kubectl get nodes -o custom-columns=NAME:.metadata.name,RUNTIME:.status.nodeInfo.containerRuntimeVersion,KUBELET:.status.nodeInfo.kubeletVersion",
+            "note": "runtime and kubelet per node"
+          },
+          {
+            "cmd": "kubectl apply -f duo.yaml && kubectl get pod duo -o wide",
+            "note": "pin with nodeName for the lab"
+          },
+          {
+            "cmd": "kubectl describe pod duo",
+            "note": "kubelet events at the bottom"
+          }
+        ]
+      },
+      {
+        "title": "On the node with crictl",
+        "commands": [
+          {
+            "cmd": "docker exec k8s-ep30-control-plane crictl pods --name duo",
+            "note": "sandbox for the Pod"
+          },
+          {
+            "cmd": "docker exec k8s-ep30-control-plane crictl ps -a --pod e283dc2b85231",
+            "note": "containers in the sandbox"
+          },
+          {
+            "cmd": "docker exec k8s-ep30-control-plane crictl inspectp e283dc2b85231",
+            "note": "sandbox state, IP and namespace options"
+          }
+        ]
+      },
+      {
+        "title": "Control plane files",
+        "commands": [
+          {
+            "cmd": "docker exec k8s-ep30-control-plane ls -la /etc/kubernetes/manifests/",
+            "note": "static Pod sources"
+          },
+          {
+            "cmd": "docker exec k8s-ep30-control-plane grep cgroupDriver /var/lib/kubelet/config.yaml",
+            "note": "must match the runtime on cgroup v2"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses a three-node kind cluster (lab name k8s-ep30) and the namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does the kubelet do for a Pod that already has spec.nodeName set to its node?",
+            "a": "It watches that Pod in the API, compares what the spec asks for with what is running, and calls the container runtime through CRI to create or tear down sandboxes and containers, pull images, run probes, and update status.",
+            "lines": 3
+          },
+          {
+            "q": "Why does a multi-container Pod have a pause sandbox?",
+            "a": "The sandbox is a small container that owns the Pod's network namespace, and usually IPC and other shared namespaces. Every app container in the Pod joins those namespaces so they share one IP, localhost, and optional IPC, while keeping separate process trees unless configured otherwise.",
+            "lines": 3
+          },
+          {
+            "q": "How does a static Pod differ from a normal Pod?",
+            "a": "The kubelet reads a manifest file on the node, starts the workload through CRI without a create call from you, and reports a mirror Pod to the API owned by the Node. kubeadm and kind use this for the control-plane components.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run crictl pods and crictl ps for Pod duo. How many app containers does crictl ps list, and where is the sandbox?",
+            "a": "crictl ps lists the two app containers. The sandbox is a separate CRI object; crictl pods lists it, and crictl inspectp reads its network namespace. The pause process is that sandbox, and it does not appear as an extra crictl ps row.",
+            "lines": 3
+          },
+          {
+            "q": "List /etc/kubernetes/manifests on the control-plane node. Which component from part 2 is missing as its own file, and why is it still running?",
+            "a": "There is no kube-proxy.yaml in that folder on a default kind cluster; kube-proxy runs as a DaemonSet instead. The four files there are etcd, kube-apiserver, kube-controller-manager and kube-scheduler as static Pods.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

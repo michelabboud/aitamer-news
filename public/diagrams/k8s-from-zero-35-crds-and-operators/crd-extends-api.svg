@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">CustomResourceDefinition extends the Kubernetes API</title>
+<desc id="d">The built-in API server serves core types such as Pod and Deployment. A CustomResourceDefinition registers a new group, version and kind. Clients call kubectl with the new plural name; objects store in etcd like any other resource. Our lab added stable.example.com/v1 CronTab in namespace k8s-from-zero.</desc>
+<style>.bg{fill:#f7f3ea}.th{font-family:system-ui,sans-serif;font-size:16px;font-weight:700;fill:#2b3445}.t{font-family:system-ui,sans-serif;font-size:14px;fill:#2b3445}.ts{font-family:system-ui,sans-serif;font-size:12px;fill:#5a6377}.boxb{fill:#e3ecf7;stroke:#5b85b8;stroke-width:1.5}.boxc{fill:#fbe3dc;stroke:#d9674f;stroke-width:1.5}.ln{stroke:#6b7385;stroke-width:1.6;fill:none}.ah{fill:#6b7385}
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+  .h { fill: #3a3424; stroke: #d9cbb0; }
+  .v { fill: #2a3a2c; stroke: #9bb693; }
+  .s { fill: #2a3a2c; stroke: #9bb693; }
+  .b { fill: #262e3f; stroke: #7d879a; }
+  .bb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #3d2e2e; stroke: #d98f8f; }
+}
+</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="bg" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">CRD registers a new kind with the API server</text>
+<rect class="boxb" x="40" y="72" width="220" height="88" rx="10"/>
+<text class="t" x="150" y="110" text-anchor="middle">kube-apiserver</text>
+<text class="ts" x="150" y="132" text-anchor="middle">core + aggregated APIs</text>
+<rect class="boxc" x="300" y="72" width="240" height="88" rx="10"/>
+<text class="t" x="420" y="104" text-anchor="middle">CustomResourceDefinition</text>
+<text class="ts" x="420" y="128" text-anchor="middle">group stable.example.com</text>
+<line class="ln" x1="260" y1="116" x2="300" y2="116" marker-end="url(#ah)"/>
+<rect class="boxb" x="580" y="72" width="180" height="88" rx="10"/>
+<text class="t" x="670" y="110" text-anchor="middle">CronTab /v1</text>
+<text class="ts" x="670" y="132" text-anchor="middle">kubectl get crontab</text>
+<line class="ln" x1="540" y1="116" x2="580" y2="116" marker-end="url(#ah)"/>
+<rect class="boxb" x="40" y="220" width="720" height="160" rx="10"/>
+<text class="t" x="56" y="252">Lab object</text>
+<text class="ts" x="56" y="276">metadata.name demo, namespace k8s-from-zero, spec.cronSpec and spec.image</text>
+<text class="ts" x="56" y="300">CRD status Established=True after OpenAPI schema validation passes</text>
+</svg>

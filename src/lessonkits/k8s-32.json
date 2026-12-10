@@ -1,0 +1,206 @@
+{
+  "$comment": "Lesson-kit content for Lesson 32. Every fact and command is copied from the lesson post.",
+  "slug": "k8s-32",
+  "campaign": "k8s-32",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 32,
+    "title": "Kubernetes from Zero, part 32: kubeadm, cluster bootstrap and HA",
+    "shortTitle": "kubeadm, cluster bootstrap and HA",
+    "description": "Follow kubeadm init and join, read the certificates and static Pod manifests on a kind control plane, and compare stacked versus external etcd for HA.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-32-kubeadm-cluster/",
+    "source": "src/content/posts/k8s-from-zero-32-kubeadm-cluster.md",
+    "tested": "Quoted command output is illustrative and abridged, including certificate dates. Sample cluster name is k8s-ep30. No lab log is attached",
+    "cluster": "k8s-ep30",
+    "rule": "kubeadm init lays down PKI, kubeconfig files and static control-plane manifests; join registers nodes. On kind you can read that layout on the control-plane container."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-32.jpg",
+    "alt": "Three stacked slate-blue paper control-plane towers linked by coral certificate ribbons to two smaller teal worker houses, with a steel-blue bridge between the first tower and the workers.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 33, cluster upgrades",
+    "summary": "Plan and run Kubernetes control plane and node upgrades with kubeadm.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "kubeadm init and join, PKI paths, static control-plane Pods, HA topologies, and the inspect commands from Lesson 32.",
+    "boards": [
+      {
+        "title": "What kubeadm init leaves behind",
+        "hint": "from the recap",
+        "headName": "Piece",
+        "headRole": "What the lesson says",
+        "headWhere": "Where to see it",
+        "rows": [
+          {
+            "name": "PKI",
+            "role": "Cluster CA, API server serving cert, etcd CA and member certs, front-proxy client, service account signing key.",
+            "where": "/etc/kubernetes/pki/"
+          },
+          {
+            "name": "Static Pods",
+            "role": "etcd, kube-apiserver, kube-controller-manager and kube-scheduler manifests the kubelet runs directly.",
+            "where": "/etc/kubernetes/manifests/"
+          },
+          {
+            "name": "Mirror Pods",
+            "role": "API view of static Pods, owned by the Node, annotated config.source=file.",
+            "where": "kubectl get pods -n kube-system -l tier=control-plane"
+          },
+          {
+            "name": "kubeadm join",
+            "role": "Registers workers or extra control planes using endpoint, bootstrap token and CA hash.",
+            "where": "printed after kubeadm init"
+          },
+          {
+            "name": "cluster-info",
+            "role": "Public discovery ConfigMap with CA bundle for joining nodes.",
+            "where": "kube-public/cluster-info"
+          }
+        ]
+      },
+      {
+        "title": "HA shapes",
+        "hint": "from the lesson",
+        "headName": "Topology",
+        "headRole": "Layout",
+        "headWhere": "Trade-off",
+        "rows": [
+          {
+            "name": "Stacked etcd",
+            "role": "Each control-plane node runs API server, scheduler, controller manager and an etcd member behind a load balancer.",
+            "where": "kubeadm default; kind uses one member"
+          },
+          {
+            "name": "External etcd",
+            "role": "Dedicated etcd hosts; control-plane nodes only run Kubernetes components.",
+            "where": "More hosts, smaller blast radius when a control plane fails"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "Illustrative sample",
+      "hint": "cluster k8s-ep30",
+      "items": [
+        {
+          "who": "kubeadm",
+          "what": "The sample kubeadm version -o short prints v1.37.0 on the control-plane container."
+        },
+        {
+          "who": "Manifests",
+          "what": "/etc/kubernetes/manifests/ held etcd.yaml, kube-apiserver.yaml, kube-controller-manager.yaml and kube-scheduler.yaml."
+        },
+        {
+          "who": "Mirror Pods",
+          "what": "Four Running mirror Pods in kube-system matched those files; kube-apiserver had kubernetes.io/config.source=file."
+        },
+        {
+          "who": "Certificates",
+          "what": "kubeadm certs check-expiration showed about 364 days on leaf certs and 9 years on ca, etcd-ca and front-proxy-ca."
+        },
+        {
+          "who": "Control plane taint",
+          "what": "node-role.kubernetes.io/control-plane:NoSchedule on k8s-ep30-control-plane."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Cluster overview",
+        "commands": [
+          {
+            "cmd": "kubectl get nodes",
+            "note": "one control-plane and two workers in the sample"
+          },
+          {
+            "cmd": "docker exec k8s-ep30-control-plane kubeadm version -o short",
+            "note": "kubeadm on the node image"
+          }
+        ]
+      },
+      {
+        "title": "Static control plane",
+        "commands": [
+          {
+            "cmd": "docker exec k8s-ep30-control-plane ls -la /etc/kubernetes/manifests/",
+            "note": "four static manifest files"
+          },
+          {
+            "cmd": "kubectl get pods -n kube-system -l tier=control-plane",
+            "note": "mirror Pods"
+          },
+          {
+            "cmd": "kubectl get pod -n kube-system kube-apiserver-k8s-ep30-control-plane -o jsonpath='{.metadata.annotations.kubernetes\\.io/config\\.source}{\"\\n\"}'",
+            "note": "should print file"
+          }
+        ]
+      },
+      {
+        "title": "PKI",
+        "commands": [
+          {
+            "cmd": "docker exec k8s-ep30-control-plane kubeadm certs check-expiration",
+            "note": "leaf and CA residual times"
+          },
+          {
+            "cmd": "docker exec k8s-ep30-control-plane openssl x509 -in /etc/kubernetes/pki/ca.crt -noout -subject -issuer -dates",
+            "note": "cluster CA validity"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses the three-node kind cluster k8s-ep30 from part 3. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What are the first three material outputs of kubeadm init on a control-plane node?",
+            "a": "PKI files under /etc/kubernetes/pki, kubeconfig files under /etc/kubernetes for admin and components, and static Pod manifests under /etc/kubernetes/manifests for etcd and the core control plane components.",
+            "lines": 3
+          },
+          {
+            "q": "How does stacked etcd differ from external etcd in an HA design?",
+            "a": "Stacked etcd runs an etcd member on every control-plane node behind a load balancer. External etcd runs etcd on separate hosts that all API servers contact, so losing one control-plane machine does not necessarily remove an etcd member.",
+            "lines": 3
+          },
+          {
+            "q": "Why does kubeadm certs check-expiration list kubeconfig files but not the kubelet client certificate?",
+            "a": "The kubelet obtains its client certificate through TLS bootstrapping during join and stores it under /var/lib/kubelet/pki, rotating it over time. The other files are long-lived kubeconfig paths kubeadm generated at init.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "List /etc/kubernetes/manifests on the control-plane node. Which four components appear, and which major control-plane piece from part 2 is not in that folder on kind?",
+            "a": "You should see etcd, kube-apiserver, kube-controller-manager and kube-scheduler. kube-proxy is not a static Pod on kind; it runs as a DaemonSet instead.",
+            "lines": 3
+          },
+          {
+            "q": "Run kubeadm certs check-expiration. How long do the CAs last compared with the apiserver leaf certificate?",
+            "a": "The sample expiry table shows CAs with about nine years left and apiserver plus the other leaf certs with about 364 days, matching kubeadm's default ten-year CAs and one-year serving certificates.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
