@@ -1677,3 +1677,9 @@
 1674 google-magenta-realtime-3-open-weights-live-accompaniment
 1675 anthropic-workload-authorization-grants-agent-identity-mcp-beta
 1676 shopify-rust-storefront-renderer-ai-agents-specs-rewrite
+1677 midjourney-v9-default-live-preview-4k-upscaler-thinking-mode
+1678 anthropic-pretraining-data-misalignment-filtering-sleeper-agents-backdoor
+1679 google-ai-ultra-plan-third-party-coding-agents-pilot
+1680 openai-chatgpt-query-energy-water-emissions-report
+1681 google-anneal-rust-formal-verifier-lean-4-agent-skills-alpha
+1682 minimax-code-report-eight-harnesses-same-model-token-gap
