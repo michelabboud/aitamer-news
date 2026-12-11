@@ -1698,3 +1698,4 @@
 1695 anthropic-risk-report-update-model-7-ai-rd-uncertain-misalignment-low
 1696 supabase-cli-v3-agentic-debugging-local-default-remote-confirm
 1697 llamaindex-ocria-nano-1-5-cpu-ocr-liteparse-32m
+1698 sensenova-realita-open-weights-real-time-avatar-video-minimax-h3-license
