@@ -151,7 +151,7 @@ The desk's publisher never pushes to `main` itself, and since the comments flip 
 
 ## 7. Checklist before merging
 
-- [ ] File name is the final slug; `heroImage` is `https://media.aitamer.news/heroes/<slug>.jpg`, uploaded as a real JPEG, and `npm run check:media` finds it.
+- [ ] File name is the final slug; `heroImage` is the hashed `https://<owned media host>/heroes/<slug>-<8 hex>.jpg` from §3, its JPEG and WebP are both uploaded and read back, and `npm run check:media` finds both.
 - [ ] `author` exists; `section` is one of the seven habitats (or a deprecated alias).
 - [ ] `draft: false`, full UTC `pubDate`, new submission has no `specimen`, and the specimen ledger is untouched by the producer.
 - [ ] Candidate, preflight, media and test evidence is recorded for the committed source head.
