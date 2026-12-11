@@ -25,7 +25,7 @@ The GitHub Apps, rulesets and path lanes below are today's route. The owner plan
 | `publisher-paths` | `check-publisher-pr.yml` (`pull_request_target`, runs main's copy of `check-publisher-paths.mjs`) | `publisher-paths-observation` |
 | `specimen-integrity` | `check-specimen-pr.yml` | `specimen-integrity-observation` |
 
-Branches routed to observation names: `specimens/run-*`, `grok/*`, `cursor/*`, `images/*`, `quill/*`, `desk/posts-*`, or label `workflow-numbering`. Observations are information; only the three certificates on the **current numbered head** (GitHub Actions integration id 15368, bound to the admission run) authorize a merge.
+Branches routed to observation names: `specimens/run-*`, `grok/*`, `cursor/*`, `images/*`, `quill/*`, `desk/posts-*`, or label `workflow-numbering`. Observations are information; only the three certificates on the **current numbered head** (posted by the GitHub Actions app and bound to the admission run) authorize a merge.
 
 ## Lane table (aitamer.news)
 
