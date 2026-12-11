@@ -1699,3 +1699,8 @@
 1696 supabase-cli-v3-agentic-debugging-local-default-remote-confirm
 1697 llamaindex-ocria-nano-1-5-cpu-ocr-liteparse-32m
 1698 sensenova-realita-open-weights-real-time-avatar-video-minimax-h3-license
+1699 f5-ai-guardrails-big-ip-apm-zero-days-exploited
+1700 zyphra-zaya1-5-8b-diffusion-self-speculative-open-weights
+1701 claude-async-tools-messages-api-managed-agents
+1702 kakao-kanana-2-o-1-3b-on-device-omni-model-license
+1703 openai-cryoanalysisbench-gpt-6-2-astra-cryo-em
