@@ -3,7 +3,7 @@ title: "NVIDIA hands OpenShell to the CNCF, and its agent policies move to Cedar
 description: "OpenShell, NVIDIA's runtime that enforces what AI agents may touch, is now a CNCF Sandbox project. It moves to a neutral ai-openshell GitHub org."
 pubDate: "2026-11-12T14:07:00Z"
 specimen: 1450
-updatedDate: "2026-12-03T07:34:00Z"
+updatedDate: "2026-12-11T07:26:00Z"
 section: devops
 subsection: agents
 tags:
@@ -31,6 +31,8 @@ sources:
     url: https://www.cncf.io/announcements/2026/11/10/cncf-hits-major-milestones-with-global-community-growth-record-industry-investment-and-a-new-generation-of-projects-to-build-ai-systems-in-production/
   - title: "OpenShell v0.1.11 release notes (1 December 2026)"
     url: https://github.com/ai-openshell/openshell/releases/tag/v0.1.11
+  - title: "OpenShell v0.1.12 release notes (8 December 2026)"
+    url: https://github.com/ai-openshell/openshell/releases/tag/v0.1.12
 ---
 
 At KubeCon North America, NVIDIA [contributed OpenShell](https://blogs.nvidia.com/blog/open-source-openshell-infrastructure/) to the Cloud Native Computing Foundation, and the CNCF has [accepted it as a Sandbox project](https://www.cncf.io/blog/2026/11/10/welcoming-openshell-to-the-cncf-open-governance-to-secure-agentic-ai/). OpenShell is a runtime that sits outside an AI agent and enforces policy on what it can reach: files, networks, credentials and which inference endpoints its requests go to.
@@ -58,3 +60,15 @@ Enforcing agent permissions in the infrastructure, not in the prompt, is the pat
 - **Builders from source** need Rust 1.95 or newer, and the release updates `kube-client` to 5.2.0 for advisory RUSTSEC-2026-0600.
 
 Read the full upgrade notes before rolling this out to shared clusters.
+
+## Update, 11 December 2026: OpenShell v0.1.12 changes ingress, and undoes the Helm limits from v0.1.11
+
+[OpenShell v0.1.12](https://github.com/ai-openshell/openshell/releases/tag/v0.1.12), released on 8 December, has upgrade notes worth reading before you roll it out:
+
+- **Ingress has no easy way back.** Application ingress and service discovery, both experimental, now use acknowledged route reports instead of serving leases. Upgrade gateways and supervisors together, because older supervisors cannot serve routes with the new gateway. Once the new gateway writes its installation records, rolling back to a lease-based gateway is not supported unless you remove those records first.
+- **Helm drops its default resource limits.** The chart no longer sets CPU or memory requests or limits on the gateway or shared supervisor, reversing the defaults v0.1.11 added. Set `resources` and `supervisor.resources` yourself for production, and `resources.requests.cpu` if you use the gateway's CPU autoscaling target.
+- **Log queries may need fixing.** On inspected HTTP requests, `firewall_rule.name` now names the policy that allowed or denied the request, not the one that allowed its connection, and shows `-` when none or several decided. The new `unmapped.matched_policies` field lists them.
+- **Config drop-ins merge automatically.** A `gateway.d/` directory next to your `--config` file is now merged over `gateway.toml`. Set `OPENSHELL_GATEWAY_CONFIG_DIR=` (empty) or pass `--config-dir ""` to turn that off.
+- **Smaller items.** Discovery-only reader certificates arrive, with discovery denied until you configure grants; upgrade every gateway replica before issuing them. The `python3-openshell` RPM is gone, so install the SDK from PyPI. `openshell policy set` with a Cedar file now replaces only the Cedar source, and several Rust dependencies were updated for RustSec advisories.
+
+The release also ships signed Windows packages, built from a separate `windows` branch rather than the `v0.1.12` tag, and the notes say native x64 sandbox containment on Windows is still unvalidated.
