@@ -1694,3 +1694,7 @@
 1691 linear-workbench-cloud-ide-local-cloud-coding-agents-beta
 1692 black-forest-labs-flux-3-1-video-reference-to-video-api
 1693 anthropic-unhobbling-agent-harnesses-audit-opus-5-5
+1694 google-gemini-transcribe-1-live-speech-to-text-8-hours
+1695 anthropic-risk-report-update-model-7-ai-rd-uncertain-misalignment-low
+1696 supabase-cli-v3-agentic-debugging-local-default-remote-confirm
+1697 llamaindex-ocria-nano-1-5-cpu-ocr-liteparse-32m
