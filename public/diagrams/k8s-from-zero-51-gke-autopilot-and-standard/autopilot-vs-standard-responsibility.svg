@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">GKE Autopilot versus Standard: who runs what</title>
+<desc id="d">Two columns compare Standard GKE, where you choose node pools, machine types, scaling and many DaemonSets, with Autopilot, where Google operates nodes, enforces pod resource floors and ceilings, and blocks most privileged pods. Both modes still expose the Kubernetes API; you still apply workloads with kubectl. Autopilot shifts node lifecycle, security patching and capacity planning to Google; Standard leaves those with you while giving more knobs.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxg { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxg { fill: #2a3a2c; stroke: #9bb693; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">Who runs the nodes?</text>
+<rect class="boxb" x="24" y="52" width="360" height="390" rx="10"/>
+<text class="th" x="204" y="78" text-anchor="middle">Standard GKE</text>
+<text class="t" x="40" y="108">You create node pools and pick machine types.</text>
+<text class="t" x="40" y="132">You patch OS images and size scaling bounds.</text>
+<text class="t" x="40" y="156">You may run most DaemonSets and hostPath volumes.</text>
+<text class="t" x="40" y="180">You pay for provisioned nodes, used or idle.</text>
+<rect class="box" x="40" y="200" width="328" height="56" rx="8"/>
+<text class="tm" x="56" y="224">kubectl apply → API → your node pools</text>
+<text class="ts" x="40" y="280">Best when you need custom kernels, GPUs you manage yourself, or operators that expect privileged Pods.</text>
+<rect class="boxg" x="416" y="52" width="360" height="390" rx="10"/>
+<text class="th" x="596" y="78" text-anchor="middle">Autopilot</text>
+<text class="t" x="432" y="108">Google provisions and patches nodes for you.</text>
+<text class="t" x="432" y="132">Pods must declare resources; limits are enforced.</text>
+<text class="t" x="432" y="156">Privileged pods, host namespaces and many host mounts are blocked.</text>
+<text class="t" x="432" y="180">You pay per pod resource request, not idle nodes.</text>
+<rect class="boxc" x="432" y="200" width="328" height="56" rx="8"/>
+<text class="tm" x="448" y="224">kubectl apply → API → Autopilot scheduler</text>
+<text class="ts" x="432" y="280">Best when you want a managed control plane plus hands-off nodes and are willing to follow Autopilot policy.</text>
+<text class="ts" x="24" y="456">Both modes share the same regional control plane; only node operations differ.</text>
+</svg>
