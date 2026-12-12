@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">Admission checks a signature before the Pod is stored</title>
+<desc id="d">A client creates a Pod. After authentication and authorization, an admission verifier inspects each container image. It asks cosign, or a policy controller that uses Sigstore, whether the digest was signed by an allowed identity. A match stores the Pod. A miss denies it. ValidatingAdmissionPolicy CEL cannot check a cryptographic signature by itself, so this step is a webhook or a dedicated verifier.</desc>
+
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="460" rx="12"/>
+<text class="th" x="24" y="32">CEL can reject a tag. It cannot check a signature.</text>
+<rect class="boxb" x="24" y="70" width="160" height="90" rx="10"/>
+<text class="tm" x="38" y="94">kubectl apply</text>
+<text class="ts" x="38" y="112">Pod with image</text>
+<text class="ts" x="38" y="130">digest or tag</text>
+<line class="ln" x1="184" y1="115" x2="220" y2="115" marker-end="url(#ah)"/>
+<rect class="box" x="220" y="64" width="170" height="102" rx="10"/>
+<text class="tm" x="234" y="88">API server</text>
+<text class="ts" x="234" y="106">authn, then RBAC</text>
+<text class="ts" x="234" y="124">then admission</text>
+<line class="lnc" x1="390" y1="100" x2="430" y2="80" marker-end="url(#ahc)"/>
+<rect class="boxc" x="430" y="56" width="200" height="90" rx="10"/>
+<text class="tc" x="444" y="80">verifier</text>
+<text class="ts" x="444" y="98">allowed issuer</text>
+<text class="ts" x="444" y="116">allowed identity</text>
+<line class="lnc" x1="630" y1="90" x2="660" y2="70" marker-end="url(#ahc)"/>
+<rect class="boxs" x="660" y="48" width="116" height="70" rx="10"/>
+<text class="tm" x="674" y="72">allow</text>
+<text class="ts" x="674" y="90">store Pod</text>
+<line class="ln" x1="530" y1="146" x2="560" y2="200" marker-end="url(#ah)"/>
+<rect class="boxn" x="560" y="180" width="216" height="80" rx="10"/>
+<text class="tm" x="574" y="204">deny</text>
+<text class="ts" x="574" y="222">signature missing</text>
+<text class="ts" x="574" y="240">or identity refused</text>
+<rect class="panel" x="24" y="290" width="500" height="130" rx="10"/>
+<text class="tm" x="38" y="314">Where this runs</text>
+<text class="ts" x="38" y="332">Kyverno verifyImages, or a</text>
+<text class="ts" x="38" y="350">Sigstore policy controller.</text>
+<text class="ts" x="38" y="368">Both are webhooks.</text>
+<text class="ts" x="38" y="386">kind can install them.</text>
+<text class="ts" x="38" y="404">They need a registry pull.</text>
+
+</svg>
