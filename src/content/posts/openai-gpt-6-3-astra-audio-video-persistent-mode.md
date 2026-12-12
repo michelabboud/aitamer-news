@@ -3,6 +3,7 @@ title: "OpenAI releases GPT-6.3 Astra: native audio and video input, a 24-hour p
 description: "GPT-6.3 Astra is rolling out in ChatGPT, Codex and the API as gpt-6.3-astra at GPT-6.2 Astra's $8/$40 rates, with native audio and video input and persistent reasoning."
 pubDate: "2026-12-11T21:32:00Z"
 specimen: 1704
+updatedDate: "2026-12-12T07:27:00Z"
 section: models
 tags:
   - openai
@@ -35,6 +36,16 @@ sources:
     url: https://deploymentsafety.openai.com/gpt-6-3-astra
   - title: "Introducing GPT-6.3 Astra (OpenAI on YouTube)"
     url: https://www.youtube.com/watch?v=DqJv5m-Tr6s
+  - title: "Tibo (@thsottiaux) on the Codex usage reset (X, 11 December 2026)"
+    url: https://x.com/thsottiaux/status/2131494304573215049
+  - title: "Tibo (@thsottiaux): Reset landed (X, 12 December 2026)"
+    url: https://x.com/thsottiaux/status/2131602423676641488
+  - title: "Codex pricing and usage limits (OpenAI developer docs)"
+    url: https://developers.openai.com/codex/pricing
+  - title: "Codex changelog: Codex CLI 0.177.3 (11 December 2026)"
+    url: https://developers.openai.com/codex/changelog
+  - title: "AWS: OpenAI GPT-6.3 Astra is generally available on Amazon Bedrock (11 December 2026)"
+    url: https://aws.amazon.com/about-aws/whats-new/2026/12/openai-gpt-6-3-astra-on-amazon-bedrock/
 ---
 
 OpenAI has released [GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/), the successor to the [GPT-6.2 Astra model it shipped in November](/posts/openai-gpt-6-2-astra-sol/). It is rolling out today in ChatGPT and Codex for Plus, Pro, Business, Edu and Enterprise users, and in the API as `gpt-6.3-astra`. The two headline changes are that Astra now takes audio and video in directly, and a new persistent mode that lets it work on one request for hours. OpenAI's two-minute launch video is embedded at the end of this article; we summarize OpenAI's written pages and make no claims about what the video shows.
@@ -93,3 +104,11 @@ OpenAI says the model behaved like GPT-6.2 Astra on most alignment evaluations, 
 For API users this is a free upgrade on paper: the same per-token price as GPT-6.2 Astra, plus a much larger context window, direct audio input and a video tool. The cost to watch is the long-context tier above 272,000 tokens, where input doubles to $16 and the higher rate covers the whole request. Persistent mode is the bigger shift for agent builders, since a single turn can now run for up to a day, and OpenAI's own note about more actions beyond the request is a reason to keep approval gates and spending caps on those runs.
 
 The benchmark wins are vendor-reported, and the table itself shows a close race with Fable 5.2 rather than a sweep. If you already use Astra for science or long workflows, our look at [OpenAI's CryoAnalysisBench results for GPT-6.2 Astra](/posts/openai-cryoanalysisbench-gpt-6-2-astra-cryo-em/) shows how far the previous model got on its own, and our [GPT-6 model guide](/posts/openai-gpt-6-model-guide/) covers where Astra sits in the lineup.
+
+## Update, 12 December 2026: a Codex usage reset, and what 3x means in practice
+
+A few hours after launch, Tibo ([@thsottiaux](https://x.com/thsottiaux/status/2131494304573215049)), who works on Codex and ChatGPT at OpenAI, posted that "3X usage for GPT-6.3 Astra means that the resets hit 3X harder" and that a reset would land "by 8pm PST" on 11 December. OpenAI's main account reposted it. At 04:09 UTC on 12 December he [followed up](https://x.com/thsottiaux/status/2131602423676641488): "Reset landed." Neither post says which plans were included or whether the five-hour window, the weekly limit or both were cleared, and we found no matching note on OpenAI's Codex pricing page, Codex changelog or ChatGPT release notes. Check your usage dashboard before you plan a long run around it.
+
+The [Codex pricing page](https://developers.openai.com/codex/pricing) now puts numbers on the 3x. Its estimate for Plus and Standard Business is 18 to 150 local messages per five-hour period with GPT-6.3 Astra, against 6 to 50 with GPT-6.2 Astra. Pro plans currently have no five-hour limit, weekly limits may also apply, and cloud tasks can use more of the allowance than local messages. Enterprise and Edu plans without flexible pricing get different GPT-6.3 Astra limits, and Fast mode draws included usage at twice the Standard rate.
+
+Two availability notes from 11 December: [Codex CLI 0.177.3](https://developers.openai.com/codex/changelog) makes GPT-6.3 Astra the default model in its bundled catalog and adds it for Amazon Bedrock and Google Vertex AI, where it hides persistent reasoning (and, on Vertex AI, Fast mode) as unsupported. AWS separately [announced GPT-6.3 Astra as generally available on Amazon Bedrock](https://aws.amazon.com/about-aws/whats-new/2026/12/openai-gpt-6-3-astra-on-amazon-bedrock/).
