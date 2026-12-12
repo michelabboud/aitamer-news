@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-labelledby="t d">
+<title id="t">Three policy languages</title>
+<desc id="d">Kyverno policies are Kubernetes resources. Validate rules use a pattern or CEL. Gatekeeper uses a ConstraintTemplate written in Rego and a Constraint that fills in parameters. Kubewarden loads a WebAssembly module. Its cel-policy lets you put CEL in the policy settings with no separate build. All three sit in admission, beside the API server.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="880" height="400" rx="12"/>
+<rect class="boxc" x="24" y="80" width="260" height="140" rx="6"/><text class="t" x="36" y="104">Kyverno</text><text class="ts" x="36" y="122">YAML pattern or CEL</text><rect class="boxb" x="310" y="80" width="260" height="140" rx="6"/><text class="t" x="322" y="104">Gatekeeper</text><text class="ts" x="322" y="122">Rego template plus Constraint</text><rect class="boxs" x="596" y="80" width="260" height="140" rx="6"/><text class="t" x="608" y="104">Kubewarden</text><text class="ts" x="608" y="122">WASM module, CEL optional</text><text class="ts" x="36" y="150">ClusterPolicy, kyverno.io/v1</text><text class="ts" x="36" y="174">Audit or Enforce</text><text class="ts" x="322" y="150">templates.gatekeeper.sh</text><text class="ts" x="322" y="174">deny, warn, or dryrun</text><text class="ts" x="608" y="150">policies.kubewarden.io/v1</text><text class="ts" x="608" y="174">protect or monitor</text><text class="ts" x="24" y="260">Kyverno graduated at the CNCF on 16 Mar 2026. Gatekeeper is part of OPA, which is graduated.</text><text class="ts" x="24" y="284">Kubewarden is CNCF sandbox since 17 Jun 2022. Controller checked: v1.39.0.</text><text class="ts" x="24" y="320">Kubernetes also has ValidatingAdmissionPolicy. These tools add reports, exceptions, and libraries.</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-labelledby="t d">
+<title id="t">Where Trivy, Kubescape, and Falco act</title>
+<desc id="d">Trivy scans images, filesystems, git repositories, virtual machines, and Kubernetes for vulnerabilities, misconfigurations, secrets, and licences. Kubescape scans manifests and clusters against frameworks such as NSA-CISA, MITRE ATT&CK, and CIS. Falco watches runtime system calls and raises alerts when a rule matches. Scan tools look at artifacts. Falco looks at what a process does.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="880" height="400" rx="12"/>
+<rect class="boxb" x="24" y="80" width="260" height="140" rx="6"/><text class="t" x="36" y="104">Before it runs</text><text class="ts" x="36" y="122">Trivy, Kubescape</text><rect class="boxc" x="310" y="80" width="260" height="140" rx="6"/><text class="t" x="322" y="104">On the cluster config</text><text class="ts" x="322" y="122">Trivy k8s, Kubescape</text><rect class="boxs" x="596" y="80" width="260" height="140" rx="6"/><text class="t" x="608" y="104">While it runs</text><text class="ts" x="608" y="122">Falco</text><text class="ts" x="36" y="150">image, fs, IaC, secrets</text><text class="ts" x="322" y="150">RBAC, Pod security, CIS</text><text class="ts" x="608" y="150">syscalls, containers, rules</text><text class="ts" x="24" y="260">Trivy v0.77.0 is an Aqua Security project, Apache-2.0, not a CNCF project.</text><text class="ts" x="24" y="284">Kubescape is CNCF incubating since 13 Jan 2025. Falco graduated 29 Feb 2024.</text><text class="tc" x="24" y="330">Falco modern eBPF needs a kernel the kind node can see. Many laptop kind setups cannot load it.</text>
+</svg>

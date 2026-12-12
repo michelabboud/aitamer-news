@@ -1,0 +1,146 @@
+{
+  "$comment": "Lesson-kit content for Lesson 83. Facts and commands are copied from the lesson post.",
+  "slug": "k8s-83",
+  "campaign": "k8s-83",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 83,
+    "title": "Kubernetes from Zero, part 83: service meshes compared",
+    "shortTitle": "Service meshes compared",
+    "description": "Istio, Linkerd, and Cilium all add identity and policy to cluster traffic. They put the proxy in different places, and only some of them install on the kind cluster you already have.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-83-meshes-compared/",
+    "source": "src/content/posts/k8s-from-zero-83-meshes-compared.md",
+    "tested": "Docs opened 1 Dec 2026. Commands were not run on a cluster.",
+    "cluster": "kind-from-part-3",
+    "rule": "Choose a mesh for the feature you will actually turn on. kindnet is not a Cilium mesh."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-83.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 84, the Argo family",
+    "summary": "Argo CD, Rollouts, Workflows, and Events as four separate controllers.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Istio, Linkerd, and Cilium from Lesson 83.",
+    "boards": [
+      {
+        "title": "What the lesson showed",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Istio",
+            "role": "Sidecar or ambient. Any CNI. Apache-2.0.",
+            "where": "1.32.0"
+          },
+          {
+            "name": "Linkerd",
+            "role": "Per-pod proxy. Edge releases. Source Apache-2.0.",
+            "where": "edge-26.11.3"
+          },
+          {
+            "name": "Cilium",
+            "role": "eBPF plus Envoy. Wants Cilium as the CNI.",
+            "where": "v1.20.5"
+          },
+          {
+            "name": "Latency table",
+            "role": "Istio comparing its own modes only.",
+            "where": "dataplane-modes"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lesson showed",
+      "hint": "docs checked 1 Dec 2026",
+      "items": [
+        {
+          "who": "Istio",
+          "what": "Ambient is a node ztunnel plus an optional waypoint."
+        },
+        {
+          "who": "Linkerd",
+          "what": "Open source stable artifacts stopped in February 2024."
+        },
+        {
+          "who": "Cilium",
+          "what": "A new cluster, not a second CNI beside kindnet."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl -n kube-system get pods -o name",
+            "note": "see kindnet or cilium"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers come from the lesson. The page records documented commands and does not include captured cluster output.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Where does Istio ambient put layer 4 and layer 7?",
+            "a": "Layer 4 is the per-node ztunnel. Layer 7 is an optional waypoint Envoy.",
+            "lines": 2
+          },
+          {
+            "q": "What changed for Linkerd stable releases in February 2024?",
+            "a": "The open source project stopped publishing stable artifacts. Edge releases continue. The FAQ says the licence is still Apache-2.0.",
+            "lines": 3
+          },
+          {
+            "q": "Why can the part 3 kind cluster not be called a Cilium mesh?",
+            "a": "It uses kindnet. Cilium mesh features expect Cilium to be the CNI.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Explain",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Whose numbers are the 0.16ms to 0.20ms figures?",
+            "a": "Istio's dataplane-modes page, comparing ambient with Istio sidecar and waypoint. Not a ranking against Linkerd or Cilium.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "Predict, then check.",
+        "exercises": [
+          {
+            "q": "You install Istio sidecar and Cilium's Envoy on the same Pods. What do you have?",
+            "a": "More than one dataplane. Remove one before you debug the other.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

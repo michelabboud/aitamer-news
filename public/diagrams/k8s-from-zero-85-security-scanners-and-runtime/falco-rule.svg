@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-labelledby="t d">
+<title id="t">The shape of a Falco rule</title>
+<desc id="d">A Falco rule has a name, a description, a condition over fields such as process and container, an output string, and a priority. The engine evaluates the condition on events from the driver. A match writes the output. Default rules ship with Falco. A custom rule file is appended through the configuration. Falco 0.45 changed how non-UTF-8 bytes match, and the release notes say some rules need review.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="880" height="400" rx="12"/>
+<text class="th" x="24" y="36">One rule, five fields</text><rect class="boxn" x="24" y="60" width="160" height="64" rx="6"/><text class="t" x="36" y="84">rule</text><text class="ts" x="36" y="102">the name</text><rect class="box" x="200" y="60" width="160" height="64" rx="6"/><text class="t" x="212" y="84">desc</text><text class="ts" x="212" y="102">why it exists</text><rect class="boxc" x="376" y="60" width="220" height="64" rx="6"/><text class="t" x="388" y="84">condition</text><text class="ts" x="388" y="102">fields and operators</text><rect class="boxb" x="612" y="60" width="160" height="64" rx="6"/><text class="t" x="624" y="84">priority</text><text class="ts" x="624" y="102">NOTICE and up</text><rect class="boxs" x="200" y="160" width="480" height="80" rx="6"/><text class="t" x="212" y="184">output</text><text class="ts" x="212" y="202">the line written when the condition is true</text><text class="ts" x="24" y="280">The classic default rule is Terminal shell in container. Confirm the text in the Falco rules file you installed.</text><text class="ts" x="24" y="304">Falco 0.45.2 was released 29 Oct 2026. Engine output escaping changed in 0.45.0.</text><text class="tc" x="24" y="350">A rule that alerts on every shell will be noisy in a cluster where debug exec is normal.</text>
+</svg>
