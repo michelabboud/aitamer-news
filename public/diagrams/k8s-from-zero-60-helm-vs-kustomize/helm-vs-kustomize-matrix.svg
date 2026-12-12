@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">When Helm and Kustomize fit</title>
+<desc id="d">A decision matrix. Helm suits versioned packages, values.yaml knobs, lifecycle hooks, and chart dependencies. Kustomize suits fork-free overlays on plain Kubernetes YAML, patches per environment, and git-native workflows. Teams often use Helm to publish a chart and Kustomize or helmfile to wire releases per cluster.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.hdr { fill: #e8eaf0; stroke: #8a93a3; stroke-width: 1; }
+.cel { fill: #ffffff; stroke: #c5cad6; stroke-width: 1; }
+.celh { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1; }
+.celk { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1; }
+.yes { fill: #6f8f68; font-weight: 700; }
+.no { fill: #a3aab8; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .hdr { fill: #343a4a; stroke: #7d879a; }
+  .cel { fill: #262e3f; stroke: #555d70; }
+  .celh { fill: #4a2d2a; stroke: #e8806b; }
+  .celk { fill: #243650; stroke: #8fb3d9; }
+  .yes { fill: #9bb693; }
+  .no { fill: #7d879a; }
+}
+</style>
+<rect class="bg" width="800" height="420"/>
+<text class="th" x="24" y="36">Pick the tool for the job</text>
+<text class="ts" x="24" y="56">Neither replaces the other; they solve different packaging problems.</text>
+<rect class="hdr" x="40" y="72" width="200" height="36"/><text class="t" x="52" y="96">Need</text>
+<rect class="celh" x="240" y="72" width="260" height="36"/><text class="t" x="252" y="96">Helm</text>
+<rect class="celk" x="500" y="72" width="260" height="36"/><text class="t" x="512" y="96">Kustomize</text>
+<rect class="cel" x="40" y="108" width="200" height="44"/><text class="ts" x="52" y="136">Templated chart + semver</text>
+<text class="yes" x="252" y="136">strong</text><text class="no" x="512" y="136">weak</text>
+<rect class="cel" x="40" y="152" width="200" height="44"/><text class="ts" x="52" y="180">Env overlays on checked-in YAML</text>
+<text class="no" x="252" y="180">extra glue</text><text class="yes" x="512" y="180">strong</text>
+<rect class="cel" x="40" y="196" width="200" height="44"/><text class="ts" x="52" y="224">Hooks / lifecycle jobs</text>
+<text class="yes" x="252" y="224">built in</text><text class="no" x="512" y="224">manual</text>
+<rect class="cel" x="40" y="240" width="200" height="44"/><text class="ts" x="52" y="268">Plain kubectl apply -k</text>
+<text class="no" x="252" y="268">helm install</text><text class="yes" x="512" y="268">native</text>
+<rect class="cel" x="40" y="284" width="200" height="44"/><text class="ts" x="52" y="312">Many releases per file (helmfile)</text>
+<text class="yes" x="252" y="312">helmfile</text><text class="no" x="512" y="312">per overlay</text>
+<rect class="panel" x="40" y="340" width="720" height="60" rx="6" style="fill:#efe8da"/>
+<text class="ts" x="56" y="368">Common pattern: upstream Helm chart → values per env in git → Kustomize patches for cluster-specific labels, or helmfile to pin versions across clusters.</text>
+</svg>

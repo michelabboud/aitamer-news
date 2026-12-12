@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">Pod to Pod traffic on one node</title>
+<desc id="d">On a worker node, Pod A and Pod B each get a routable Pod IP. The CNI plugin creates a veth pair per Pod; one end sits in the Pod network namespace, the other joins a Linux bridge cni0 on the host. Packets from A to B leave A's veth, cross the bridge, and enter B's veth without leaving the node.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxp { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxb { fill: #f3ead6; stroke: #c9a86a; stroke-width: 2; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.4; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxp { fill: #243650; stroke: #8fb3d9; }
+  .boxb { fill: #3a3528; stroke: #c9a86a; }
+  .ln { stroke: #9aa3b8; }
+  .lnc { stroke: #e8806b; }
+  .ah, .ahc { fill: #9aa3b8; }
+}
+</style>
+<rect class="bg" width="800" height="400"/>
+<text class="th" x="24" y="36">Same node: bridge and veth pairs</text>
+<rect class="box" x="40" y="60" width="720" height="280" rx="8"/>
+<text class="ts" x="56" y="88">worker node (kindnet-style bridge)</text>
+<rect class="boxp" x="80" y="120" width="120" height="80" rx="6"/>
+<text class="t" x="92" y="148">Pod A</text>
+<text class="tm" x="92" y="172">10.244.0.5</text>
+<rect class="boxp" x="560" y="120" width="120" height="80" rx="6"/>
+<text class="t" x="572" y="148">Pod B</text>
+<text class="tm" x="572" y="172">10.244.0.6</text>
+<rect class="boxb" x="300" y="200" width="200" height="56" rx="28"/>
+<text class="t" x="340" y="234">cni0 bridge</text>
+<path class="ln" d="M140 200 L300 228"/><polygon class="ah" points="300,228 292,224 292,232"/>
+<path class="ln" d="M620 200 L500 228"/><polygon class="ah" points="500,228 508,224 508,232"/>
+<text class="tm" x="180" y="192">vethA</text>
+<text class="tm" x="520" y="192">vethB</text>
+<path class="lnc" d="M200 160 L560 160"/><polygon class="ahc" points="560,160 552,156 552,164"/>
+<text class="ts" x="56" y="320">kube-proxy and Service IPs are separate; this path is direct Pod IP to Pod IP on one host.</text>
+</svg>

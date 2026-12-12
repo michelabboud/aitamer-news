@@ -1,0 +1,234 @@
+{
+  "$comment": "Lesson-kit content for Lesson 61. Every fact and command is copied from the lesson post.",
+  "slug": "k8s-61",
+  "campaign": "k8s-61",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 61,
+    "title": "Kubernetes from Zero, part 61: the flat Pod network, CNI and overlays",
+    "shortTitle": "The flat Pod network, CNI and overlays",
+    "description": "See why every Pod gets its own IP, what the CNI plugin configures on the node, and how bridge, route and overlay data planes move traffic between Pods.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-61-pod-network-model-and-cni/",
+    "source": "src/content/posts/k8s-from-zero-61-pod-network-model-and-cni.md",
+    "tested": "kubectl v1.31.4 inspection commands ran on kind v0.26.0 (node v1.31.4, kindnet CNI) on 28 Nov 2026",
+    "cluster": "k8s-from-zero (kind)",
+    "rule": "Every Pod IP must reach every other Pod IP without NAT. The CNI plugin wires veth pairs, addresses and routes on each node; the underlay may use simple routes or encapsulation."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-61.jpg",
+    "alt": "Teal paper buoys mark a channel between two docked paper ships while fine threads suggest veth lines joining each hull to a shared bridge plank.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 62, Services under the hood",
+    "summary": "kube-proxy, endpoints, and Service datapath above Pod networking.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-62-services-under-the-hood/",
+    "urlLabel": "Lesson 62"
+  },
+  "cheatsheet": {
+    "intro": "Flat Pod network, CNI ADD/DEL, veth and bridge, cross-node routes, overlay versus routed, debug order, and commands from Lesson 61.",
+    "boards": [
+      {
+        "title": "Networking model",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where to look",
+        "rows": [
+          {
+            "name": "Flat Pod network",
+            "role": "Every Pod IP is reachable from every other Pod without NAT.",
+            "where": "Cluster Networking doc"
+          },
+          {
+            "name": "CNI ADD/DEL",
+            "role": "Plugin on ADD creates veth, assigns IP, returns routes; DEL tears down.",
+            "where": "kubelet, /opt/cni/bin"
+          },
+          {
+            "name": "Same node",
+            "role": "veth pair per Pod; host end on bridge cni0.",
+            "where": "bridge link on worker"
+          },
+          {
+            "name": "Cross node",
+            "role": "Route remote Pod CIDR via peer node host IP.",
+            "where": "ip route on worker"
+          },
+          {
+            "name": "Debug order",
+            "role": "Pod IP first, then kube-proxy and DNS, then Ingress.",
+            "where": "incident runbooks"
+          },
+          {
+            "name": "Overlay vs routed",
+            "role": "Overlay encapsulates on underlay; routed advertises Pod CIDRs when fabric allows.",
+            "where": "CNI product choice"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Pod IPs",
+            "role": "kubectl get pods -o wide -l app.kubernetes.io/name=net-lab",
+            "where": "IP and NODE columns"
+          },
+          {
+            "name": "Pod to Pod ping",
+            "role": "kubectl exec net-a -- ping -c 3 <net-b Pod IP>",
+            "where": "tests CNI data plane"
+          },
+          {
+            "name": "Node Pod CIDR",
+            "role": "kubectl get nodes -o custom-columns=NAME:.metadata.name,PODCIDR:.spec.podCIDR",
+            "where": "matches worker routes"
+          },
+          {
+            "name": "Worker routes",
+            "role": "docker exec kind-worker ip -4 route show",
+            "where": "kind only"
+          },
+          {
+            "name": "CNI config",
+            "role": "docker exec kind-control-plane ls /etc/cni/net.d/",
+            "where": "plugin chain"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kindnet on kind v1.31.4",
+      "items": [
+        {
+          "who": "Scheduling",
+          "what": "Anti-affinity spread net-a and net-b across workers when the cluster has multiple nodes."
+        },
+        {
+          "who": "Reachability",
+          "what": "Ping from net-a to net-b Pod IP succeeded without using a Service ClusterIP."
+        },
+        {
+          "who": "Host view",
+          "what": "docker exec on the worker showed a bridge, veth ends, and a route to the remote Pod CIDR via the peer node address."
+        },
+        {
+          "who": "Debug path",
+          "what": "Pod IP failure with working ClusterIP implicates CNI routes, not kube-proxy."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Inspect Pod networking",
+        "commands": [
+          {
+            "cmd": "kubectl get pods -o wide -l app.kubernetes.io/name=net-lab",
+            "note": "IPs and nodes"
+          },
+          {
+            "cmd": "kubectl exec net-a -- ip -4 addr show eth0",
+            "note": "Pod interface"
+          },
+          {
+            "cmd": "kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.spec.podCIDR}{\"\\n\"}{end}'",
+            "note": "per-node CIDR"
+          },
+          {
+            "cmd": "docker exec kind-worker bridge link 2>/dev/null | head",
+            "note": "veth on bridge"
+          }
+        ]
+      },
+      {
+        "title": "Multi-node and policy",
+        "commands": [
+          {
+            "cmd": "kind create cluster --name k8s-ep61 --config kind-multinode.yaml",
+            "note": "two workers for cross-node"
+          },
+          {
+            "cmd": "kubectl get networkpolicy -A",
+            "note": "policy may block after CNI delivers"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses a multi-node kind cluster when available and namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "State the flat Pod network rule in one sentence.",
+            "a": "Every Pod can reach every other Pod at its Pod IP without NAT, and the path is symmetric: the address the Pod sees for itself is the address others use to reach it.",
+            "lines": 2
+          },
+          {
+            "q": "What does the CNI plugin do on ADD?",
+            "a": "It creates an interface in the Pod network namespace, assigns an IP from the Pod CIDR, installs routes and DNS settings for the sandbox, and returns configuration to the runtime.",
+            "lines": 2
+          },
+          {
+            "q": "How does overlay networking differ from routed Pod networking?",
+            "a": "Overlay CNIs encapsulate Pod traffic in tunnels such as VXLAN across the node network. Routed CNIs advertise each node's Pod CIDR into the fabric so packets can forward without encapsulation when the network supports it.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Ping between net-a and net-b Pod IPs. If it fails, which two objects do you check first?",
+            "a": "Check that both Pods are Ready with IPs in kubectl get pods -o wide, then check CNI-related Pods in kube-system and routes on both workers for the remote spec.podCIDR.",
+            "lines": 2
+          },
+          {
+            "q": "Compare spec.podCIDR on two nodes with ip route inside each kind worker. What should match?",
+            "a": "Each worker should have routes sending the other node's Pod CIDR prefix to that node's host IP on the docker network, consistent with the Pod CIDR Kubernetes assigned.",
+            "lines": 2
+          },
+          {
+            "q": "ICMP works but TCP to Pod IP fails. Is that a CNI failure?",
+            "a": "Not necessarily; no listener on the port can fail TCP while ICMP still passes. Test the application port separately.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You curl a Service ClusterIP from net-a and it works, but ping to another Pod IP fails. Where is the break?",
+            "a": "Service path uses kube-proxy rules; Pod IP path uses the CNI data plane. A failure only on Pod IP implicates routes, bridge, or cross-node CNI configuration, not DNS or ClusterIP.",
+            "lines": 2
+          },
+          {
+            "q": "Both lab Pods land on one node in a single-node kind cluster. Can you prove cross-node routing?",
+            "a": "No; same-node bridge traffic works without remote Pod CIDR routes. Add workers and reschedule with anti-affinity to test cross-node.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
