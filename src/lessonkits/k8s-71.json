@@ -1,0 +1,130 @@
+{
+  "$comment": "Lesson-kit content for Lesson 71. Facts and commands copied from the lesson post.",
+  "slug": "k8s-71",
+  "campaign": "k8s-71",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 71,
+    "title": "Kubernetes from Zero, part 71: RBAC deep dive and least privilege",
+    "shortTitle": "RBAC deep dive and least privilege",
+    "description": "Design least-privilege Roles, understand aggregated ClusterRoles, escalation rules, and audit tooling building on part 20.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-71-rbac-deep-dive/",
+    "source": "src/content/posts/k8s-from-zero-71-rbac-deep-dive.md",
+    "tested": "kubectl auth can-i, rbac API review on kind v0.33.0, kubectl v1.37.2, 1 Dec 2026",
+    "cluster": "k8s-ep71",
+    "rule": "Least privilege means the smallest Role that works; watch escalate and bind verbs, aggregate carefully, and audit bindings before attackers map them."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-71.jpg",
+    "alt": "A paper graph of roles and bindings with a coral lock shrinking from cluster-admin to a tiny custom role.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "cheatsheet": {
+    "intro": "Least privilege, aggregation, escalation verbs, and Try it can-i matrix from Lesson 71.",
+    "boards": [
+      {
+        "title": "RBAC design",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Least privilege",
+            "role": "Enumerate verbs, scope with resourceNames, prefer namespace Role.",
+            "where": "CI deploy Role"
+          },
+          {
+            "name": "Union",
+            "role": "Effective permissions are union of all bindings; remove all dangerous bindings.",
+            "where": "incident cleanup"
+          },
+          {
+            "name": "Escalation",
+            "role": "Deny bind, escalate, impersonate for automation ServiceAccounts.",
+            "where": "hardening guide"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from Try it",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Test patch",
+            "role": "kubectl auth can-i patch deployments/shop --as=system:serviceaccount:build:ci -n production",
+            "where": "yes"
+          },
+          {
+            "name": "Test secrets",
+            "role": "kubectl auth can-i list secrets --as=system:serviceaccount:build:ci -n production",
+            "where": "no"
+          },
+          {
+            "name": "Admin hunt",
+            "role": "kubectl get clusterrolebindings -o json | jq ... cluster-admin",
+            "where": "quarterly"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Lesson 71 RBAC lab on k8s-ep71.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "memory",
+        "exercises": [
+          {
+            "q": "State the lesson verdict.",
+            "a": "Least privilege means the smallest Role that works; watch escalate and bind verbs.",
+            "lines": 2
+          },
+          {
+            "q": "aggregationRule does what?",
+            "a": "Merges rules from labeled contributor ClusterRoles.",
+            "lines": 1
+          },
+          {
+            "q": "Lab cluster name?",
+            "a": "k8s-ep71",
+            "lines": 1
+          }
+        ]
+      },
+      {
+        "title": "Run this",
+        "hint": "lab",
+        "exercises": [
+          {
+            "q": "CI SA can create clusterrolebindings?",
+            "a": "no in negative tests",
+            "lines": 1
+          },
+          {
+            "q": "resourceNames limits?",
+            "a": "patch only shop and api Deployments",
+            "lines": 1
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "label": "Series",
+    "title": "Continue Kubernetes from Zero",
+    "summary": "More lessons on the series page.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  }
+}

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
+<title id="t">Attack paths from the Internet toward cluster secrets</title>
+<desc id="d">Untrusted users hit a public Gateway. Stolen kubeconfig reaches the API server. A compromised Pod moves east-west toward internal Services and attempts pods exec. Supply chain delivers a malicious image. Each path lists prerequisite and example detective control.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.8; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; stroke: #c9a86a; stroke-width: 1.2; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; stroke: #d9cbb0; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
+<text class="th" x="24" y="32">North-south, east-west, control plane, and supply chain entry points</text>
+<rect class="boxc" x="24" y="56" width="100" height="48" rx="8"/>
+<text class="tc" x="74" y="86" text-anchor="middle">Internet</text>
+<rect class="boxb" x="160" y="52" width="120" height="56" rx="8"/>
+<text class="ts" x="220" y="84" text-anchor="middle">Gateway / Ingress</text>
+<rect class="boxs" x="320" y="60" width="100" height="44" rx="8"/>
+<text class="ts" x="370" y="88" text-anchor="middle">shop Pod</text>
+<rect class="boxs" x="460" y="60" width="120" height="44" rx="8"/>
+<text class="ts" x="520" y="88" text-anchor="middle">payments Svc</text>
+<rect class="box" x="620" y="48" width="156" height="68" rx="10"/>
+<text class="tm" x="698" y="76" text-anchor="middle">Secret / etcd</text>
+<text class="ts" x="698" y="98" text-anchor="middle">backup off-cluster</text>
+<line class="ln" x1="124" y1="80" x2="160" y2="80" marker-end="url(#ah)"/>
+<line class="lnc" x1="280" y1="82" x2="320" y2="82" marker-end="url(#ahc)"/>
+<line class="lnb" x1="420" y1="82" x2="460" y2="82" marker-end="url(#ah)"/>
+<line class="ln" x1="580" y1="82" x2="620" y2="82" marker-end="url(#ah)"/>
+<rect class="boxb" x="160" y="140" width="140" height="52" rx="8"/>
+<text class="ts" x="230" y="172" text-anchor="middle">API server</text>
+<rect class="boxc" x="40" y="148" width="88" height="36" rx="6"/>
+<text class="tm" x="84" y="172" text-anchor="middle">kubeconfig</text>
+<line class="lnc" x1="128" y1="166" x2="160" y2="166" marker-end="url(#ahc)"/>
+<line class="lnb" x1="300" y1="166" x2="370" y2="104" marker-end="url(#ah)"/>
+<rect class="boxn" x="320" y="148" width="280" height="44" rx="8" style="fill:#f3ead6;stroke:#c9a86a;stroke-width:1.5"/>
+<text class="ts" x="460" y="176" text-anchor="middle">CI promote Role, poisoned image, csr abuse</text>
+<rect class="panel" x="24" y="220" width="752" height="212" rx="10"/>
+<text class="tm" x="40" y="248">Prerequisite and detector per path (lab worksheet)</text>
+<text class="ts" x="40" y="276">North-south: public DNS + TLS terminate. Detect: WAF 429 on /login, mesh access logs.</text>
+<text class="ts" x="40" y="300">Stolen admin cred: laptop loss or phishing. Detect: audit list secrets --all-namespaces spike.</text>
+<text class="ts" x="40" y="324">East-west: compromised shop Pod, no NetworkPolicy. Detect: Hubble dropped flows to payments:443.</text>
+<text class="ts" x="40" y="348">exec lateral move: monitoring Role too broad. Detect: audit pods/exec with session recording.</text>
+<text class="ts" x="40" y="372">Cloud backup: public object ACL on etcd snapshot. Detect: GuardDuty or bucket policy alarm.</text>
+<text class="ts" x="40" y="404">Parts 65-68: dual-stack egress SNAT, MCS import RBAC belong on this map beside Ingress.</text>
+</svg>

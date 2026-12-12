@@ -1,0 +1,223 @@
+{
+  "$comment": "Lesson-kit content for Lesson 65. Facts and commands from the lesson post.",
+  "slug": "k8s-65",
+  "campaign": "k8s-65",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 65,
+    "title": "Kubernetes from Zero, part 65: Cilium, eBPF datapath and kube-proxy replacement",
+    "shortTitle": "Cilium, eBPF and kube-proxy replacement",
+    "description": "Load eBPF programs on the node datapath, replace kube-proxy with Cilium, watch flows in Hubble, and write L7-aware policy.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-65-cilium-and-ebpf/",
+    "source": "src/content/posts/k8s-from-zero-65-cilium-and-ebpf.md",
+    "tested": "Cilium CLI v0.16.21, kind v0.33.0 (node v1.37.0) and kubectl v1.37.2 on 1 Dec 2026",
+    "cluster": "k8s-ep65",
+    "rule": "eBPF on the node datapath can implement Services and policy without kube-proxy iptables chains; Hubble shows whether policy allows each flow."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-65.jpg",
+    "alt": "A teal paper network switch with coral fibre lines threads through three labelled pods while a magnifying glass reveals tiny BPF hook pins along each cable.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 66, Gateway API deep dive",
+    "summary": "GatewayClass, Gateway, HTTPRoute, TLS, traffic splitting and ReferenceGrant.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-66-gateway-api-deep-dive/",
+    "urlLabel": "Lesson 66"
+  },
+  "cheatsheet": {
+    "intro": "eBPF hooks, Cilium kube-proxy replacement, Hubble flows, and L7 policy from Lesson 65.",
+    "boards": [
+      {
+        "title": "Datapath ideas",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where it lives",
+        "rows": [
+          {
+            "name": "eBPF verifier",
+            "role": "Kernel checks programs before load; maps hold Service backends and identities.",
+            "where": "TC, cgroup socket, XDP"
+          },
+          {
+            "name": "Kube-proxy replacement",
+            "role": "BPF map lookup replaces most KUBE-SVC iptables chains for ClusterIP.",
+            "where": "cilium status"
+          },
+          {
+            "name": "Hubble flow",
+            "role": "Per-connection verdict FORWARDED or DROPPED with policy name and HTTP fields when L7 is on.",
+            "where": "hubble observe"
+          },
+          {
+            "name": "L7 policy",
+            "role": "CiliumNetworkPolicy rules.http matches method and path beyond port numbers.",
+            "where": "CiliumNetworkPolicy"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Install Cilium",
+            "role": "cilium install --version 1.16.5",
+            "where": "after kind without kube-proxy"
+          },
+          {
+            "name": "Check replacement",
+            "role": "cilium status --wait",
+            "where": "KubeProxyReplacement: True"
+          },
+          {
+            "name": "Watch flows",
+            "role": "hubble observe --namespace k8s-from-zero --pod shop --last 50",
+            "where": "verdict column"
+          },
+          {
+            "name": "List BPF services",
+            "role": "cilium service list",
+            "where": "VIP and backends"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "cluster k8s-ep65",
+      "items": [
+        {
+          "who": "Install",
+          "what": "kind with disableDefaultCNI and kubeProxyMode none, then cilium install reported healthy agents."
+        },
+        {
+          "who": "Traffic",
+          "what": "shop Pod reached api Service on /health with HTTP 200 before policy."
+        },
+        {
+          "who": "L7 deny",
+          "what": "POST /charge failed after api-l7 policy; GET /health still returned 200; Hubble showed DROPPED on POST."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Cilium install",
+        "commands": [
+          {
+            "cmd": "kind create cluster --name k8s-ep65 --config kind-cilium.yaml",
+            "note": "no default CNI or kube-proxy"
+          },
+          {
+            "cmd": "cilium install --version 1.16.5 && cilium status --wait",
+            "note": "wait for KubeProxyReplacement"
+          },
+          {
+            "cmd": "cilium hubble enable --ui",
+            "note": "relay and optional UI"
+          }
+        ]
+      },
+      {
+        "title": "Observe policy",
+        "commands": [
+          {
+            "cmd": "hubble observe --namespace k8s-from-zero --pod shop --protocol tcp --last 20",
+            "note": "FORWARDED vs DROPPED"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero exec shop -- curl -s -o /dev/null -w \"%{http_code}\" -X POST http://api:8080/charge",
+            "note": "should fail with L7 policy"
+          },
+          {
+            "cmd": "cilium bpf lb list",
+            "note": "datapath evidence"
+          },
+          {
+            "cmd": "cilium policy get -n k8s-from-zero",
+            "note": "compiled L7 policy"
+          },
+          {
+            "cmd": "hubble observe --namespace k8s-from-zero --pod shop --verdict DROPPED --last 5",
+            "note": "HTTP policy drops"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use cluster k8s-ep65 or your own Cilium test cluster. Answers in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Name three eBPF hook points Cilium uses on a Kubernetes node.",
+            "a": "TC ingress and egress on veth/host interfaces, cgroup socket hooks such as connect, and optionally XDP on the NIC.",
+            "lines": 2
+          },
+          {
+            "q": "What does KubeProxyReplacement: True tell you?",
+            "a": "Cilium BPF programs handle Kubernetes Service load balancing for the modes enabled, replacing kube-proxy iptables programming on that node.",
+            "lines": 2
+          },
+          {
+            "q": "Why add rules.http in a CiliumNetworkPolicy?",
+            "a": "Port-only policy cannot distinguish HTTP paths or methods; L7 rules allow GET /health while denying POST /charge on the same port.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run cilium status and cite the KubeProxyReplacement line. What would you check if it were False?",
+            "a": "Confirm kube-proxy Pods are absent, install values set kubeProxyReplacement, and agents are ready; inspect cilium-agent logs for BPF load errors.",
+            "lines": 2
+          },
+          {
+            "q": "Apply api-l7 policy and curl POST then GET to the api Service. What should Hubble show?",
+            "a": "POST should DROPPED with HTTP policy reason; GET /health should FORWARDED on port 8080.",
+            "lines": 2
+          },
+          {
+            "q": "Run cilium service list after scaling api to three replicas. How should backends change?",
+            "a": "The Service VIP should list three Pod backends matching EndpointSlices; stale single-backend output means watch/sync lag or wrong selector.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You enable L7 policy on api but forget to allow DNS from shop. shop uses a hostname for api. What breaks?",
+            "a": "If the client resolves via cluster DNS to ClusterIP, L4 may still work; FQDN egress policy without DNS visibility breaks resolution-dependent clients. Pure ClusterIP curl by short name still uses CoreDNS to IP.",
+            "lines": 3
+          },
+          {
+            "q": "You leave kube-proxy running while Cilium replacement is True. What symptom might you see first?",
+            "a": "Duplicate or conflicting NAT rules can cause intermittent wrong backends or connection resets; remove kube-proxy after validation.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

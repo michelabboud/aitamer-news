@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
+<title id="t">eBPF programs attach at several points on the packet path</title>
+<desc id="d">A Pod sends a packet toward a Service. On the node, programs can run at XDP on the NIC, TC ingress and egress on the veth, and cgroup socket hooks for connect and send. Cilium loads BPF programs at TC and socket layers to replace much of kube-proxy iptables work.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
+<text class="th" x="24" y="32">Where BPF can run on a Kubernetes node</text>
+<rect class="boxs" x="40" y="70" width="140" height="56" rx="10"/>
+<text class="tm" x="110" y="95" text-anchor="middle">Pod A</text>
+<text class="ts" x="110" y="114" text-anchor="middle">veth pair</text>
+<rect class="box" x="220" y="56" width="120" height="44" rx="8"/>
+<text class="ts" x="280" y="82" text-anchor="middle">TC ingress</text>
+<rect class="boxc" x="220" y="110" width="120" height="44" rx="8"/>
+<text class="tc" x="280" y="136" text-anchor="middle">TC egress BPF</text>
+<rect class="boxb" x="380" y="80" width="160" height="60" rx="10"/>
+<text class="tm" x="460" y="108" text-anchor="middle">routing / forward</text>
+<text class="ts" x="460" y="126" text-anchor="middle">cluster logic</text>
+<rect class="box" x="580" y="56" width="100" height="44" rx="8"/>
+<text class="ts" x="630" y="82" text-anchor="middle">XDP</text>
+<rect class="box" x="720" y="70" width="56" height="56" rx="8"/>
+<text class="ts" x="748" y="102" text-anchor="middle">NIC</text>
+<line class="ln" x1="180" y1="98" x2="220" y2="78" marker-end="url(#ah)"/>
+<line class="lnc" x1="340" y1="132" x2="380" y2="110" marker-end="url(#ahc)"/>
+<line class="ln" x1="540" y1="110" x2="580" y2="78" marker-end="url(#ah)"/>
+<line class="ln" x1="680" y1="78" x2="720" y2="98" marker-end="url(#ah)"/>
+<rect class="panel boxs" x="40" y="200" width="720" height="220" rx="10" style="fill:#efe8da;stroke:#c9a86a"/>
+<text class="tm" x="56" y="228">cgroup/socket hooks</text>
+<text class="ts" x="56" y="252">connect4 / sendmsg4: policy before packets are built; DNS proxy and L7 parsers attach here in Cilium</text>
+<rect class="box" x="56" y="270" width="200" height="52" rx="8"/>
+<text class="ts" x="156" y="300" text-anchor="middle">sock_ops / cgroup/connect</text>
+<rect class="boxc" x="280" y="270" width="200" height="52" rx="8"/>
+<text class="tc" x="380" y="300" text-anchor="middle">Cilium endpoint maps</text>
+<rect class="boxb" x="504" y="270" width="240" height="52" rx="8"/>
+<text class="ts" x="624" y="300" text-anchor="middle">kube-proxy rules (legacy iptables)</text>
+<text class="ts" x="56" y="360">Verifier checks every loaded program: bounded loops, safe memory, no kernel panics</text>
+<text class="ts" x="56" y="382">Maps hold Service backends, identities, and policy; userspace cilium-agent updates them</text>
+</svg>
