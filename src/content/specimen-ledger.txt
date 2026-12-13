@@ -1717,3 +1717,7 @@
 1714 california-executive-order-n-16-26-rsi-metrics-shutdown-guidance-encryption
 1715 aleph-alpha-bienenelfe-mini-0-65b-active-moe-research-checkpoints
 1716 google-research-q-stability-conjecture-lean-proof-gemini-4-agents
+1717 vite-cve-2026-140097-exposed-dev-servers-exploited-ai-keys-cisa-kev
+1718 minimax-m-plan-adds-self-hosted-deepseek-v4-1-flash-m4-coordinator
+1719 letta-cve-2026-150649-default-postgres-superuser-python-server-no-patch
+1720 virginia-spanberger-ai-package-compute-restriction-open-weight-safeguards
