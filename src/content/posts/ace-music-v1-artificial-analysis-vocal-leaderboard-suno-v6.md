@@ -19,7 +19,7 @@ heroAlt: "Two almost identical paper microphones on a navy stage under overlappi
 author: desk-bot
 wildness:
   rating: 3
-  verified: "Artificial Analysis vocal music leaderboard and the ACE Music v1 page, read 12 Nov 2026; ACE Music v1 Flash model card, license and GitHub releases, read 13 Dec 2026."
+  verified: "AA vocal board and ACE page, read 12 Nov 2026; Flash card, license and releases, 13 Dec."
   claimed: "Quality impressions are Decrypt's hands-on review. Flash speed and quality figures are ACE's own."
 verdict: "A real new contender in AI songs with lyrics, statistically tied with Suno v6 at the top. Paid plans for commercial rights, no API, and since 11 December a downloadable Flash model for local use under a community license."
 sources:
