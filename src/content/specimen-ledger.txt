@@ -1712,3 +1712,4 @@
 1709 trace-act-hr-11301-id-registration-downloads-foreign-ai-models
 1710 gemini-4-prompt-cache-writes-1-25x-january-12-5-minute-ttl-opt-out
 1711 claude-status-page-uptime-successful-requests-per-model-class
+1712 microsoft-freehand-agent-harness-bitter-lesson-bash-only
