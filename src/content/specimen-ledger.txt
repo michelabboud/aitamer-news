@@ -1713,3 +1713,7 @@
 1710 gemini-4-prompt-cache-writes-1-25x-january-12-5-minute-ttl-opt-out
 1711 claude-status-page-uptime-successful-requests-per-model-class
 1712 microsoft-freehand-agent-harness-bitter-lesson-bash-only
+1713 cloudflare-infire-open-source-rust-inference-engine-reference-only
+1714 california-executive-order-n-16-26-rsi-metrics-shutdown-guidance-encryption
+1715 aleph-alpha-bienenelfe-mini-0-65b-active-moe-research-checkpoints
+1716 google-research-q-stability-conjecture-lean-proof-gemini-4-agents
