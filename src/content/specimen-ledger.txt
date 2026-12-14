@@ -1727,3 +1727,10 @@
 1724 cloudflare-security-audit-skill-v2-scripted-harness-open-source
 1725 deepseek-v4-1-flash-1214-computer-use-open-weights
 1726 cloudflare-reissues-p-256-certificates-p-384-by-january-15-pq-checklist
+1727 k8s-from-zero-37-scaling-down-the-cluster
+1728 k8s-from-zero-38-checkpoint-lab-3
+1729 k8s-from-zero-39-aks-in-context
+1730 k8s-from-zero-40-create-your-first-aks-cluster
+1731 k8s-from-zero-41-deploy-on-aks
+1732 k8s-from-zero-42-aks-networking-choices
+1733 k8s-from-zero-43-aks-upgrades-and-maintenance

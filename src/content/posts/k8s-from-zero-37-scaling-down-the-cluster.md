@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 37: scaling down the cluster, drains and node removal"
 description: "Shrink safely: cordon and drain a node, respect PodDisruptionBudgets, remove a kind worker, and read how Cluster Autoscaler scale-down works in the cloud."
 pubDate: "2026-12-18T22:00:00Z"
+specimen: 1727
 series: k8s-from-zero
 series_order: 37
 section: devops

@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 38: Under the Hood checkpoint lab 3"
 description: "A timed five-station lab on kind k8s-ep38: etcd health, a FailedScheduling Pod, owner references, drain dry-run, and static Pod manifests on the control plane."
 pubDate: "2026-12-19T22:00:00Z"
+specimen: 1728
 series: k8s-from-zero
 series_order: 38
 section: devops

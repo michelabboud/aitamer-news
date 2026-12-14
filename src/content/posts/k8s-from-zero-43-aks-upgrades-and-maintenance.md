@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 43: AKS upgrades and maintenance"
 description: "Separate Kubernetes auto-upgrade channels from NodeImage OS updates, list upgrade options, and use surge so drains respect PodDisruptionBudgets."
 pubDate: "2026-12-24T22:00:00Z"
+specimen: 1733
 series: k8s-from-zero
 series_order: 43
 section: devops

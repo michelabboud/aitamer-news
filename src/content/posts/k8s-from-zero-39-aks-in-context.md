@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 39: AKS in context"
 description: "What Azure Kubernetes Service adds on Kubernetes: Automatic versus Standard, billing, identity, and Azure objects before cluster create."
 pubDate: "2026-12-20T22:00:00Z"
+specimen: 1729
 series: k8s-from-zero
 series_order: 39
 section: devops

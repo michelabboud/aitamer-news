@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 42: AKS networking choices"
 description: "Choose Azure CNI Overlay as the default path, understand kubenet retirement on 31 March 2028, and plan pod, node, and service CIDRs."
 pubDate: "2026-12-23T22:00:00Z"
+specimen: 1732
 series: k8s-from-zero
 series_order: 42
 section: devops

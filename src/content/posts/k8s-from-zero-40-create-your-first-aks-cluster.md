@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 40: create your first AKS cluster"
 description: "Current Azure CLI quickstart: az aks create with one node, a user node pool, and az aks get-credentials for kubectl."
 pubDate: "2026-12-21T22:00:00Z"
+specimen: 1730
 series: k8s-from-zero
 series_order: 40
 section: devops
