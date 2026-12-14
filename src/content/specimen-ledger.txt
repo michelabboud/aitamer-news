@@ -1734,3 +1734,4 @@
 1731 k8s-from-zero-41-deploy-on-aks
 1732 k8s-from-zero-42-aks-networking-choices
 1733 k8s-from-zero-43-aks-upgrades-and-maintenance
+1734 openai-skydive-chatgpt-mac-voice-computer-use
