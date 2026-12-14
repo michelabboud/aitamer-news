@@ -38,6 +38,8 @@ sources:
     url: https://x.com/OpenAI/status/2132557299093017008
   - title: "YouTube (OpenAI): Introducing Skydive in ChatGPT"
     url: https://www.youtube.com/watch?v=suIHOhNhgao
+  - title: "YouTube (OpenAI): Meet Skydive in ChatGPT"
+    url: https://www.youtube.com/watch?v=PTuBIC_1tmc
   - title: "MacStories: OpenAI's Skydive Redefines Computer Use, Again"
     url: https://www.macstories.net/stories/openais-skydive-redefines-computer-use-again/
   - title: "AI Tamer: OpenAI launches GPT-6.1 Terra, a cheaper computer-use and visual reasoning model"
@@ -53,7 +55,7 @@ OpenAI launched [Skydive](https://openai.com/index/meet-skydive/) on 14 December
 
 You open Skydive from an icon in the ChatGPT app, the Dock or a keyboard shortcut (Control + Space by default), then say or type what you want. OpenAI says it can see your screen and click, type and navigate in your apps while you watch, and can start the first step while you are still describing the task. It can also draw on a transparent overlay over your screen: circling the button to press, for example, or showing short text.
 
-The [launch post](https://openai.com/index/meet-skydive/) says the speed comes from a rebuilt pipeline. Earlier computer use works in a loop: take a screenshot, send it to the model, act, repeat. Skydive instead streams a live video feed of the whole desktop to the model, and your voice goes in as a stream of audio tokens. OpenAI says it also rebuilt the software that connects the model to your Mac.
+The [launch post](https://openai.com/index/meet-skydive/) says the speed comes from a rebuilt pipeline. Earlier computer use works in a loop: take a screenshot, send it to the model, act, repeat. Skydive instead streams a live video feed of the whole desktop to the model, and your voice goes in as a stream of audio tokens. OpenAI says it also rebuilt the software that connects the model to your Mac. OpenAI has also put a [2-minute video, "Meet Skydive in ChatGPT"](https://www.youtube.com/watch?v=PTuBIC_1tmc), on its YouTube channel, alongside the longer launch video above.
 
 ## Who gets it, and what it uses
 
