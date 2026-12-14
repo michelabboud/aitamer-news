@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 41: deploy the web app on AKS"
 description: "Apply a Deployment on the user pool and publish with a LoadBalancer Service; watch Azure assign an external IP."
 pubDate: "2026-12-22T22:00:00Z"
+specimen: 1731
 series: k8s-from-zero
 series_order: 41
 section: devops
