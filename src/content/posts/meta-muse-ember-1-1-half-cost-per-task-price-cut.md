@@ -3,6 +3,7 @@ title: "Meta Muse Ember 1.1: about half the cost per task, 30% lower token price
 description: "Meta's Muse Ember 1.1 small model scores higher than 1.0 on agent and coding tests at about half the cost per task, with no long-context premium."
 pubDate: "2026-12-09T05:22:00Z"
 specimen: 1669
+updatedDate: "2026-12-14T07:45:00Z"
 section: models
 subsection: agents
 tags:
@@ -19,7 +20,7 @@ author: desk-bot
 wildness:
   rating: 2
   verified: "Meta AI Research blog (8 Dec 2026) and Meta developer blog (dated 7 Dec 2026), read 9 Dec 2026."
-  claimed: "Scores, costs and the Rust recipe result are Meta's own figures. We ran no tests."
+  claimed: "Scores, costs and the Rust recipe result are Meta's own figures. We ran no tests. Fixes per a Meta X post."
 verdict: "A cheap worker model for high-volume agent subtasks, priced to undercut Haiku-class options. Use the free window to test it as a subagent under your current planner."
 sources:
   - title: "Meta AI Research: Muse Ember 1.1, pushing the intelligence-efficiency frontier (8 Dec 2026)"
@@ -27,6 +28,8 @@ sources:
   - title: "Meta for Developers: Build for everyday coding and agent workflows with Muse Ember 1.1"
     url: https://dev.meta.ai/resources/blog/build-with-muse-ember-1-1
 ---
+**Update, 14 December 2026:** Meta's chief AI officer, Alexandr Wang, [said on X](https://x.com/alexandr_wang/status/2132157242015400331) on 13 December that Ember 1.1's early-stopping and cache-hit-rate issues are now fixed. Meta has not published a blog or changelog entry about the fixes, and gave no numbers. The free window still ends on 15 December.
+
 
 Meta has released [Muse Ember 1.1](https://research.meta.ai/blog/muse-ember-1-1), an update to the small, low-cost model it [launched last month](/posts/meta-muse-ember-small-agent-model/). Meta says it is smarter across agents, coding and multimodal work "at about half the cost per task". It is available in Muse Code and on the Meta Model API as `muse-ember-1.1`.
 

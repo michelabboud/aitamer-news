@@ -1721,3 +1721,9 @@
 1718 minimax-m-plan-adds-self-hosted-deepseek-v4-1-flash-m4-coordinator
 1719 letta-cve-2026-150649-default-postgres-superuser-python-server-no-patch
 1720 virginia-spanberger-ai-package-compute-restriction-open-weight-safeguards
+1721 github-copilot-decision-models-sdk-cli-public-preview
+1722 amazon-automationbench-audit-40-percent-public-tasks-defective
+1723 opencode-2-x-rce-api-fs-read-downloads-fixed-2-2-6
+1724 cloudflare-security-audit-skill-v2-scripted-harness-open-source
+1725 deepseek-v4-1-flash-1214-computer-use-open-weights
+1726 cloudflare-reissues-p-256-certificates-p-384-by-january-15-pq-checklist
