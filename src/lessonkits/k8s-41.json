@@ -94,7 +94,7 @@
             "note": "EXTERNAL-IP goes from pending to an address"
           },
           {
-            "cmd": "kubectl -n k8s-from-zero get endpoints web -o wide",
+            "cmd": "kubectl -n k8s-from-zero get endpointslices -l kubernetes.io/service-name=web",
             "note": "Pod IPs behind the Service"
           },
           {

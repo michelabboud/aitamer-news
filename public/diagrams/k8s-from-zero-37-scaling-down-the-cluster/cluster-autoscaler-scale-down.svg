@@ -62,7 +62,7 @@
 <text class="ts" x="575" y="150">underused</text>
 <rect class="boxb" x="280" y="230" width="240" height="70" rx="6"/>
 <text class="t" x="295" y="260">Cluster Autoscaler</text>
-<text class="ts" x="295" y="280">watches + cordon/drain/delete</text>
+<text class="ts" x="295" y="280">watches + taint/drain/delete</text>
 <line class="lnc" x1="650" y1="180" x2="650" y2="230" marker-end="url(#ahc)"/>
 <rect class="panel" x="40" y="320" width="720" height="80" rx="6"/>
 <text class="tm" x="55" y="350">scale-down-unneeded-time default 10m</text>

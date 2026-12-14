@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-42
 wildness:
   rating: 2
-  verified: "Microsoft Learn networking pages rechecked 8 Dec 2026; no cluster created"
+  verified: "Learn rechecked 8 Dec 2026; NPM retirement rechecked 14 Dec 2026; no cluster created"
   claimed: "CNI overlay and kubenet retirement from learn.microsoft.com/azure/aks"
 verdict: "Use Azure CNI Overlay for new clusters; kubenet retires 31 March 2028; plan non-overlapping pod, service, and VNet ranges."
 sources:
@@ -78,7 +78,7 @@ az aks create \
   --pod-cidr 10.244.0.0/16
 ```
 
-The [configure overlay page](https://learn.microsoft.com/en-us/azure/aks/azure-cni-overlay) documents these flags. Two details from it: if you leave out `--pod-cidr`, AKS uses `10.244.0.0/16`; and if you leave out `--network-plugin` entirely, AKS now defaults to Azure CNI Overlay, while `--network-plugin azure` without `--network-plugin-mode` gives the older flat node-subnet mode for backward compatibility. Writing both flags makes your intent explicit. Pair the cluster with a subnet that has room for nodes, not every pod. The [pod networking planner](https://learn.microsoft.com/en-us/azure/aks/concepts-network-ip-address-planning) walks flat versus overlay trade-offs.
+The [configure overlay page](https://learn.microsoft.com/en-us/azure/aks/azure-cni-overlay) documents these flags. Two details from it: if you leave out `--pod-cidr`, AKS uses `10.244.0.0/16`; and if you leave `--network-plugin` off `az aks create`, that command now gives you Azure CNI Overlay, while `--network-plugin azure` without `--network-plugin-mode` gives the older flat node-subnet mode for backward compatibility. Writing both flags makes your intent explicit. Pair the cluster with a subnet that has room for nodes, not every pod. The [pod networking planner](https://learn.microsoft.com/en-us/azure/aks/concepts-network-ip-address-planning) walks flat versus overlay trade-offs.
 
 ## kubenet (legacy)
 
@@ -148,7 +148,7 @@ az aks show -g myRG -n myCluster --query "networkProfile.{plugin:networkPlugin, 
 
 ## Network policy note
 
-For Kubernetes NetworkPolicy, the overlay comparison table lists **Azure CNI Powered by Cilium** (recommended), or the Azure iptables data plane with Calico or Azure Network Policy Manager (NPM). For kubenet it lists Calico only. Policy engines differ in Windows support, so check the current support notes on Learn before you pick NPM.
+For Kubernetes NetworkPolicy, the overlay comparison table lists **Azure CNI Powered by Cilium** (recommended), or the Azure iptables data plane with Calico or Azure Network Policy Manager (NPM). For kubenet it lists Calico only. Azure NPM is being retired: [Learn](https://learn.microsoft.com/en-us/azure/aks/concepts-network-azure-cni-overlay) says it is no longer supported on Windows nodes as of 30 September 2026, and support on Linux nodes ends on 30 September 2028, so pick Cilium (or Calico) for new clusters.
 
 ## When it goes wrong
 

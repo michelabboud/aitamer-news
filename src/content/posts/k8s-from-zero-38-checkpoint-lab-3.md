@@ -163,10 +163,11 @@ Part 37 used a real drain. Here the apiserver simulates eviction. Scale first so
 
 ```bash rail=drain-dry-run
 kubectl -n k8s-from-zero scale deploy lab-web --replicas=4
+kubectl -n k8s-from-zero rollout status deploy/lab-web
 kubectl drain k8s-ep38-worker --ignore-daemonsets --delete-emptydir-data --dry-run=server --timeout=30s 2>&1 | head -12
 ```
 
-Output from the 8 Dec run (the `scale` line, then all of the drain output):
+Output from the 8 Dec run (the `scale` line, then the drain). That run waited with `sleep 8` between them. `rollout status` waits until the new replicas are ready, so drain sees four Pods:
 
 ```text
 deployment.apps/lab-web scaled
@@ -179,7 +180,7 @@ evicting pod k8s-from-zero/lab-web-7df989c858-qq47l (server dry run)
 node/k8s-ep38-worker drained (server dry run)
 ```
 
-No Pod was evicted and the node was not cordoned: `kubectl get nodes` straight afterwards still showed `k8s-ep38-worker` as plain `Ready`. `(server dry run)` marks every simulated step. The Pending `too-big` Pod is not listed because it is not on the worker. If a PDB from part 37 still blocks eviction on your laptop, the dry-run output shows the same errors as a real drain.
+No Pod was evicted and the node was not cordoned: `kubectl get nodes` straight afterwards still showed `k8s-ep38-worker` as plain `Ready`. `(server dry run)` marks every simulated step. The Pending `too-big` Pod is not listed because it is not on the worker. If you add a PodDisruptionBudget like part 37's, the dry run shows the same errors as a real drain.
 
 ## Station 5: Static Pod manifests
 
@@ -299,6 +300,13 @@ items:
         text: "Deployment created in station 3."
       - token: "--replicas=4"
         text: "Four Pods gives drain dry-run multiple eviction lines to read."
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "rollout status"
+        text: "Wait until the Deployment has the requested replicas ready, so drain sees all four Pods."
+      - token: "deploy/lab-web"
+        text: "The Deployment scaled to four replicas on the line above."
   - kind: "explain"
     label: "Explain this command"
     lines:

@@ -141,7 +141,7 @@ Use the diagram and table together when you defend a choice in a design review.
 | Node pools | NAP adds capacity from scheduling pressure | You declare pools, VM SKUs, zones |
 | Kubernetes upgrades | `stable` channel preset | You pick `none`, `patch`, `stable`, or `rapid` (part 43) |
 | OS image refresh | `NodeImage` channel preset | You configure node OS channel |
-| Networking | Managed VNet with Azure CNI Overlay powered by Cilium; custom VNet optional | You choose; if you omit `--network-plugin`, [AKS defaults to Azure CNI Overlay](https://learn.microsoft.com/en-us/azure/aks/azure-cni-overlay) (part 42) |
+| Networking | Managed VNet with Azure CNI Overlay powered by Cilium; custom VNet optional | You choose; if you omit `--network-plugin` on `az aks create`, [that command now gives you Azure CNI Overlay](https://learn.microsoft.com/en-us/azure/aks/azure-cni-overlay) (part 42) |
 | Kubernetes authorization | Azure RBAC for Kubernetes authorization, preconfigured | Local accounts by default; Microsoft Entra integration optional |
 | Cluster management tier | Standard pricing tier, preconfigured | Free, Standard or Premium |
 

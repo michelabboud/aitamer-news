@@ -52,9 +52,6 @@
 <text class="tm" x="80" y="175" text-anchor="start">web</text>
 <text class="tm" x="180" y="175" text-anchor="start">LoadBalancer</text>
 <text class="tm" x="300" y="175" text-anchor="start">203.0.113.41</text>
-<text class="tm" x="80" y="210" text-anchor="start">store-front</text>
-<text class="tm" x="180" y="210" text-anchor="start">LoadBalancer</text>
-<text class="tm" x="300" y="210" text-anchor="start">203.0.113.42</text>
 <text class="ts" x="80" y="285" text-anchor="start">kubectl get svc -w  or poll until Ready</text>
 
 </svg>

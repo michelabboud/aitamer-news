@@ -47,7 +47,7 @@
 <text class="ts" x="220" y="120" text-anchor="middle">Nodes get VNet IPs</text>
 <text class="ts" x="220" y="142" text-anchor="middle">Pods get overlay /24 per node</text>
 <text class="ts" x="220" y="170" text-anchor="middle">Up to 5,000 nodes</text>
-<text class="ts" x="220" y="198" text-anchor="middle">Azure NPM / Cilium policies</text>
+<text class="ts" x="220" y="198" text-anchor="middle">Cilium (recommended) / Calico policies</text>
 <rect class="box" x="420" y="60" width="360" height="320" rx="10"/>
 <text class="th" x="600" y="88" text-anchor="middle">kubenet (legacy)</text>
 <text class="ts" x="600" y="120" text-anchor="middle">Pods on separate CIDR, NAT via node</text>

@@ -105,7 +105,7 @@ az aks show -g "$RESOURCE_GROUP" -n "$CLUSTER_NAME" --query provisioningState -o
 
 **Illustrative line:** `Succeeded`
 
-Inspect network defaults (often overlay on new clusters):
+Inspect network defaults (overlay on new clusters):
 
 ```bash rail=aks-network
 az aks show -g "$RESOURCE_GROUP" -n "$CLUSTER_NAME" \
@@ -174,14 +174,6 @@ nodeSelector:
   kubernetes.azure.com/mode: user
 ```
 
-Verify labels on nodes after connect:
-
-```bash rail=node-labels
-kubectl get nodes --show-labels | tr ',' '\n' | grep -E "mode=|NAME"
-```
-
-**Illustrative fragment:** `kubernetes.azure.com/mode=user` on the user pool node.
-
 ## Connect kubectl
 
 ```bash rail=get-credentials
@@ -202,6 +194,14 @@ Each node name carries the pool name and ends in a virtual machine scale set ins
 
 The [kubectl reference](https://kubernetes.io/docs/reference/kubectl/) describes `get nodes` the same way as on kind.
 
+Verify labels on nodes after connect:
+
+```bash rail=node-labels
+kubectl get nodes --show-labels | tr ',' '\n' | grep -E "mode=|NAME"
+```
+
+**Illustrative fragment:** `kubernetes.azure.com/mode=user` on the user pool node.
+
 ![get-credentials downloads the cluster credentials and merges them into your kubeconfig as a new context.](/diagrams/k8s-from-zero-40-create-your-first-aks-cluster/get-credentials.svg)
 
 ## Optional: quickstart store manifest
@@ -218,7 +218,7 @@ Deleting the group stops VM, disk, and public IP charges; `MC_*` groups disappea
 
 ## What Azure creates in the background
 
-While `az aks create` runs, AKS provisions the managed control plane, creates the `MC_*` node resource group with a virtual machine scale set for the system pool, and waits for those nodes to register with the API server. Because no `--network-plugin` is given, networking defaults to [Azure CNI Overlay](https://learn.microsoft.com/en-us/azure/aks/azure-cni-overlay) (part 42). The command takes several minutes. If it fails, read `provisioningState` and the error message before retrying; a half-created cluster still bills until you delete it.
+While `az aks create` runs, AKS provisions the managed control plane, creates the `MC_*` node resource group with a virtual machine scale set for the system pool, and waits for those nodes to register with the API server. Because this `az aks create` omits `--network-plugin`, it now gives you [Azure CNI Overlay](https://learn.microsoft.com/en-us/azure/aks/azure-cni-overlay) (part 42). The command takes several minutes. If it fails, read `provisioningState` and the error message before retrying; a half-created cluster still bills until you delete it.
 
 ```bash rail=activity
 az aks show -g "$RESOURCE_GROUP" -n "$CLUSTER_NAME" --query "{power:powerState.code, fqdn:fqdn}" -o yaml

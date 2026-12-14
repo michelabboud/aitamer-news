@@ -31,6 +31,8 @@ sources:
     url: https://learn.microsoft.com/en-us/azure/aks/internal-lb
   - title: "Deploy an AKS cluster using Azure CLI (Microsoft Learn)"
     url: https://learn.microsoft.com/en-us/azure/aks/learn/quick-kubernetes-deploy-cli
+  - title: "AKS Store demo (Azure-Samples, GitHub)"
+    url: https://github.com/Azure-Samples/aks-store-demo
   - title: "Use a LoadBalancer service (Kubernetes documentation)"
     url: https://kubernetes.io/docs/concepts/services-networking/service/#loadbalancer
   - title: "kubectl reference (Kubernetes documentation)"
@@ -87,7 +89,7 @@ spec:
           periodSeconds: 3
 ```
 
-This is the `store-front` container from Microsoft's AKS Store sample, which the Learn quickstart deploys as `:latest`. The lesson pins release `2.2.0` so a rerun next month starts the same image, and keeps the quickstart's readiness probe on `/health`, so the Service only sends traffic to Pods that answer. On its own, without the sample's order and product services, the storefront page loads but its product calls fail; that is fine for proving the network path.
+This is the `store-front` container from Microsoft's [AKS Store sample](https://github.com/Azure-Samples/aks-store-demo), which the Learn quickstart deploys as `:latest`. The lesson pins release `2.2.0` so a rerun next month starts the same image, and uses a readiness probe like the quickstart's on `/health`, so the Service only sends traffic to Pods that answer. On its own, without the sample's order and product services, the storefront page loads but its product calls fail; that is fine for proving the network path.
 
 ```bash rail=apply-deploy
 kubectl create namespace k8s-from-zero --dry-run=client -o yaml | kubectl apply -f -
@@ -159,11 +161,11 @@ The Service **spec** travels; the data plane does not.
 If curl fails while EXTERNAL-IP exists:
 
 ```bash rail=endpoints
-kubectl -n k8s-from-zero get endpoints web -o wide
+kubectl -n k8s-from-zero get endpointslices -l kubernetes.io/service-name=web
 kubectl -n k8s-from-zero get pods -l app=web -o wide
 ```
 
-Empty endpoints mean the Service selector matches no Pods, or the matching Pods are not `Ready` because the `/health` readiness probe is failing. The `READY` column (`1/1` versus `0/1`) tells you which.
+An empty ENDPOINTS column (`<unset>`) means the Service selector matches no Pods, or the matching Pods are not `Ready` because the `/health` readiness probe is failing. The `READY` column of the Pod list (`1/1` versus `0/1`) tells you which.
 
 ## Internal and private variants (reference)
 
@@ -178,7 +180,7 @@ For a browser client hitting the illustrative `http://203.0.113.41/`:
 3. On the node, the Service rules (kube-proxy, or Cilium on clusters that use the Cilium data plane) forward the connection to a `Ready` Pod that matches `app: web`, on port 8080.
 4. The Pod answers over the same connection.
 
-When debugging, split **Azure** (LB blade, frontend IP, health probes) from **Kubernetes** (`Endpoints`, readiness). A healthy LB with no backends still returns errors.
+When debugging, split **Azure** (LB blade, frontend IP, health probes) from **Kubernetes** (`EndpointSlices`, readiness). A healthy LB with no backends still returns errors.
 
 ```bash rail=describe-svc
 kubectl -n k8s-from-zero describe svc web
@@ -222,7 +224,7 @@ done
 ## When it goes wrong
 
 - **Long `<pending>`:** read the events in `kubectl describe svc web`. Public IP quota and permission errors from the cloud provider show up there.
-- **Connection refused or timeout with the IP set:** no `Ready` endpoints behind the Service. Check `kubectl get endpoints web`.
+- **Connection refused or timeout with the IP set:** no `Ready` endpoints behind the Service. Check `kubectl get endpointslices -l kubernetes.io/service-name=web`.
 - **Pending Pods:** the Deployment's `kubernetes.azure.com/mode: user` nodeSelector needs the User pool from part 40. Without one, the scheduler reports FailedScheduling.
 - **Wrong kube context:** `kubectl get nodes` shows kind instead of AKS VMSS names.
 - **Forgotten cleanup:** delete the Service or the resource group to drop LB charges.
@@ -247,7 +249,7 @@ kubectl -n k8s-from-zero get svc
 | Apply Service | `kubectl apply -f service-web-lb.yaml` |
 | Watch | `kubectl -n k8s-from-zero get svc web -w` |
 | External IP | `kubectl get svc web -o jsonpath='{.status.loadBalancer.ingress[0].ip}'` |
-| Backends | `kubectl get endpoints web -n k8s-from-zero` |
+| Backends | `kubectl get endpointslices -n k8s-from-zero -l kubernetes.io/service-name=web` |
 | Remove LB | `kubectl delete svc web -n k8s-from-zero` |
 
 ## Session summary table
@@ -371,8 +373,8 @@ items:
   - kind: "explain"
     label: "Explain these commands"
     lines:
-      - token: "get endpoints web"
-        text: "List the Pod IPs and ports currently behind the Service. Empty means nothing will answer."
+      - token: "get endpointslices"
+        text: "List the EndpointSlices for the Service: the Pod IPs and ports currently behind it. An empty list means nothing will answer."
       - token: "get pods -l app=web"
         text: "List the Pods the selector should match, with their READY column."
 ```

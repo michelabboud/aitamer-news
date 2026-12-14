@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" role="img" aria-labelledby="t d">
 <title id="t">Overlay pod CIDR carved per node</title>
-<desc id="d">At cluster create you supply a pod CIDR. Each new node receives a /24 slice. Multiple clusters can reuse the same pod CIDR on different VNets.</desc>
+<desc id="d">At cluster create you supply a pod CIDR. Each new node receives a /24 slice. Independent clusters in the same virtual network can reuse the same pod CIDR.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }

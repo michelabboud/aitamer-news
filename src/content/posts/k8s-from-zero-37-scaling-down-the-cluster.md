@@ -39,11 +39,13 @@ sources:
     url: https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/
   - title: "Kubernetes from Zero, part 29: controllers, reconcile loops and garbage collection"
     url: https://aitamer.news/posts/k8s-from-zero-29-controllers-and-reconciliation/
+  - title: "Kubernetes from Zero, part 36: multi-tenancy"
+    url: https://aitamer.news/posts/k8s-from-zero-36-multi-tenancy/
   - title: "kubectl reference (Kubernetes documentation)"
     url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-In [part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) you met **voluntary disruption**: an action someone chooses on purpose, such as draining a node for an upgrade or **scaling down the cluster**. That is different from a crash or a cloud VM that disappears. In the Under the Hood arc you have traced etcd, the scheduler, controllers, and the kubelet; this is lesson 11 of 12 in that arc. This part closes the shrink side of node life: how to remove a worker without surprising the apps on it. By the end you can cordon a node, drain it with the Eviction API, see a PodDisruptionBudget block an unsafe drain, remove a kind worker container, and explain what Cluster Autoscaler does on AKS or EKS when a node has been empty too long. You need kind v0.33.0, kubectl v1.37, and Docker so you can delete a kind node container. Every command below was run on 8 Dec 2026 on a three-node cluster named `k8s-ep37` (one control plane, two workers, node image v1.37.0, kubectl v1.37.3) in the namespace `k8s-from-zero`. The output blocks are copied from that run; your Pod names and ages will differ.
+[Part 36](https://aitamer.news/posts/k8s-from-zero-36-multi-tenancy/) put many tenants on one cluster; this part shrinks it again. In [part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) you met **voluntary disruption**: an action someone chooses on purpose, such as draining a node for an upgrade or **scaling down the cluster**. That is different from a crash or a cloud VM that disappears. In the Under the Hood arc you have traced etcd, the scheduler, controllers, and the kubelet; this is lesson 11 of 12 in that arc. This part closes the shrink side of node life: how to remove a worker without surprising the apps on it. By the end you can cordon a node, drain it with the Eviction API, see a PodDisruptionBudget block an unsafe drain, remove a kind worker container, and explain what Cluster Autoscaler does on AKS or EKS when a node has been empty too long. You need kind v0.33.0, kubectl v1.37, and Docker so you can delete a kind node container. Every lab command below was run on 8 Dec 2026 on a three-node cluster named `k8s-ep37` (one control plane, two workers, node image v1.37.0, kubectl v1.37.3) in the namespace `k8s-from-zero`. The output blocks are copied from that run; your Pod names and ages will differ.
 
 ## What you will build
 
@@ -205,16 +207,16 @@ error when evicting pods/"web-86d8686cfb-rdnbm" -n "k8s-from-zero" (will retry a
 
 ## Cluster Autoscaler scale-down (read the docs)
 
-Managed clusters often run the **Cluster Autoscaler** (CA). The [node autoscaling overview](https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/) says CA adds nodes when Pods are unschedulable, and removes nodes that have been underutilized. The [FAQ](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md) gives defaults: a node must be unneeded for longer than `--scale-down-unneeded-time` (10 minutes by default) and pass PDB and local-storage checks. CA cordons the node, drains it, then calls the cloud API to delete the instance. kind has no CA, so this part is reading only.
+Managed clusters often run the **Cluster Autoscaler** (CA). The [node autoscaling overview](https://kubernetes.io/docs/concepts/cluster-administration/node-autoscaling/) says CA adds nodes when Pods are unschedulable, and removes nodes that have been underutilized. The [FAQ](https://github.com/kubernetes/autoscaler/blob/master/cluster-autoscaler/FAQ.md) gives defaults: a node must be unneeded for longer than `--scale-down-unneeded-time` (10 minutes by default) and pass PDB and local-storage checks. CA taints the node so nothing new is scheduled there, evicts its Pods, then calls the cloud API to delete the instance. kind has no CA, so this part is reading only.
 
-![An underused node after the unneeded timer; Cluster Autoscaler cordons, drains, and requests deletion from the cloud provider.](/diagrams/k8s-from-zero-37-scaling-down-the-cluster/cluster-autoscaler-scale-down.svg)
+![An underused node after the unneeded timer; Cluster Autoscaler taints the node, evicts its Pods, and requests deletion from the cloud provider.](/diagrams/k8s-from-zero-37-scaling-down-the-cluster/cluster-autoscaler-scale-down.svg)
 
 ## When it goes wrong
 
 - **Drain refuses to start because of DaemonSet Pods.** Pass `--ignore-daemonsets`, as the drain task documents. Drain leaves those Pods in place either way.
 - **Drain retries for ever.** Without `--timeout`, a blocked eviction is retried every 5 seconds. Set `--timeout=120s` (or similar) so a maintenance script fails instead of hanging.
 - **Drain waits forever on PDB.** Check `kubectl get pdb -A`, reduce `minAvailable`, or add capacity before maintenance.
-- **Pods stay on a cordoned node.** Something with a static `nodeName`, a DaemonSet, or a finished Job may remain. List Pods on the node with a field selector and delete or move them by hand.
+- **Drain may leave Pods or refuse.** A DaemonSet Pod, a static (mirror) Pod, or a bare Pod you created by hand may remain or block the drain; use `--ignore-daemonsets` for the first and delete or move the others by hand.
 - **You deleted the Node but the VM still runs.** On kind, always `docker rm` the node container. On a cloud provider, deleting the Node object alone does not always terminate the billable instance; follow the provider node pool delete path too.
 
 ## Cheat sheet
