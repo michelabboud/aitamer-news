@@ -1751,3 +1751,5 @@
 1748 pixverse-v7-60-second-video-native-audio-artificial-analysis-text-to-video-lead
 1749 openai-self-serve-fine-tuning-ends-december-15-jobs-history-unavailable-cutoff-moved-up
 1750 alibaba-happyoyster-1-5-real-time-text-instructions-exploration-3d-spatial-memory-720p
+1751 vscode-1-151-github-environments-ga-background-automations-programmatic-tool-calling
+1752 fastembed-0-10-apple-gpu-coreml-length-sorted-batches-smve
