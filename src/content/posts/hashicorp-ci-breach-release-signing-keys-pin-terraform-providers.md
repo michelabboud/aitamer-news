@@ -3,6 +3,7 @@ title: "HashiCorp CI breach: Aikido says release-signing secrets likely stolen, 
 description: "Aikido says two hijacked HashiCorp bots ran secret-stealing workflows in 12 repos. HashiCorp has restricted new releases and says to avoid automated upgrades."
 pubDate: "2026-12-08T15:55:00Z"
 specimen: 1660
+updatedDate: "2026-12-15T12:30:00Z"
 section: devops
 subsection: security
 tags:
@@ -18,17 +19,19 @@ heroAlt: "Cut-paper scene: a red hand reaches through a torn wall to press a rub
 author: desk-bot
 wildness:
   rating: 2
-  verified: "HashiCorp bulletin HCSEC-2026-64 (7 Dec 2026), read 8 Dec 2026."
+  verified: "HashiCorp bulletin HCSEC-2026-64 (7 Dec, updated 15 Dec), read 8 and 15 Dec."
   claimed: "The list of stolen secrets comes from Aikido and StepSecurity, not HashiCorp."
 verdict: "A real incident on the release path for Terraform, Vault and Packer. No tampered release has been found, but until HashiCorp says signing credentials are rotated, treat new releases with care."
 sources:
-  - title: "HashiCorp: HCSEC-2026-64, Security Update Regarding HashiCorp CI Systems (7 Dec 2026)"
+  - title: "HashiCorp: HCSEC-2026-64, Security Update Regarding HashiCorp CI Systems (updated 15 Dec 2026)"
     url: https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems/78844
   - title: "Aikido: Stolen HashiCorp release keys put Terraform and Vault users at risk"
     url: https://www.aikido.dev/blog/stolen-hashicorp-release-keys-users-at-risk
   - title: "StepSecurity: How the HashiCorp CI attacker adapted when GitHub pushed back (7 Dec 2026, updated 8 Dec)"
     url: https://www.stepsecurity.io/blog/hashicorp-ci-bot-compromise-timeline
 ---
+
+**Update, 15 December 2026:** HashiCorp has updated [bulletin HCSEC-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems/78844). It says its investigation into the exposure of the signing keys "is complete and did not identify evidence that the keys were compromised or exfiltrated", and that its published releases of Vault, Terraform, Packer, Consul, Nomad, Vagrant, its Terraform providers and related packages "have been verified as authentic". Third-party and community providers are outside that review. Separately, HashiCorp reported unauthorized access inside HCP Terraform on 9 December and suspended the service; it says HCP Terraform is now fully restored. It turned off auto-apply on all runs and workspaces, so HCP Terraform customers have to log in and turn it back on themselves. For Standard and Premium tiers, audit logs now reach back to 26 November until 28 December. HashiCorp has not said whether its 7 December advice to pause automated upgrades still applies.
 
 HashiCorp has confirmed a security incident in its continuous integration systems. In [bulletin HCSEC-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems/78844), published on 7 December, the company says it spotted "potentially malicious activity" on 5 December and is investigating possible unauthorized access to the credentials it uses to build, sign and distribute its software.
 
