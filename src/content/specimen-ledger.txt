@@ -1745,3 +1745,5 @@
 1742 banks-kim-frontier-model-visibility-act-commerce-reporting-72-hour-notice-30-day-halt-open-weights-excluded
 1743 elevenlabs-dubbing-v2-5-sings-songs-90-languages-full-mix-elevenmusic
 1744 uk-cma-interim-measures-meta-whatsapp-rival-ai-agents-same-terms-investigation
+1745 sakana-code-open-source-rust-core-coding-agent-fugu-max-v2
+1746 apple-intelligence-mainland-china-launch-ios-27-3-qwen-alibaba
