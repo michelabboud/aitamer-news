@@ -1749,3 +1749,5 @@
 1746 apple-intelligence-mainland-china-launch-ios-27-3-qwen-alibaba
 1747 openai-math-beal-conjecture-lean-proof-fermat-last-theorem
 1748 pixverse-v7-60-second-video-native-audio-artificial-analysis-text-to-video-lead
+1749 openai-self-serve-fine-tuning-ends-december-15-jobs-history-unavailable-cutoff-moved-up
+1750 alibaba-happyoyster-1-5-real-time-text-instructions-exploration-3d-spatial-memory-720p
