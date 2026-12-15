@@ -1747,3 +1747,5 @@
 1744 uk-cma-interim-measures-meta-whatsapp-rival-ai-agents-same-terms-investigation
 1745 sakana-code-open-source-rust-core-coding-agent-fugu-max-v2
 1746 apple-intelligence-mainland-china-launch-ios-27-3-qwen-alibaba
+1747 openai-math-beal-conjecture-lean-proof-fermat-last-theorem
+1748 pixverse-v7-60-second-video-native-audio-artificial-analysis-text-to-video-lead
