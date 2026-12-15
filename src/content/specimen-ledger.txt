@@ -1741,3 +1741,7 @@
 1738 kling-4-5-preview-45-second-single-pass-video-draft-mode-subscribers-select-api
 1739 npm-ends-direct-publishing-with-bypass-2fa-tokens-february-28-2027-trusted-publishing
 1740 claude-home-screen-widgets-beta-each-answer-counts-toward-usage-30-asks-per-day
+1741 google-gemini-agent-continuous-conversation-proactive-updates-four-countries-gemini-live
+1742 banks-kim-frontier-model-visibility-act-commerce-reporting-72-hour-notice-30-day-halt-open-weights-excluded
+1743 elevenlabs-dubbing-v2-5-sings-songs-90-languages-full-mix-elevenmusic
+1744 uk-cma-interim-measures-meta-whatsapp-rival-ai-agents-same-terms-investigation
