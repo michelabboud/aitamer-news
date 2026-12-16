@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-42",
+  "campaign": "k8s-42",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 42,
+    "title": "Kubernetes from Zero, part 42: AKS networking choices",
+    "shortTitle": "AKS networking choices",
+    "description": "Choose Azure CNI Overlay as the default path, understand kubenet retirement on 31 March 2028, and plan pod, node, and service CIDRs.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-42-aks-networking-choices/",
+    "source": "src/content/posts/k8s-from-zero-42-aks-networking-choices.md",
+    "tested": "Microsoft Learn networking pages rechecked 8 Dec 2026; no cluster created",
+    "cluster": "n/a",
+    "rule": "Use Azure CNI Overlay for new clusters; kubenet retires 31 March 2028; plan non-overlapping pod, service, and VNet ranges."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-42.jpg",
+    "alt": "A coral paper skiff loaded with two sand-coloured bundles sits at a harbour fork between a wide steel-blue canal lined with muted-teal mooring posts and a deeper navy channel veiled by a loose cream paper mesh, with a rust-red tiller at the stern.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 43, AKS upgrades",
+    "summary": "Kubernetes channels versus NodeImage.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-43-aks-upgrades-and-maintenance/",
+    "urlLabel": "Lesson 43"
+  },
+  "cheatsheet": {
+    "intro": "Networking from Lesson 42.",
+    "boards": [
+      {
+        "title": "Models",
+        "hint": "recap",
+        "headName": "Model",
+        "headRole": "Use when",
+        "headWhere": "Retirement",
+        "rows": [
+          {
+            "name": "Azure CNI Overlay",
+            "role": "Default for new clusters; tight VNet",
+            "where": "Supported"
+          },
+          {
+            "name": "kubenet",
+            "role": "Legacy only",
+            "where": "31 Mar 2028"
+          },
+          {
+            "name": "Flat Azure CNI",
+            "role": "Pods need VNet-routable IPs",
+            "where": "Plan IP space"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Which plugin?",
+            "role": "az aks show -g myRG -n myCluster --query \"networkProfile.{plugin:networkPlugin, mode:networkPluginMode}\" -o yaml",
+            "where": "kubenet means migrate"
+          },
+          {
+            "name": "kubenet to Overlay",
+            "role": "az aks update --network-plugin azure --network-plugin-mode overlay --pod-cidr <range>",
+            "where": "reimages all pools"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Networking",
+        "commands": [
+          {
+            "cmd": "az aks show -g myRG -n myCluster --query \"networkProfile.{plugin:networkPlugin, mode:networkPluginMode}\" -o yaml",
+            "note": "which plugin and mode a cluster runs"
+          },
+          {
+            "cmd": "az aks create --resource-group \"$RESOURCE_GROUP\" --name \"$CLUSTER_NAME\" --node-count 1 --generate-ssh-keys --network-plugin azure --network-plugin-mode overlay --pod-cidr 10.244.0.0/16",
+            "note": "Azure CNI Overlay, spelled out"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Paper planning only.",
+    "sections": [
+      {
+        "title": "CIDRs",
+        "exercises": [
+          {
+            "q": "When does kubenet retire on AKS?",
+            "a": "31 March 2028; migrate to Azure CNI Overlay before that date.",
+            "lines": 2
+          },
+          {
+            "q": "Can you move a kubenet cluster to Azure CNI Overlay without building a new cluster?",
+            "a": "Yes, with az aks update and a pod CIDR. Every node pool is reimaged at once, so plan it like a node image upgrade.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

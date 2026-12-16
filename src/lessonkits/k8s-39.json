@@ -1,0 +1,134 @@
+{
+  "$comment": "Lesson-kit content for Lesson 39.",
+  "slug": "k8s-39",
+  "campaign": "k8s-39",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 39,
+    "title": "Kubernetes from Zero, part 39: AKS in context",
+    "shortTitle": "AKS in context",
+    "description": "What Azure Kubernetes Service adds on Kubernetes: Automatic versus Standard, billing, identity, and Azure objects before cluster create.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-39-aks-in-context/",
+    "source": "src/content/posts/k8s-from-zero-39-aks-in-context.md",
+    "tested": "Microsoft Learn AKS pages rechecked 8 Dec 2026; commands not run against an Azure subscription",
+    "cluster": "n/a",
+    "rule": "AKS hosts the control plane for you; you pay for nodes, choose Automatic or Standard, and place the cluster inside a resource group in a subscription."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-39.jpg",
+    "alt": "An azure-blue paper harbour pavilion with a torn-edge roof stands on three stacked sand terraces, a coral ship's wheel mounted on its back wall, and a muted-teal blank book and cream envelope resting on the steps, against torn blue hills and a sand bluff.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 40, create your first AKS cluster",
+    "summary": "az aks create, user node pool, get-credentials.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-40-create-your-first-aks-cluster/",
+    "urlLabel": "Lesson 40"
+  },
+  "cheatsheet": {
+    "intro": "Azure CLI prep from Lesson 39.",
+    "boards": [
+      {
+        "title": "Before az aks create",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Log in",
+            "role": "az login",
+            "where": "browser or device code"
+          },
+          {
+            "name": "Pick subscription",
+            "role": "az account set --subscription <id>",
+            "where": "confirm with az account show"
+          },
+          {
+            "name": "Create resource group",
+            "role": "az group create --name <rg> --location <region>",
+            "where": "holds cluster resource"
+          }
+        ]
+      },
+      {
+        "title": "Modes",
+        "hint": "recap",
+        "headName": "Mode",
+        "headRole": "You get",
+        "headWhere": "When to pick",
+        "rows": [
+          {
+            "name": "Automatic",
+            "role": "Preset stable upgrades, NodeImage, NAP, Azure RBAC, Standard tier",
+            "where": "Most new production apps"
+          },
+          {
+            "name": "Standard",
+            "role": "You choose pools, networking, channels and tier",
+            "where": "Custom VNet or compliance"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Azure CLI prep",
+        "commands": [
+          {
+            "cmd": "az login",
+            "note": "sign in"
+          },
+          {
+            "cmd": "az account set --subscription \"<subscription-id-or-name>\"",
+            "note": "pick the subscription"
+          },
+          {
+            "cmd": "az account show --query \"{name:name, id:id, tenantId:tenantId}\" -o yaml",
+            "note": "confirm before you create anything"
+          },
+          {
+            "cmd": "az provider register --namespace Microsoft.ContainerService",
+            "note": "once per subscription"
+          },
+          {
+            "cmd": "az group create --name myAKSResourceGroup --location westus2 -o json",
+            "note": "the resource group for the cluster"
+          },
+          {
+            "cmd": "az vm list-skus --location westus2 --size Standard_D2s_v3 --query \"[0].name\" -o tsv",
+            "note": "is the VM size offered in the region?"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No Azure subscription required.",
+    "sections": [
+      {
+        "title": "Design",
+        "exercises": [
+          {
+            "q": "What is the MC_* resource group for?",
+            "a": "It is the node resource group: AKS creates it for the nodes, load balancers and public IPs, and deletes it with the cluster. Do not edit it by hand.",
+            "lines": 2
+          },
+          {
+            "q": "Is AKS cluster management always free?",
+            "a": "No. The Free tier has no cluster fee; the Standard and Premium tiers add one with an uptime SLA, and Automatic uses Standard. Nodes, disks and networking are billed in every tier.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

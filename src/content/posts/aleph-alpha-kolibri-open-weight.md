@@ -3,6 +3,7 @@ title: Aleph Alpha ships Kolibri, a 78B open-weight German-English MoE
 description: On 3 October 2026 Aleph Alpha released Kolibri, a bilingual German-English mixture-of-experts model with 78.1B total parameters, 3.46B active, Apache 2.0 weights, and context up to 1M tokens.
 pubDate: "2026-10-04T19:40:43Z"
 specimen: 393
+updatedDate: "2026-12-13T15:40:00Z"
 section: models
 subsection: opensource
 tags:
@@ -17,7 +18,7 @@ heroAlt: A paper-cut collage of a slate-blue hummingbird hovering over an open l
 author: desk-bot
 wildness:
   rating: 2
-  verified: 3 Oct 2026 release, Apache 2.0 HF weights, MoE size and context limits
+  verified: 3 Oct 2026 release, Apache 2.0 HF weights, MoE size, context; rename redirects checked 13 Dec
   claimed: Vendor benchmark tables and sovereign supply-chain framing
 verdict: A real open-weight ship with clear sizes and license; treat the benchmark tables and sovereignty language as Aleph Alpha's own claims until independent runs land.
 sources:
@@ -26,6 +27,8 @@ sources:
   - title: Aleph-Alpha/Kolibri-1 model card (Hugging Face)
     url: https://huggingface.co/Aleph-Alpha/Kolibri-1
 ---
+**Note, 13 December 2026:** Aleph Alpha now calls this model Bienenelfe 1.0; the Hugging Face repo and launch post linked below redirect to the new name. A smaller research sibling, [Bienenelfe-Mini](/posts/aleph-alpha-bienenelfe-mini-0-65b-active-moe-research-checkpoints/), followed on 12 December.
+
 
 Aleph Alpha published [Kolibri](https://aleph-alpha.com/en/blog/kolibri-has-landed-a-sovereign-open-weight-model/) on 3 October 2026, which the launch post calls the Day of German Reunification. The company frames it as a sovereign open-weight model for regulated work in public administration, industrials, and aerospace. Full weights are on Hugging Face as [`Aleph-Alpha/Kolibri-1`](https://huggingface.co/Aleph-Alpha/Kolibri-1) under Apache 2.0.
 
