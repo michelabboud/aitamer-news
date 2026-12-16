@@ -114,7 +114,7 @@ If the CRDs are missing, finish install before applying NodePools from this less
 
 ## Install Karpenter on EKS
 
-The [getting-started guide](https://karpenter.sh/docs/getting-started/getting-started-with-karpenter/) installs Karpenter with **Helm** from the public ECR OCI chart. On 16 Dec 2026 that page used `KARPENTER_VERSION=1.15.4` against example cluster Kubernetes `1.36`. Copy the version variables from the live page; do not invent a chart version from memory. The guide also wires CloudFormation for IAM, tags discovery resources, and can enable an interruption queue for spot notices.
+The [getting-started guide](https://karpenter.sh/docs/getting-started/getting-started-with-karpenter/) installs Karpenter with **Helm** from the public ECR OCI chart. On 16 Dec 2026 that page used `KARPENTER_VERSION=1.15.4` against example cluster Kubernetes `1.36`. Copy the version variables from the live page rather than guessing a chart version from memory. The guide also wires CloudFormation for IAM, tags discovery resources, and can enable an interruption queue for spot notices.
 
 AWS also documents Karpenter beside managed node groups on the [autoscaling](https://docs.aws.amazon.com/eks/latest/userguide/autoscaling.html) page and in [best practices](https://docs.aws.amazon.com/eks/latest/best-practices/karpenter.html). Prefer the getting-started path for a first classroom cluster: keep one small managed node group for `kube-system`, then let Karpenter own application capacity.
 
