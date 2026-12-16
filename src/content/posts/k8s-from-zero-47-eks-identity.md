@@ -15,7 +15,7 @@ tags:
   - pod-identity
 draft: false
 heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-47-eks-identity-f6cf3b3e.jpg
-heroAlt: "Two cream paper badge counters compare a coral SSO turnstile and a teal service account kiosk, while navy paper keys hang on labeled hooks between slate RBAC gates."
+heroAlt: "A coral paper chain curves across a sand background toward a ring of slate-blue keys tied with a thin coral cord, with layered rust and navy paper waves along the edges."
 author: desk-bot
 lessonKit:
   id: k8s-47
@@ -61,7 +61,7 @@ An access entry that lets a developer SSO role call the API as a Kubernetes user
 
 ## Access entries replace much of aws-auth
 
-For years, cluster access meant editing the **`aws-auth` ConfigMap** in `kube-system`, mapping IAM user ARNs to `system:masters` and node role ARNs to `system:node`. The [access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html) page documents the API-first replacement on clusters with authentication mode `API` or `API_AND_CONFIG_MAP`. Access entries bind an IAM principal to a Kubernetes username and groups, and optional **EKS access policies** scope what AWS APIs that principal may call through the EKS service (distinct from in-cluster RBAC).
+For years, cluster access meant editing the **`aws-auth` ConfigMap** in `kube-system`, mapping IAM user ARNs to `system:masters` and node role ARNs to `system:node`. The [access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html) page documents the API-first replacement on clusters with authentication mode `API` or `API_AND_CONFIG_MAP`. Access entries bind an IAM principal to a Kubernetes username and groups, and optional **EKS access policies**, which AWS describes as pre-defined Kubernetes permissions templates, grant Kubernetes permissions directly, as an alternative to mapping Kubernetes groups.
 
 Authentication modes:
 
@@ -118,13 +118,13 @@ kubectl auth can-i get pods --as=viewers-sso --as-group=viewers -n eks-net-lab
 kubectl auth can-i delete pods --as=viewers-sso --as-group=viewers -n eks-net-lab
 ```
 
-AWS managed access policies such as `AmazonEKSViewPolicy`, `AmazonEKSAdminPolicy`, and `AmazonEKSClusterAdminPolicy` gate **EKS control plane APIs**, not arbitrary AWS services. A principal can have `AmazonEKSViewPolicy` while Kubernetes RBAC still allows `delete pods` if you bound cluster-admin by mistake. Always pair AWS access policies with Kubernetes RBAC review.
+AWS managed access policies such as `AmazonEKSViewPolicy`, `AmazonEKSAdminPolicy`, and `AmazonEKSClusterAdminPolicy` grant **Kubernetes permissions** inside the cluster, not access to other AWS services. A principal can have `AmazonEKSViewPolicy` while a cluster-admin RoleBinding still widens access by mistake. Always review access policies together with Kubernetes RBAC.
 
 The IAM principal that created the cluster often kept bootstrap admin via `accessConfig.bootstrapClusterCreatorAdminPermissions`. Understand who keeps admin before you delete aws-auth `system:masters` lines, or you lock yourself out and need [cluster access](https://docs.aws.amazon.com/eks/latest/userguide/cluster-access.html) recovery procedures.
 
 Node access entries for **EC2_LINUX** types use `eks:CreateAccessEntry` with type `EC2_LINUX` so new managed node groups do not need manual mapRoles lines. Read the [create access entry](https://docs.aws.amazon.com/eks/latest/userguide/create-access-entries.html) API for `kubernetesGroups: system:nodes` on node roles.
 
-![RBAC maps Kubernetes groups to verbs on resources; access policies add an AWS-layer scope on the same principal.](/diagrams/k8s-from-zero-47-eks-identity/iam-to-rbac-map.svg)
+![RBAC maps Kubernetes groups to verbs on resources; EKS access policies grant pre-defined Kubernetes permissions on the same principal.](/diagrams/k8s-from-zero-47-eks-identity/iam-to-rbac-map.svg)
 
 ## EKS Pod Identity versus IRSA
 

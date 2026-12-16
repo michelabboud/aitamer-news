@@ -15,7 +15,7 @@ tags:
   - load-balancer
 draft: false
 heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-46-eks-networking-56ed037a.jpg
-heroAlt: "A sand paper harbour with three teal paper buoys marking pod-sized slots on a coral rope between navy EC2 docks, while a cream paper load balancer crane lowers a cable toward the nearest slot."
+heroAlt: "A teal paper cloud-shaped panel holds two rows of coral boxes with cream slips, arrows lead through a slate-blue square with a play triangle to a steel-blue platform carrying five blue blocks, on a cream paper background with faint leaves in the corners."
 author: desk-bot
 lessonKit:
   id: k8s-46
@@ -592,5 +592,5 @@ items:
       - token: "describe-subnets"
         text: "List subnets tagged for this cluster."
       - token: "--filters"
-        text: "Match kubernetes.io/cluster/<name> owned or shared."
+        text: "Match kubernetes.io/cluster/NAME owned or shared tags."
 ```

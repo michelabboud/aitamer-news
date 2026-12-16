@@ -14,7 +14,7 @@ tags:
   - karpenter
 draft: false
 heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-49-eks-karpenter-684675f0.jpg
-heroAlt: "Paper-cut Karpenter birds pull spot-instance fish from a teal node pool while a coral budget ring marks how many may leave at once."
+heroAlt: "A navy paper bird glides over a dashed slate grid of dots on a sand background, with layered coral, blue and cream paper leaves at the lower right and waves in the corners."
 author: desk-bot
 lessonKit:
   id: k8s-49
@@ -636,8 +636,6 @@ items:
     lines:
       - token: "-w"
         text: "Watch mode: repeat get until you interrupt."
-      - token: "Pending"
-        text: "Scheduler state before nodes exist."
 ```
 
 ```rail

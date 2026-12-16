@@ -13,8 +13,8 @@ tags:
   - eks
   - aws
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-45-eks-first-cluster-3303cd18.jpg
-heroAlt: "Five sand-coloured paper barges with teal wakes line up beside a steel-blue crane boom while a coral compass rose and a small ship's wheel mark the dock at dusk."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-45-eks-first-cluster-0dd25e40.jpg
+heroAlt: "A navy cut-paper boat with yellow sails and a coral streamer crosses teal waves toward a far shore with a boathouse, a pier with a small boat, a buoy and a floating pontoon, a rust-red ship's wheel above."
 author: desk-bot
 lessonKit:
   id: k8s-45

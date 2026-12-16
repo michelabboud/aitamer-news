@@ -20,11 +20,11 @@
   },
   "art": {
     "file": "art/art-k8s-47.jpg",
-    "alt": "Two cream paper badge counters compare a coral SSO turnstile and a teal service account kiosk, while navy paper keys hang on labeled hooks between slate RBAC gates.",
-    "credit": "© https://aitamer.news",
+    "alt": "A coral paper chain curves across a sand background toward a ring of slate-blue keys tied with a thin coral cord, with layered rust and navy paper waves along the edges.",
+    "credit": "\u00a9 https://aitamer.news",
     "focus": "50% 45%"
   },
-  "share": "Free to share with credit: © aitamer.news",
+  "share": "Free to share with credit: \u00a9 aitamer.news",
   "next": {
     "label": "Next in the series",
     "title": "Next: Lesson 48, EKS storage with EBS, EFS, CSI and snapshots",
@@ -68,7 +68,7 @@
         "rows": [
           {
             "name": "Auth mode",
-            "role": "aws eks describe-cluster … accessConfig.authenticationMode",
+            "role": "aws eks describe-cluster \u2026 accessConfig.authenticationMode",
             "where": "API vs CONFIG_MAP"
           },
           {
@@ -83,7 +83,7 @@
           },
           {
             "name": "RBAC check",
-            "role": "kubectl auth can-i … --as=… --as-group=…",
+            "role": "kubectl auth can-i \u2026 --as=\u2026 --as-group=\u2026",
             "where": "prove least privilege"
           }
         ]
@@ -117,8 +117,8 @@
         "hint": "Answer from memory, then check the lesson.",
         "exercises": [
           {
-            "q": "What do EKS access policies control that Kubernetes RBAC does not?",
-            "a": "Access policies gate EKS control plane APIs for a principal. Kubernetes RBAC still decides verbs on API resources inside the cluster.",
+            "q": "What are EKS access policies, relative to mapping Kubernetes groups?",
+            "a": "AWS describes them as pre-defined Kubernetes permissions templates. They grant Kubernetes permissions directly as an alternative to mapping groups, and they do not grant access to other AWS services.",
             "lines": 2
           },
           {

@@ -21,7 +21,7 @@ lessonKit:
 wildness:
   rating: 2
   verified: "Learn scaling, KEDA, NAP, Spot, cost-analysis rechecked 16 Dec 2026; no az run"
-  claimed: "Channel behaviour and add-on flags come from learn.microsoft.com/azure/aks"
+  claimed: "Scaling, Spot and cost-analysis behaviour comes from learn.microsoft.com/azure/aks"
 verdict: "Scale pods with HPA or KEDA, grow nodes with Cluster Autoscaler or NAP, keep Spot on interruptible work, and turn on cost analysis before you guess at spend."
 sources:
   - title: "AKS scaling overview (Microsoft Learn)"
@@ -302,7 +302,7 @@ items:
       - token: "--priority Spot"
         text: "Back the pool with Azure Spot VMs."
       - token: "--eviction-policy Delete"
-        text: "Delete the underlying VM when Azure reclaim capacity."
+        text: "Delete the underlying VM when Azure reclaims capacity."
       - token: "--spot-max-price -1"
         text: "Allow paying up to the standard price so price alone does not evict the VM."
       - token: "--enable-cluster-autoscaler"

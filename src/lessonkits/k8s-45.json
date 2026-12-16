@@ -20,11 +20,11 @@
   },
   "art": {
     "file": "art/art-k8s-45.jpg",
-    "alt": "Five sand-coloured paper barges with teal wakes line up beside a steel-blue crane boom while a coral compass rose and a small ship's wheel mark the dock at dusk.",
-    "credit": "© https://aitamer.news",
+    "alt": "A navy cut-paper boat with yellow sails and a coral streamer crosses teal waves toward a far shore with a boathouse, a pier with a small boat, a buoy and a floating pontoon, a rust-red ship's wheel above.",
+    "credit": "\u00a9 https://aitamer.news",
     "focus": "50% 45%"
   },
-  "share": "Free to share with credit: © aitamer.news",
+  "share": "Free to share with credit: \u00a9 aitamer.news",
   "next": {
     "label": "Next in the series",
     "title": "Next: Lesson 46, EKS networking, VPC CNI and load balancers",
@@ -102,17 +102,17 @@
         "rows": [
           {
             "name": "Create",
-            "role": "eksctl create cluster --name k8s-ep45 --version 1.36 … --with-oidc --managed",
+            "role": "eksctl create cluster --name k8s-ep45 --version 1.36 \u2026 --with-oidc --managed",
             "where": "VPC plus MNG"
           },
           {
             "name": "kubeconfig",
-            "role": "aws eks update-kubeconfig --region … --name …",
+            "role": "aws eks update-kubeconfig --region \u2026 --name \u2026",
             "where": "exec auth"
           },
           {
             "name": "Delete",
-            "role": "eksctl delete cluster --name … --wait",
+            "role": "eksctl delete cluster --name \u2026 --wait",
             "where": "stop billing"
           }
         ]

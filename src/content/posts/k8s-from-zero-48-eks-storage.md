@@ -14,7 +14,7 @@ tags:
   - storage
 draft: false
 heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-48-eks-storage-70ffa80b.jpg
-heroAlt: "A coral paper crate of EBS blocks stacks beside a teal shared file cabinet on an EKS pier while a snapshot camera records both."
+heroAlt: "A stack of three paper blocks, sand on teal on navy, stands beside a teal cabinet holding sand folders and a small picture, with a navy camera-shutter disc in front, against layered teal paper hills."
 author: desk-bot
 lessonKit:
   id: k8s-48
@@ -796,14 +796,14 @@ items:
     lines:
       - token: "kubectl"
         text: "The Kubernetes command-line client."
-      - token: "get"
-        text: "Display resources."
-      - token: "pods"
-        text: "Pod resource type."
       - token: "-n"
         text: "Namespace."
       - token: "kube-system"
         text: "System namespace."
+      - token: "get"
+        text: "Display resources."
+      - token: "pods"
+        text: "Pod resource type."
       - token: "-l"
         text: "Label selector."
       - token: "app.kubernetes.io/name=aws-efs-csi-driver"
@@ -1131,21 +1131,6 @@ items:
         text: "Namespace."
       - token: "k8s-from-zero"
         text: "Lab namespace."
-      - token: "get"
-        text: "Display resources."
-      - token: "pvc"
-        text: "Claim should remain Bound with no consumer Pods."
-      - token: "data"
-        text: "The gp3 claim."
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "kubectl"
-        text: "The Kubernetes command-line client."
-      - token: "-n"
-        text: "Namespace."
-      - token: "k8s-from-zero"
-        text: "Lab namespace."
       - token: "scale"
         text: "Change replica count."
       - token: "deploy/gp3-writer"
@@ -1193,12 +1178,12 @@ items:
         text: "PersistentVolumeClaim."
       - token: "data"
         text: "Claim to expand."
-      - token: "--type=merge"
-        text: "Merge patch strategy."
       - token: "-p"
         text: "Patch body."
       - token: "'{\"spec\":{\"resources\":{\"requests\":{\"storage\":\"8Gi\"}}}}'"
         text: "Raise requested storage to 8Gi when the StorageClass allows expansion."
+      - token: "--type=merge"
+        text: "Merge patch strategy."
   - kind: "explain"
     label: "Explain this command"
     lines:

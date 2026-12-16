@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
 <title id="t">IAM access entry and Kubernetes RBAC layers</title>
-<desc id="d">The AWS layer through access entries and EKS access policies gates cluster endpoint access and eks API calls. The Kubernetes layer through Role and ClusterRole bindings gates verbs like get pods or delete deployments. Both layers must align for least privilege.</desc>
+<desc id="d">An access entry maps an IAM principal to a Kubernetes username and groups, and optional EKS access policies grant pre-defined Kubernetes permissions. The Kubernetes layer through Role and ClusterRole bindings gates verbs like get pods or delete deployments. Both layers must align for least privilege.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
@@ -24,7 +24,7 @@
 <text class="t" x="56" y="100">AWS (EKS access entry)</text>
 <text class="ts" x="56" y="128">Principal ARN → username / groups</text>
 <text class="ts" x="56" y="152">AmazonEKSViewPolicy on namespace scope</text>
-<text class="ts" x="56" y="176">Controls eks:AccessKubernetesApi path</text>
+<text class="ts" x="56" y="176">Maps IAM principal to Kubernetes identity</text>
 <rect class="boxs" x="440" y="72" width="320" height="280" rx="10"/>
 <text class="t" x="456" y="100">Kubernetes RBAC</text>
 <text class="ts" x="456" y="128">Group viewers → Role view</text>

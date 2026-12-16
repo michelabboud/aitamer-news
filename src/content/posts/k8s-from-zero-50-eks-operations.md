@@ -14,7 +14,7 @@ tags:
   - operations
 draft: false
 heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-50-eks-operations-cd170d1a.jpg
-heroAlt: "A slate upgrade ladder climbs a 26-month support timeline while three coral instrument panels watch add-ons, metrics and cost on the pier."
+heroAlt: "A sand paper ladder leans on a cream desk calendar beside a layered cloud with an eye, above three cream instrument panels and a stack of coins marked with a dollar sign, against soft sage paper waves."
 author: desk-bot
 lessonKit:
   id: k8s-50
@@ -418,10 +418,8 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "list-updates"
-        text: "Find the update id if you did not capture it from the update-cluster-version response."
-      - token: "UPDATE_ID=$(...)"
-        text: "Shell variable holding the id you pass to describe-update."
+      - token: "UPDATE_ID=$(aws eks list-updates"
+        text: "Capture the most recent update id from list-updates into a shell variable."
       - token: "describe-update"
         text: "Poll status, params, and errors for the control plane version job."
       - token: "update.{status:status,type:type,params:params,errors:errors}"
@@ -505,14 +503,10 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "list-addons"
-        text: "Which EKS add-ons are installed on the cluster before you plan version pins."
-      - token: "describe-addon"
-        text: "Read live addonVersion and status for each name in the loop."
-      - token: "2>/dev/null"
-        text: "Skip cleanly when an add-on from the template list is not installed."
-      - token: "|| echo \"not installed\""
-        text: "Print a readable line instead of a CLI error."
+      - token: "clusterVersions[?status==`EXTENDED_SUPPORT`]"
+        text: "JMESPath filter: minors that remain available only under extended support pricing."
+      - token: "endOfExtendedSupportDate"
+        text: "Last day of the 12-month extended window for that minor."
 ```
 
 ```rail
@@ -554,10 +548,10 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
+      - token: "for a in $(aws eks list-addons"
+        text: "Shell loop: run describe-addon for every installed add-on."
       - token: "describe-addon"
         text: "Return addonVersion, status, and health for one installed add-on."
-      - token: "for a in $(aws eks list-addons ...)"
-        text: "Shell loop: run describe-addon for every installed add-on."
       - token: "kubectl"
         text: "The Kubernetes command-line client."
       - token: "-n"

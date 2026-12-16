@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
 <title id="t">From IAM principal to Kubernetes API via an access entry</title>
-<desc id="d">A developer signs in through IAM Identity Center and receives a role session. EKS access entries map that role ARN to a Kubernetes username and optional groups such as viewers. Optional EKS access policies scope AWS-side cluster APIs. The API server authenticates the bearer token, then RBAC checks whether the groups may perform the verb on the resource.</desc>
+<desc id="d">A developer signs in through IAM Identity Center and receives a role session. EKS access entries map that role ARN to a Kubernetes username and optional groups such as viewers. Optional EKS access policies grant pre-defined Kubernetes permissions. The API server authenticates the bearer token, then RBAC checks whether the groups may perform the verb on the resource.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
