@@ -1754,3 +1754,4 @@
 1751 vscode-1-151-github-environments-ga-background-automations-programmatic-tool-calling
 1752 fastembed-0-10-apple-gpu-coreml-length-sorted-batches-smve
 1753 pgbouncer-1-26-2-ten-security-fixes-auth-bypass-cross-user-queries
+1754 google-lyria-4-music-generation-editing-gemini-api
