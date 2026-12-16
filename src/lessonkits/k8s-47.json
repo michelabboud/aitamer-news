@@ -10,7 +10,7 @@
     "description": "Map IAM principals with access entries, compare EKS Pod Identity to IRSA and tighten least-privilege policies for people and workloads.",
     "url": "https://aitamer.news/posts/k8s-from-zero-47-eks-identity/",
     "source": "src/content/posts/k8s-from-zero-47-eks-identity.md",
-    "tested": "Amazon EKS access entry and Pod Identity documentation cross-checked 1 Dec 2026",
+    "tested": "Amazon EKS access entry and Pod Identity documentation opened 16 Dec 2026; cloud IAM and association commands NOT RUN",
     "cluster": "k8s-ep45",
     "rule": "Access entries tie SSO and IAM roles to Kubernetes users; Pod Identity and IRSA give Pods AWS credentials, and least privilege needs both AWS policies and RBAC to stay narrow."
   },
@@ -27,10 +27,10 @@
   "share": "Free to share with credit: © aitamer.news",
   "next": {
     "label": "Next in the series",
-    "title": "Next: Lesson 48, EKS storage",
-    "summary": "EBS and EFS CSI drivers, StorageClasses and VolumeSnapshots.",
+    "title": "Next: Lesson 48, EKS storage with EBS, EFS, CSI and snapshots",
+    "summary": "Choose block or shared file storage on Amazon EKS with the EBS and EFS CSI drivers, StorageClasses and VolumeSnapshots.",
     "url": "https://aitamer.news/posts/k8s-from-zero-48-eks-storage/",
-    "urlLabel": "Lesson page"
+    "urlLabel": "Lesson 48"
   },
   "cheatsheet": {
     "intro": "Access entries, Pod Identity, IRSA and RBAC from Lesson 47.",
@@ -58,6 +58,35 @@
             "where": "Node authorizer"
           }
         ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Auth mode",
+            "role": "aws eks describe-cluster … accessConfig.authenticationMode",
+            "where": "API vs CONFIG_MAP"
+          },
+          {
+            "name": "Access entry",
+            "role": "aws eks create-access-entry + associate-access-policy",
+            "where": "humans / SSO roles"
+          },
+          {
+            "name": "Pod Identity",
+            "role": "aws eks create-pod-identity-association",
+            "where": "namespace + SA + role"
+          },
+          {
+            "name": "RBAC check",
+            "role": "kubectl auth can-i … --as=… --as-group=…",
+            "where": "prove least privilege"
+          }
+        ]
       }
     ],
     "commandGroups": [
@@ -71,13 +100,34 @@
           {
             "cmd": "aws eks create-pod-identity-association --cluster-name k8s-ep45 --namespace eks-net-lab --service-account s3-reader --role-arn $ROLE",
             "note": "Bind SA to IAM role"
+          },
+          {
+            "cmd": "aws eks list-pod-identity-associations --cluster-name k8s-ep45",
+            "note": "audit workloads"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Identity lab in eks-net-lab.",
-    "sections": []
+    "intro": "Identity lab in eks-net-lab on cluster k8s-ep45.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What do EKS access policies control that Kubernetes RBAC does not?",
+            "a": "Access policies gate EKS control plane APIs for a principal. Kubernetes RBAC still decides verbs on API resources inside the cluster.",
+            "lines": 2
+          },
+          {
+            "q": "What must run on nodes before Pod Identity associations work?",
+            "a": "The eks-pod-identity-agent DaemonSet (often installed as an EKS add-on).",
+            "lines": 2
+          }
+        ]
+      }
+    ]
   }
 }

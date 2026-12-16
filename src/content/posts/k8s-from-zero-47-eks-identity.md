@@ -21,41 +21,41 @@ lessonKit:
   id: k8s-47
 wildness:
   rating: 1
-  verified: Amazon EKS User Guide sections on access entries and Pod Identity cross-checked on 28 Nov 2026.
-  claimed: Authentication modes, associations and RBAC layering follow the EKS user guide.
-verdict: Access entries tie SSO and IAM roles to Kubernetes users; Pod Identity and IRSA give Pods AWS credentials, and least privilege needs both AWS policies and RBAC to stay narrow.
+  verified: "Amazon EKS User Guide sections on access entries and Pod Identity opened 16 Dec 2026; cloud IAM and association commands NOT RUN"
+  claimed: "Authentication modes, associations, access policies and RBAC layering follow the EKS user guide"
+verdict: "Access entries tie SSO and IAM roles to Kubernetes users; Pod Identity and IRSA give Pods AWS credentials, and least privilege needs both AWS policies and RBAC to stay narrow."
 sources:
-  - title: Grant IAM users access to Kubernetes with access entries (Amazon EKS User Guide)
+  - title: "Grant IAM users access to Kubernetes with access entries (Amazon EKS User Guide)"
     url: https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html
-  - title: Create access entries (Amazon EKS User Guide)
+  - title: "Create access entries (Amazon EKS User Guide)"
     url: https://docs.aws.amazon.com/eks/latest/userguide/create-access-entries.html
-  - title: Learn how EKS Pod Identity grants pods access to AWS services (Amazon EKS User Guide)
+  - title: "Learn how EKS Pod Identity grants pods access to AWS services (Amazon EKS User Guide)"
     url: https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html
-  - title: IAM roles for service accounts (Amazon EKS User Guide)
+  - title: "IAM roles for service accounts (Amazon EKS User Guide)"
     url: https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html
-  - title: Migrate from IRSA to Pod Identity (Amazon EKS User Guide)
+  - title: "Migrate from IRSA to Pod Identity (Amazon EKS User Guide)"
     url: https://docs.aws.amazon.com/eks/latest/userguide/pod-id-migration.html
-  - title: Grant Kubernetes API access (Amazon EKS User Guide)
+  - title: "Grant Kubernetes API access (Amazon EKS User Guide)"
     url: https://docs.aws.amazon.com/eks/latest/userguide/grant-k8s-access.html
-  - title: "Kubernetes from Zero, part 46: EKS networking"
-    url: https://aitamer.news/posts/k8s-from-zero-46-eks-networking/
-  - title: kubectl reference (Kubernetes documentation)
-    url: https://kubernetes.io/docs/reference/kubectl/
-  - title: Access entries for IAM Identity Center (Amazon EKS User Guide)
+  - title: "Access entries for IAM Identity Center (Amazon EKS User Guide)"
     url: https://docs.aws.amazon.com/eks/latest/userguide/access-entries-iam-identity-center.html
-  - title: Cluster access (Amazon EKS User Guide)
+  - title: "Cluster access (Amazon EKS User Guide)"
     url: https://docs.aws.amazon.com/eks/latest/userguide/cluster-access.html
-  - title: Amazon EKS User Guide
-    url: https://docs.aws.amazon.com/eks/latest/userguide/
-  - title: AWS Load Balancer Controller IAM policy
+  - title: "AWS Load Balancer Controller IAM policy"
     url: https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/main/docs/install/iam_policy.json
+  - title: "Kubernetes from Zero, part 46: EKS networking, VPC CNI and load balancers"
+    url: https://aitamer.news/posts/k8s-from-zero-46-eks-networking/
+  - title: "kubectl reference (Kubernetes documentation)"
+    url: https://kubernetes.io/docs/reference/kubectl/
 ---
 
-In [part 46](https://aitamer.news/posts/k8s-from-zero-46-eks-networking/) you routed Pod traffic through VPC addresses, security groups and an ALB. Those controllers and the CNI DaemonSet still need **AWS credentials**. On EKS, human access and workload access follow different paths. This part covers **access entries** (how IAM principals reach the Kubernetes API), **EKS Pod Identity** (the newer way for Pods to call AWS APIs), **IAM Roles for Service Accounts (IRSA)** (still everywhere in Helm charts), and how to keep both human and workload permission **least privilege**. By the end you map an IAM role to a Kubernetes user, wire Pod Identity for the AWS Load Balancer Controller, read an existing IRSA TrustPolicy, and split a fat policy into scoped statements. You need the part 45 cluster and part 46 namespace, IAM permissions to create roles and `eks:CreatePodIdentityAssociation`, and `kubectl` admin on the cluster API.
+In [part 46](https://aitamer.news/posts/k8s-from-zero-46-eks-networking/) you routed Pod traffic through VPC addresses, security groups, and an ALB. Those controllers and the CNI DaemonSet still need **AWS credentials**. On EKS, human access and workload access follow different paths. This part covers **access entries** (how IAM principals reach the Kubernetes API), **EKS Pod Identity** (the newer way for Pods to call AWS APIs), **IAM Roles for Service Accounts (IRSA)** (still everywhere in Helm charts), and how to keep both human and workload permission **least privilege**.
+
+You need the part 45 cluster and part 46 namespace, IAM permissions to create roles and `eks:CreatePodIdentityAssociation`, and `kubectl` admin on the cluster API. Docs were opened on **16 Dec 2026**. Sample output is **illustrative**; association and IAM create commands were **NOT RUN** in this session.
 
 ## What you will build
 
-An access entry that lets a developer SSO role call the API as a Kubernetes user in the `viewers` group, plus an associated access policy of type `AmazonEKSServiceAdminPolicy` or a narrower AWS managed policy on the entry. A Pod Identity association on the `aws-load-balancer-controller` ServiceAccount (or a lab `app` ServiceAccount) that grants ELB create permissions without mounting a long-lived secret. A comparison chart against an existing IRSA role on another add-on. A tightened IAM policy document you attach to a new role for an S3 read-only workload. You also audit `aws-auth` ConfigMap: if it still lists every node IAM role by hand, you know what migration buys you.
+An access entry that lets a developer SSO role call the API as a Kubernetes user in the `viewers` group, plus an associated EKS access policy scoped to a namespace. A Pod Identity association on a lab `s3-reader` ServiceAccount that grants S3 read without mounting a long-lived secret. A comparison against an existing IRSA role on another add-on. A tightened IAM policy document for that S3 workload. You also audit `aws-auth`: if it still lists every human principal by hand, you know what migration buys you.
 
 ![EKS access entries map an IAM principal to Kubernetes identity and optional EKS access policies.](/diagrams/k8s-from-zero-47-eks-identity/access-entries-flow.svg)
 
@@ -78,7 +78,7 @@ aws eks describe-cluster --name k8s-ep45 --query 'cluster.accessConfig.authentic
 kubectl -n kube-system get configmap aws-auth -o yaml | head -30
 ```
 
-Create an entry for a human principal:
+Create an entry for a human principal. Many teams sign in through **IAM Identity Center** (SSO) roles; the principal ARN is the permission set role in the account ([access entries for IAM Identity Center](https://docs.aws.amazon.com/eks/latest/userguide/access-entries-iam-identity-center.html)):
 
 ```bash rail=create-access-entry
 aws eks create-access-entry \
@@ -94,7 +94,7 @@ aws eks associate-access-policy \
   --access-scope type=namespace,namespaces=eks-net-lab
 ```
 
-Kubernetes **RBAC** still governs what that identity can do inside the API: bind a `ClusterRole` or `Role` to the group `viewers`:
+Kubernetes **RBAC** still governs what that identity can do inside the API: bind a `Role` to the group `viewers`:
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
@@ -114,9 +114,15 @@ roleRef:
 
 ```bash rail=apply-rb
 kubectl apply -f viewers-rb.yaml
+kubectl auth can-i get pods --as=viewers-sso --as-group=viewers -n eks-net-lab
+kubectl auth can-i delete pods --as=viewers-sso --as-group=viewers -n eks-net-lab
 ```
 
-The aws-auth ConfigMap can shrink to node entries only while you migrate. Node access entries for **EC2_LINUX** types use `eks:CreateAccessEntry` with type `EC2_LINUX` so new managed node groups do not need manual mapRoles lines. Read the [create access entry](https://docs.aws.amazon.com/eks/latest/userguide/create-access-entries.html) API for `kubernetesGroups: system:nodes` on node roles.
+AWS managed access policies such as `AmazonEKSViewPolicy`, `AmazonEKSAdminPolicy`, and `AmazonEKSClusterAdminPolicy` gate **EKS control plane APIs**, not arbitrary AWS services. A principal can have `AmazonEKSViewPolicy` while Kubernetes RBAC still allows `delete pods` if you bound cluster-admin by mistake. Always pair AWS access policies with Kubernetes RBAC review.
+
+The IAM principal that created the cluster often kept bootstrap admin via `accessConfig.bootstrapClusterCreatorAdminPermissions`. Understand who keeps admin before you delete aws-auth `system:masters` lines, or you lock yourself out and need [cluster access](https://docs.aws.amazon.com/eks/latest/userguide/cluster-access.html) recovery procedures.
+
+Node access entries for **EC2_LINUX** types use `eks:CreateAccessEntry` with type `EC2_LINUX` so new managed node groups do not need manual mapRoles lines. Read the [create access entry](https://docs.aws.amazon.com/eks/latest/userguide/create-access-entries.html) API for `kubernetesGroups: system:nodes` on node roles.
 
 ![RBAC maps Kubernetes groups to verbs on resources; access policies add an AWS-layer scope on the same principal.](/diagrams/k8s-from-zero-47-eks-identity/iam-to-rbac-map.svg)
 
@@ -128,14 +134,21 @@ The aws-auth ConfigMap can shrink to node entries only while you migrate. Node a
 | --- | --- | --- |
 | Setup | OIDC provider + trust policy + SA annotation | Association API + agent DaemonSet |
 | Credential refresh | Projected token file | Agent handles refresh |
-| Trust policy | Sensitive to exact SA | Association on control plane |
+| Trust policy | Sensitive to exact SA and issuer | Association on control plane |
 | VPC CNI note | Mature on all docs | Needs CNI 1.11+ for security groups combo |
 
-The [EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html) user guide and the [IRSA](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) page should both stay open when you upgrade Helm charts: upstream may still ship IRSA examples.
+The [EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html) user guide and the [IRSA](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html) page should both stay open when you upgrade Helm charts: upstream may still ship IRSA examples. Some add-ons (ExternalDNS, cert-manager with Route53, EBS CSI) still document IRSA first; migrate chart by chart.
 
 ![Pod Identity uses a node agent and control-plane associations; IRSA mounts a projected token and calls STS directly from the Pod.](/diagrams/k8s-from-zero-47-eks-identity/pod-identity-vs-irsa.svg)
 
 ### Lab: Pod Identity for a sample workload
+
+The **eks-pod-identity-agent** DaemonSet must run before associations work. On newer clusters EKS installs it as an optional add-on; verify:
+
+```bash rail=pod-id-agent
+kubectl -n kube-system get daemonset eks-pod-identity-agent
+aws eks describe-addon --cluster-name k8s-ep45 --addon-name eks-pod-identity-agent --query 'addon.status'
+```
 
 Create a role with a tight S3 read policy and associate it:
 
@@ -149,7 +162,20 @@ aws eks create-pod-identity-association \
   --role-arn "$ROLE_ARN"
 ```
 
-`pod-ident-trust.json` uses the **Pod Identity trust** for the service: `pods.eks.amazonaws.com` as principal with `sts:AssumeRole` and `sts:TagSession` actions; the user guide prints the current document. Deploy:
+**Pod Identity trust** (abbreviated from the user guide):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": {"Service": "pods.eks.amazonaws.com"},
+    "Action": ["sts:AssumeRole", "sts:TagSession"]
+  }]
+}
+```
+
+Deploy:
 
 ```yaml
 apiVersion: v1
@@ -187,12 +213,17 @@ kubectl -n eks-net-lab exec deploy/s3-reader -- aws s3 ls s3://your-bucket-allow
 ```
 
 ```text
+# Illustrative only (NOT RUN).
 {
     "Arn": "arn:aws:sts::123456789012:assumed-role/eks-lab-s3-read/..."
 }
 ```
 
-Deny by adding an explicit `Deny` on `s3:ListBucket` for other buckets in the same policy to prove scope.
+Prove scope with a negative test:
+
+```bash rail=negative-s3
+kubectl -n eks-net-lab exec deploy/s3-reader -- aws s3 ls s3://forbidden-bucket 2>&1 | tail -1
+```
 
 ### Lab: read an IRSA role from the cluster
 
@@ -209,13 +240,33 @@ ROLE=$(kubectl -n kube-system get sa ebs-csi-controller-sa -o jsonpath='{.metada
 aws iam get-role --role-name "$(echo $ROLE | awk -F/ '{print $NF}')" --query 'Role.AssumeRolePolicyDocument' 2>/dev/null || echo "pick a role from find-irsa"
 ```
 
-When you migrate a chart to Pod Identity, delete the annotation, create the association, and roll the Deployment. Tokens from the old mount path disappear on the next Pod restart.
+**IRSA trust** (abbreviated):
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Principal": {"Federated": "arn:aws:iam::123456789012:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/EXAMPLE"},
+    "Action": "sts:AssumeRoleWithWebIdentity",
+    "Condition": {
+      "StringEquals": {
+        "oidc.eks.us-east-1.amazonaws.com/id/EXAMPLE:sub": "system:serviceaccount:eks-net-lab:s3-reader"
+      }
+    }
+  }]
+}
+```
+
+When you migrate a chart to Pod Identity, delete the annotation, create the association, and roll the Deployment. Tokens from the old mount path disappear on the next Pod restart. If someone recreates the OIDC provider, IRSA trusts with the old issuer URL fail until you update the Federated ARN; Pod Identity associations avoid that issuer coupling for new workloads.
 
 ## Least privilege for people and Pods
 
-**People:** prefer access entries with `AmazonEKSViewPolicy` or `AmazonEKSAdminPolicy` scoped to namespaces instead of `system:masters` in aws-auth. Add Kubernetes RBAC with `RoleBinding`, not cluster-admin, for developers.
+**People:** prefer access entries with `AmazonEKSViewPolicy` or `AmazonEKSAdminPolicy` scoped to namespaces instead of `system:masters` in aws-auth. Add Kubernetes RBAC with `RoleBinding`, not cluster-admin, for developers. Map one SSO group per environment: viewers in dev, editors in staging, break-glass admin in prod only.
 
-**Pods:** one IAM role per workload function, not one shared node instance profile for everything. Split policies:
+**Pods:** one IAM role per workload function, not one shared node instance profile for everything. Managed node groups still attach an **instance profile** for the kubelet; that profile is not a substitute for workload IAM. Do not attach S3 full access to the node role because every Pod on the node could reach the API through IMDS unless IMDSv2 and restrictions are set.
+
+Split policies:
 
 ```json
 {
@@ -238,16 +289,14 @@ When you migrate a chart to Pod Identity, delete the annotation, create the asso
 }
 ```
 
-Use `iam:CreatePolicyVersion` when tightening; avoid leaving `*` actions on `s3:*` from a quickstart template.
-
-**Controllers:** the AWS Load Balancer Controller policy in the upstream repo is broad. Replace `Resource: "*"` with tag conditions `elbv2:ResourceTag/kubernetes.io/cluster/k8s-ep45=owned` where the [controller policy JSON](https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/main/docs/install/iam_policy.json) allows it.
+**Controllers:** the AWS Load Balancer Controller policy in the upstream repo is broad. Replace `Resource: "*"` with tag conditions such as `elbv2:ResourceTag/kubernetes.io/cluster/k8s-ep45=owned` where the [controller policy JSON](https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/main/docs/install/iam_policy.json) allows it. Create a Pod Identity association on `kube-system/aws-load-balancer-controller` when you migrate that chart.
 
 ```bash rail=list-associations
 aws eks list-pod-identity-associations --cluster-name k8s-ep45
 aws eks list-access-entries --cluster-name k8s-ep45
 ```
 
-Audit quarterly: list associations and entries, delete ones for namespaces removed months ago.
+Audit quarterly: list associations and entries, delete ones for namespaces removed months ago. Never reuse the same Pod Identity role across prod and nonprod clusters.
 
 ## aws-auth migration checklist
 
@@ -262,283 +311,57 @@ Audit quarterly: list associations and entries, delete ones for namespaces remov
 aws eks update-cluster-config --name k8s-ep45 --access-config authenticationMode=API_AND_CONFIG_MAP
 ```
 
-Wait until `describe-cluster` reports the update successful before cutting ConfigMap entries.
+Wait until `describe-cluster` reports the update successful before cutting ConfigMap entries. Keep aws-auth for **nodes only** until every node group has an `EC2_LINUX` access entry. Humans should not remain in aws-auth once entries work; duplicate mappings confuse authentication debugging.
 
 ## Try it: tie the arc together
 
 1. Confirm authentication mode and list existing entries.
 2. Add `viewers` access entry + RBAC for `eks-net-lab`.
-3. Create Pod Identity for `s3-reader` and call STS from the Pod.
+3. Create Pod Identity for `s3-reader` and call STS from the Pod; run the negative S3 test.
 4. Document one IRSA role still on the cluster and its trust `sub`.
-5. Install or verify **eks-pod-identity-agent** add-on:
-
-```bash rail=pod-id-agent
-kubectl -n kube-system get daemonset eks-pod-identity-agent
-aws eks describe-addon --cluster-name k8s-ep45 --addon-name eks-pod-identity-agent --query 'addon.status'
-```
-
-6. Optional: convert the load balancer controller ServiceAccount to Pod Identity using the [migration guide](https://docs.aws.amazon.com/eks/latest/userguide/pod-id-migration.html).
-
-## Service account tokens and audience
-
-IRSA trust policies often set `aud` to `sts.amazonaws.com`. Projected volumes expire; operators sometimes confuse secret-mounted legacy tokens with projected ones. `kubectl create token` on modern clusters uses TokenRequest and matches what IRSA expects:
-
-```bash rail=create-token
-kubectl -n eks-net-lab create token s3-reader --duration=3600s | head -c 40 && echo ...
-```
-
-Do not paste tokens into tickets.
-
-## Cross-account and KMS edges
-
-Pod Identity associations are per cluster in one account. Cross-account role assumption still needs a trust policy on the target role and often an Organization SCP review. If the workload reads a KMS-encrypted S3 object, the IAM policy needs `kms:Decrypt` on that CMK. Least privilege applies to KMS keys the same way as S3 prefixes.
-
-## EKS access policy types (AWS layer)
-
-AWS documents managed access policies such as `AmazonEKSViewPolicy`, `AmazonEKSAdminPolicy`, and `AmazonEKSClusterAdminPolicy` on entries. These gate **EKS control plane APIs** (`eks:DescribeCluster`, `eks:AccessKubernetesApi`, etc.), not arbitrary AWS services. A principal can have `AmazonEKSViewPolicy` while Kubernetes RBAC still allows `delete pods` if you bound cluster-admin by mistake. Always pair AWS access policies with Kubernetes RBAC review.
-
-```bash rail=access-policies
-aws eks list-associated-access-policies --cluster-name k8s-ep45 --principal-arn arn:aws:iam::123456789012:role/ViewersSSO
-```
-
-## Incident response hooks
-
-When credentials leak, rotate by:
-
-1. Delete the Pod Identity association or remove IRSA annotation.
-2. Invalidate sessions: detach and reattach the IAM policy, or use `iam:UpdateAssumeRolePolicy` to deny old `sub`.
-3. Roll affected Deployments so Pods drop cached creds.
-
-Document role ARNs in your runbook next to the Helm release name.
-
-
-
-## IAM Identity Center and access entries
-
-Many teams sign in through **IAM Identity Center** (SSO) roles rather than IAM users. The principal ARN on an access entry is the **permission set role** ARN in the account. The [access entries for IAM Identity Center](https://docs.aws.amazon.com/eks/latest/userguide/access-entries-iam-identity-center.html) page walks through the console flow. In the CLI the shape is the same as `create-access-entry` for a role ARN.
-
-Map one SSO group per environment: viewers in dev, editors in staging, break-glass admin in prod only. Do not reuse the cluster admin policy across every account.
-
-## Cluster creator and bootstrap permissions
-
-The IAM principal that created the cluster often kept superuser access via an entry type `STANDARD` or a bootstrap policy. `aws eks describe-cluster` returns `accessConfig.bootstrapClusterCreatorAdminPermissions`. Understand who keeps admin before you delete aws-auth `system:masters` lines, or you lock yourself out and need [emergency access](https://docs.aws.amazon.com/eks/latest/userguide/cluster-access.html) procedures.
-
-## Pod Identity agent add-on
-
-The **eks-pod-identity-agent** DaemonSet must run before associations work. On newer clusters EKS installs it as an optional add-on; verify:
-
-```bash rail=agent-logs
-kubectl -n kube-system logs -l app.kubernetes.io/name=eks-pod-identity-agent --tail=10
-```
-
-Errors about missing `hostPath` or incompatible OS usually mean the node AMI is too old for the agent version pinned in the add-on.
-
-## Trust policy comparison (lab files)
-
-**Pod Identity trust** (abbreviated from the user guide):
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Principal": {"Service": "pods.eks.amazonaws.com"},
-    "Action": ["sts:AssumeRole", "sts:TagSession"]
-  }]
-}
-```
-
-**IRSA trust** (abbreviated):
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Principal": {"Federated": "arn:aws:iam::123456789012:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/EXAMPLE"},
-    "Action": "sts:AssumeRoleWithWebIdentity",
-    "Condition": {
-      "StringEquals": {
-        "oidc.eks.us-east-1.amazonaws.com/id/EXAMPLE:sub": "system:serviceaccount:eks-net-lab:s3-reader"
-      }
-    }
-  }]
-}
-```
-
-When both patterns exist in one account, name roles clearly: `eks-lab-s3-read-podid` versus `eks-lab-s3-read-irsa`.
-
-## Controllers that still need broad IAM
-
-Some add-ons still document IRSA only. **ExternalDNS**, **cert-manager** with Route53, and **EBS CSI** ship IRSA examples. Pod Identity support lands chart by chart. Your migration plan can list Helm releases, current annotation, target association ID, and rollback by re-adding the annotation.
-
-```bash rail=helm-irsa
-helm list -A -o json | python3 -c "import json,sys; [print(r['namespace'],r['name']) for r in json.load(sys.stdin)]" | head
-kubectl get sa -n external-dns -o yaml 2>/dev/null | grep role-arn || true
-```
-
-## Session tags and CloudTrail
-
-`sts:TagSession` on Pod Identity roles lets you require tags in policies:
-
-```json
-"Condition": {
-  "StringEquals": {
-    "aws:PrincipalTag/eks-cluster-arn": "arn:aws:eks:us-east-1:123456789012:cluster/k8s-ep45"
-  }
-}
-```
-
-CloudTrail shows `AssumeRole` events with `sessionContext` linking back to the association. Use that for forensics when a Pod exfiltrates data.
-
-## RBAC mistakes that bypass your IAM care
-
-| Mistake | Effect |
-| --- | --- |
-| `ClusterRoleBinding` to `viewers` with `cluster-admin` | SSO viewers own the cluster |
-| Shared default ServiceAccount in namespace | Every Pod gets the same IAM role |
-| `automountServiceAccountToken: true` on untrusted Pods | Unexpected API access inside cluster |
-| Long-lived kubeconfig with static IAM user | No access entry audit trail |
-
-Run `kubectl auth can-i --list --as=viewers-sso --as-group=viewers -n eks-net-lab` after you create the entry (replace user with the entry username).
-
-```bash rail=can-i
-kubectl auth can-i delete pods --as=viewers-sso --as-group=viewers -n eks-net-lab
-kubectl auth can-i get pods --as=viewers-sso --as-group=viewers -n eks-net-lab
-```
-
-## Node role versus Pod role
-
-Managed node groups still attach an **instance profile** for the kubelet and `DescribeInstances` calls. That profile is not a substitute for workload IAM. Do not attach S3 full access to the node role because "it is easier"; every Pod on the node could reach the API through IMDS unless IMDSv2 and restrictions are set. Pod Identity and IRSA keep blast radius on the ServiceAccount.
-
-## Org policies and SCPs
-
-Service control policies can deny `eks:CreatePodIdentityAssociation` or `iam:PassRole`. If association fails with `AccessDenied`, check Organization trails before you debug Kubernetes. `iam:PassRole` must allow passing the workload role to the EKS service for associations.
-
-## Workshop timing
-
-| Block | Topic |
-| --- | --- |
-| 20 min | Access entries + viewers RBAC |
-| 25 min | Pod Identity S3 lab |
-| 15 min | IRSA trust read on existing add-on |
-| 10 min | Audit list commands |
-
-## Glossary
-
-| Term | Meaning |
-| --- | --- |
-| Access entry | IAM principal to Kubernetes identity mapping |
-| Association | Links SA + namespace to IAM role (Pod Identity) |
-| IRSA | Web identity trust to an OIDC issuer for the cluster |
-| Access policy | AWS-managed policy on an access entry |
-| Agent | `eks-pod-identity-agent` DaemonSet on nodes |
-
-## Further reading in the user guide
-
-- [Grant Kubernetes API access](https://docs.aws.amazon.com/eks/latest/userguide/grant-k8s-access.html)
-- [Create access entries](https://docs.aws.amazon.com/eks/latest/userguide/create-access-entries.html)
-- [Learn how EKS Pod Identity grants pods access to AWS services](https://docs.aws.amazon.com/eks/latest/userguide/pod-identities.html)
-- [Migrate from IRSA](https://docs.aws.amazon.com/eks/latest/userguide/pod-id-migration.html)
-
+5. Install or verify **eks-pod-identity-agent**.
+6. Optional: convert the load balancer controller ServiceAccount to Pod Identity using the [migration guide](https://docs.aws.amazon.com/eks/latest/userguide/pod-id-migration.html), then re-run the part 46 Ingress check.
 
 ## Scenario: contractor access for one namespace
 
-A contractor needs read-only API access to `eks-net-lab` for two weeks. Create a dedicated IAM role in Identity Center, add an access entry with `AmazonEKSViewPolicy` scoped to `eks-net-lab`, and a `RoleBinding` to the built-in `view` Role. Set a calendar reminder to `aws eks delete-access-entry` when the contract ends. Avoid sharing a kubeconfig exported from an admin workstation; each person should chain through SSO so CloudTrail records their principal.
-
-Document the principal ARN in the ticket; access entry names are not secrets but make audits easier.
-
-## Scenario: split prod and nonprod clusters
-
-Never reuse the same IAM role for Pod Identity in prod and dev. S3 bucket ARNs differ; ELB permissions in prod should include tag conditions prod-only. `list-pod-identity-associations` output should fit on one screen per cluster. If it does not, you likely attached a shared “app-role” to dozens of ServiceAccounts.
+A contractor needs read-only API access to `eks-net-lab` for two weeks. Create a dedicated IAM role in Identity Center, add an access entry with `AmazonEKSViewPolicy` scoped to `eks-net-lab`, and a `RoleBinding` to the built-in `view` Role. Set a calendar reminder to `aws eks delete-access-entry` when the contract ends. Avoid sharing a kubeconfig exported from an admin workstation; each person should chain through SSO so CloudTrail records their principal. Document the principal ARN in the ticket so audits stay reconstructible.
 
 ## Scenario: IRSA break during OIDC thumbprint rotation
 
-If someone recreates the OIDC provider or cluster with a new issuer URL, IRSA trust policies with the old `sub` path still validate only for matching ServiceAccounts, but the **issuer URL** in the trust must match. Symptoms: Pods mount tokens but `AssumeRoleWithWebIdentity` fails. Pod Identity associations avoid issuer coupling for new workloads; fix IRSA by updating trust `Federated` ARN and rolling Pods after `aws iam update-open-id-connect-provider-thumbprint` if required.
+If someone recreates the OIDC provider or cluster with a new issuer URL, IRSA trust policies with the old Federated ARN fail even when `sub` still matches the ServiceAccount. Symptoms: Pods mount tokens but `AssumeRoleWithWebIdentity` fails. Fix IRSA by updating the trust `Federated` ARN and rolling Pods. Prefer Pod Identity for new workloads so they are not coupled to issuer thumbprints.
 
 ```bash rail=oidc-issuer
 aws eks describe-cluster --name k8s-ep45 --query 'cluster.identity.oidc.issuer' --output text
 aws iam list-open-id-connect-providers
 ```
 
-## Scenario: least privilege for the load balancer controller
+## Incident response hooks
 
-Start from the upstream IAM JSON and delete statements you do not need (for example WAF if you do not use it). Add `Condition` keys on cluster tags. Create a Pod Identity association on `kube-system/aws-load-balancer-controller`. Roll the Deployment. Run the part 46 Ingress lab again; if it fails, widen one statement at a time rather than reattaching `Resource: "*"` wholesale.
+When credentials leak, rotate by deleting the Pod Identity association or removing the IRSA annotation, then invalidate sessions (detach and reattach the IAM policy, or tighten `iam:UpdateAssumeRolePolicy` to deny the old `sub`). Roll affected Deployments so Pods drop cached creds. Document role ARNs next to the Helm release name in your runbook.
 
-## Mapping table: who authenticates where
+`sts:TagSession` on Pod Identity roles lets you require tags in policies, for example `aws:PrincipalTag/eks-cluster-arn` matching this cluster. CloudTrail shows `AssumeRole` events with session context that links back to the association.
 
-| Actor | AWS auth | Kubernetes auth |
-| --- | --- | --- |
-| Developer SSO | Access entry + EKS access policy | RBAC RoleBinding |
-| Node kubelet | Instance profile / node entry | Node authorizer |
-| Pod calling S3 | Pod Identity or IRSA | ServiceAccount |
-| Controller webhook | IRSA or Pod Identity | ServiceAccount in kube-system |
+## RBAC mistakes that bypass IAM care
 
-The API server **always** ends the chain with RBAC for Kubernetes API calls. AWS IAM ends the chain for `aws` CLI calls from Pods.
+| Mistake | Effect |
+| --- | --- |
+| `ClusterRoleBinding` to `viewers` with `cluster-admin` | SSO viewers own the cluster |
+| Shared default ServiceAccount in a namespace | Every Pod gets the same IAM role |
+| Long-lived kubeconfig with a static IAM user | No access entry audit trail |
+| Fat node instance profile for S3 | Every Pod on the node can reach IMDS |
 
-## OpenID thumbprint and federation hygiene
+Service control policies can deny `eks:CreatePodIdentityAssociation` or `iam:PassRole`. If association fails with `AccessDenied`, check Organization trails before you debug Kubernetes.
 
-The EKS OIDC issuer enables IRSA and some external integrations. It is not replaced by Pod Identity, which uses `pods.eks.amazonaws.com`. Clusters mid-migration may still need a healthy OIDC provider for third-party CI jobs that use `AssumeRoleWithWebIdentity` from GitHub Actions or GitLab. Keep that provider documented separately from Pod Identity associations.
+## When it goes wrong
 
-## Testing negative cases
+- **`kubectl` forbidden after SSO.** Access entry missing for that principal ARN, or RBAC groups do not match the entry.
+- **Pod Identity association fails.** Agent DaemonSet missing, `iam:PassRole` denied by SCP, or wrong ServiceAccount name.
+- **IRSA AssumeRole fails.** OIDC issuer URL or thumbprint mismatch after cluster recreate.
+- **Locked out of the API.** Bootstrap creator admin removed without a replacement entry; use the emergency access path in the cluster access docs.
+- **Fat node role.** Workloads inherit IMDS access; move permissions onto Pod Identity or IRSA roles.
 
-After you scope the S3 policy, exec into the Pod and attempt `aws s3 ls s3://forbidden-bucket`. Expect `AccessDenied`. After you bind `viewers`, run `kubectl auth can-i delete secrets --as=viewers-sso --as-group=viewers -n eks-net-lab` and expect `no`. Negative tests prove the lesson’s least-privilege section stuck.
+Troubleshooting order on the laptop: `aws sts get-caller-identity`, `aws eks update-kubeconfig`, access entry present for that ARN, then RBAC for the groups on the entry. The load balancer controller and VPC CNI DaemonSet from part 46 both run under ServiceAccounts in `kube-system`; their AWS permissions should be Pod Identity or IRSA, not the node instance profile. Security groups for Pods required CNI 1.11+ for the Pod Identity combination on those Pods.
 
-```bash rail=negative-s3
-kubectl -n eks-net-lab exec deploy/s3-reader -- aws s3 ls s3://forbidden-bucket 2>&1 | tail -1
-```
-
-## Audit exports for compliance
-
-Export quarterly:
-
-```bash rail=audit-export
-aws eks list-access-entries --cluster-name k8s-ep45 --output json > audit-access-entries.json
-aws eks list-pod-identity-associations --cluster-name k8s-ep45 --output json > audit-pod-id.json
-kubectl get rolebindings,clusterrolebindings -A -o json > audit-rbac.json
-```
-
-Store them in a private bucket with versioning. Compliance teams care that human access and workload access are both reconstructible after personnel changes.
-
-## When to keep aws-auth temporarily
-
-`API_AND_CONFIG_MAP` exists because node AMIs and legacy automation still write mapRoles. Keep aws-auth for **nodes only** until every node group has an `EC2_LINUX` access entry. Humans should not remain in aws-auth once entries work; duplicate mappings confuse `kubectl` authentication debugging.
-
-## kubectl and IAM troubleshooting order
-
-1. `aws sts get-caller-identity` on the workstation (SSO session live?)
-2. `aws eks update-kubeconfig` with the right cluster ARN
-3. `kubectl auth whoami` if supported on your version
-4. Access entry present for that principal ARN?
-5. RBAC bindings for the groups on the entry?
-
-Skipping step four after migrating off aws-auth is the most common lockout during cutover.
-
-## Connect back to part 46
-
-The load balancer controller and VPC CNI DaemonSet both run under ServiceAccounts in `kube-system`. Their AWS permissions should be Pod Identity or IRSA, not the node instance profile. When you tightened security groups for Pods in part 46, the docs required CNI 1.11+ for Pod Identity on those Pods. Identity and networking lessons meet on that version gate.
-
-## Command reference card (identity)
-
-| Intent | AWS CLI | kubectl |
-| --- | --- | --- |
-| Who am I on laptop | `aws sts get-caller-identity` | |
-| Cluster auth mode | `aws eks describe-cluster` | |
-| Human API access | `create-access-entry` | RBAC bind |
-| Workload AWS API | `create-pod-identity-association` | set `serviceAccountName` |
-| Legacy workload | IAM trust + SA annotation | roll Pods |
-| Audit workloads | `list-pod-identity-associations` | `get sa -A` |
-
-## Final lab checklist
-
-- [ ] Authentication mode documented
-- [ ] At least one access entry for humans tested
-- [ ] Pod Identity association working with `get-caller-identity` in Pod
-- [ ] One IRSA trust policy captured for comparison
-- [ ] Fat policy replaced with prefix-scoped S3 or ELB policy
-- [ ] Negative test recorded
-
-Tick each box on a shared doc before you mark the EKS identity module complete for your team.
 ## Cheat sheet
 
 | Task | Command | Note |
@@ -547,21 +370,20 @@ Tick each box on a shared doc before you mark the EKS identity module complete f
 | Create entry | `aws eks create-access-entry` | IAM ARN + Kubernetes groups |
 | Associate policy | `aws eks associate-access-policy` | AWS managed EKS policy |
 | Pod Identity assoc | `aws eks create-pod-identity-association` | namespace + SA + role |
-| List assoc | `aws eks list-pod-identity-associations` | audit |
+| List associations | `aws eks list-pod-identity-associations` | audit workloads |
+| List entries | `aws eks list-access-entries` | audit humans |
 | IRSA annotation | `eks.amazonaws.com/role-arn` on ServiceAccount | legacy charts |
-| Agent | `eks-pod-identity-agent` DaemonSet | required for Pod Identity |
-| RBAC bind | `RoleBinding` to group `viewers` | in-cluster verbs |
-| Tighten S3 | Condition keys on prefix | least privilege |
+| RBAC check | `kubectl auth can-i ... --as=... --as-group=...` | prove least privilege |
 
 ## Recap
 
-- Access entries map IAM principals to Kubernetes users and groups; authentication mode controls whether aws-auth still matters.
-- EKS access policies scope AWS-layer cluster access; Kubernetes RBAC still governs API verbs inside the cluster.
-- Pod Identity uses associations and a node agent; IRSA uses OIDC trust and projected tokens. Many clusters run both during migration.
-- Least privilege means separate roles per workload, scoped resources, and periodic audits of associations and trust policies.
+- Access entries replace most human mappings in `aws-auth` and pair with Kubernetes RBAC.
+- Pod Identity associations are the preferred workload path; IRSA remains common in Helm charts.
+- Least privilege needs narrow IAM policies **and** narrow RoleBindings.
+- Migrate authentication mode carefully so you do not lock yourself out of the cluster API.
+- Controllers from part 46 should use Pod Identity or IRSA, not the node instance profile.
 
-*Command explanations and quoted passages in this lesson come from or adapt the [Amazon EKS User Guide](https://docs.aws.amazon.com/eks/latest/userguide/) sections on access entries, Pod Identity, and IAM roles for service accounts, plus the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/). Amazon Web Services and Amazon EKS are trademarks of Amazon.com, Inc. or its affiliates. Kubernetes® is a registered trademark of The Linux Foundation.*
-
+*Command explanations and quoted passages in this lesson come from or adapt the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), the [Amazon EKS User Guide](https://docs.aws.amazon.com/eks/latest/userguide/), and related AWS documentation cited above. We shortened and edited some passages. Amazon Web Services, AWS, and Amazon EKS are trademarks of Amazon.com, Inc. or its affiliates. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by Amazon Web Services, Inc. or The Linux Foundation.*
 
 ```rail
 id: "auth-mode"
@@ -569,10 +391,20 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
+      - token: "aws"
+        text: "The AWS CLI."
+      - token: "eks"
+        text: "Amazon EKS service commands."
       - token: "describe-cluster"
-        text: "Read authenticationMode for the EKS cluster."
-      - token: "aws-auth"
-        text: "Legacy ConfigMap mapping IAM to Kubernetes users."
+        text: "Read cluster configuration including accessConfig."
+      - token: "--query"
+        text: "Print only authenticationMode."
+      - token: "kubectl"
+        text: "Inspect the legacy aws-auth ConfigMap."
+      - token: "get"
+        text: "Fetch the ConfigMap."
+      - token: "configmap"
+        text: "aws-auth in kube-system."
 ```
 
 ```rail
@@ -582,41 +414,15 @@ items:
     label: "Explain this command"
     lines:
       - token: "create-access-entry"
-        text: "Register an IAM principal with Kubernetes username and groups."
+        text: "Map an IAM principal to a Kubernetes identity."
+      - token: "--principal-arn"
+        text: "IAM role or user ARN, often an SSO permission set role."
+      - token: "--kubernetes-groups"
+        text: "Groups used later in RoleBindings."
       - token: "associate-access-policy"
-        text: "Attach an AWS managed EKS access policy to that principal."
-```
-
-```rail
-id: "pod-identity-assoc"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "create-pod-identity-association"
-        text: "Bind a ServiceAccount in a namespace to an IAM role for Pods."
-      - token: "put-role-policy"
-        text: "Inline policy scoped to one S3 bucket."
-```
-
-```rail
-id: "find-irsa"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "eks.amazonaws.com/role-arn"
-        text: "Annotation that marks IRSA-enabled ServiceAccounts."
-```
-
-```rail
-id: "test-s3"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "get-caller-identity"
-        text: "Confirm the Pod assumed the expected IAM role."
+        text: "Attach an AWS managed EKS access policy."
+      - token: "--access-scope"
+        text: "Limit the policy to a namespace when possible."
 ```
 
 ```rail
@@ -625,8 +431,102 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "RoleBinding"
-        text: "Grant the viewers group read access in eks-net-lab."
+      - token: "kubectl"
+        text: "The Kubernetes command-line client."
+      - token: "apply"
+        text: "Create the RoleBinding."
+      - token: "auth"
+        text: "Authorization helpers."
+      - token: "can-i"
+        text: "Test verbs as the access-entry username and group."
+```
+
+```rail
+id: "pod-id-agent"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "get"
+        text: "Confirm the Pod Identity agent DaemonSet exists."
+      - token: "daemonset"
+        text: "eks-pod-identity-agent in kube-system."
+      - token: "describe-addon"
+        text: "Read the managed addon status from EKS."
+```
+
+```rail
+id: "pod-identity-assoc"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "iam"
+        text: "Create the workload role and inline policy."
+      - token: "create-role"
+        text: "Role trusted by pods.eks.amazonaws.com."
+      - token: "put-role-policy"
+        text: "Attach the scoped S3 policy document."
+      - token: "create-pod-identity-association"
+        text: "Link namespace, ServiceAccount, and role to the cluster."
+```
+
+```rail
+id: "test-s3"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "apply"
+        text: "Create the ServiceAccount and Deployment."
+      - token: "exec"
+        text: "Run AWS CLI inside the Pod."
+      - token: "sts"
+        text: "Show the assumed role identity."
+      - token: "s3"
+        text: "List objects in the allowlisted bucket."
+```
+
+```rail
+id: "negative-s3"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "exec"
+        text: "Run a command that should fail."
+      - token: "s3"
+        text: "List a forbidden bucket."
+      - token: "ls"
+        text: "Expect AccessDenied when least privilege works."
+```
+
+```rail
+id: "find-irsa"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "get"
+        text: "List ServiceAccounts across namespaces."
+      - token: "sa"
+        text: "Short name for ServiceAccount."
+      - token: "python3"
+        text: "Filter annotations that contain eks.amazonaws.com/role-arn."
+```
+
+```rail
+id: "irsa-trust"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "get"
+        text: "Read the IRSA annotation from a controller ServiceAccount."
+      - token: "iam"
+        text: "Fetch the role trust policy."
+      - token: "get-role"
+        text: "Show AssumeRolePolicyDocument for comparison."
 ```
 
 ```rail
@@ -636,47 +536,9 @@ items:
     label: "Explain this command"
     lines:
       - token: "list-pod-identity-associations"
-        text: "Audit workload IAM bindings."
-```
-
-```rail
-id: "pod-id-agent"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "eks-pod-identity-agent"
-        text: "DaemonSet that serves credentials for Pod Identity."
-```
-
-```rail
-id: "irsa-trust"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "get-role"
-        text: "Inspect trust policy sub condition for a ServiceAccount."
-```
-
-```rail
-id: "create-token"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "create token"
-        text: "Mint a bounded Kubernetes token for the ServiceAccount."
-```
-
-```rail
-id: "access-policies"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "list-associated-access-policies"
-        text: "Show AWS-layer policies on an access entry."
+        text: "Audit workload associations on the cluster."
+      - token: "list-access-entries"
+        text: "Audit human and node access entries."
 ```
 
 ```rail
@@ -686,35 +548,9 @@ items:
     label: "Explain this command"
     lines:
       - token: "update-cluster-config"
-        text: "Move toward API-only authentication for access entries."
-```
-
-```rail
-id: "agent-logs"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "eks-pod-identity-agent"
-        text: "Logs from the credential agent DaemonSet."
-```
-```rail
-id: "helm-irsa"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "helm list"
-        text: "Find installed charts that may still use IRSA annotations."
-```
-```rail
-id: "can-i"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "auth can-i"
-        text: "Test effective RBAC for the access entry username."
+        text: "Change cluster access configuration."
+      - token: "--access-config"
+        text: "Set authenticationMode to API_AND_CONFIG_MAP for migration."
 ```
 
 ```rail
@@ -723,24 +559,10 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "oidc.issuer"
-        text: "Cluster OIDC URL used in IRSA trust policies."
-```
-```rail
-id: "negative-s3"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "forbidden-bucket"
-        text: "Expect AccessDenied when IAM scope is correct."
-```
-```rail
-id: "audit-export"
-items:
-  - kind: "explain"
-    label: "Explain this command"
-    lines:
-      - token: "list-access-entries"
-        text: "Snapshot human access for compliance archives."
+      - token: "describe-cluster"
+        text: "Read the cluster OIDC issuer URL used by IRSA."
+      - token: "--query"
+        text: "Print cluster.identity.oidc.issuer."
+      - token: "list-open-id-connect-providers"
+        text: "List IAM OIDC providers in the account for comparison."
 ```
