@@ -21,8 +21,8 @@ lessonKit:
   id: k8s-46
 wildness:
   rating: 1
-  verified: "AWS EKS VPC CNI, security groups for Pods, and AWS Load Balancer Controller docs opened 16 Dec 2026; cloud commands NOT RUN"
-  claimed: "CNI env keys, prefix delegation, SecurityGroupPolicy shape, and Ingress annotations come from the EKS user guide and controller docs"
+  verified: "EKS VPC CNI and networking docs opened 16 Dec 2026; no live cluster run"
+  claimed: "Prefix delegation and ALB facts from the EKS user guide"
 verdict: "On EKS each Pod IP is a VPC address from the VPC CNI; prefix delegation and security groups stretch and secure that model, and the AWS Load Balancer Controller publishes Ingress-backed ALBs that target those IPs."
 sources:
   - title: "Assign IPs to Pods with the Amazon VPC CNI (Amazon EKS User Guide)"

@@ -20,8 +20,8 @@ lessonKit:
   id: k8s-50
 wildness:
   rating: 2
-  verified: "EKS kubernetes-versions, upgrade, add-on, and CloudWatch observability guides opened 16 Dec 2026; no live upgrade here"
-  claimed: "Support calendar, skew limits, and extended support from AWS and Kubernetes docs at read time; sample CLI output is shaped"
+  verified: "EKS version, upgrade, and observability docs opened 16 Dec 2026; no live run"
+  claimed: "Support calendar and upgrade order from the EKS user guide"
 verdict: "Upgrade the control plane first, then nodes and add-ons; standard support covers roughly 14 months and extended support adds another year at higher cost; Container Insights and AMP close the operations loop."
 sources:
   - title: "Understand the Kubernetes version lifecycle on EKS (Amazon EKS documentation)"

@@ -20,8 +20,8 @@ lessonKit:
   id: k8s-45
 wildness:
   rating: 1
-  verified: "AWS EKS version calendar, create-cluster, and eksctl docs opened 16 Dec 2026; cloud create and delete commands NOT RUN"
-  claimed: "Standard and extended support versions, lifecycle months, and compute comparison come from the EKS user guide; eksctl release tag from GitHub"
+  verified: "AWS and eksctl docs opened 16 Dec 2026; no billable EKS resources created"
+  claimed: "Versions, Auto Mode, and compute table from the EKS user guide"
 verdict: "Start with eksctl and a small managed node group, pin a current standard-support Kubernetes version, use aws eks update-kubeconfig for kubectl, and only add Auto Mode or Fargate when your constraints map to what those paths actually manage."
 sources:
   - title: "Get started with Amazon EKS - eksctl (Amazon EKS User Guide)"

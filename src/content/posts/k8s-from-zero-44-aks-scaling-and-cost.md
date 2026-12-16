@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-44
 wildness:
   rating: 2
-  verified: "Microsoft Learn scaling, KEDA, NAP, Spot, and cost-analysis pages rechecked 16 Dec 2026; no az scale commands run on a subscription"
+  verified: "Learn scaling, KEDA, NAP, Spot, cost-analysis rechecked 16 Dec 2026; no az run"
   claimed: "Channel behaviour and add-on flags come from learn.microsoft.com/azure/aks"
 verdict: "Scale pods with HPA or KEDA, grow nodes with Cluster Autoscaler or NAP, keep Spot on interruptible work, and turn on cost analysis before you guess at spend."
 sources:

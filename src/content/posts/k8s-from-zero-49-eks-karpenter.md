@@ -21,7 +21,7 @@ lessonKit:
 wildness:
   rating: 2
   verified: "Karpenter getting-started and EKS autoscaling docs opened 16 Dec 2026; no live install here"
-  claimed: "Spot, consolidation, and install steps from Karpenter and EKS docs; sample output is shaped, not from a subscription run"
+  claimed: "Spot and consolidation steps from Karpenter and EKS docs; sample shaped"
 verdict: "Karpenter provisions nodes from pending Pods: NodePools choose instance types and capacity, EC2NodeClasses carry subnets and AMIs, consolidation returns idle capacity, and disruption budgets cap how many nodes may leave at once."
 sources:
   - title: "Getting started with Karpenter"

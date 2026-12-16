@@ -21,7 +21,7 @@ lessonKit:
 wildness:
   rating: 2
   verified: "EBS/EFS CSI user guides and snapshot API docs opened 16 Dec 2026; no live EKS run here"
-  claimed: "Default StorageClass names and CSI add-on steps from the EKS user guide; sample output is shaped, not from a subscription run"
+  claimed: "StorageClass and CSI steps from the EKS user guide; sample output shaped"
 verdict: "Block data with the EBS CSI driver and ReadWriteOnce; share files with the EFS CSI driver and ReadWriteMany; use VolumeSnapshot before you change a Stateful workload."
 sources:
   - title: "Use Kubernetes volume storage with Amazon EBS (Amazon EKS documentation)"

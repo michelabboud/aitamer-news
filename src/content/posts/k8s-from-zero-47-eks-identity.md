@@ -21,7 +21,7 @@ lessonKit:
   id: k8s-47
 wildness:
   rating: 1
-  verified: "Amazon EKS User Guide sections on access entries and Pod Identity opened 16 Dec 2026; cloud IAM and association commands NOT RUN"
+  verified: "EKS access entries and Pod Identity docs opened 16 Dec 2026; no live run"
   claimed: "Authentication modes, associations, access policies and RBAC layering follow the EKS user guide"
 verdict: "Access entries tie SSO and IAM roles to Kubernetes users; Pod Identity and IRSA give Pods AWS credentials, and least privilege needs both AWS policies and RBAC to stay narrow."
 sources:
