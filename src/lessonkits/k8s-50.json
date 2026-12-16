@@ -10,7 +10,7 @@
     "description": "Plan EKS control plane and node upgrades, read the 26-month support window, manage EKS add-ons, and wire Container Insights and managed Prometheus for operations.",
     "url": "https://aitamer.news/posts/k8s-from-zero-50-eks-operations/",
     "source": "src/content/posts/k8s-from-zero-50-eks-operations.md",
-    "tested": "EKS upgrade, add-on, and CloudWatch observability guides opened 1 Dec 2026",
+    "tested": "EKS kubernetes-versions, upgrade, add-on, and CloudWatch observability guides opened 16 Dec 2026; no live upgrade run",
     "cluster": "k8s-from-zero",
     "rule": "Upgrade the control plane first, then nodes and add-ons; standard support covers roughly 14 months and extended support adds another year at higher cost; Container Insights and AMP close the operations loop."
   },
@@ -21,10 +21,10 @@
   "art": {
     "file": "art/art-k8s-50.jpg",
     "alt": "A slate upgrade ladder climbs a 26-month support timeline while three coral instrument panels watch add-ons, metrics and cost on the pier.",
-    "credit": "© https://aitamer.news",
+    "credit": "\u00a9 https://aitamer.news",
     "focus": "50% 45%"
   },
-  "share": "Free to share with credit: © aitamer.news",
+  "share": "Free to share with credit: \u00a9 aitamer.news",
   "next": {
     "label": "Next in the series",
     "title": "Next: Lesson 51, GKE and edge",
@@ -66,7 +66,7 @@
       },
       {
         "title": "Support lifecycle (EKS doc)",
-        "hint": "kubernetes-versions page, Dec 2026",
+        "hint": "kubernetes-versions page, 16 Dec 2026",
         "headName": "Phase",
         "headRole": "Duration",
         "headWhere": "Implication",
@@ -85,6 +85,11 @@
             "name": "End of extended",
             "role": "AWS auto plane upgrade",
             "where": "You still upgrade nodes and add-ons"
+          },
+          {
+            "name": "Rollback window",
+            "role": "7 days after in-place upgrade",
+            "where": "Needs EXTENDED policy for extended-only prior minor; auto end-of-extended cannot roll back"
           }
         ]
       },
@@ -223,6 +228,11 @@
             "q": "What is the recommended skew between control plane and kubelet on EKS?",
             "a": "Kubernetes allows up to three minor versions between kubelet and control plane, but EKS recommends matching the same minor on plane and nodes for production.",
             "lines": 2
+          },
+          {
+            "q": "Within how many days can you roll back an in-place EKS control plane upgrade, and when is rollback blocked?",
+            "a": "Within seven days of the upgrade completing, if the previous minor is still supported. Rollback to an extended-only prior minor needs upgrade policy EXTENDED. Automatic upgrades at end of extended support cannot be rolled back.",
+            "lines": 3
           }
         ]
       },
