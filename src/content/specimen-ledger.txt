@@ -1755,3 +1755,9 @@
 1752 fastembed-0-10-apple-gpu-coreml-length-sorted-batches-smve
 1753 pgbouncer-1-26-2-ten-security-fixes-auth-bypass-cross-user-queries
 1754 google-lyria-4-music-generation-editing-gemini-api
+1755 google-gemini-live-duplex-1-full-duplex-gemini-live-1-realtime-voice-models
+1756 meta-muse-video-2-muse-image-2-multi-shot-video-audio-editing-meta-model-api
+1757 google-gemini-titanium-frontier-cybersecurity-model-fairwind-beacon-approved-partners
+1758 bytedance-seedance-2-6-video-flagship-flash-editing-extension-native-4k
+1759 perplexity-hydra-1-flash-open-weight-multi-agent-research-model-rust-harness
+1760 tencent-hy-image-3-5-official-transparent-images-series-visual-referring-2k
