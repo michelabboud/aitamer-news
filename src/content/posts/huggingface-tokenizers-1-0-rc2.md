@@ -3,7 +3,7 @@ title: "Hugging Face tokenizers v1.0.0-rc.2: release candidate, not stable 1.0"
 description: "HF tagged tokenizers v1.0.0-rc.2 (2026-09-21): same API and token IDs as v0.23, performance refactor. Install with cargo add --pre. Encode 3–30× and related figures are HF/tokbench (M4 Max), not desk-measured."
 pubDate: 2026-09-24T09:15:12Z
 specimen: 19
-updatedDate: "2026-11-09T19:22:00Z"
+updatedDate: "2026-12-17T08:07:00Z"
 heroImage: https://media.aitamer.news/heroes/huggingface-tokenizers-1-0-rc2.jpg
 heroAlt: "Paper-cut coloured tokens spill from the left toward a striped coral and cream barrier, beside an arched cream vault door with a coral keyhole shield."
 section: rust
@@ -33,6 +33,14 @@ sources:
     url: https://www.npmjs.com/package/tokenizers-wasm
   - title: "Hugging Face tokenizers v1.0.0-rc.4 release"
     url: https://github.com/huggingface/tokenizers/releases/tag/v1.0.0-rc.4
+  - title: "Hugging Face blog: tokenizers v1.0.0, Faster. Correct. Everywhere."
+    url: https://huggingface.co/blog/tokenizers-v1-release
+  - title: "PyPI: tokenizers"
+    url: https://pypi.org/project/tokenizers/
+  - title: "crates.io: tokenizers"
+    url: https://crates.io/crates/tokenizers
+  - title: "fastembed-rs v8.0.0 release"
+    url: https://github.com/Anush008/fastembed-rs/releases/tag/v8.0.0
 ---
 
 On **2026-09-21**, Hugging Face tagged Rust **tokenizers** [`v1.0.0-rc.2`](https://github.com/huggingface/tokenizers/releases/tag/v1.0.0-rc.2), a **release candidate**, not stable `1.0.0`. Install path: `cargo add tokenizers --pre`. Companion post: [tokenizers v1 on the HF blog](https://huggingface.co/blog/tokenizers-v1).
@@ -72,3 +80,7 @@ Hugging Face tagged [v1.0.0-rc.3](https://github.com/huggingface/tokenizers/rele
 Hugging Face tagged [v1.0.0-rc.4](https://github.com/huggingface/tokenizers/releases/tag/v1.0.0-rc.4) on 9 November, still a pre-release. It brings back the Python APIs that libraries such as transformers and vLLM need, including vocabulary lookups, added tokens, serialization and a `DecodeStream` compatible with vLLM. Install it with `pip install --pre tokenizers==1.0.0rc4`.
 
 One change breaks code written against rc.3: a Python `Tokenizer` no longer encodes. It now holds an editable `tokenizer.json` config, and you call `tokenizer.compile()` to get a frozen `CompiledTokenizer` that encodes and decodes. Hugging Face says encoding then takes no lock and releases the GIL, and padding and truncation move into the config as encode defaults. HF still calls feature parity with 0.23 the main milestone before a stable 1.0.0.
+
+## Update, 16 December 2026: tokenizers 1.0.0 is stable
+
+Hugging Face released stable [tokenizers 1.0.0](https://huggingface.co/blog/tokenizers-v1-release); PyPI and crates.io list 1.0.0 as uploaded on 15 December. Hugging Face says v1.0.0 is "up to 50x faster than the previous stable release (0.23)", and that in its parity survey across 3,611 tokenizers, v1 gives exactly the same ids as 0.23 in 99.99% of encodes, with differences concentrated in rare scripts on BERT-style tokenizers. Hugging Face also notes that transformers still uses 0.23 because it relies on features not yet ported, so installing 1.0 does not by itself change transformers. The fastembed-rs maintainer released [8.0.0](https://github.com/Anush008/fastembed-rs/releases/tag/v8.0.0) on 16 December, moving to tokenizers 1.0 and reporting tokenization "4x to 39x faster in our test runs" with unchanged token ids; it is a breaking release.
