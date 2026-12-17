@@ -2,6 +2,7 @@
 title: "Alibaba releases HappyWan, a video model that makes 45-second clips with up to 70 references"
 description: "HappyWan is live on Alibaba Cloud Model Studio: text, image and reference-to-video, editing and extension, clips up to 45 seconds and billing per second."
 pubDate: "2026-12-08T07:55:00Z"
+updatedDate: "2026-12-17T16:37:00Z"
 specimen: 1654
 section: models
 subsection: movie-gen
@@ -29,6 +30,10 @@ sources:
     url: https://help.aliyun.com/en/model-studio/model-pricing
   - title: "GitHub: AlibabaCloud-Official/HappyWan"
     url: https://github.com/AlibabaCloud-Official/HappyWan
+  - title: "Alibaba Cloud Model Studio: HappyWan guide (Chinese)"
+    url: https://www.alibabacloud.com/help/zh/model-studio/happywan-guide
+  - title: "Alibaba Cloud Model Studio: HappyWan video generation API reference (Chinese)"
+    url: https://www.alibabacloud.com/help/zh/model-studio/happywan-video-generation-api-reference
 ---
 
 Alibaba has released HappyWan, a new video generation model, on its Model Studio API. The [release notes](https://help.aliyun.com/en/model-studio/newly-released-models) list it on 7 December 2026 in two versions: `happywan`, the standard model, and `happywan-prime`, which Alibaba says finishes tasks faster with the same capabilities.
@@ -62,3 +67,7 @@ Alibaba has not published a technical report, a model size or downloadable weigh
 ## Why this matters
 
 If you build video pipelines, HappyWan lets one call carry a whole short scene: 45 seconds, characters and sets from up to 70 references, plus sound, where Wan 3.0 topped out at 30 seconds. Budget before you batch: input video is billed alongside output, there is no free quota, and a single 45-second 1080P clip costs 54 yuan in Beijing. Save task IDs and fetch results quickly, because tasks can only be queried for 24 hours. For the wider field, our [AI movie models wrap-up](/posts/ai-movie-models-wrap-up-comparison/) is a good place to compare it against.
+
+## Update, 17 December 2026: 4K and 4K HDR on happywan-prime
+
+Alibaba added 4K and 4K HDR output to HappyWan on 16 December, on the happywan-prime model only. According to the [Model Studio guide](https://www.alibabacloud.com/help/zh/model-studio/happywan-guide) and [API reference](https://www.alibabacloud.com/help/zh/model-studio/happywan-video-generation-api-reference), 4K comes in UHD (16:9) and DCI (17:9) frames with 10-bit H.265/HEVC encoding, HDR is set with `dynamic_range` and works only at 4K, and image-to-video tasks cannot output 4K. Billing stays per second and varies by resolution; quality claims for the new modes are Alibaba's.
