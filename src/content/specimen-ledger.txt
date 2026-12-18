@@ -1770,3 +1770,8 @@
 1767 thinking-machines-inkling-interaction-always-on-multimodal-model
 1768 anthropic-claude-conjectures-open-molecular-biology-catalog-100m-grants
 1769 perplexity-for-engineering-coding-agent-local-remote-cloud-teammates
+1770 litellm-five-security-advisories-cvss-9-9-admin-takeover-api-key-theft
+1771 anthropic-claude-quick-write-beta-system-wide-voice-dictation-claude-desktop
+1772 huggingface-qwen4-35b-a3b-harness-adapter-lora-multi-effort-coding
+1773 cloudflare-artifacts-sdk-kumo-react-repository-browser-diffs
+1774 github-ai-scan-weak-classical-cryptography-pqc-migration-alerts-preview
