@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">Cluster Autoscaler versus node auto-provisioning</title>
+<desc id="d">Cluster Autoscaler grows and shrinks node pools you already defined. Node auto-provisioning selects VM sizes from pending pod requirements through Karpenter on AKS.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #0078d4; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.ah { fill: #6b7385; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" width="800" height="400"/>
+<text class="th" x="24" y="36">Cluster Autoscaler versus NAP</text>
+<rect class="boxa" x="40" y="70" width="330" height="280" rx="8"/>
+<text class="t" x="60" y="104">Cluster Autoscaler</text>
+<text class="ts" x="60" y="128">You define pool SKU and min/max</text>
+<rect class="box" x="70" y="150" width="120" height="48" rx="4"/>
+<text class="ts" x="88" y="178">userpool1</text>
+<rect class="box" x="210" y="150" width="120" height="48" rx="4"/>
+<text class="ts" x="228" y="178">+ nodes</text>
+<path class="ln" d="M190 174 H210"/>
+<text class="ts" x="60" y="230">Pending pods in that pool shape</text>
+<text class="ts" x="60" y="250">Scale-down drains empty nodes</text>
+<text class="ts" x="60" y="270">(same idea as part 37 on kind)</text>
+<text class="ts" x="60" y="310">Best when the SKU mix is known</text>
+<rect class="boxb" x="430" y="70" width="330" height="280" rx="8"/>
+<text class="t" x="450" y="104">Node auto-provisioning</text>
+<text class="ts" x="450" y="128">Karpenter on AKS; NodePool CRDs</text>
+<rect class="box" x="460" y="150" width="120" height="48" rx="4"/>
+<text class="ts" x="478" y="178">Pending pod</text>
+<rect class="box" x="610" y="150" width="120" height="48" rx="4"/>
+<text class="ts" x="628" y="178">Chosen VM</text>
+<path class="ln" d="M580 174 H610"/>
+<text class="ts" x="450" y="230">NAP picks size from requirements</text>
+<text class="ts" x="450" y="250">Preconfigured on AKS Automatic</text>
+<text class="ts" x="450" y="270">Enable explicitly on Standard</text>
+<text class="ts" x="450" y="310">Best when SKU planning is costly</text>
+</svg>
