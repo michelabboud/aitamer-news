@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
+<title id="t">kube-proxy iptables chains versus a BPF datapath map lookup</title>
+<desc id="d">Legacy kube-proxy installs many iptables rules per Service and EndpointSlice. Cilium with kube-proxy replacement stores backends in BPF maps; one program does a hash lookup and rewrites the destination without walking long iptables chains.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
+<text class="th" x="24" y="32">Two ways to reach a ClusterIP backend</text>
+<text class="th" x="60" y="68" style="font-size:14px">kube-proxy (iptables mode)</text>
+<rect class="box" x="40" y="80" width="340" height="160" rx="10"/>
+<text class="ts" x="56" y="108">KUBE-SERVICES → KUBE-SVC-… → KUBE-SEP-… chains</text>
+<text class="ts" x="56" y="132">Cost grows with Services and rules; full sync on changes</text>
+<text class="ts" x="56" y="156">DNAT to Pod IP; random backend per rule list</text>
+<text class="tm" x="56" y="200">iptables-save | wc -l  → thousands on busy clusters</text>
+<text class="th" x="440" y="68" style="font-size:14px">Cilium kube-proxy replacement</text>
+<rect class="boxc" x="420" y="80" width="340" height="160" rx="10"/>
+<text class="ts" x="436" y="108">Single BPF program at TC: map lookup by Service ID</text>
+<text class="ts" x="436" y="132">Backend slice from EndpointSlice; maglev or random choice</text>
+<text class="ts" x="436" y="156">No per-packet iptables walk for ClusterIP</text>
+<text class="tm" x="436" y="200">cilium status → KubeProxyReplacement: True</text>
+<rect class="boxb" x="40" y="280" width="720" height="140" rx="10"/>
+<text class="th" x="56" y="310" style="font-size:14px">What still runs in userspace</text>
+<text class="ts" x="56" y="336">cilium-agent watches Services, EndpointSlices, and Nodes; updates BPF maps</text>
+<text class="ts" x="56" y="360">You can run kube-proxy in parallel only during migration; disable it when BPF replacement is stable</text>
+<text class="ts" x="56" y="384">NodePort and external traffic still need correct routes; BPF handles the Service VIP hop</text>
+</svg>

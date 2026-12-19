@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
+<title id="t">HTTPRoute parentRefs bind to a Gateway listener</title>
+<desc id="d">parentRefs name the Gateway, namespace, sectionName matching spec.listeners[].name, and optional port. The controller copies rules only when Accepted is True on the parent listener.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
+<text class="th" x="24" y="32">Route attachment to parent Gateway</text>
+<rect class="boxb" x="40" y="70" width="300" height="200" rx="10"/>
+<text class="tm" x="190" y="100" text-anchor="middle">Gateway edge</text>
+<rect class="box" x="56" y="118" width="120" height="44" rx="8"/>
+<text class="ts" x="116" y="146" text-anchor="middle">listener http</text>
+<text class="ts" x="116" y="160" text-anchor="middle">:80</text>
+<rect class="box" x="204" y="118" width="120" height="44" rx="8"/>
+<text class="ts" x="264" y="146" text-anchor="middle">listener https</text>
+<text class="ts" x="264" y="160" text-anchor="middle">:443 TLS</text>
+<text class="ts" x="56" y="200">allowedRoutes.namespaces.from: Same</text>
+<text class="ts" x="56" y="222">Routes in k8s-from-zero may attach</text>
+<text class="ts" x="56" y="244">status.listeners[].attachedRoutes counts bindings</text>
+<rect class="boxc" x="420" y="70" width="340" height="200" rx="10"/>
+<text class="tm" x="590" y="100" text-anchor="middle">HTTPRoute shop-stable</text>
+<text class="ts" x="436" y="130">parentRefs:</text>
+<text class="tm" x="436" y="152">- name: edge</text>
+<text class="tm" x="436" y="170">sectionName: http</text>
+<text class="ts" x="436" y="198">hostnames: shop.lab.local</text>
+<text class="ts" x="436" y="220">rules → backendRefs shop-v1, shop-v2</text>
+<line class="lnc" x1="340" y1="140" x2="420" y2="140" marker-end="url(#ahc)"/>
+<text class="tc" x="348" y="132">sectionName</text>
+<text class="tc" x="348" y="124">must match</text>
+<rect class="box" x="40" y="290" width="720" height="148" rx="10"/>
+<text class="th" x="56" y="318" style="font-size:14px">Status path</text>
+<text class="ts" x="56" y="344">Gateway Programmed=True → listeners programmed → Route parent Accepted=True → traffic flows</text>
+<text class="ts" x="56" y="366">Wrong sectionName (http vs https) → Accepted=False; fix parentRefs before changing DNS</text>
+<text class="ts" x="56" y="388">Cross-namespace parentRef needs ReferenceGrant on Gateway namespace when policy requires it</text>
+<text class="tm" x="56" y="416">kubectl describe httproute shop-stable → Parents: Gateway/edge, Conditions: Accepted=True</text>
+</svg>
