@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
+<title id="t">Where the three policy engines sit in admission</title>
+<desc id="d">A request passes authentication and authorization, then mutating admission, then validating admission. ValidatingAdmissionPolicy runs inside kube-apiserver as CEL, highlighted, with no extra process. Kyverno and Gatekeeper are validating webhooks. Their controllers must be running or the failure policy decides. A webhook that is down with failurePolicy Fail rejects the request.</desc>
+
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="440" rx="12"/>
+<text class="th" x="24" y="32">One of these is in-process. Two are webhooks.</text>
+<rect class="box" x="16" y="80" width="120" height="80" rx="10"/>
+<text class="tm" x="30" y="104">request</text>
+<text class="ts" x="30" y="122">create Pod</text>
+<line class="ln" x1="136" y1="120" x2="156" y2="120" marker-end="url(#ah)"/>
+<rect class="box" x="156" y="80" width="120" height="80" rx="10"/>
+<text class="tm" x="170" y="104">authn</text>
+<text class="ts" x="170" y="122">who</text>
+<line class="ln" x1="276" y1="120" x2="296" y2="120" marker-end="url(#ah)"/>
+<rect class="box" x="296" y="80" width="120" height="80" rx="10"/>
+<text class="tm" x="310" y="104">RBAC</text>
+<text class="ts" x="310" y="122">allowed?</text>
+<line class="ln" x1="416" y1="120" x2="440" y2="120" marker-end="url(#ah)"/>
+<rect class="boxn" x="440" y="70" width="150" height="100" rx="10"/>
+<text class="tm" x="454" y="94">mutating</text>
+<text class="ts" x="454" y="112">may change</text>
+<text class="ts" x="454" y="130">the object</text>
+<line class="ln" x1="590" y1="120" x2="614" y2="120" marker-end="url(#ah)"/>
+<rect class="boxc" x="614" y="56" width="170" height="128" rx="10"/>
+<text class="tc" x="628" y="80">validating</text>
+<text class="ts" x="628" y="98">VAP, in process</text>
+<text class="ts" x="628" y="116">Kyverno webhook</text>
+<text class="ts" x="628" y="134">Gatekeeper webhook</text>
+<text class="ts" x="628" y="152">then etcd</text>
+<rect class="panel" x="16" y="230" width="560" height="170" rx="10"/>
+<text class="tm" x="30" y="254">If the webhook is down</text>
+<text class="ts" x="30" y="272">failurePolicy Fail rejects the request.</text>
+<text class="ts" x="30" y="290">failurePolicy Ignore skips that policy.</text>
+<text class="ts" x="30" y="308">VAP has the same two failurePolicy values.</text>
+<text class="ts" x="30" y="326">A binding's validationActions still decide</text>
+<text class="ts" x="30" y="344">what a false CEL expression does.</text>
+
+</svg>

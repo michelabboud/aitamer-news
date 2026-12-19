@@ -1,0 +1,119 @@
+{
+  "$comment": "Lesson-kit content for lesson 75. Facts are copied from the lesson post.",
+  "slug": "k8s-75",
+  "campaign": "k8s-75",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 75,
+    "title": "Kubernetes from Zero, part 75: audit logs, Falco, and the kernel controls on a Pod",
+    "shortTitle": "Audit logs, Falco, and the kernel controls on a Pod",
+    "description": "API audit policies, Falco rules, seccomp and AppArmor profiles, and user namespaces, including what kind cannot see.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-75-runtime-security-and-audit/",
+    "source": "src/content/posts/k8s-from-zero-75-runtime-security-and-audit.md",
+    "tested": "Docs checked 1 Dec 2026 against the cited pages. No live cluster run.",
+    "cluster": "kind, with the caveats in the lesson",
+    "rule": "Audit logs say who called the API. Falco says which syscall ran. Seccomp, AppArmor, and user namespaces limit that process."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-75.jpg",
+    "alt": "A slate paper watchtower casts a yellow beam over a cream crate inside a coral fence, on layered navy paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Lesson 76, the cluster CA and certificate expiry",
+    "summary": "kubeadm authorities, kubelet client rotation, and an expired leaf.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Audit logs, Falco, and the kernel controls on a Pod.",
+    "boards": [
+      {
+        "title": "Controls",
+        "hint": "from the lesson",
+        "headName": "Name",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Audit",
+            "role": "First matching rule sets None, Metadata, Request, or RequestResponse.",
+            "where": "--audit-policy-file"
+          },
+          {
+            "name": "Falco",
+            "role": "condition, output, priority. Alerts do not block the syscall.",
+            "where": "driver often fails on kind"
+          },
+          {
+            "name": "seccomp",
+            "role": "RuntimeDefault, Localhost, or Unconfined. Privileged stays Unconfined.",
+            "where": "stable since v1.19"
+          },
+          {
+            "name": "user ns",
+            "role": "hostUsers: false. Stable since v1.36. Forbids host namespaces.",
+            "where": "node runtime must support it"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What to remember",
+      "hint": "from the lesson",
+      "items": [
+        {
+          "who": "secrets",
+          "what": "Log Secrets at Metadata so the value is not in the audit file."
+        },
+        {
+          "who": "apparmor",
+          "what": "Stable since 1.31. The kubelet rejects the Pod if the node has no module."
+        },
+        {
+          "who": "falco",
+          "what": "An empty alert stream can mean the driver did not attach."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Audit and profiles",
+        "commands": [
+          {
+            "cmd": "kubectl get pods -A",
+            "note": "no audit file until the API server flag is set"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers are in the lesson. Several steps cannot finish on a default kind cluster. The lesson says which ones.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Which audit level avoids writing a Secret value?",
+            "a": "Metadata. Request and RequestResponse include bodies. Put the Secrets rule before a broader rule, because the first match wins.",
+            "lines": 3
+          },
+          {
+            "q": "What does hostUsers: false change, and what can it not combine with?",
+            "a": "Root in the Pod maps to an unprivileged host uid. It cannot combine with hostNetwork, hostIPC, or hostPID.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

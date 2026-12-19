@@ -1,0 +1,134 @@
+{
+  "$comment": "Lesson-kit content for lesson 73. Facts are copied from the lesson post.",
+  "slug": "k8s-73",
+  "campaign": "k8s-73",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 73,
+    "title": "Kubernetes from Zero, part 73: scan an image, write an SBOM, and verify a signature",
+    "shortTitle": "Scan an image, write an SBOM, and verify a signature",
+    "description": "Trivy scans and SBOMs, Sigstore cosign keyless signing, and why admission is where a cluster enforces the check.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-73-supply-chain-security/",
+    "source": "src/content/posts/k8s-from-zero-73-supply-chain-security.md",
+    "tested": "Docs checked 1 Dec 2026 against the cited pages. No live cluster run.",
+    "cluster": "kind, with the caveats in the lesson",
+    "rule": "A scan lists what is in an image. A signature says who published that digest. The cluster only learns either fact if admission, or your pipeline, checks it."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-73.jpg",
+    "alt": "A cream paper crate with a coral wax disc on the lid sits beside a slate clipboard of blank lines, on torn sand paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Lesson 74, one rule in three policy engines",
+    "summary": "ValidatingAdmissionPolicy, Kyverno, and Gatekeeper on the same rule.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Scan an image, write an SBOM, and verify a signature.",
+    "boards": [
+      {
+        "title": "Artifacts",
+        "hint": "from the lesson",
+        "headName": "Name",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "digest",
+            "role": "The bytes. A tag can move.",
+            "where": "sign and scan this"
+          },
+          {
+            "name": "SBOM",
+            "role": "Names, versions, relationships. Not a verdict.",
+            "where": "SPDX or CycloneDX"
+          },
+          {
+            "name": "signature",
+            "role": "Keyless cosign binds a Fulcio cert and a Rekor entry.",
+            "where": "check issuer and identity"
+          },
+          {
+            "name": "CEL",
+            "role": "Can reject an image string. Cannot check a signature.",
+            "where": "ValidatingAdmissionPolicy"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What to remember",
+      "hint": "from the lesson",
+      "items": [
+        {
+          "who": "cyclonedx",
+          "what": "trivy image --format cyclonedx skips vulnerabilities unless you pass --scanners vuln."
+        },
+        {
+          "who": "verify",
+          "what": "A valid signature is not your signature. The policy names the issuer and the identity."
+        },
+        {
+          "who": "kind",
+          "what": "Client tools run on a laptop. Admission verify needs a webhook, the image, and a log it can reach."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "SBOM",
+        "commands": [
+          {
+            "cmd": "trivy image --format spdx-json --output result.json alpine:3.15",
+            "note": "docs example; use your digest"
+          },
+          {
+            "cmd": "trivy image --format cyclonedx --output result.json alpine:3.15",
+            "note": "vulns off unless --scanners vuln"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers are in the lesson. Several steps cannot finish on a default kind cluster. The lesson says which ones.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Why sign a digest rather than a tag?",
+            "a": "A tag can move to new bytes after you scan or sign. The digest names one set of bytes.",
+            "lines": 3
+          },
+          {
+            "q": "What does keyless cosign discard, and what does a verifier use instead?",
+            "a": "It discards the private key. Verifiers use the short-lived Fulcio certificate and the Rekor entry.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Explain",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Why can ValidatingAdmissionPolicy not verify a signature?",
+            "a": "CEL can inspect the image string. The docs do not give it a function that calls Fulcio or Rekor. That check is a webhook.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

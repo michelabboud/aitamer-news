@@ -1,0 +1,127 @@
+{
+  "$comment": "Lesson-kit content for lesson 76. Facts are copied from the lesson post.",
+  "slug": "k8s-76",
+  "campaign": "k8s-76",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 76,
+    "title": "Kubernetes from Zero, part 76: the cluster CA, kubelet rotation, and an expired leaf",
+    "shortTitle": "The cluster CA, kubelet rotation, and an expired leaf",
+    "description": "kubeadm's certificate authorities, how kubelet client certificates rotate, and what breaks when a one-year leaf expires.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-76-cluster-pki-and-certificates/",
+    "source": "src/content/posts/k8s-from-zero-76-cluster-pki-and-certificates.md",
+    "tested": "Docs checked 1 Dec 2026 against the cited pages. No live cluster run.",
+    "cluster": "kind, with the caveats in the lesson",
+    "rule": "Leaves last a year. The CA lasts about ten. kubeadm renews control-plane leaves. The kubelet renews its client certificate through a CSR."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-76.jpg",
+    "alt": "Three blank cream certificates hang from a slate paper branch, the rightmost one backed by a coral sheet, on navy paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Lesson 77, cert-manager and ExternalDNS",
+    "summary": "Workload certificates and DNS records, and what kind cannot publish.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "The cluster CA, kubelet rotation, and an expired leaf.",
+    "boards": [
+      {
+        "title": "Authorities",
+        "hint": "from the lesson",
+        "headName": "Name",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "cluster CA",
+            "role": "Signs the API server, the apiserver kubelet client, and admin.conf.",
+            "where": "pki/ca.crt"
+          },
+          {
+            "name": "etcd CA",
+            "role": "Signs etcd server, peer, and the API server's etcd client.",
+            "where": "pki/etcd"
+          },
+          {
+            "name": "front-proxy CA",
+            "role": "Signs the client used when the API server proxies.",
+            "where": "front-proxy-client"
+          },
+          {
+            "name": "kubelet client",
+            "role": "Rotates by CSR. Not listed in check-expiration.",
+            "where": "/var/lib/kubelet/pki"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What to remember",
+      "hint": "from the lesson",
+      "items": [
+        {
+          "who": "periods",
+          "what": "Leaf default 8760h, about a year. CA default 87600h, about ten years."
+        },
+        {
+          "who": "renew",
+          "what": "kubeadm certs renew all on each control-plane node, then restart static Pods."
+        },
+        {
+          "who": "window",
+          "what": "The kubelet asks for a new client cert when 30% to 10% of the life remains."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Expiry",
+        "commands": [
+          {
+            "cmd": "kubeadm certs check-expiration",
+            "note": "run on each control-plane node"
+          },
+          {
+            "cmd": "kubeadm certs renew all",
+            "note": "needs the CA key on that node"
+          },
+          {
+            "cmd": "kubectl get csr",
+            "note": "kubelet client rotation, not kubeadm renew"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers are in the lesson. Several steps cannot finish on a default kind cluster. The lesson says which ones.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Why is kubelet.conf missing from kubeadm certs check-expiration?",
+            "a": "kubeadm configures the kubelet to renew its client certificate under /var/lib/kubelet/pki, through the certificates API.",
+            "lines": 3
+          },
+          {
+            "q": "What does external CA mode mean for renewal?",
+            "a": "The CA key is not on the node. kubeadm will not sign replacement leaves.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

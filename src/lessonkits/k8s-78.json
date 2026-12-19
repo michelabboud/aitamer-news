@@ -1,0 +1,129 @@
+{
+  "$comment": "Lesson-kit content for lesson 78. Facts are copied from the lesson post.",
+  "slug": "k8s-78",
+  "campaign": "k8s-78",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 78,
+    "title": "Kubernetes from Zero, part 78: ingress and Gateway controllers after ingress-nginx",
+    "shortTitle": "Ingress and Gateway controllers after ingress-nginx",
+    "description": "What happened to ingress-nginx on 24 March 2026, and the facts on Traefik, NGINX Gateway Fabric, Envoy Gateway, Contour, and Emissary.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-78-ingress-and-gateway-controllers/",
+    "source": "src/content/posts/k8s-from-zero-78-ingress-and-gateway-controllers.md",
+    "tested": "Docs checked 1 Dec 2026 against the cited pages. No live cluster run.",
+    "cluster": "kind, with the caveats in the lesson",
+    "rule": "The Ingress API is still in Kubernetes. The ingress-nginx controller was retired on 24 March 2026. Replacements are other controllers, or Gateway API, and none of them is a silent swap."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-78.jpg",
+    "alt": "Three paper boats, slate, cream, and coral, float near a sand shore where a fourth cream boat is tied up with a rope.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Later lessons stay on the series page",
+    "summary": "The Ecosystem arc continues. This kit does not name a lesson that is not in the repo.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Ingress and Gateway controllers after ingress-nginx.",
+    "boards": [
+      {
+        "title": "Status",
+        "hint": "from the lesson",
+        "headName": "Name",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "ingress-nginx",
+            "role": "Retired 24 March 2026. Repository archived. Installs keep running, unpatched.",
+            "where": "Apache-2.0"
+          },
+          {
+            "name": "Traefik",
+            "role": "README: Kubernetes integration and a CRD provider.",
+            "where": "MIT"
+          },
+          {
+            "name": "NGINX Gateway Fabric",
+            "role": "Gateway API with NGINX as the data plane. Not ingress-nginx.",
+            "where": "Apache-2.0"
+          },
+          {
+            "name": "Envoy Gateway",
+            "role": "Gateway API. Quickstart uses port-forward without a load balancer.",
+            "where": "Apache-2.0"
+          },
+          {
+            "name": "Contour",
+            "role": "Ingress and HTTPProxy, Envoy control plane.",
+            "where": "CNCF incubating, 7 July 2020"
+          },
+          {
+            "name": "Emissary-ingress",
+            "role": "Envoy-based API gateway.",
+            "where": "CNCF incubating, 13 April 2021"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What to remember",
+      "hint": "from the lesson",
+      "items": [
+        {
+          "who": "find",
+          "what": "kubectl get pods -A -l app.kubernetes.io/name=ingress-nginx"
+        },
+        {
+          "who": "paths",
+          "what": "Stay on Ingress and rewrite annotations, or move to Gateway and HTTPRoute."
+        },
+        {
+          "who": "kind",
+          "what": "Port-forward. There is no cloud load balancer address."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Find the retired controller",
+        "commands": [
+          {
+            "cmd": "kubectl get pods --all-namespaces --selector app.kubernetes.io/name=ingress-nginx",
+            "note": "empty on a fresh kind cluster"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers are in the lesson. Several steps cannot finish on a default kind cluster. The lesson says which ones.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "What was retired on 24 March 2026, and what was not?",
+            "a": "The ingress-nginx controller was retired and its repository archived. The Ingress API is still part of Kubernetes. InGate was retired too.",
+            "lines": 3
+          },
+          {
+            "q": "Why is NGINX Gateway Fabric not a rename of ingress-nginx?",
+            "a": "Its repository describes a Gateway API implementation with NGINX as the data plane. Old Ingress objects are a different API.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
