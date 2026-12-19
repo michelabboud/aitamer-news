@@ -1,0 +1,90 @@
+{
+  "$comment": "Lesson-kit content for Lesson 64 draft.",
+  "slug": "k8s-64",
+  "campaign": "k8s-64",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 64,
+    "title": "Kubernetes from Zero, part 64: NetworkPolicy",
+    "shortTitle": "NetworkPolicy",
+    "description": "Start from default allow, apply default deny, write ingress and egress rules with namespace selectors, and test policies including DNS egress.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-64-networkpolicy/",
+    "source": "src/content/posts/k8s-from-zero-64-networkpolicy.md",
+    "tested": "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026",
+    "cluster": "k8s-ep28",
+    "rule": "Without a policy, all Pod traffic is allowed; default deny plus explicit allows restricts connections, and egress must include DNS."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-64.jpg",
+    "alt": "Hero pending: coral padlocks on paper Pod doors with dashed allow paths between teal namespaces.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 65",
+    "summary": "Continue the Networking arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Default deny, ingress, egress, selectors, DNS, kind enforcement limits.",
+    "boards": [
+      {
+        "title": "Policy shape",
+        "headName": "Pattern",
+        "headRole": "Effect",
+        "headWhere": "Note",
+        "rows": [
+          {"name": "No policy", "role": "Allow all traffic.", "where": "default"},
+          {"name": "Deny ingress", "role": "podSelector {} and Ingress type, no rules.", "where": "locks down"},
+          {"name": "DNS egress", "role": "Allow UDP/TCP 53 to kube-system.", "where": "required with egress deny"},
+          {"name": "Combined selectors", "role": "namespaceSelector and podSelector in one from item.", "where": "AND semantics"}
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Apply and test",
+        "commands": [
+          {"cmd": "kubectl apply -f default-deny-ingress NetworkPolicy", "note": "namespace app"},
+          {"cmd": "kubectl -n app run tester --rm -it --image=nicolaka/netshoot --restart=Never -- curl -m 2 http://api", "note": "ingress test"},
+          {"cmd": "kubectl apply -f allow-dns egress policy", "note": "UDP and TCP 53"},
+          {"cmd": "kubectl -n app exec other -- nslookup kubernetes.default", "note": "DNS after egress lock"},
+          {"cmd": "kubectl describe networkpolicy -n app", "note": "list policies"}
+        ]
+      },
+      {
+        "title": "Cross-namespace",
+        "commands": [
+          {"cmd": "kubectl create namespace front", "note": "peer namespace"},
+          {"cmd": "kubectl -n front run shop --labels tier=frontend", "note": "source labels"},
+          {"cmd": "kubectl -n front run xtest --rm -it --image=nicolaka/netshoot -- curl http://api.app.svc.cluster.local", "note": "combined selector test"}
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "CNI must enforce policies on your cluster; kindnet is API-only.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          {"q": "Why does default-deny egress break external HTTPS?", "a": "DNS to kube-dns on port 53 is blocked; lookups time out before TCP 443.", "lines": 2},
+          {"q": "Why might deny policies not change curl on kind?", "a": "kindnet does not enforce NetworkPolicy; objects are rehearsal only.", "lines": 2}
+        ]
+      },
+      {
+        "title": "Design",
+        "exercises": [
+          {"q": "Write ingress allow for env=prod and tier=api in one from entry.", "a": "Single from item with both namespaceSelector and podSelector.", "lines": 2}
+        ]
+      }
+    ]
+  }
+}

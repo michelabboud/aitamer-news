@@ -1,0 +1,100 @@
+{
+  "$comment": "Lesson-kit content for Lesson 62 draft.",
+  "slug": "k8s-62",
+  "campaign": "k8s-62",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 62,
+    "title": "Kubernetes from Zero, part 62: Services under the hood",
+    "shortTitle": "Services under the hood",
+    "description": "Follow ClusterIP traffic through kube-proxy, compare iptables, IPVS and nftables, read EndpointSlices and conntrack, and test externalTrafficPolicy Local versus Cluster.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-62-services-under-the-hood/",
+    "source": "src/content/posts/k8s-from-zero-62-services-under-the-hood.md",
+    "tested": "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026",
+    "cluster": "k8s-ep28",
+    "rule": "A Service virtual IP is implemented on each node by kube-proxy (or a CNI dataplane) using NAT rules driven by EndpointSlices; externalTrafficPolicy changes whether client source IPs survive."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-62.jpg",
+    "alt": "Hero pending: paper-cut routing posts and coral service beams between teal worker nodes.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 63, DNS, CoreDNS and NodeLocal cache",
+    "summary": "Cluster DNS, ndots, debugging lookups, and NodeLocal DNSCache.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-63-dns-and-coredns/",
+    "urlLabel": "Lesson page"
+  },
+  "cheatsheet": {
+    "intro": "kube-proxy modes, EndpointSlices, conntrack, session affinity, externalTrafficPolicy.",
+    "boards": [
+      {
+        "title": "Dataplane",
+        "hint": "from the recap",
+        "headName": "Mode",
+        "headRole": "What the lesson says",
+        "headWhere": "When to care",
+        "rows": [
+          {"name": "iptables", "role": "Chains per Service and endpoint; probability balancing.", "where": "legacy default"},
+          {"name": "IPVS", "role": "Virtual servers and real servers; better at scale.", "where": "needs ip_vs"},
+          {"name": "nftables", "role": "nft maps; kind 0.33 default.", "where": "modern kernels"}
+        ]
+      }
+    ],
+    "steps": {
+      "title": "Lab flow",
+      "hint": "cluster k8s-ep28",
+      "items": [
+        {"who": "EndpointSlice", "what": "Ready addresses drive kube-proxy rules."},
+        {"who": "conntrack", "what": "Existing flows can outlive an endpoint removal until timeout."},
+        {"who": "Local policy", "what": "Preserves client IP; requires local ready endpoints per node."},
+        {"who": "sessionAffinity", "what": "ClientIP pins a source to one backend for a timeout."}
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Inspect",
+        "commands": [
+          {"cmd": "kubectl -n kube-system get ds kube-proxy", "note": "one Pod per node"},
+          {"cmd": "kubectl get endpointslice -l kubernetes.io/service-name=web -n k8s-from-zero", "note": "backends and ready flags"},
+          {"cmd": "kubectl -n kube-system get cm kube-proxy -o yaml | grep mode", "note": "nft, ipvs, or iptables"}
+        ]
+      },
+      {
+        "title": "Labs",
+        "commands": [
+          {"cmd": "kubectl -n k8s-from-zero scale deploy/web --replicas=5", "note": "watch EndpointSlices"},
+          {"cmd": "kubectl patch svc web-np -n k8s-from-zero -p '{\"spec\":{\"externalTrafficPolicy\":\"Local\"}}'", "note": "NodePort source IP"},
+          {"cmd": "nft list table inet kube-proxy", "note": "on node, nft mode"}
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "kind cluster k8s-ep28, namespace k8s-from-zero.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "from the lesson",
+        "exercises": [
+          {"q": "What object lists ready Pod IPs for a Service?", "a": "EndpointSlices mirror ready addresses; kube-proxy watches them.", "lines": 2},
+          {"q": "What does externalTrafficPolicy Local change for NodePort?", "a": "Only endpoints on the receiving node serve traffic; client source IP is preserved.", "lines": 3},
+          {"q": "Why can sessionAffinity miss per-user stickiness?", "a": "ClientIP affinity keys on source IP; NATed clients share one IP.", "lines": 2}
+        ]
+      },
+      {
+        "title": "Lab follow-up",
+        "exercises": [
+          {"q": "Compare EndpointSlice count after scaling web to six replicas with nft map entries on one node.", "a": "Ready endpoint count should match programming on the node after sync.", "lines": 2}
+        ]
+      }
+    ]
+  }
+}

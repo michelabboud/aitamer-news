@@ -1,0 +1,255 @@
+{
+  "$comment": "Lesson-kit content for Lesson 59. Facts and commands match the lesson post.",
+  "slug": "k8s-59",
+  "campaign": "k8s-59",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 59,
+    "title": "Kubernetes from Zero, part 59: publishing Helm charts, OCI registries and CI",
+    "shortTitle": "Publishing Helm charts, OCI registries and CI",
+    "description": "Version charts with SemVer, package and push to an OCI registry, understand provenance signing, and gate releases with chart-testing in CI.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-59-helm-publishing/",
+    "source": "src/content/posts/k8s-from-zero-59-helm-publishing.md",
+    "tested": "helm lint and helm package umbrella-1.4.0.tgz on helm v3.16.3, 1 Dec 2026; OCI push not run",
+    "cluster": "none for package; ct not installed in verification run",
+    "rule": "Bump chart version with SemVer, package to a tarball, push to OCI with helm push after registry login, optionally sign with helm package --sign, and let chart-testing lint and install your chart in CI before merge."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-59.jpg",
+    "alt": "Coral and teal paper chart wheels turn beside a semver tide marker on a dock, while a small ferry labeled OCI carries a signed tarball crate toward a distant registry lighthouse.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 60, Helm, Kustomize and helmfile",
+    "summary": "Layer Kustomize bases and overlays, compare Helm to plain YAML, and read a helmfile that drives many releases.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-60-helm-vs-kustomize/",
+    "urlLabel": "Lesson 60"
+  },
+  "cheatsheet": {
+    "intro": "SemVer, helm package, OCI push and pull, provenance, chart-testing, promotion, from Lesson 59.",
+    "boards": [
+      {
+        "title": "Ship a chart",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Field or command",
+        "rows": [
+          {
+            "name": "Chart version",
+            "role": "SemVer 2 in Chart.yaml version; consumers pin with --version or OCI tag.",
+            "where": "Chart.yaml"
+          },
+          {
+            "name": "Chart.lock",
+            "role": "Pins vendored subchart versions at package time; must match charts/*.tgz.",
+            "where": "chart root"
+          },
+          {
+            "name": "Package",
+            "role": "helm package writes name-version.tgz including vendored subcharts.",
+            "where": "helm package"
+          },
+          {
+            "name": "OCI publish",
+            "role": "helm registry login then helm push tarball oci://host/namespace.",
+            "where": "helm push"
+          },
+          {
+            "name": "OCI consume",
+            "role": "helm pull, helm show chart, helm show values, helm install oci://",
+            "where": "registry tag"
+          },
+          {
+            "name": "Provenance",
+            "role": "helm package --sign writes .prov; helm verify checks tarball integrity.",
+            "where": ".prov file"
+          },
+          {
+            "name": "chart-testing",
+            "role": "ct lint, ct list-changed, optional ct install in CI on changed charts.",
+            "where": "ct.yaml"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lesson",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Vendor deps",
+            "role": "helm dependency build ./umbrella",
+            "where": "before package"
+          },
+          {
+            "name": "Archive",
+            "role": "helm package ./umbrella -d dist/",
+            "where": "produces umbrella-1.4.0.tgz"
+          },
+          {
+            "name": "Audit tarball",
+            "role": "tar tzf dist/umbrella-1.4.0.tgz | sort",
+            "where": "release review"
+          },
+          {
+            "name": "OCI install",
+            "role": "helm install myrel oci://REG/charts/umbrella --version 1.4.0",
+            "where": "needs pulled chart in registry"
+          },
+          {
+            "name": "PR lint",
+            "role": "ct lint --config ct.yaml",
+            "where": "chart-testing"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the verification run showed",
+      "hint": "helm v3.16.3, 1 Dec 2026",
+      "items": [
+        {
+          "who": "Lint",
+          "what": "helm lint before package reported only the icon INFO line."
+        },
+        {
+          "who": "Package",
+          "what": "helm package saved umbrella-1.4.0.tgz; tarball includes Chart.lock, values.schema.json, and charts/child-0.2.1.tgz."
+        },
+        {
+          "who": "Promotion",
+          "what": "Same tarball digest should move staging to prod; rollback uses new chart versions when OCI tags are immutable."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Local release artifacts",
+        "commands": [
+          {
+            "cmd": "helm lint ./umbrella",
+            "note": "before package"
+          },
+          {
+            "cmd": "helm dependency build ./umbrella",
+            "note": "vendor subcharts"
+          },
+          {
+            "cmd": "helm package ./umbrella -d dist/",
+            "note": "umbrella-1.4.0.tgz"
+          },
+          {
+            "cmd": "sha256sum dist/umbrella-1.4.0.tgz",
+            "note": "record in release notes"
+          }
+        ]
+      },
+      {
+        "title": "Registry (needs credentials)",
+        "commands": [
+          {
+            "cmd": "helm registry login registry.example.com",
+            "note": "authenticate"
+          },
+          {
+            "cmd": "helm push dist/umbrella-1.4.0.tgz oci://registry.example.com/charts",
+            "note": "publish"
+          },
+          {
+            "cmd": "helm pull oci://registry.example.com/charts/umbrella --version 1.4.0",
+            "note": "consumer path"
+          },
+          {
+            "cmd": "helm show chart oci://registry.example.com/charts/umbrella --version 1.4.0",
+            "note": "inspect remote chart"
+          }
+        ]
+      },
+      {
+        "title": "CI chart-testing",
+        "commands": [
+          {
+            "cmd": "ct list-changed --config ct.yaml",
+            "note": "PR scope"
+          },
+          {
+            "cmd": "ct lint --config ct.yaml",
+            "note": "lint changed charts"
+          },
+          {
+            "cmd": "ct install --config ct.yaml --namespace k8s-from-zero",
+            "note": "needs kind cluster"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Package steps are offline; push and ct need extra tooling or credentials.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What is the difference between version and appVersion in Chart.yaml?",
+            "a": "version is SemVer for the chart package and drives install pins. appVersion is an informational label for the application version and is not interpreted for upgrade logic.",
+            "lines": 3
+          },
+          {
+            "q": "Why use OCI for charts instead of only a static HTTP index?",
+            "a": "OCI reuses registry infrastructure and credentials already used for container images, supports tag-based versions, and is the modern Helm push and pull path documented since Helm 3.8.",
+            "lines": 3
+          },
+          {
+            "q": "What does chart-testing add beyond helm lint?",
+            "a": "ct lint with project rules, optional version-increment checks, and ct install on changed charts against a real cluster.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command when you have the umbrella chart from part 58.",
+        "exercises": [
+          {
+            "q": "Run helm dependency build then helm package. What files must appear inside the tarball?",
+            "a": "Chart.yaml, Chart.lock, values.yaml, templates, and vendored charts/*.tgz for dependencies.",
+            "lines": 2
+          },
+          {
+            "q": "Why record sha256sum of the packaged tarball in release metadata?",
+            "a": "Consumers can pin the exact artifact bits alongside the SemVer tag when promoting through environments.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first, then check the lesson.",
+        "exercises": [
+          {
+            "q": "You change only a comment in a template but ship breaking values renames. Which SemVer component should you bump?",
+            "a": "Major, because installers relying on old values keys or resource names face incompatible behaviour even if templates look small.",
+            "lines": 2
+          },
+          {
+            "q": "helm push returns 401. What is the first fix?",
+            "a": "helm registry login with a token that has push permission on the OCI repository path.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

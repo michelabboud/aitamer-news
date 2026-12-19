@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">Semantic versioning for chart version and appVersion</title>
+<desc id="d">Chart.yaml field version follows SemVer 2 for the chart package. appVersion is an informational string for the application inside, often also semver but not enforced by Helm. Breaking chart template changes bump the major chart version. Dependency version constraints use semver ranges in Chart.yaml.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="400" rx="12"/>
+<text class="th" x="24" y="32">Two version lines: package semver vs app string</text>
+<rect class="boxb" x="24" y="64" width="360" height="100" rx="10"/>
+<text class="tm" x="40" y="92">version: 1.4.0</text>
+<text class="ts" x="40" y="116">Chart package SemVer (required)</text>
+<text class="ts" x="40" y="138">Bump MAJOR for incompatible values or API changes</text>
+<rect class="boxs" x="416" y="64" width="360" height="100" rx="10"/>
+<text class="tm" x="432" y="92">appVersion: "2.3.1"</text>
+<text class="ts" x="432" y="116">Informational only in labels and notes</text>
+<text class="ts" x="432" y="138">Does not drive upgrade logic by itself</text>
+<rect class="boxn" x="24" y="190" width="240" height="72" rx="10"/>
+<text class="ts" x="40" y="218">dependencies[].version: "0.2.x"</text>
+<text class="ts" x="40" y="240">semver constraint on subchart</text>
+<rect class="box" x="280" y="190" width="240" height="72" rx="10"/>
+<text class="ts" x="296" y="218">helm install --version 1.4.0</text>
+<text class="ts" x="296" y="240">pin exact chart version</text>
+<rect class="box" x="536" y="190" width="240" height="72" rx="10"/>
+<text class="ts" x="552" y="218">helm show chart oci://…:1.4.0</text>
+<text class="ts" x="552" y="240">inspect before install</text>
+<rect class="panel" x="24" y="290" width="752" height="88" rx="10"/>
+<text class="ts" x="40" y="318">Helm 3 rejects malformed version fields at package time.</text>
+<text class="ts" x="40" y="340">Release revision numbers are separate: helm history counts installs of the same release name.</text>
+<text class="ts" x="40" y="362">Package name in the tarball is name-version.tgz.</text>
+</svg>
