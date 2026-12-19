@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">demo-chart directory</title>
+<desc id="d">helm create writes Chart.yaml, values.yaml, an empty charts directory, .helmignore and templates. Files whose names start with an underscore are helpers and are not emitted as objects. NOTES.txt is a post-install message. Ingress, HPA and HTTPRoute stay in the chart even when values disable them.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="36">What helm create wrote</text>
+<rect class="boxn" x="24" y="58" width="240" height="150" rx="10"/>
+<text class="th" x="144.0" y="86" text-anchor="middle">Chart.yaml</text>
+<text class="t" x="144.0" y="108" text-anchor="middle">apiVersion v2</text>
+<text class="t" x="144.0" y="130" text-anchor="middle">version 0.1.0</text>
+<text class="t" x="144.0" y="152" text-anchor="middle">appVersion 1.16.0</text>
+<text class="t" x="144.0" y="174" text-anchor="middle">type application</text>
+<rect class="boxb" x="280" y="58" width="240" height="150" rx="10"/>
+<text class="th" x="400.0" y="86" text-anchor="middle">values.yaml</text>
+<text class="t" x="400.0" y="108" text-anchor="middle">replicas 1</text>
+<text class="t" x="400.0" y="130" text-anchor="middle">image tag empty</text>
+<text class="t" x="400.0" y="152" text-anchor="middle">Service ClusterIP</text>
+<text class="t" x="400.0" y="174" text-anchor="middle">autoscaling off</text>
+<rect class="boxs" x="536" y="58" width="240" height="150" rx="10"/>
+<text class="th" x="656.0" y="86" text-anchor="middle">templates/</text>
+<text class="t" x="656.0" y="108" text-anchor="middle">Deployment Service</text>
+<text class="t" x="656.0" y="130" text-anchor="middle">ServiceAccount test Pod</text>
+<text class="t" x="656.0" y="152" text-anchor="middle">_helpers.tpl</text>
+<text class="t" x="656.0" y="174" text-anchor="middle">NOTES.txt</text>
+<rect class="panel" x="24" y="230" width="752" height="210" rx="8"/>
+<text class="t" x="40" y="260">Disabled files stay on disk and inside the 4922 byte package:</text>
+<text class="tm" x="40" y="288">ingress.yaml   if ingress.enabled</text>
+<text class="tm" x="40" y="310">hpa.yaml       if autoscaling.enabled</text>
+<text class="tm" x="40" y="332">httproute.yaml if httpRoute.enabled</text>
+<text class="ts" x="40" y="364">charts/ was empty. .helmignore skipped VCS and editor files and was itself in the tarball.</text>
+<text class="ts" x="40" y="388">helm lint: 0 failed, icon is recommended. A copy with no version failed the lint.</text>
+<text class="ts" x="40" y="412">Package name demo-chart-0.1.0.tgz comes from name and version in Chart.yaml.</text></svg>

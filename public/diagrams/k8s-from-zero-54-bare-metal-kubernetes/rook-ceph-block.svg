@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Rook operator and Ceph block pool</title>
+<desc id="d">The Rook operator reconciles a CephCluster into monitors, managers and OSDs on raw devices. A CephBlockPool with failure domain host and size 3 stores RBD images. The StorageClass provisioner rook-ceph.rbd.csi.ceph.com creates ReadWriteOnce volumes from that pool.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="36">CephCluster becomes daemons, then a block pool</text>
+<rect class="boxn" x="24" y="58" width="230" height="130" rx="10"/>
+<text class="th" x="139.0" y="86" text-anchor="middle">CephCluster</text>
+<text class="t" x="139.0" y="108" text-anchor="middle">image v20.2.4 in the file</text>
+<text class="t" x="139.0" y="130" text-anchor="middle">dataDirHostPath /var/lib/rook</text>
+<text class="t" x="139.0" y="152" text-anchor="middle">useAllDevices true</text>
+<rect class="boxb" x="286" y="58" width="220" height="130" rx="10"/>
+<text class="th" x="396.0" y="86" text-anchor="middle">Daemons</text>
+<text class="t" x="396.0" y="108" text-anchor="middle">3 mons, quorum</text>
+<text class="t" x="396.0" y="130" text-anchor="middle">2 mgr, one active</text>
+<text class="t" x="396.0" y="152" text-anchor="middle">one OSD per device</text>
+<rect class="boxs" x="538" y="58" width="238" height="130" rx="10"/>
+<text class="th" x="657.0" y="86" text-anchor="middle">CephBlockPool</text>
+<text class="t" x="657.0" y="108" text-anchor="middle">failureDomain host</text>
+<text class="t" x="657.0" y="130" text-anchor="middle">replicated size 3</text>
+<text class="t" x="657.0" y="152" text-anchor="middle">needs 3 nodes</text>
+<line class="ln" x1="254" y1="120" x2="286" y2="120" marker-end="url(#ah)"/>
+<line class="ln" x1="506" y1="120" x2="538" y2="120" marker-end="url(#ah)"/>
+<rect class="boxc" x="160" y="220" width="220" height="110" rx="10"/>
+<text class="th" x="270.0" y="248" text-anchor="middle">StorageClass</text>
+<text class="t" x="270.0" y="270" text-anchor="middle">rook-ceph-block</text>
+<text class="t" x="270.0" y="292" text-anchor="middle">fstype ext4</text>
+<rect class="box" x="430" y="220" width="220" height="110" rx="10"/>
+<text class="th" x="540.0" y="248" text-anchor="middle">PVC</text>
+<text class="t" x="540.0" y="270" text-anchor="middle">ReadWriteOnce</text>
+<text class="t" x="540.0" y="292" text-anchor="middle">RBD image</text>
+<line class="lnc" x1="380" y1="275" x2="430" y2="275" marker-end="url(#ahc)"/>
+<rect class="panel" x="24" y="352" width="752" height="96" rx="8"/>
+<text class="ts" x="40" y="380">Provisioner rook-ceph.rbd.csi.ceph.com matches the rook-ceph namespace. A failed node must be confirmed offline before the volume mounts elsewhere.</text>
+<text class="ts" x="40" y="404">The quickstart says to test on a VM so a host disk is not consumed. Nothing here was applied.</text>
+<text class="ts" x="40" y="428">cluster.yaml was read from the master branch on 1 Dec 2026, not from a tag we pinned.</text></svg>

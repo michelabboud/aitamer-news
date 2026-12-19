@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Workload Identity Federation on GKE</title>
+<desc id="d">A GKE Pod uses its Kubernetes ServiceAccount, annotated to trust a Google service account. The metadata server on the node returns a federated token. Google IAM grants that identity access to Secret Manager or Cloud SQL without long-lived key files inside the cluster.</desc>
+<style>.bg{fill:#f7f3ea}.t{font-family:system-ui,sans-serif;font-size:13px;fill:#2b3445}.th{font-size:16px;font-weight:700}.box{fill:#fff;stroke:#8a93a3;stroke-width:1.5}.boxb{fill:#e3ecf7;stroke:#5b85b8}.boxg{fill:#e5ede2;stroke:#6f8f68}.ln{stroke:#6b7385;stroke-width:1.4;fill:none}</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="t th" x="24" y="32">Pod → IAM without a downloaded key</text>
+<rect class="box" x="40" y="70" width="160" height="60" rx="8"/><text class="t" x="120" y="105" text-anchor="middle">Pod</text>
+<rect class="box" x="240" y="70" width="200" height="60" rx="8"/><text class="t" x="340" y="105" text-anchor="middle">K8s ServiceAccount</text>
+<line class="ln" x1="200" y1="100" x2="240" y2="100"/>
+<rect class="boxb" x="480" y="70" width="280" height="60" rx="8"/><text class="t" x="620" y="105" text-anchor="middle">Google service account</text>
+<line class="ln" x1="440" y1="100" x2="480" y2="100"/>
+<rect class="boxg" x="140" y="200" width="520" height="80" rx="10"/><text class="t" x="400" y="238" text-anchor="middle">GCP API: Secret Manager, GCS, Cloud SQL…</text>
+<text class="t" x="40" y="330">Annotation iam.gke.io/gcp-service-account links the K8s SA to the Google SA.</text>
+</svg>
