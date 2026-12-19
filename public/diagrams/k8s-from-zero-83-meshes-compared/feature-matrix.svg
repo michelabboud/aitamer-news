@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 450" role="img" aria-labelledby="t d">
+<title id="t">Mesh feature matrix</title>
+<desc id="d">Istio, Linkerd, and Cilium are CNCF graduated projects under Apache-2.0. Istio can run sidecars or ambient mode on any CNI. Linkerd injects a per-pod proxy on any CNI, and its open source releases are edge builds. Cilium mesh features want Cilium as the CNI. None of the three installs was executed for this lesson.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="880" height="450" rx="12"/>
+<text class="th" x="24" y="34">Feature matrix from the project pages</text><rect class="panel" x="16" y="52" width="848" height="32" rx="6"/><text class="t" x="200" y="73">Istio</text><text class="t" x="430" y="73">Linkerd</text><text class="t" x="660" y="73">Cilium</text><text class="t" x="24" y="73">Fact</text><rect class="box" x="16" y="92" width="848" height="44" rx="4"/><text class="t" x="24" y="118">CNCF</text><text class="ts" x="200" y="118">Graduated 12 Jul 2023</text><text class="ts" x="430" y="118">Graduated 28 Jul 2021</text><text class="ts" x="660" y="118">Graduated 11 Oct 2023</text><rect class="panel" x="16" y="140" width="848" height="44" rx="4"/><text class="t" x="24" y="166">Licence</text><text class="ts" x="200" y="166">Apache-2.0</text><text class="ts" x="430" y="166">Apache-2.0</text><text class="ts" x="660" y="166">Apache-2.0</text><rect class="box" x="16" y="188" width="848" height="44" rx="4"/><text class="t" x="24" y="214">Data plane</text><text class="ts" x="200" y="214">Envoy, or ztunnel</text><text class="ts" x="430" y="214">linkerd2-proxy</text><text class="ts" x="660" y="214">eBPF plus Envoy</text><rect class="panel" x="16" y="236" width="848" height="44" rx="4"/><text class="t" x="24" y="262">Needs its CNI</text><text class="ts" x="200" y="262">no</text><text class="ts" x="430" y="262">no</text><text class="ts" x="660" y="262">yes, for the mesh path</text><rect class="box" x="16" y="284" width="848" height="44" rx="4"/><text class="t" x="24" y="310">On kind as-is</text><text class="ts" x="200" y="310">install is documented</text><text class="ts" x="430" y="310">edge install is documented</text><text class="ts" x="660" y="310">new cluster with Cilium</text><rect class="panel" x="16" y="332" width="848" height="44" rx="4"/><text class="t" x="24" y="358">This page ran it</text><text class="ts" x="200" y="358">no</text><text class="ts" x="430" y="358">no</text><text class="ts" x="660" y="358">no</text><text class="ts" x="24" y="420">Istio latency figures on the dataplane-modes page are Istio comparing its own modes.</text>
+</svg>

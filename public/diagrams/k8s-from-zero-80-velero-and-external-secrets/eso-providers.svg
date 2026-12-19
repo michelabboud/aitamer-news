@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-labelledby="t d">
+<title id="t">External Secrets Operator providers</title>
+<desc id="d">A SecretStore or ClusterSecretStore names one provider, such as the Kubernetes provider, a cloud secret manager, or Vault. An ExternalSecret asks that store for keys. The operator writes an ordinary Kubernetes Secret. Pods then mount that Secret or read it as environment variables. The values are stored in etcd like any other Secret.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="880" height="400" rx="12"/>
+<rect class="boxn" x="24" y="80" width="200" height="80" rx="6"/><text class="t" x="36" y="104">SecretStore</text><text class="ts" x="36" y="122">one provider, one scope</text><line class="ln" x1="224" y1="120" x2="270" y2="120" marker-end="url(#ah)"/><rect class="boxb" x="276" y="70" width="220" height="100" rx="6"/><text class="t" x="288" y="94">Provider</text><text class="ts" x="288" y="112">Kubernetes, Vault, cloud</text><line class="ln" x1="496" y1="120" x2="540" y2="120" marker-end="url(#ah)"/><rect class="boxc" x="546" y="70" width="180" height="100" rx="6"/><text class="t" x="558" y="94">ExternalSecret</text><text class="ts" x="558" y="112">refreshInterval</text><line class="ln" x1="636" y1="170" x2="636" y2="220" marker-end="url(#ah)"/><rect class="boxs" x="520" y="226" width="230" height="70" rx="6"/><text class="t" x="532" y="250">Kubernetes Secret</text><text class="ts" x="532" y="268">data in etcd</text><text class="ts" x="24" y="330">The Kubernetes provider can copy a Secret across namespaces on kind.</text><text class="ts" x="24" y="354">It refuses the operator ServiceAccount. You pass a token, a ServiceAccount, or a client cert.</text><text class="ts" x="24" y="378">API version on the docs page: external-secrets.io/v1. Operator release checked: v2.15.0.</text>
+</svg>

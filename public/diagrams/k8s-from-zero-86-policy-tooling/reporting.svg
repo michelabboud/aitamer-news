@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-labelledby="t d">
+<title id="t">Policy modes and reports</title>
+<desc id="d">Kyverno Audit allows the request and records a policy report. Enforce blocks it. Gatekeeper deny blocks, warn returns a warning, and dryrun records without blocking. Kubewarden protect blocks and monitor records. Background audit scans objects that already exist, which admission alone never sees. A report is the list you read before you switch the mode.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="880" height="400" rx="12"/>
+<rect class="boxn" x="24" y="70" width="250" height="120" rx="6"/><text class="t" x="36" y="94">Record only</text><text class="ts" x="36" y="112">Kyverno Audit</text><text class="ts" x="36" y="130">Gatekeeper dryrun or warn</text><text class="ts" x="36" y="154">Kubewarden monitor</text><rect class="boxc" x="310" y="70" width="250" height="120" rx="6"/><text class="t" x="322" y="94">Block</text><text class="ts" x="322" y="112">Kyverno Enforce</text><text class="ts" x="322" y="130">Gatekeeper deny</text><text class="ts" x="322" y="154">Kubewarden protect</text><rect class="boxs" x="596" y="70" width="260" height="120" rx="6"/><text class="t" x="608" y="94">Already there</text><text class="ts" x="608" y="112">background scan</text><text class="ts" x="608" y="130">objects admission missed</text><text class="ts" x="608" y="154">PolicyReport, violations</text><text class="ts" x="24" y="240">Kyverno says it does not replace RBAC or ValidatingAdmissionPolicy.</text><text class="ts" x="24" y="264">It adds reports, exceptions, and image verification around those controls.</text><text class="tc" x="24" y="320">Two admission webhooks on the same rule can deny twice, or disagree. Pick one enforcer per rule.</text>
+</svg>

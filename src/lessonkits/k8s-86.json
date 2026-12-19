@@ -1,0 +1,146 @@
+{
+  "$comment": "Lesson-kit content for Lesson 86. Facts and commands are copied from the lesson post.",
+  "slug": "k8s-86",
+  "campaign": "k8s-86",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 86,
+    "title": "Kubernetes from Zero, part 86: Kyverno, Gatekeeper, and Kubewarden",
+    "shortTitle": "Kyverno, Gatekeeper, and Kubewarden",
+    "description": "Kyverno, OPA Gatekeeper, and Kubewarden all admit or record Kubernetes objects. The languages differ. Start in a mode that records, and switch one rule to deny only after the report is empty.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-86-policy-tooling/",
+    "source": "src/content/posts/k8s-from-zero-86-policy-tooling.md",
+    "tested": "Docs opened 1 Dec 2026. Commands were not run on a cluster.",
+    "cluster": "kind-from-part-3",
+    "rule": "Write the same label rule three ways, then run one controller in a record-only mode."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-86.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 87, production operations",
+    "summary": "The series continues with the Production Ops arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Kyverno, Gatekeeper, and Kubewarden from Lesson 86.",
+    "boards": [
+      {
+        "title": "What the lesson showed",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Kyverno",
+            "role": "YAML pattern or CEL. Audit then Enforce.",
+            "where": "v1.20.0"
+          },
+          {
+            "name": "Gatekeeper",
+            "role": "Rego template plus Constraint. dryrun then deny.",
+            "where": "v3.23.1"
+          },
+          {
+            "name": "Kubewarden",
+            "role": "WASM module. monitor then protect.",
+            "where": "controller v1.39.0"
+          },
+          {
+            "name": "One enforcer",
+            "role": "Two denying webhooks on one rule both fire.",
+            "where": "lesson"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lesson showed",
+      "hint": "docs checked 1 Dec 2026",
+      "items": [
+        {
+          "who": "Kyverno",
+          "what": "Graduated 16 Mar 2026. The label pattern is the project's validate example."
+        },
+        {
+          "who": "Gatekeeper",
+          "what": "K8sRequiredLabels checks that the key exists, not the value."
+        },
+        {
+          "who": "CEL tag",
+          "what": "v1.4.0 is the 1.38 tutorial tag. Confirm it for controller 1.39."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get constraints",
+            "note": "list Gatekeeper constraints after install"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers come from the lesson. The page records documented commands and does not include captured cluster output.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "What do Kyverno Audit, Gatekeeper dryrun, and Kubewarden monitor have in common?",
+            "a": "They record the decision and do not block the request. Enforce, deny, and protect block.",
+            "lines": 2
+          },
+          {
+            "q": "Does Gatekeeper's stock required-labels template check purpose=production?",
+            "a": "It checks that the label key is present. The value production needs more Rego.",
+            "lines": 2
+          },
+          {
+            "q": "What is failurePolicy: Fail on a Kubewarden policy?",
+            "a": "The webhook rejects the request when the policy errors. It is a different switch from monitor versus protect.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Explain",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Why does the lesson set the Kubewarden example to monitor?",
+            "a": "The tutorial default is protect, which would block Namespace creates that lack the label. Monitor records first.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "Predict, then check.",
+        "exercises": [
+          {
+            "q": "You Enforce the Kyverno policy and create a Namespace with no purpose label. What happens?",
+            "a": "The create is rejected. Audit would allow it and record a report.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

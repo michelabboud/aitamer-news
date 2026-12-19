@@ -1,0 +1,155 @@
+{
+  "$comment": "Lesson-kit content for Lesson 82. Facts and commands are copied from the lesson post.",
+  "slug": "k8s-82",
+  "campaign": "k8s-82",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 82,
+    "title": "Kubernetes from Zero, part 82: Crossplane and Cluster API",
+    "shortTitle": "Crossplane and Cluster API",
+    "description": "Crossplane publishes your own API for cloud resources. Cluster API creates Kubernetes clusters from objects on a management cluster. kind can host the control plane, not the cloud account.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-82-crossplane-and-cluster-api/",
+    "source": "src/content/posts/k8s-from-zero-82-crossplane-and-cluster-api.md",
+    "tested": "Docs opened 1 Dec 2026. Commands were not run on a cluster.",
+    "cluster": "kind-from-part-3",
+    "rule": "Read a Composition and a Cluster object before you install either controller. Neither is a Helm chart for your app."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-82.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 83, service meshes compared",
+    "summary": "Istio, Linkerd, and Cilium, and where each proxy sits.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Crossplane and Cluster API from Lesson 82.",
+    "boards": [
+      {
+        "title": "What the lesson showed",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Crossplane",
+            "role": "XRD, Composition, claim, provider.",
+            "where": "v2.5.0"
+          },
+          {
+            "name": "v1.20",
+            "role": "End of life with the v2.5 release. Claims still work in v2.",
+            "where": "release notes"
+          },
+          {
+            "name": "Cluster API",
+            "role": "Management cluster and workload cluster.",
+            "where": "v1.14.4 stable"
+          },
+          {
+            "name": "v1.15.0-rc.0",
+            "role": "A release candidate, not the stable tag.",
+            "where": "releases page"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lesson showed",
+      "hint": "docs checked 1 Dec 2026",
+      "items": [
+        {
+          "who": "Crossplane",
+          "what": "Change the claim, not the composed object."
+        },
+        {
+          "who": "Cluster API",
+          "what": "Application manifests go to the workload kubeconfig."
+        },
+        {
+          "who": "Credentials",
+          "what": "Do not attach a cloud provider from this lesson."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl apply --dry-run=client -f xdatabase.yaml",
+            "note": "local YAML check only"
+          },
+          {
+            "cmd": "kubectl explain cluster.spec",
+            "note": "after Cluster API is installed, before apply"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers come from the lesson. The page records documented commands and does not include captured cluster output.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "What is the difference between a Crossplane claim and a composed resource?",
+            "a": "The claim is the object an application team creates. The Composition turns it into composed resources. Edit the claim. A hand edit of a composed object is undone by the controller.",
+            "lines": 3
+          },
+          {
+            "q": "Which Cluster API release is the stable tag in this lesson, and which is a candidate?",
+            "a": "v1.14.4 is the stable tag, published 3 Nov 2026. v1.15.0-rc.0 is a release candidate.",
+            "lines": 2
+          },
+          {
+            "q": "Where do your application Deployments run?",
+            "a": "On the workload cluster, not on the management cluster that stores Cluster and Machine objects.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Explain",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "What did Crossplane v2.5 reserve?",
+            "a": "status.crossplane on modern composite resources. Move your own fields before upgrading.",
+            "lines": 2
+          },
+          {
+            "q": "What does client dry-run not do?",
+            "a": "It does not install CRDs and does not call a cloud API.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "Predict, then check.",
+        "exercises": [
+          {
+            "q": "You kubectl apply a Deployment while your context is the management cluster. Where does the app run?",
+            "a": "On the management cluster, which is the wrong place. Switch to the workload context first.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

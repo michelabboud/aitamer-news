@@ -1,0 +1,159 @@
+{
+  "$comment": "Lesson-kit content for Lesson 81. Facts and commands are copied from the lesson post.",
+  "slug": "k8s-81",
+  "campaign": "k8s-81",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 81,
+    "title": "Kubernetes from Zero, part 81: cluster UIs",
+    "shortTitle": "Cluster UIs",
+    "description": "Headlamp, Lens, k9s, Rancher, and the Kubernetes Dashboard are different programs with one rule in common: the API server still enforces RBAC.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-81-cluster-uis/",
+    "source": "src/content/posts/k8s-from-zero-81-cluster-uis.md",
+    "tested": "Docs opened 1 Dec 2026. Commands were not run on a cluster.",
+    "cluster": "kind-from-part-3",
+    "rule": "Learn the cluster with kubectl, use k9s when you want the terminal, and treat every graphical UI as a client of the same RBAC."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-81.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 82, Crossplane and Cluster API",
+    "summary": "Control planes for cloud resources and for Kubernetes clusters.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Five cluster UIs from Lesson 81.",
+    "boards": [
+      {
+        "title": "What the lesson showed",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Headlamp",
+            "role": "Apache-2.0, CNCF sandbox, desktop or in cluster.",
+            "where": "v0.46.0"
+          },
+          {
+            "name": "Lens",
+            "role": "Mirantis desktop terms. Old repo is MIT and retired.",
+            "where": "lensapp/lens"
+          },
+          {
+            "name": "k9s",
+            "role": "Apache-2.0 terminal UI from part 24.",
+            "where": "v0.51.0"
+          },
+          {
+            "name": "Dashboard",
+            "role": "Archived. Docs say deprecated and name Headlamp.",
+            "where": "Jan 2026"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lesson showed",
+      "hint": "docs checked 1 Dec 2026",
+      "items": [
+        {
+          "who": "RBAC",
+          "what": "A UI cannot allow what the identity is forbidden to do."
+        },
+        {
+          "who": "k9s",
+          "what": "--readonly is a local guard. Part 24 tested v0.51.0."
+        },
+        {
+          "who": "Rancher",
+          "what": "A management cluster, not a one-node kind lab."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "helm repo add headlamp https://kubernetes-sigs.github.io/headlamp/",
+            "note": "in-cluster chart"
+          },
+          {
+            "cmd": "k9s --readonly -n k8s-from-zero",
+            "note": "recap of part 24"
+          },
+          {
+            "cmd": "kubectl -n kubernetes-dashboard port-forward svc/kubernetes-dashboard-kong-proxy 8443:443",
+            "note": "documented, project archived"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers come from the lesson. The page records documented commands and does not include captured cluster output.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Where does Headlamp store a token, according to its FAQ?",
+            "a": "A token may sit in the browser local storage, not on the Headlamp server. Headlamp uses the credentials you give it.",
+            "lines": 2
+          },
+          {
+            "q": "What changed for Lens Desktop's open source repository?",
+            "a": "lensapp/lens says the open source desktop is retired. The repository remains MIT. The current desktop is a Mirantis product with its own terms.",
+            "lines": 3
+          },
+          {
+            "q": "What does the Kubernetes documentation say about the Dashboard?",
+            "a": "It is deprecated and unmaintained. For new installations, consider Headlamp. The sample user in the tutorial is administrative.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Explain",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Why is k9s --readonly not the same as RBAC?",
+            "a": "It hides keys in the UI. The API server still enforces the identity if the flag is off.",
+            "lines": 2
+          },
+          {
+            "q": "Why skip Rancher on the part 3 kind cluster?",
+            "a": "Rancher is a management cluster that connects to other clusters. A one-node lab is the wrong place for that install.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "Predict, then check.",
+        "exercises": [
+          {
+            "q": "You port-forward the archived Dashboard with an admin token. What can that token do?",
+            "a": "Whatever RBAC grants that token. The docs say the sample user is administrative. The UI does not narrow that.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
