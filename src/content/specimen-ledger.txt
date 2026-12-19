@@ -1781,3 +1781,9 @@
 1778 prime-intellect-intellect-4-284b-13b-active-mit-rlm-open-weights
 1779 microsoft-accelerates-post-quantum-cryptography-2027-ai-risk
 1780 thinking-machines-tinkerbench-agent-fine-tuning-benchmark
+1781 openai-gpt-live-1-2-full-duplex-video-voice-model
+1782 anthropic-rattle-antt-verified-rust-like-language-preview
+1783 vllm-nvidia-inferact-bitwise-identical-deepseek-v4-1-flash-gb200-h200
+1784 cloudflare-workers-federated-credential-bindings-oidc-ai-apis
+1785 nvidia-causal-pdd-real-time-video-generation-kv-compression
+1786 mcp-server-git-ext-remote-helper-credential-leak-2026-12-18
