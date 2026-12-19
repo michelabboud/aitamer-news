@@ -1775,3 +1775,9 @@
 1772 huggingface-qwen4-35b-a3b-harness-adapter-lora-multi-effort-coding
 1773 cloudflare-artifacts-sdk-kumo-react-repository-browser-diffs
 1774 github-ai-scan-weak-classical-cryptography-pqc-migration-alerts-preview
+1775 google-gemini-helium-fast-model-1-50-7-50-subagents
+1776 openai-gpt-6-3-astra-usage-reset-by-4pm-pst-dec-19
+1777 meta-muse-glimmer-1-5-30b-open-weights-apache-2-0-local-coding
+1778 prime-intellect-intellect-4-284b-13b-active-mit-rlm-open-weights
+1779 microsoft-accelerates-post-quantum-cryptography-2027-ai-risk
+1780 thinking-machines-tinkerbench-agent-fine-tuning-benchmark
