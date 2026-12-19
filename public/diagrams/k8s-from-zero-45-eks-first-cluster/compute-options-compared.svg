@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="t d">
+<title id="t">EKS compute options side by side</title>
+<desc id="d">EKS Auto Mode provisions and patches nodes without you managing EC2; managed node groups run EC2 for you with one-click AMI updates in the console; self-managed nodes give full AMI and bootstrap control; Fargate runs Pods without managing nodes; hybrid nodes attach on-premises machines. Most clusters in this series use managed node groups or Auto Mode first.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 11px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="500" rx="12"/>
+<text class="th" x="24" y="32">Where Pods land on EKS</text>
+<rect class="boxc" x="24" y="56" width="228" height="120" rx="10"/>
+<text class="t" x="138" y="84" text-anchor="middle">EKS Auto Mode</text>
+<text class="ts" x="138" y="108" text-anchor="middle">AWS patches nodes</text>
+<text class="ts" x="138" y="128" text-anchor="middle">extra per-vCPU fee</text>
+<text class="ts" x="138" y="148" text-anchor="middle">no SSH to nodes</text>
+<rect class="boxb" x="272" y="56" width="228" height="120" rx="10"/>
+<text class="t" x="386" y="84" text-anchor="middle">Managed node group</text>
+<text class="ts" x="386" y="108" text-anchor="middle">EC2 ASG per group</text>
+<text class="ts" x="386" y="128" text-anchor="middle">console AMI notices</text>
+<text class="ts" x="386" y="148" text-anchor="middle">Windows, GPU, custom LT</text>
+<rect class="boxs" x="520" y="56" width="256" height="120" rx="10"/>
+<text class="t" x="648" y="84" text-anchor="middle">Self-managed</text>
+<text class="ts" x="648" y="108" text-anchor="middle">your AMIs and bootstrap</text>
+<text class="ts" x="648" y="128" text-anchor="middle">most operational load</text>
+<text class="ts" x="648" y="148" text-anchor="middle">HostNetwork, custom CNI</text>
+<rect class="boxn" x="24" y="196" width="360" height="100" rx="10"/>
+<text class="t" x="204" y="224" text-anchor="middle">AWS Fargate</text>
+<text class="ts" x="204" y="248" text-anchor="middle">Pod per vCPU billing</text>
+<text class="ts" x="204" y="268" text-anchor="middle">no DaemonSets on Fargate</text>
+<rect class="box" x="416" y="196" width="360" height="100" rx="10"/>
+<text class="t" x="596" y="224" text-anchor="middle">Hybrid nodes</text>
+<text class="ts" x="596" y="248" text-anchor="middle">on-premises via nodeadm</text>
+<text class="ts" x="596" y="268" text-anchor="middle">no EBS from cloud nodes</text>
+<text class="ts" x="24" y="340">eksctl: --fargate-profiles, managedNodeGroups, or enable Auto Mode at create time</text>
+<rect class="box" x="24" y="356" width="752" height="120" rx="10"/>
+<text class="tm" x="40" y="388">eksctl create cluster --name demo --region us-east-2 --nodes 2</text>
+<text class="ts" x="40" y="412">Creates VPC, cluster, managed node group, aws-auth ConfigMap wiring</text>
+<text class="ts" x="40" y="432">Compare with Auto Mode: compute managed by EKS control plane</text>
+</svg>

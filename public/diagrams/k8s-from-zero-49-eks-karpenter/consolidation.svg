@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" role="img" aria-labelledby="t d">
+<title id="t">Node consolidation</title>
+<desc id="d">Karpenter compares utilization across nodes; when Pods fit on fewer instances and disruption budgets allow, it drains underused nodes and terminates EC2 to save cost.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="380" rx="12"/>
+<text class="th" x="24" y="32">Consolidation removes idle capacity</text>
+<rect class="box" x="60" y="90" width="120" height="140" rx="8"/>
+<text class="ts" x="88" y="165">Node A 20%</text>
+<rect class="box" x="220" y="90" width="120" height="140" rx="8"/>
+<text class="ts" x="248" y="165">Node B 15%</text>
+<rect class="boxc" x="380" y="110" width="160" height="100" rx="8"/>
+<text class="ts" x="400" y="150">Reschedule Pods</text>
+<text class="ts" x="400" y="172">onto Node C</text>
+<rect class="box" x="580" y="90" width="120" height="140" rx="8"/>
+<text class="ts" x="608" y="165">Node C 55%</text>
+</svg>
