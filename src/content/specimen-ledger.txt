@@ -1793,3 +1793,7 @@
 1790 openai-math-birch-swinnerton-dyer-rank-conjecture-preprint-lean-4
 1791 vercel-sandbox-native-arm64-android-16-adb-screen-relay
 1792 elon-musk-grok-bot-usage-limits-break-even-or-training-data
+1793 google-cloud-spannercg-open-source-code-graph-mcp-coding-agents
+1794 mitnc-1-0-no-claude-license-anthropic-pretraining-backlash
+1795 kong-konnect-mcp-cve-2026-13341-stored-prompt-injection
+1796 tokenwave-nl2repo-pro-benchmark-tencent-hunyuan-hy4
