@@ -1787,3 +1787,9 @@
 1784 cloudflare-workers-federated-credential-bindings-oidc-ai-apis
 1785 nvidia-causal-pdd-real-time-video-generation-kv-compression
 1786 mcp-server-git-ext-remote-helper-credential-leak-2026-12-18
+1787 openai-skydive-windows-holiday-plus-business-free-access
+1788 anthropic-blocks-llm-pretraining-research-next-opus-training-limits
+1789 nvidia-labs-open-computer-agent-noca-five-harness-security-controls
+1790 openai-math-birch-swinnerton-dyer-rank-conjecture-preprint-lean-4
+1791 vercel-sandbox-native-arm64-android-16-adb-screen-relay
+1792 elon-musk-grok-bot-usage-limits-break-even-or-training-data
