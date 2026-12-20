@@ -34,4 +34,4 @@ For article submissions: `npm run preflight -- --files <files>` (add `--news` fo
 Never print, log or commit a secret. No Cloudflare account ids or account details in this public repository. Inspect secrets by name and presence only.
 
 ## Skill
-Codex: the `aitamer-publish` skill (`~/.codex/skills/aitamer-publish/SKILL.md`) is the step-by-step procedure for shipping a post.
+The `newsroom-publisher` skill is the step-by-step manual for publishing and managing posts, lessons, series, heroes, narration, video, pins and corrections. It ships in this repo: Claude Code reads `.claude/skills/newsroom-publisher/`, Codex and other Agent Skills readers read `.agents/skills/newsroom-publisher/`, and the table of contents is `docs/bot-manual/README.md`. Edit only the `.claude` copy and run `npm run sync:skills`; `npm test` fails while the copies differ. This file and the guides it names win over the skill when they disagree. The old personal `aitamer-publish` Codex skill predates workflow-owned specimens and must not be used.

@@ -11,10 +11,10 @@ The repository enforces every rule below. A pull request that breaks one fails i
 | Who | Does | Never does |
 |---|---|---|
 | **Grok bots** | Plan the series, give Cursor its tasks, and publish everything through the **Grok App**: the series row, each post, each part's diagrams. | Merge anything on a red check. |
-| **Cursor** | Writes files on a `cursor/<task>` branch: post drafts, diagram SVGs, series rows. Pushes, then reports the branch and commit to the Grok bots. | Open pull requests into `main`, or edit any file outside its task. |
+| **Cursor** | Writes files on a `cursor/<task>` branch: post drafts, diagram SVGs, series rows. Pushes, then reports the branch and commit to the Grok bots. | Edit any file outside its task, or code, tests and workflows (its `cursor/*` pull requests are held to ADR 0055's publishing paths). |
 | **Michel** | Nothing per pull request. He reads this page's results on the site. | |
 
-**The one rule behind the table: only the Grok App publishes.** Cursor's branches are a workshop. A Cursor pull request into `main` always fails the path check, because Cursor has no lane and opens pull requests through Michel's login, which the check never trusts on a bot branch. To publish Cursor's work, the Grok App takes the files from Cursor's branch and opens its own pull request from a fresh branch cut from current `main`, as in each step below.
+**Changed by ADR 0055 (2026-11-15):** a `cursor/*` pull request into `main`, opened through Michel's account, now gets automatic admission like a `grok/*` one. It may carry posts, `src/data/series.json`, `public/diagrams/<post-slug>/*.svg` and lesson-kit JSON and PDFs; it is still held to those paths, so code, tests and workflows fail. The route below, where the Grok App takes the files from Cursor's branch and opens its own pull request, still works and is still the only way through the separate `series/` and `diagrams/` lanes. The rule "only the Grok App publishes" described here before ADR 0055 no longer holds.
 
 ## The order, for every series
 
@@ -90,7 +90,7 @@ series_order: 1
 | `no post is named <slug>` | Diagrams before their post | Merge the post first, then rerun |
 | `not a valid nonempty series/<suffix> branch` (or `diagrams/<post-slug>`) | Branch name wrong | New branch with the right name |
 | `this event's sender is someone else` | Someone other than the Grok App pushed | Only the Grok App pushes to its lane branches |
-| `is a bot branch (cursor/)` | A Cursor pull request into `main` | Close it. The Grok App publishes the files from a lane branch |
+| `is a bot branch (cursor/)` | A Cursor pull request changed a path outside ADR 0055's publishing data (posts, `series.json`, diagrams, lesson kits) | Move the other change to an owner-lane pull request, or let the Grok App publish the files from a lane branch |
 | `criss-cross` | The branch merged another branch | Rebuild it from current `main` |
 | `series.json: row N …` | A bad row | Fix the row as the message says |
 
