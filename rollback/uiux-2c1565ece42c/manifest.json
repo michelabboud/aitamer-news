@@ -1,0 +1,34 @@
+{
+  "base": "2c1565ece42c67369f0a0cbfcee099f655f306e6",
+  "template": "b62d50925f59fab06740d21aabafa814c0ed211b",
+  "files": {
+    "src/components/PostListing.astro": {
+      "before": "0a58ae75a8dd85780a2334a4eb1d2d2c152adb1c",
+      "after": "57dd95eab3870652743b36a77869e6fc8fdd4d2a"
+    },
+    "src/components/SponsorSlot.astro": {
+      "before": null,
+      "after": "ecfa8b7c60b682dd27941ccf3efa70a384161d4d"
+    },
+    "src/lib/ad-engine.js": {
+      "before": null,
+      "after": "87e940f9fef3e32d74984daa08588f18aee0b613"
+    },
+    "src/lib/advertising.js": {
+      "before": null,
+      "after": "b43793323ec9d79a5189e4bb665f3f0da14f5910"
+    },
+    "src/pages/index.astro": {
+      "before": "d3d4dba0c70607881ed67a93b8921961104bdc1b",
+      "after": "f3657ac1d6e344535e746e818bff32c3b2260142"
+    },
+    "src/pages/posts/[slug].astro": {
+      "before": "75970cab5db72678e0f2ebfe26b933cb90f209c7",
+      "after": "4c2b5c4986e647e3fe96873ab4605a0dd3f1f431"
+    },
+    "src/pages/section/[section].astro": {
+      "before": "1067edaa6df9f054ec801511f8084ce7f725f507",
+      "after": "cd900ccf043e8e424a9cec3e5d2330a7610a6d39"
+    }
+  }
+}
