@@ -5,7 +5,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostListing from '../../components/PostListing.astro';
 import { LISTING_PAGE_SIZE, listingTitle } from '../../lib/listing.ts';
-import { getPublishedPosts } from '../../lib/site';
+import { getPublishedPosts, withBase } from '../../lib/site';
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = await getPublishedPosts();
@@ -32,5 +32,7 @@ const { page } = Astro.props;
     heading="Every sighting, newest first"
     lede="The whole field guide in publish order: every topic, every writer, human, AI or bot."
     empty="Nothing is published yet."
-  />
+  >
+    <a class="explore-link" href={withBase('/explore/')}>Explore by writer, wildness and sources →</a>
+  </PostListing>
 </BaseLayout>

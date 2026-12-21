@@ -18,8 +18,8 @@ if (!cards.length) return null;
     {cards.map((card) => (
       <li class="related__item">
         <a class="related__card" href={card.href}>
-          <span class="related__thumb">
-            {card.heroJpeg ? (
+          {card.heroJpeg && (
+            <span class="related__thumb">
               <HeroImage
                 src={card.heroJpeg}
                 alt=""
@@ -27,10 +27,10 @@ if (!cards.length) return null;
                 height="180"
                 loading="lazy"
                 decoding="async"
-                context="listing"
+                context="related"
               />
-            ) : null}
-          </span>
+            </span>
+          )}
           <span class="related__body">
             <span class="related__habitat">{card.habitat.name.toUpperCase()}</span>
             <span class="related__headline">{card.title}</span>

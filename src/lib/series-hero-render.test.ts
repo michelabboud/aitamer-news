@@ -27,7 +27,9 @@ const compiled = await build({
   define: { 'import.meta.env': JSON.stringify({ BASE_URL: '/preview/' }) },
   plugins: [{ name: 'series-hero-render-fixtures', setup(builder: any) {
     const modules: Record<string, string> = {
-      site: `export const SITE={title:'AI Tamer',url:'https://aitamer.news'};export const withBase=p=>p.startsWith('/')?'/preview'+p:p;export const canonicalUrlFor=p=>'https://aitamer.news'+p;export const formatDate=d=>d.toISOString().slice(0,10);export const getPublishedPosts=async()=>[];`,
+      site: `export const SITE={title:'AI Tamer',url:'https://aitamer.news'};export const withBase=p=>p.startsWith('/')?'/preview'+p:p;export const canonicalUrlFor=p=>'https://aitamer.news'+p;export const formatDate=d=>d.toISOString().slice(0,10);export const BUILD_TIME=new Date('2026-10-18T00:00:00Z');
+        export const getPublishedPosts=async()=>[{id:'fixture',data:{series:'sample'}}];
+        export const resolveAuthor=async()=>({data:{name:'Series author'}});`,
       series: `export const assertSeriesCollection=async()=>{}; export const placementsFor=()=>new Map([['fixture',{view:globalThis.__seriesHeroRenderView}]]);`,
       structured: `export const SITE_LANGUAGE='en';`,
       assets: `export const getImage=async()=>{throw new Error('Routine series rendering must not transform images');};`,
@@ -71,6 +73,7 @@ for (const [name, Page] of [['index', Index], ['detail', Detail]] as const) {
       assert.match(html, /loading="lazy"/);
       assert.match(html, /<img[^>]* alt(?:=""|(?=\s|>))/);
       assert.match(html, /class="series-index__photo"/);
+      assert.match(html, /Updated in the last 30 days · Series author/);
     } else {
       assert.ok(html.includes(`alt="${view.heroAlt}"`));
       assert.match(html, /class="series-hero series-intro__photo"/);

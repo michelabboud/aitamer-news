@@ -20,6 +20,7 @@ import VideoEmbed from '../../components/VideoEmbed.astro';
 import SelfHostedVideo from '../../components/SelfHostedVideo.astro';
 import PostNarration from '../../components/PostNarration.astro';
 import { narrationAudioObject } from '../../lib/narration';
+import ArticleTools from '../../components/ArticleTools.astro';
 import WildnessPanel from '../../components/WildnessPanel.astro';
 import {
   SECTION_LABELS,
@@ -74,6 +75,13 @@ export async function getStaticPaths() {
   const seriesNextById = await nextPartsFor(seriesById);
   const posts = await getPostPages();
   const publishedById = new Map(publishedPosts.map((entry) => [entry.id, entry]));
+  // getPublishedPosts is newest first, with equal timestamps ordered by id.
+  const position = new Map(publishedPosts.map(({ id }, index) => [id, index]));
+  const stampById = new Map(publishedPosts.map((entry) => [entry.id, entryStamp(entry)]));
+  const storyLink = (index: number) => {
+    const entry = publishedPosts[index];
+    return entry ? { id: entry.id, title: entry.data.title } : null;
+  };
   const pinCard = await loadHomepagePins();
   // Loaded once for every post. Each page's key carries its own thread's and reactions file's
   // stamps, so a new comment or a changed total re-renders that story's page and no other. Read in
@@ -96,7 +104,9 @@ export async function getStaticPaths() {
       const relatedCards = post.data.withdrawn
         ? []
         : resolveRecommendedCards(relatedPicks, publishedById, seriesById);
-      const stampById = new Map(publishedPosts.map((entry) => [entry.id, entryStamp(entry)]));
+      const index = position.get(post.id);
+      const older = index === undefined ? null : storyLink(index + 1);
+      const newer = index === undefined ? null : storyLink(index - 1);
       return {
         params: { slug: post.id },
         props: {
@@ -105,6 +115,8 @@ export async function getStaticPaths() {
           seriesNext,
           lessonKitLinks,
           relatedCards,
+          older,
+          newer,
           comments: thread?.data.comments ?? [],
           ...(reactionFiles ? { reactions: reactions?.data } : {}),
         },
@@ -122,6 +134,7 @@ export async function getStaticPaths() {
           seriesNextCacheMark(seriesNextById.get(post.id)),
           // Public assets are not content entries. Adding or removing a download changes HTML.
           `lessonkit:${lessonKitLinks.map(({ filename }) => filename).join(',')}`,
+          JSON.stringify([older, newer]),
           relatedCacheMark(post.id, relatedPicks, stampById),
         ].join('|'),
       };
@@ -130,11 +143,15 @@ export async function getStaticPaths() {
 }
 
 const { post, comments, reactions, series, seriesNext, lessonKitLinks, relatedCards } = Astro.props;
+const { older, newer } = Astro.props;
 const pinned = (await loadHomepagePins()).ids.has(post.id);
 const rev = revDocument(post);
 const author = await resolveAuthor(post);
 if (!author) throw new Error(`Missing author for post ${post.id}`);
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const lessonHeadings = series ? headings.filter(heading => heading.depth === 2) : [];
+const lab = lessonHeadings.find(heading => /^(try it|hands-on lab|lab)\b/i.test(heading.text));
+const concept = lessonHeadings[0];
 const data = post.data;
 const renderedHtml = (post as { rendered?: { html?: string; metadata?: { imagePaths?: string[] } } }).rendered;
 const postSource = post.filePath ? readFileSync(post.filePath, 'utf8') : '';
@@ -289,14 +306,14 @@ const breadcrumbs = {
         {!withdrawn && opinion && <span class="tag tag--plain">{opinion.label}</span>}
         {!withdrawn && <span>{readingMinutes(post.body)} MIN</span>}
         {!withdrawn && <CommentCount id={post.id} count={COMMENTS_SOURCE === 'baked' ? comments.length : undefined} />}
-        {!withdrawn && <ShareLinks url={canonical} title={data.title} summary={data.description} placement="top" />}
         {changed && (
           <span>
             Updated <time datetime={changed.toISOString()}>{formatDate(changed)}</time>
           </span>
         )}
       </div>
-      {!withdrawn && data.wildness && <WildnessPanel wildness={data.wildness} />}
+      {!withdrawn && data.wildness && <WildnessPanel wildness={data.wildness} sourceCount={data.sources?.length} />}
+      {!withdrawn && <ArticleTools slug={post.id} headings={headings} showSources={!data.wildness && !!data.sources?.length} />}
     </header>
 
     {withdrawn ? (
@@ -347,6 +364,7 @@ const breadcrumbs = {
               fetchpriority="high"
               context="article"
             />
+            <button type="button" data-reader-zoom hidden aria-haspopup="dialog" aria-label="Enlarge cover image">↗</button>
             {data.specimen && <SpecimenTag specimen={data.specimen} habitat={habitat} />}
           </div>
           <figcaption class="article__caption">
@@ -358,6 +376,12 @@ const breadcrumbs = {
 
         {data.lessonKit && <LessonKit links={lessonKitLinks} />}
 
+        {lab && concept && lab !== concept && (
+          <nav class="lesson-jumps" aria-label="Lesson sections">
+            <a href={'#' + concept.slug}>Read the concepts</a>
+            <a href={'#' + lab.slug}>Jump to the lab</a>
+          </nav>
+        )}
         {codeBoxHtml ? (
           <div class="article__body" set:html={codeBoxHtml} />
         ) : (
@@ -366,9 +390,9 @@ const breadcrumbs = {
           </div>
         )}
         {codeBoxHtml && <script is:inline slot="head">document.documentElement.classList.add("js")</script>}
-        {codeBoxHtml && <script>
+        <script>
           import '../../scripts/code-box.ts';
-        </script>}
+        </script>
 
         {data.video && <VideoEmbed video={data.video} publishedAt={data.pubDate} />}
 
@@ -434,6 +458,23 @@ const breadcrumbs = {
               )}
             </nav>
           </div>
+        )}
+
+        {(older || newer) && (
+          <nav class="series-nav" data-reader-neighbors data-pagefind-ignore aria-label="Articles by publication date">
+            {older && (
+              <a class="series-nav__prev" href={withBase(`/posts/${older.id}/`)}>
+                <span class="series-nav__dir">← Previous article</span>
+                <span class="series-nav__title">{older.title}</span>
+              </a>
+            )}
+            {newer && (
+              <a class="series-nav__next" href={withBase(`/posts/${newer.id}/`)}>
+                <span class="series-nav__dir">Next article →</span>
+                <span class="series-nav__title">{newer.title}</span>
+              </a>
+            )}
+          </nav>
         )}
 
         {!withdrawn && relatedCards.length > 0 && (

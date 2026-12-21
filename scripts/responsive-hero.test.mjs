@@ -87,10 +87,13 @@ test('rendered picture puts truthful srcset and sizes only on WebP; JPEG and pri
 test('lazy cards and article contexts keep loading behavior without generating assets', async () => {
   const before = globalThis.__heroRenderTest.transforms.length;
   const card = await render({ context: 'home-card', loading: 'lazy' });
+  const related = await render({ context: 'related', loading: 'lazy' });
+  assert.equal(attributes(related, 'source').sizes, '(max-width: 640px) 96px, clamp(112px, 11vw, 160px)');
+  assert.equal(attributes(related, 'img').loading, 'lazy');
   const article = await render({ context: 'article', fetchpriority: 'high' });
   assert.equal(attributes(card, 'img').loading, 'lazy');
   assert.match(attributes(card, 'source').sizes, /591\.98px/);
-  assert.equal(attributes(article, 'source').sizes, '(max-width: 812px) calc(100vw - 32px), 780px');
+  assert.equal(attributes(article, 'source').sizes, '(max-width: 960px) calc(100vw - 32px), (max-width: 1232px) calc(54vw - 17.28px), 648px');
   assert.equal(attributes(article, 'img').fetchpriority, 'high');
   assert.equal(globalThis.__heroRenderTest.transforms.length - before, 0);
   assert.equal(globalThis.__heroRenderTest.probes.length,0);

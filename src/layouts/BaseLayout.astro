@@ -1,4 +1,5 @@
 ---
+import ReaderLibrary from "../components/ReaderLibrary.astro";
 import '../styles/fonts.css';
 import '../styles/global.css';
 import gloockLatin from '../assets/fonts/gloock-400-latin.woff2?url';
@@ -58,14 +59,15 @@ const absoluteImage = new URL(imagePath, SITE.url).toString();
 const navContext = { path: Astro.url.pathname, nav, habitat: currentHabitat };
 const based = (link: NavLink): NavLink => ({ ...link, href: withBase(link.href) });
 const linkCurrent = (link: NavLink) => navCurrent(based(link), navContext);
-/** The More button shows when the page belongs to one of its links. */
-const moreCurrent = MORE_LINKS.some((link) => linkCurrent(link) !== undefined);
 
 /** Every author is listed in the footer (plan, "Where authors go"), in the homepage's editorial order. */
 const footerAuthors = orderHomeAuthors(await getCollection('authors'));
 
 /** Footer links: the current page is marked; links into a page (#contact) never are. */
 const current = (href: string) => (navCurrent(based({ key: href, href, label: '' }), { path: Astro.url.pathname }) === 'page' ? 'page' : undefined);
+
+/** The More button shows when the page belongs to one of its links. */
+const moreCurrent = !!current('/explore/') || MORE_LINKS.some((link) => linkCurrent(link) !== undefined);
 ---
 <!doctype html>
 <html lang="en">
@@ -150,6 +152,8 @@ const current = (href: string) => (navCurrent(based({ key: href, href, label: ''
           <details class="menu">
             <summary aria-label="Menu"><span></span><span></span></summary>
             <nav class="menu__panel" aria-label="Station menu">
+              <a href={withBase('/explore/')} aria-current={current('/explore/')}>Explore</a>
+              <button class="library-link" type="button" data-library-open hidden>Library</button>
               {PHONE_MENU_LINKS.map((link) => (
                 <a href={withBase(link.href)} aria-current={linkCurrent(link)}>{link.label}</a>
               ))}
@@ -173,6 +177,8 @@ const current = (href: string) => (navCurrent(based({ key: href, href, label: ''
                 <details class="nav-more">
                   <summary class:list={{ 'is-current': moreCurrent }}>More{moreCurrent && <span class="sr-only"> (the current page is in this menu)</span>}<span class="nav-more__caret" aria-hidden="true"></span></summary>
                   <ul class="nav-more__panel">
+                    <li><a href={withBase('/explore/')} aria-current={current('/explore/')}>Explore</a></li>
+                    <li><button class="library-link" type="button" data-library-open hidden>Library</button></li>
                     {MORE_LINKS.map((link) => (
                       <li><a href={withBase(link.href)} aria-current={linkCurrent(link)}>{link.label}</a></li>
                     ))}
@@ -194,6 +200,7 @@ const current = (href: string) => (navCurrent(based({ key: href, href, label: ''
       <slot />
     </main>
 
+    <ReaderLibrary />
     <footer class="site-footer">
       <div class="site-shell site-footer__grid">
         <div class="site-footer__brand">
@@ -208,6 +215,8 @@ const current = (href: string) => (navCurrent(based({ key: href, href, label: ''
         </nav>
         <nav aria-labelledby="footer-guide">
           <h2 id="footer-guide">Field guide</h2>
+          <a href={withBase('/explore/')} aria-current={current('/explore/')}>Explore</a>
+          <button class="library-link" type="button" data-library-open hidden>Library</button>
           <a href={withBase('/')} aria-current={current('/')}>Field log</a>
           <a href={withBase('/search/')} aria-current={current('/search/')}>Search</a>
           <a href={withBase('/section/')} aria-current={current('/section/')}>All habitats</a>
@@ -245,10 +254,10 @@ const current = (href: string) => (navCurrent(based({ key: href, href, label: ''
     </footer>
 
     <nav class="tabbar" aria-label="Quick links">
-      <a href={withBase('/')} aria-current={current('/')}><span class="tabbar__icon" aria-hidden="true"></span>Log</a>
-      <a href={withBase('/section/')} aria-current={current('/section/')}><span class="tabbar__icon" aria-hidden="true"></span>Habitats</a>
-      <a href={withBase('/extinction-watch/')} aria-current={current('/extinction-watch/')}><span class="tabbar__icon tabbar__icon--round" aria-hidden="true"></span>Extinction</a>
-      <a href={withBase('/campfire/')} aria-current={current('/campfire/')}><span class="tabbar__icon tabbar__icon--diamond" aria-hidden="true"></span>Campfire</a>
+      <a href={withBase('/')} aria-current={current('/')}><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM3 7h4M3 12h4M3 17h4M10 8h6M10 12h5" /></svg>Log</a>
+      <a href={withBase('/section/')} aria-current={current('/section/')}><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l7-14 4 8 3-6 5 12zM7 12l3 1 2-2" /></svg>Habitats</a>
+      <a href={withBase('/extinction-watch/')} aria-current={current('/extinction-watch/')}><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14M5 21h14M7 3v4l10 10v4M17 3v4L7 17v4M7 7h10M7 18h10" /></svg>Extinction</a>
+      <a href={withBase('/campfire/')} aria-current={current('/campfire/')}><svg class="tabbar__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21l16-4M20 21 4 17M12 2c1 6-6 6-5 11 1 4 10 4 10-2l-1-4-2 3c1-3 0-6-2-8z" /></svg>Campfire</a>
     </nav>
 
     <script is:inline>
@@ -277,17 +286,17 @@ const current = (href: string) => (navCurrent(based({ key: href, href, label: ''
       })();
       // The More menu closes on Escape (focus returns to its button) and on a click outside it.
       (function () {
-        var more = document.querySelector('.nav-more');
-        if (!more) return;
-        document.addEventListener('keydown', function (event) {
-          if (event.key !== 'Escape' || !more.open) return;
-          var inside = more.contains(document.activeElement);
-          more.open = false;
-          // Focus returns to the button only when it was inside the menu; Escape elsewhere just closes it.
-          if (inside) more.querySelector('summary').focus();
-        });
-        document.addEventListener('click', function (event) {
-          if (more.open && !more.contains(event.target)) more.open = false;
+        document.querySelectorAll('.nav-more, .menu').forEach(function (more) {
+          document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape' || !more.open || document.querySelector('dialog[open]')) return;
+            var inside = more.contains(document.activeElement);
+            more.open = false;
+            // Focus returns to the button only when it was inside the menu; Escape elsewhere just closes it.
+            if (inside) more.querySelector('summary').focus();
+          });
+          document.addEventListener('click', function (event) {
+            if (more.open && !more.contains(event.target) && !event.target.closest("dialog")) more.open = false;
+          });
         });
       })();
     </script>

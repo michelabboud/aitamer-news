@@ -109,7 +109,14 @@ const { dataBase } = Astro.props;
     const stories = new Map<string, string>();
     for (const link of countLinks) {
       const slug = link.dataset.commentCount!;
-      link.textContent = commentCountLabel(countFor(index.counts, slug));
+      const count = countFor(index.counts, slug);
+      link.textContent = commentCountLabel(count);
+      const row = link.closest<HTMLElement>('[data-home-thread]');
+      if (row && count > 0) {
+        row.hidden = false;
+        const panel = row.closest<HTMLElement>('[data-home-campfire]');
+        if (panel) panel.hidden = false;
+      }
       stories.set(slug, storyHref(link.getAttribute('href') ?? ''));
     }
     if (!fire) return;

@@ -78,6 +78,7 @@ test('the real partial is inert and validates all meter levels, responsive home 
   assert.equal((html.match(/loading="lazy"/g) ?? []).length, 5);
   assert.equal((html.match(/max-width: 591\.98px/g) ?? []).length, 5);
   assert.equal((html.match(/<img[^>]+src="https:\/\/media\.aitamer\.news\/heroes\/fixture-\d\.jpg"/g) ?? []).length, 5);
+  assert.equal((html.match(/<time[^>]*>Oct 1, 2026<\/time>/g) ?? []).length, 5);
   assert.match(html, /data-pagefind-ignore/);
 });
 
@@ -110,7 +111,7 @@ test('the real partial validates a complete batch containing custom and fallback
 test('the real listing card renders pin and series badges together, while home cards omit the pin badge', async () => {
   const props = {
     post: { id: 'fixture-1', data: {
-      title: 'Pinned series part', description: 'Card render fixture.', section: 'models',
+      pubDate: new Date('2026-10-01T23:30:00-04:00'), title: 'Pinned series part', description: 'Card render fixture.', section: 'models',
       heroImage: 'https://media.aitamer.news/heroes/fixture-1.jpg', specimen: 1,
     } },
     author: { id: 'desk-bot', data: { name: 'Desk Bot', kind: 'bot' } },
@@ -119,6 +120,9 @@ test('the real listing card renders pin and series badges together, while home c
   };
   const listing = await container.renderToString(PostCard, { props });
   assert.match(listing, /class="pin-badge"/);
+  assert.match(listing, /class="card__meta"[^>]*>\s*<time class="card__date"/);
+  assert.match(listing, /<time[^>]*datetime="2026-10-02T03:30:00.000Z"[^>]*>Oct 2, 2026<\/time>/);
+  assert.doesNotMatch(listing, /card__no|No\.0001/);
   assert.match(listing, /Pinned/);
   assert.match(listing, /Grok tutorial · Part 1 of 2/);
   assert.match(listing, /href="\/preview\/series\/grok-bot\/"/);
