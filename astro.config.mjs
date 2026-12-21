@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { publishMonthlyMaps } from './scripts/monthly-sitemaps.mjs';
 import { isHomeFeedBatchPath } from './src/lib/home-feed-discovery.ts';
 import { sitemapIncludes } from './src/lib/habitats.ts';
 import { isLegacyWriterAliasPath } from './src/lib/writer-pages.ts';
@@ -18,6 +19,8 @@ const site = process.env.ASTRO_SITE ?? 'https://aitamer.news';
 const base = process.env.ASTRO_BASE ?? '/';
 
 const postData = loadSitemapData();
+/** @type {{url: string, lastmod?: string | Date}[]} */
+const eligible = [];
 // Topic pages: `lastmod` is the newest change among the topic's stories (src/lib/topics.ts).
 const seriesDates = seriesSitemapDates([...postData.values()]);
 const topicDates = topicLastmods(
@@ -66,8 +69,20 @@ export default defineConfig({
       filter: (page) => !isHomeFeedBatchPath(new URL(page).pathname, base) && !/\/search\/$/.test(new URL(page).pathname) && !isLegacyWriterAliasPath(new URL(page).pathname, base) && sitemapIncludes(page) && (postData.get(postSlugOf(page) ?? '')?.listed ?? true),
       serialize: (item) => {
         const lastmod = postData.get(postSlugOf(item.url) ?? '')?.lastmod ?? topicPageLastmod(item.url) ?? seriesPageLastmod(item.url);
-        return lastmod ? { ...item, lastmod: lastmod.toISOString() } : item;
+        const entry = lastmod ? { ...item, lastmod: lastmod.toISOString() } : item;
+        eligible.push(entry);
+        return entry;
       },
     }),
+    // Run after Astro has finished writing the backwards-compatible numbered maps.
+    {
+      name: 'monthly-sitemaps',
+      hooks: {
+        'astro:build:done': ({ dir }) => {
+          const root = new URL(base.replace(/\/?$/, '/'), site).href;
+          publishMonthlyMaps(dir, eligible, postData, root);
+        },
+      },
+    },
   ],
 });
