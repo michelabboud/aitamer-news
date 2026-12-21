@@ -14,3 +14,12 @@ export function orderHomeAuthors<T extends { id: string }>(authors: readonly T[]
     return (aRank === bRank ? 0 : aRank < bRank ? -1 : 1) || a.id.localeCompare(b.id);
   });
 }
+
+/** Pair each featured writer with their first story in the newest-first feed. */
+export function featuredStories<A extends { id: string },
+  P extends { data: { author: { id: string } } }>(authors: readonly A[], posts: readonly P[]) {
+  return authors.flatMap(author => {
+    const latest = posts.find(post => post.data.author.id === author.id);
+    return latest ? [{ author, latest }] : [];
+  });
+}

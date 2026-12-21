@@ -4,7 +4,7 @@ import WildnessMeter from './WildnessMeter.astro';
 import { kindLabel } from '../lib/author-kinds.ts';
 import {
   WILDNESS_LABELS,
-  formatSpecimen,
+  formatDate,
   habitatHref,
   habitatOfPost,
   postHref,
@@ -36,7 +36,6 @@ const Heading = heading;
 const habitat = habitatOfPost(post);
 const href = postHref(post);
 const level = post.data.wildness?.rating as WildnessRating | undefined;
-const specimen = post.data.specimen;
 const kind = author.data.kind;
 ---
 <article class="card">
@@ -50,9 +49,9 @@ const kind = author.data.kind;
       decoding="async"
       context={context}
     />
-    {specimen && <span class="card__no">No.{formatSpecimen(specimen)}</span>}
   </a>
   <div class="card__meta">
+    <time class="card__date" datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
     {showPin ? (
       <span class="card__place">
         <a href={habitatHref(habitat)}>{habitat.name.toUpperCase()}</a>

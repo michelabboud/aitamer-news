@@ -33,6 +33,7 @@ const next = page.url.next && withTrailingSlash(page.url.next);
   <p class="page-kicker">{kicker}{page.lastPage > 1 && ` · page ${page.currentPage} of ${page.lastPage}`}</p>
   <h1 class="page-title">{heading}</h1>
   <p class="lede">{lede}</p>
+  <slot />
 </header>
 {page.data.length === 0 ? (
   <p class="empty">{empty}</p>

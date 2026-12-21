@@ -18,7 +18,8 @@ export const HERO_SIZES = {
   lead: '(max-width: 900px) calc(100vw - 32px), (max-width: 1232px) calc(100vw - 420px), 812px',
   'home-card': '(max-width: 591.98px) calc(100vw - 32px), (max-width: 720px) calc(50vw - 32px), (max-width: 900px) calc(50vw - 30px), (max-width: 979.98px) calc(100vw - 420px), (max-width: 1232px) calc(50vw - 224px), 392px',
   listing: '(max-width: 720px) calc(100vw - 32px), (max-width: 900px) calc(50vw - 30px), (max-width: 1232px) calc((100vw - 88px) / 3), 381.34px',
-  article: '(max-width: 812px) calc(100vw - 32px), 780px',
+  related: '(max-width: 640px) 96px, clamp(112px, 11vw, 160px)',
+  article: '(max-width: 960px) calc(100vw - 32px), (max-width: 1232px) calc(54vw - 17.28px), 648px',
 } as const;
 
 export type HeroContext = keyof typeof HERO_SIZES;

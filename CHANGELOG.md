@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.149 · 2026-12-21
+
+Add a browser-local reading library, text settings, Explore filters, improved mobile navigation, responsive article openings, compact recommendations, source links, code controls and feed improvements.
+
 ## 0.2.148 · 2026-12-21
 
 Archive the current reader template and add a checked restore command under `rollback/`. Exclude archived sources from TypeScript compilation.

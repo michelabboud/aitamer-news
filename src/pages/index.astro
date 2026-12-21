@@ -10,7 +10,6 @@ import Freshness from '../components/Freshness.astro';
 import ExtinctionList from '../components/ExtinctionList.astro';
 import HomeFeed from '../components/HomeFeed.astro';
 import HeroImage from '../components/HeroImage.astro';
-import SpecimenTag from '../components/SpecimenTag.astro';
 import WildnessPanel from '../components/WildnessPanel.astro';
 import {
   COMMENTS_DATA_BASE,
@@ -29,7 +28,7 @@ import {
 import { postCoverSource } from '../lib/covers';
 import { commentCountFor } from '../lib/comment-text';
 import { dataBaseUrl } from '../lib/comments-client';
-import { orderHomeAuthors } from '../lib/front-page.ts';
+import { orderHomeAuthors, featuredStories } from '../lib/front-page.ts';
 import { getHomeFeed } from '../lib/home-feed-server.ts';
 import { isFeaturedWriter } from '../lib/writer-pages.ts';
 
@@ -37,12 +36,8 @@ const feed = await getHomeFeed();
 const { posts, pinned, authors, authorOf, lead, log } = feed;
 const newestShown = posts.reduce((max, post) => (post.data.pubDate > max ? post.data.pubDate : max), new Date(0)).toISOString();
 const leadAuthor = lead ? authorOf(lead) : undefined;
-const leadHabitat = lead ? habitatOfPost(lead) : undefined;
-
-/** Field log times: the clock for stories from the lead's UTC day, the date for older ones. */
-const leadDay = lead?.data.pubDate.toISOString().slice(0, 10);
-const logStamp = (date: Date) =>
-  date.toISOString().slice(0, 10) === leadDay ? formatClock(date) : formatShortDate(date);
+// Keep an absolute UTC stamp on static pages, including across midnight.
+const logStamp = (date: Date) => formatShortDate(date) + ' · ' + formatClock(date) + ' UTC';
 
 // Extinction Watch: every upcoming shutdown, then the latest extinct ones up to three rows.
 const watch = extinctionWatch(posts, new Date());
@@ -53,20 +48,25 @@ const watchEntries = [...watch.upcoming, ...watch.extinct.slice(0, Math.max(0, 3
 const liveComments = COMMENTS_SOURCE === 'r2';
 const threads = liveComments ? new Map() : await getCommentThreads();
 const commentsDataBase = liveComments ? dataBaseUrl(COMMENTS_DATA_BASE).href : undefined;
+const publishedAuthors = new Set(posts.map((post) => post.data.author.id));
+const activeAuthors = authors.filter((author) => publishedAuthors.has(author.id));
+const discussions = liveComments ? posts.slice(0, 3) : posts.filter((post) => commentCountFor(threads, post.id) > 0).slice(0, 3);
 const stats = {
   sightings: posts.length,
-  bots: authors.filter((a) => a.data.kind === 'bot').length,
-  ais: authors.filter((a) => a.data.kind === 'ai').length,
-  humans: authors.filter((a) => a.data.kind === 'human').length,
+  bots: activeAuthors.filter((a) => a.data.kind === 'bot').length,
+  ais: activeAuthors.filter((a) => a.data.kind === 'ai').length,
+  humans: activeAuthors.filter((a) => a.data.kind === 'human').length,
 };
-const orderedAuthors = orderHomeAuthors(authors);
+const orderedAuthors = orderHomeAuthors(activeAuthors);
 const tamers = orderedAuthors
   .map((author) => ({ author, filed: posts.filter((p) => p.data.author.id === author.id).length }));
 const initials = (name: string) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
 // Featured writers and the Desk Bot newsroom share the homepage cards in editorial order.
-const writers = orderedAuthors.filter((author) => isFeaturedWriter(author) || author.id === 'desk-bot')
-  .map((author) => ({ author, latest: posts.find((p) => p.data.author.id === author.id) }));
+const writers = featuredStories(
+  orderedAuthors.filter((author) => isFeaturedWriter(author) || author.id === 'desk-bot'),
+  posts,
+);
 
 ---
 <BaseLayout fullTitle={SITE.homeTitle} description={SITE.description} home>
@@ -112,7 +112,7 @@ const writers = orderedAuthors.filter((author) => isFeaturedWriter(author) || au
         </section>
       )}
 
-      {lead && leadAuthor && leadHabitat && (
+      {lead && leadAuthor && (
         <section class="lead" aria-labelledby="lead-title">
           {/* One story, three parts: the photo and the headline side by side, and the details
               (wildness, byline, verdict) across the whole column under both, so they never sit
@@ -121,7 +121,6 @@ const writers = orderedAuthors.filter((author) => isFeaturedWriter(author) || au
             <a class="lead__photo-link" href={postHref(lead)} tabindex="-1" aria-hidden="true">
               <figure class="specimen-photo">
                 <HeroImage src={postCoverSource(lead)} alt="" width="1600" height="1200" fetchpriority="high" decoding="async" context="lead" />
-                {lead.data.specimen && <SpecimenTag specimen={lead.data.specimen} habitat={leadHabitat} />}
               </figure>
             </a>
             <div class="lead__body">
@@ -190,6 +189,7 @@ const writers = orderedAuthors.filter((author) => isFeaturedWriter(author) || au
             </svg>
           </button>
         </form>
+        <a class="explore-link" href={withBase('/explore/')}>Explore by writer, wildness and sources →</a>
         <dl class="stats">
           <div><dt>Sightings logged</dt><dd>{stats.sightings}</dd></div>
           <div><dt>{stats.bots === 1 ? 'Bot' : 'Bots'} on the desk</dt><dd class="is-bot">{stats.bots}</dd></div>
@@ -197,30 +197,6 @@ const writers = orderedAuthors.filter((author) => isFeaturedWriter(author) || au
           <div><dt>Human {stats.humans === 1 ? 'contributor' : 'contributors'}</dt><dd class="is-human">{stats.humans}</dd></div>
         </dl>
       </section>
-
-      {writers.map(({ author, latest }) => (
-        <section class="writer-card" aria-labelledby={`writer-card-${author.id}`}>
-          <a class="writer-card__link" href={authorHref(author.id)}>
-            {author.data.portrait && author.data.portraitAlt ? (
-              <img class="writer-card__portrait" src={withBase(author.data.portrait)} alt="" width="96" height="128" loading="lazy" />
-            ) : author.data.avatar ? (
-              <img class="writer-card__portrait" src={withBase(author.data.avatar)} alt="" width="96" height="96" loading="lazy" />
-            ) : (
-              <span class={`tamer__avatar tamer__avatar--${author.data.kind}`} aria-hidden="true">{initials(author.data.name)}</span>
-            )}
-            <div class="writer-card__text">
-              <span class={`writer-card__kicker by--${author.data.kind}`}>From our {kindLabel(author.data.kind)}</span>
-              <h2 id={`writer-card-${author.id}`} class="writer-card__name">{author.data.name}</h2>
-            </div>
-          </a>
-          {latest ? (
-            <a class="writer-card__latest" href={postHref(latest)}>{latest.data.title}</a>
-          ) : (
-            <p class="writer-card__latest">{author.data.name}’s first piece is on its way.</p>
-          )}
-          <a class="more" href={authorHref(author.id)}>Meet {author.data.name} →</a>
-        </section>
-      ))}
 
       <section id="field-log" aria-labelledby="field-log-title">
         <div class="rule-head">
@@ -258,6 +234,27 @@ const writers = orderedAuthors.filter((author) => isFeaturedWriter(author) || au
         )}
         <a class="more" href={withBase('/extinction-watch/')}>Every shutdown we have logged →</a>
       </section>
+      {writers.map(({ author, latest }) => (
+        <section class="writer-card" aria-labelledby={`writer-card-${author.id}`}>
+          <a class="writer-card__link" href={authorHref(author.id)}>
+            {author.data.portrait && author.data.portraitAlt ? (
+              <img class="writer-card__portrait" src={withBase(author.data.portrait)} alt="" width="96" height="128" loading="lazy" />
+            ) : author.data.avatar ? (
+              <img class="writer-card__portrait" src={withBase(author.data.avatar)} alt="" width="96" height="96" loading="lazy" />
+            ) : (
+              <span class={`tamer__avatar tamer__avatar--${author.data.kind}`} aria-hidden="true">{initials(author.data.name)}</span>
+            )}
+            <div class="writer-card__text">
+              <span class={`writer-card__kicker by--${author.data.kind}`}>From our {kindLabel(author.data.kind)}</span>
+              <h2 id={`writer-card-${author.id}`} class="writer-card__name">{author.data.name}</h2>
+            </div>
+          </a>
+          <a class="writer-card__latest" href={postHref(latest)}>{latest.data.title}</a>
+          <time class="card__date" datetime={latest.data.pubDate.toISOString()}>{formatShortDate(latest.data.pubDate)} {latest.data.pubDate.getUTCFullYear()}</time>
+          <a class="more" href={authorHref(author.id)}>Meet {author.data.name} →</a>
+        </section>
+      ))}
+
       <div class="legend">
         <a class="mono muted" href={withBase('/about/#wildness')} style="text-decoration: none; letter-spacing: 0.12em">How wild is it?</a>
         <div class="meter" aria-hidden="true">
@@ -289,14 +286,14 @@ const writers = orderedAuthors.filter((author) => isFeaturedWriter(author) || au
       <a class="more" href={withBase('/about/')}>How the bots work →</a>
     </section>
 
-    <section class="panel" aria-labelledby="campfire-title">
+    <section class="panel" data-home-campfire hidden={liveComments || !discussions.length} aria-labelledby="campfire-title">
       <div class="panel__head">
         <h2 id="campfire-title">The Campfire</h2>
         <span class="mono muted">Comments</span>
       </div>
       <ul class="threads">
-        {posts.slice(0, 3).map((post) => (
-          <li>
+        {discussions.map((post) => (
+          <li data-home-thread hidden={liveComments}>
             <a href={`${postHref(post)}#comments`}>{post.data.title}</a>
             <CommentCount id={post.id} count={liveComments ? undefined : commentCountFor(threads, post.id)} />
           </li>

@@ -7,10 +7,14 @@ import { toJsonLd } from '../../lib/json-ld';
 import { SITE_LANGUAGE } from '../../lib/structured-data.ts';
 import { seriesActivity, seriesHero, seriesIndexViews } from '../../lib/series.ts';
 import { assertSeriesCollection, placementsFor } from '../../lib/series-live.ts';
-import { SITE, canonicalUrlFor, formatDate, getPublishedPosts, withBase } from '../../lib/site';
+import { BUILD_TIME, resolveAuthor, SITE, canonicalUrlFor, formatDate, getPublishedPosts, withBase } from '../../lib/site';
 
 await assertSeriesCollection();
-const series = seriesIndexViews(placementsFor(await getPublishedPosts()));
+const posts = await getPublishedPosts();
+const series = seriesIndexViews(placementsFor(posts));
+const names = new Map(await Promise.all(posts.filter((post) => post.data.series).map(async (post) =>
+  [post.id, (await resolveAuthor(post))?.data.name] as const)));
+const recentWindow = 30 * 24 * 60 * 60 * 1000;
 const url = canonicalUrlFor('/series/');
 ---
 <BaseLayout
@@ -48,6 +52,10 @@ const url = canonicalUrlFor('/series/');
       {series.map((item) => {
         const hero = seriesHero(item);
         const latest = seriesActivity(item);
+        const planned = item.arcs?.at(-1)?.end;
+        const authors = [...new Set(item.parts.map((part) => names.get(part.id)).filter(Boolean))];
+        const status = planned && item.parts.length === planned ? 'All planned parts published'
+          : BUILD_TIME.valueOf() - latest.valueOf() <= recentWindow ? 'Updated in the last 30 days' : 'No updates in the last 30 days';
         return (
           <li>
             {hero && (
@@ -57,7 +65,8 @@ const url = canonicalUrlFor('/series/');
             )}
             <div class="series-index__body">
               <h2 class="series-index__title"><a href={withBase(item.href)}><SeriesIcon slug={item.slug} />{item.title}</a></h2>
-              <p class="series-index__meta">{item.parts.length} {item.parts.length === 1 ? 'part' : 'parts'} · latest <time datetime={latest.toISOString()}>{formatDate(latest)}</time></p>
+              <p class="series-index__meta">{item.parts.length}{planned ? " of " + planned : ""} {item.parts.length === 1 ? 'part' : 'parts'} · latest <time datetime={latest.toISOString()}>{formatDate(latest)}</time></p>
+              <p class="series-index__meta">{status} · {authors.join(', ')}</p>
               <p class="series-index__desc">{item.description}</p>
             </div>
           </li>
