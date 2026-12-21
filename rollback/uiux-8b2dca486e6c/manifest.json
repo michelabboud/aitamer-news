@@ -1,0 +1,186 @@
+{
+  "base": "8b2dca486e6ca145b7a8fc2eaa6216e968860a54",
+  "template": "e0ae91180fb4e1cc532b61b1e8bb55dea313405a",
+  "files": {
+    "scripts/article-opening.test.mjs": {
+      "before": null,
+      "after": "0a4eeb5393cf7788cdc0f4540654407c0e640a3e"
+    },
+    "scripts/rendered-body-allowlist.mjs": {
+      "before": "6c4b8ae8256bedead9e717b37e11a79e3f24c59b",
+      "after": "75c44f81581db0695a6b1fdd30aad9bf85756abe"
+    },
+    "scripts/responsive-hero.test.mjs": {
+      "before": "4fe62cbc1c5a6b5eec176f05f50629b912470a61",
+      "after": "785ffdfe0ddba9c5f0cd4665701411f1d935858a"
+    },
+    "src/components/ArticleTools.astro": {
+      "before": null,
+      "after": "fd4532888a293af2ece69d9e28b11c3673200a5c"
+    },
+    "src/components/CommentIndexLive.astro": {
+      "before": "bd19e8eaca7fdba79d2787d62b7efa7e270d5893",
+      "after": "c80a2c0926197a6884b2764310322863896a9bdd"
+    },
+    "src/components/PostCard.astro": {
+      "before": "7b357d59c07c9182791c885da37e15719beefce2",
+      "after": "fee08f634a30e9a9f55a431d005e14a078319116"
+    },
+    "src/components/PostListing.astro": {
+      "before": "4ccae25b305042323c72730d2eab8d213e0fc197",
+      "after": "0a58ae75a8dd85780a2334a4eb1d2d2c152adb1c"
+    },
+    "src/components/ReaderLibrary.astro": {
+      "before": null,
+      "after": "146ddd23cd0b270d9c9f171215f8fd4ac7bbed4f"
+    },
+    "src/components/RecommendedReads.astro": {
+      "before": "e4da94f0eba990eb686c8580e7728ff4f668262f",
+      "after": "6c89fcae623f0ff892aa264c6cfc020f71a75006"
+    },
+    "src/components/WildnessPanel.astro": {
+      "before": "6f60d0954dc5f4c4fc13b2f55583eb02fb0a6972",
+      "after": "cec260e578284e33f562d0a4c1e2bcaae39f3faf"
+    },
+    "src/layouts/BaseLayout.astro": {
+      "before": "29e59363249d9c50caac58e4fe3cfafa57836762",
+      "after": "73678db6bed4f5aba38cfa894a9f369945737093"
+    },
+    "src/lib/code-box-browser.test.ts": {
+      "before": null,
+      "after": "d6713fe71f2856ab7e16333f9f201367854ef2fa"
+    },
+    "src/lib/code-box-html.ts": {
+      "before": "81a9272089864709a096c071b051a4bbc0c6851f",
+      "after": "0cfcba44718cbb1a4a6a04d9ea277d74dd566c64"
+    },
+    "src/lib/code-rail.test.ts": {
+      "before": "079358ca1973d323656200cd4959f88c4921ed78",
+      "after": "7b512bc263f10476ea8114244ac9e084adc6db13"
+    },
+    "src/lib/explore.test.ts": {
+      "before": null,
+      "after": "8b74b039a6e3efbbc624356ced12ae720492c179"
+    },
+    "src/lib/explore.ts": {
+      "before": null,
+      "after": "bee22006c0861463f73ef37063fe3c29d96649e4"
+    },
+    "src/lib/feeds.test.ts": {
+      "before": "b52e119ba689fa433bf1a6a2aeac0e9895acc433",
+      "after": "b89f3516ef5b49f73bd2da26ec6caf196756b989"
+    },
+    "src/lib/feeds.ts": {
+      "before": "a94504a1ec4a446f4237b5fdeefd3cd034c6193c",
+      "after": "70c26570609963e3eaa66a9f5e36b8d18cb9b5aa"
+    },
+    "src/lib/front-page.test.ts": {
+      "before": "1e49a7fd7ff1ebd7f0122dbf8da55175012f6a9b",
+      "after": "ed384a988015ff87923ced1ee72d200b2a679b0a"
+    },
+    "src/lib/front-page.ts": {
+      "before": "2610b9b90d7f19f5385726dad8fdd3a4937b3e17",
+      "after": "f9afd28064e41f66dcd2e50043ef8da599c39404"
+    },
+    "src/lib/home-feed-protocol.ts": {
+      "before": "cac168d30ec5f318b9923ee5e8e1fe7cc94ad89e",
+      "after": "91d7bba9675e84d9e7dcd1d104d60615fc54ec7b"
+    },
+    "src/lib/home-feed-render.test.ts": {
+      "before": "5624201c6fb05fe060149841811978ffe8b15157",
+      "after": "40f4eb15dee515e1e064c5dfe1cb66e3a919e5fb"
+    },
+    "src/lib/reader-library.test.ts": {
+      "before": null,
+      "after": "fedb3919a6cb71dc484763fe6f2b937120cf8d6f"
+    },
+    "src/lib/reader-library.ts": {
+      "before": null,
+      "after": "7e53a6fe46d088bc1751b872c184c83f5c5ac286"
+    },
+    "src/lib/reader-store.ts": {
+      "before": null,
+      "after": "26475b444686d7a44e20dfb1f8fefd320d896358"
+    },
+    "src/lib/responsive-hero.ts": {
+      "before": "920c36d82b932547068014a85c251102706a5f72",
+      "after": "4cd9c28a95324ad7691b91359e659eb2aec90411"
+    },
+    "src/lib/rss-feed.ts": {
+      "before": "dcf5fedfd58c2a5959df5efc59f69e86f0f64253",
+      "after": "83c729c8888fd18b000bf03d8b402c0283f2a37d"
+    },
+    "src/lib/series-hero-render.test.ts": {
+      "before": "65882d6c31c4bca6d98914a0aef3eb9efccf9cfb",
+      "after": "b2c91f748e031e92fa6053eef8720e432d99e584"
+    },
+    "src/pages/about.astro": {
+      "before": "ddc1d65b041e41c2240e40b20fde06c9fbe6bb34",
+      "after": "6c52c56f5c4a11f5b7029ca68560dd734777eaa9"
+    },
+    "src/pages/explore-index.json.ts": {
+      "before": null,
+      "after": "027d474df39de2e5269fbed69e0d1036977a1aeb"
+    },
+    "src/pages/explore.astro": {
+      "before": null,
+      "after": "0a94604aff47821e4151fed70b955f1ab9158524"
+    },
+    "src/pages/index.astro": {
+      "before": "83af0d6c0e475659fc1de185291163d5d3782922",
+      "after": "d3d4dba0c70607881ed67a93b8921961104bdc1b"
+    },
+    "src/pages/news/[...page].astro": {
+      "before": "e25d5448fcc42d9beeab15d3930f1ff54fe19852",
+      "after": "fc3a911e09bb4dd577eca117935902c39e46449a"
+    },
+    "src/pages/posts/[slug].astro": {
+      "before": "8edac934647362812b3e73870b2047ecff3836f5",
+      "after": "75970cab5db72678e0f2ebfe26b933cb90f209c7"
+    },
+    "src/pages/privacy.astro": {
+      "before": "65115e612b1232b9d072e2891dfcb89bf6aa0471",
+      "after": "fca07f359876f22b6218cc3e6bcad7c32c38b112"
+    },
+    "src/pages/rss.xml.ts": {
+      "before": "a2cd1d8c66072a1492416548801403918ed8b51f",
+      "after": "20377bb3a75f3be716271ef70fc3434f3b33587a"
+    },
+    "src/pages/rss/[section].xml.ts": {
+      "before": "6bcef8e52a80f3ac6df6cf5af150b9657ba32c4c",
+      "after": "5e1cba5471fd6157fc026252cf669f10caf059cb"
+    },
+    "src/pages/rss/[section]/[subsection].xml.ts": {
+      "before": "5c818c473bfeb842c6d2f2c8fee612f852eb51e5",
+      "after": "a37be83aa3ce3fa4bb34a49ad9c9671be2a853f3"
+    },
+    "src/pages/series/index.astro": {
+      "before": "4787cbd90678ad1c846e6d5e5d1e168d9a20d25d",
+      "after": "682f6117c3793152073154490b29bdf5ed277335"
+    },
+    "src/scripts/article-tools.ts": {
+      "before": null,
+      "after": "3136b10f67802678587835cfb5a049e43015f94e"
+    },
+    "src/scripts/code-box.ts": {
+      "before": "f2c8862f21fccd0cadfcaa358c7db503a5936079",
+      "after": "ecff1f3015861c529062aaa46a4a82b2d547045a"
+    },
+    "src/scripts/explore.ts": {
+      "before": null,
+      "after": "ecf920d6bda889a43ccaa14254e419152eea9e35"
+    },
+    "src/scripts/reader-library.ts": {
+      "before": null,
+      "after": "b92b0e7a02cf9794c51e33c399f7e2b633f7cad6"
+    },
+    "src/styles/article-tools.css": {
+      "before": null,
+      "after": "8c915ad56cf5660fbd85dcbe9e7a1ca472077c43"
+    },
+    "src/styles/global.css": {
+      "before": "107391c89da95815c17638110d073a787485db5d",
+      "after": "90c8b2d279c83460b11c6abcaee9274736f69e53"
+    }
+  }
+}

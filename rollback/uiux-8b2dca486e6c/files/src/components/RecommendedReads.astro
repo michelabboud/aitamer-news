@@ -1,0 +1,44 @@
+---
+import HeroImage from './HeroImage.astro';
+import { formatDate } from '../lib/site';
+import type { RecommendedCard } from '../lib/related-cards.ts';
+
+interface Props {
+  from: string;
+  cards: RecommendedCard[];
+  model: string;
+}
+
+const { from, cards, model } = Astro.props;
+if (!cards.length) return null;
+---
+<aside class="related" aria-labelledby="related-title" data-pagefind-ignore data-rr-from={from} data-rr-model={model}>
+  <h2 id="related-title" class="related__title">Recommended reads</h2>
+  <ul class="related__list">
+    {cards.map((card) => (
+      <li class="related__item">
+        <a class="related__card" href={card.href}>
+          <span class="related__thumb">
+            {card.heroJpeg ? (
+              <HeroImage
+                src={card.heroJpeg}
+                alt=""
+                width="320"
+                height="180"
+                loading="lazy"
+                decoding="async"
+                context="listing"
+              />
+            ) : null}
+          </span>
+          <span class="related__body">
+            <span class="related__habitat">{card.habitat.name.toUpperCase()}</span>
+            <span class="related__headline">{card.title}</span>
+            {card.seriesLabel && <span class="related__series">{card.seriesLabel}</span>}
+            <time class="related__date" datetime={card.pubDate.toISOString()}>{formatDate(card.pubDate)}</time>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</aside>
