@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.154 · 2026-12-21
+
+Keep the article wrapper intact when styling compact navigation.
+
 ## 0.2.153 · 2026-12-21
 
 Prioritize series destinations, compact distinct publication links and place the sponsor after sign-off. Update rollback verification for the revised template.

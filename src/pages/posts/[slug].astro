@@ -522,15 +522,15 @@ const breadcrumbs = {
   <Freshness mode="post" slug={post.id} rev={rev.rev} corrections={rev.corrections} withdrawn={rev.withdrawn} />
 </BaseLayout>
 
-<style>
-  .chronology-compact {
+<style is:global>
+  .series-nav.chronology-compact {
     padding-top: .625rem;
     gap: .375rem 1.5rem;
     font-size: .9375rem;
   }
-  .chronology-compact a { justify-content: center; gap: .125rem; }
-  .chronology-compact .series-nav__title { color: var(--ink-soft); font-weight: 400; }
+  .series-nav.chronology-compact a { justify-content: center; gap: .125rem; }
+  .series-nav.chronology-compact .series-nav__title { color: var(--ink-soft); font-weight: 400; }
   @media (max-width: 720px) {
-    .chronology-compact .series-nav__next { grid-column: 1; text-align: left; align-items: flex-start; }
+    .series-nav.chronology-compact .series-nav__next { grid-column: 1; text-align: left; align-items: flex-start; }
   }
 </style>

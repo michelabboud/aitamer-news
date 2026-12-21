@@ -1,6 +1,6 @@
 {
   "base": "2c1565ece42c67369f0a0cbfcee099f655f306e6",
-  "template": "3f7139f853a6d16e689b24d1da2b71d7d389c2a8",
+  "template": "16d1001890b8632342c5525ad816a483261b329b",
   "files": {
     "src/components/PostListing.astro": {
       "before": "0a58ae75a8dd85780a2334a4eb1d2d2c152adb1c",
@@ -24,7 +24,7 @@
     },
     "src/pages/posts/[slug].astro": {
       "before": "75970cab5db72678e0f2ebfe26b933cb90f209c7",
-      "after": "8e595329ad352fce9aedd6c963a30d38eef2f63b"
+      "after": "48054d567aa455ea86d2ecebe368503064d74bad"
     },
     "src/pages/section/[section].astro": {
       "before": "1067edaa6df9f054ec801511f8084ce7f725f507",
