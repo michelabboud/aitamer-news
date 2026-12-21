@@ -1,6 +1,6 @@
 {
   "base": "2c1565ece42c67369f0a0cbfcee099f655f306e6",
-  "template": "16d1001890b8632342c5525ad816a483261b329b",
+  "template": "74f2b282d0258206b8de98c479764fb991c46c5a",
   "files": {
     "src/components/PostListing.astro": {
       "before": "0a58ae75a8dd85780a2334a4eb1d2d2c152adb1c",
@@ -12,11 +12,11 @@
     },
     "src/lib/ad-engine.js": {
       "before": null,
-      "after": "87e940f9fef3e32d74984daa08588f18aee0b613"
+      "after": "af9c69bc5801dcec1257c4001d19796270322083"
     },
     "src/lib/advertising.js": {
       "before": null,
-      "after": "b43793323ec9d79a5189e4bb665f3f0da14f5910"
+      "after": "c6ac2ac38b05166d26b0fe8e51603c054b6f5ca7"
     },
     "src/pages/index.astro": {
       "before": "d3d4dba0c70607881ed67a93b8921961104bdc1b",

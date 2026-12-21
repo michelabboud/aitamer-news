@@ -6,6 +6,14 @@ const REQUEST_TIMEOUT = 4000;
 const WIDE = 728;
 const LATE_MS = 250;
 
+// Destination approval comes from the site build, independently of campaign JSON.
+export function approvedShops(setting = '') {
+  const domain = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+  const extra = setting.split(',').map((host) => host.trim().toLowerCase())
+    .filter((host) => host.length <= 253 && domain.test(host));
+  return [...new Set(['blackcats.clothing', ...extra])];
+}
+
 // Public files only. Bound decoded response bytes even if a length was omitted.
 async function download(url, limit) {
   const response = await fetch(url, {
@@ -87,7 +95,7 @@ export async function mountSponsor(marker) {
     const { sponsorSlot: page, habitat, directory } = marker.dataset;
     const started = performance.now();
     const file = await download(directory + 'ads.json', MANIFEST_LIMIT);
-    const manifest = validate(JSON.parse(await file.text()));
+    const manifest = validate(JSON.parse(await file.text()), approvedShops(import.meta.env.PUBLIC_AD_SHOPS));
     const config = manifest.placements;
     const slot = config[page];
     if (!manifest.enabled || slot === 'off') return;

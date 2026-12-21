@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.155 · 2026-12-21
+
+Allow additional sponsor storefronts by exact domain in the site build. The default remains Black Cats only.
+
 ## 0.2.154 · 2026-12-21
 
 Keep the article wrapper intact when styling compact navigation.

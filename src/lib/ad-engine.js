@@ -21,7 +21,7 @@ function date(value) {
   return value==='' || (typeof value==='string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value)
     && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,19)===value.slice(0,19));
 }
-export function validate(m) {
+export function validate(m,hosts=['blackcats.clothing']) {
   record(m,['schemaVersion','revision','site','enabled','placements','campaigns'],'manifest');
   check(m.schemaVersion===1 && m.site==='aitamer.news' && typeof m.enabled==='boolean' &&
     integer(m.revision,0,Number.MAX_SAFE_INTEGER),'Invalid site, version or status');
@@ -43,7 +43,8 @@ export function validate(m) {
       require(typeof c[key]==='string' && (key==='price'||c[key].trim()) && c[key].length<=max &&
         !/[\x00-\x1f\x7f]/.test(c[key]),'Invalid '+key);
     }
-    require(typeof c.href==='string' && /^https:\/\/blackcats\.clothing\/products\/[a-z0-9-]{1,180}$/.test(c.href),'Use the canonical Black Cats product link');
+    const link=typeof c.href==='string' && /^https:\/\/([a-z0-9.-]+)\/products\/[a-z0-9-]{1,180}$/.exec(c.href);
+    require(link && hosts.includes(link[1]),'Use a canonical product link from an approved shop');
     require(typeof c.enabled==='boolean' && list(c.habitats,contexts) && list(c.placements,slots),'Choose targets and placements');
     require(modes.includes(c.mode) && integer(c.priority,0,100) && integer(c.weight,1,1000),'Invalid mode, priority or weight');
     require(date(c.startsAt) && date(c.endsAt) && (c.mode!=='scheduled'||(c.startsAt&&c.endsAt)) &&
