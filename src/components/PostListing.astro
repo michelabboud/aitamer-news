@@ -1,4 +1,5 @@
 ---
+import SponsorSlot from './SponsorSlot.astro';
 /**
  * One page of a paginated listing (News, Columns): the heading, the cards, and links to the
  * neighbouring pages. The caller's getStaticPaths does the paginating.
@@ -35,6 +36,7 @@ const next = page.url.next && withTrailingSlash(page.url.next);
   <p class="lede">{lede}</p>
   <slot />
 </header>
+{name === 'News' && <SponsorSlot page="news" habitat="news" />}
 {page.data.length === 0 ? (
   <p class="empty">{empty}</p>
 ) : (

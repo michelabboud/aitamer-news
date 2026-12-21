@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.152 · 2026-12-21
+
+Add a default-off, first-party sponsor reader with capped feed cards and a single optional article unit.
+
 ## 0.2.151 · 2026-12-21
 
 Preserve the previous template and rollback instructions for the optional sponsor placements. No reader change.

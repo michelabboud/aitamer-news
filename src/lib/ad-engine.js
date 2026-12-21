@@ -1,0 +1,95 @@
+// Shared unchanged between the manager and AI Tamer. No storage, network or DOM.
+const contexts = ['home','news','models','dev','tools','devops','rust','general'];
+const slots = ['story-card','banner','article-end','article-card'];
+const modes = ['fixed','random','weighted','scheduled','exclusive'];
+export const imageKey = /^images\/[a-f0-9]{64}\.(?:png|jpg|webp)$/;
+function check(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function record(value, keys, name) {
+  check(value && typeof value==='object' && !Array.isArray(value) &&
+    Object.keys(value).every(k=>keys.includes(k)), 'Unexpected field in '+name);
+}
+function integer(n,min,max) {
+  return Number.isSafeInteger(n) && n>=min && n<=max;
+}
+function list(value, allowed) {
+  return Array.isArray(value) && value.length && new Set(value).size===value.length &&
+    value.every(x=>allowed.includes(x));
+}
+function date(value) {
+  return value==='' || (typeof value==='string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value)
+    && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,19)===value.slice(0,19));
+}
+export function validate(m) {
+  record(m,['schemaVersion','revision','site','enabled','placements','campaigns'],'manifest');
+  check(m.schemaVersion===1 && m.site==='aitamer.news' && typeof m.enabled==='boolean' &&
+    integer(m.revision,0,Number.MAX_SAFE_INTEGER),'Invalid site, version or status');
+  check(new TextEncoder().encode(JSON.stringify(m)).length<=262144,'Manifest exceeds 256 KiB');
+  const p=m.placements;
+  record(p,['home','news','section','article','firstPosition','everyPosts','maxCards'],'placements');
+  check(['home','news','section'].every(k=>['off','story-card','banner'].includes(p[k])) &&
+    ['off','article-end','article-card'].includes(p.article),'Unknown placement');
+  check(integer(p.firstPosition,3,31) && integer(p.everyPosts,6,30) && integer(p.maxCards,1,2),'Invalid card spacing or cap');
+  check(Array.isArray(m.campaigns) && m.campaigns.length<=200,'Expected up to 200 campaigns');
+  const seen=new Set();
+  for (const c of m.campaigns) {
+    record(c,['id','advertiser','product','alt','price','href','enabled','habitats','placements','mode',
+      'priority','weight','startsAt','endsAt','images'],'campaign');
+    check(typeof c.id==='string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(c.id) && !seen.has(c.id),'Invalid or duplicate campaign ID');
+    seen.add(c.id);
+    const require=(ok,reason)=>check(ok,c.id+' · '+reason);
+    for (const [key,max] of Object.entries({advertiser:80,product:100,alt:180,price:40})) {
+      require(typeof c[key]==='string' && (key==='price'||c[key].trim()) && c[key].length<=max &&
+        !/[\x00-\x1f\x7f]/.test(c[key]),'Invalid '+key);
+    }
+    require(typeof c.href==='string' && /^https:\/\/blackcats\.clothing\/products\/[a-z0-9-]{1,180}$/.test(c.href),'Use the canonical Black Cats product link');
+    require(typeof c.enabled==='boolean' && list(c.habitats,contexts) && list(c.placements,slots),'Choose targets and placements');
+    require(modes.includes(c.mode) && integer(c.priority,0,100) && integer(c.weight,1,1000),'Invalid mode, priority or weight');
+    require(date(c.startsAt) && date(c.endsAt) && (c.mode!=='scheduled'||(c.startsAt&&c.endsAt)) &&
+      (!c.startsAt || !c.endsAt || Date.parse(c.startsAt)<Date.parse(c.endsAt)),'Invalid UTC schedule');
+    record(c.images,['card','728x90','320x100'],'images');
+    require(Object.values(c.images).every(v=>typeof v==='string' && imageKey.test(v)),'Invalid image key');
+    for (const slot of c.placements) {
+      require(slot.endsWith('card')?c.images.card:c.images['728x90']&&c.images['320x100'],'Missing artwork for '+slot);
+    }
+  }
+  return m;
+}
+
+function pool(manifest,{habitat,slot,format,now=Date.now(),exclude=[]}) {
+  if(!manifest.enabled || !contexts.includes(habitat) || !slots.includes(slot) ||
+    !(slot.endsWith('card')?format==='card':['728x90','320x100'].includes(format))) return [];
+  const candidates=manifest.campaigns.filter(c=>c.enabled && c.habitats.includes(habitat) &&
+    c.placements.includes(slot) && c.images[format] &&
+    (!c.startsAt || Date.parse(c.startsAt)<=now) && (!c.endsAt || now<Date.parse(c.endsAt)));
+  const exclusive=candidates.filter(c=>c.mode==='exclusive');
+  const used=new Set(manifest.campaigns.filter(c=>exclude.includes(c.id)).map(c=>c.href));
+  // An exclusive booking must not leak a competitor into the second slot.
+  const remaining=(exclusive.length?exclusive:candidates).filter(c=>!used.has(c.href));
+  const priority=Math.max(...remaining.map(c=>c.priority));
+  const top=remaining.filter(c=>c.priority===priority);
+  const fixed=top.find(c=>c.mode==='fixed'||c.mode==='exclusive');
+  return fixed?[fixed]:top;
+}
+function weight(c) { return c.mode==='random'?1:c.weight; }
+function draw(items,rng) {
+  if(items.length<2) return items[0]??null;
+  let result=rng()*items.reduce((sum,c)=>sum+weight(c),0);
+  for (const item of items) if ((result-=weight(item))<0) return item;
+  return items.at(-1);
+}
+export function choose(manifest,context,rng=Math.random) {
+  return draw(pool(manifest,context),rng);
+}
+export function simulate(manifest,context,count=10000) {
+  validate(manifest);
+  check(integer(count,1,100000),'Invalid sample size');
+  const items=pool(manifest,context);
+  const results=Object.create(null);
+  for(let n=0;n<count;n++){
+    const id=draw(items,Math.random)?.id??'-';
+    results[id]=(results[id]??0)+1;
+  }
+  return results;
+}
