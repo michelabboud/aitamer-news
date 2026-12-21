@@ -1,6 +1,7 @@
 """Check a template rollback and optionally stage it in a clean Git checkout."""
 import argparse
 import json
+import re
 from pathlib import Path
 import subprocess
 
@@ -14,7 +15,12 @@ def restore(folder, apply=False):
     if git("rev-parse", "--show-toplevel") != str(root) or git("status", "--porcelain"):
         raise SystemExit("Use a clean checkout at the repository root.")
     records = json.loads((folder / "manifest.json").read_text())["files"]
+    if not records:
+        raise SystemExit("Empty rollback manifest")
     for name, entry in records.items():
+        if (set(entry) != {"before", "after"} or not any(entry.values())
+                or any(v is not None and not re.fullmatch("[0-9a-f]{40}", v) for v in entry.values())):
+            raise SystemExit(f"Invalid record for {name}")
         path = root / name
         original = folder / "files" / name
         if (not name.startswith(("src/", "scripts/")) or ".." in Path(name).parts
@@ -22,8 +28,15 @@ def restore(folder, apply=False):
             raise SystemExit(f"Unexpected path {name}")
         if entry["before"] and git("hash-object", "--no-filters", "--", str(original)) != entry["before"]:
             raise SystemExit(f"Damaged backup {name}")
-        current = git("rev-parse", "HEAD:" + name) if path.exists() else None
-        if current != entry["after"]:
+        expected = entry["after"]
+        if expected:
+            listing = git("ls-tree", "HEAD", "--", name)
+            if (not path.is_file() or path.stat().st_nlink != 1 or path.stat().st_mode & 0o111
+                    or not listing.startswith("100644 blob " + expected + "\t")
+                    or not git("ls-files", "-v", "--", name).startswith("H ")
+                    or git("hash-object", "--", name) != expected):
+                raise SystemExit(f"Changed or linked target {name}. No changes made.")
+        elif path.exists() or git("ls-tree", "HEAD", "--", name):
             raise SystemExit(f"Template drift at {name}. No changes made.")
     print(f"Validated {len(records)} paths")
     if not apply:
@@ -35,7 +48,9 @@ def restore(folder, apply=False):
             path.write_bytes((folder / "files" / name).read_bytes())
         else:
             git("rm", "--", name)
-    git("add", "--", *(name for name, entry in records.items() if entry["before"]))
+    restored = [name for name, entry in records.items() if entry["before"]]
+    if restored:
+        git("add", "--", *restored)
     print("Rollback staged. Review the diff and run the site checks.")
 
 
