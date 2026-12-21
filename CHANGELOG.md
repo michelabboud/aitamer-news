@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.153 · 2026-12-21
+
+Prioritize series destinations, compact distinct publication links and place the sponsor after sign-off. Update rollback verification for the revised template.
+
 ## 0.2.152 · 2026-12-21
 
 Add a default-off, first-party sponsor reader with capped feed cards and a single optional article unit.
