@@ -1797,3 +1797,7 @@
 1794 mitnc-1-0-no-claude-license-anthropic-pretraining-backlash
 1795 kong-konnect-mcp-cve-2026-13341-stored-prompt-injection
 1796 tokenwave-nl2repo-pro-benchmark-tencent-hunyuan-hy4
+1797 mcp-atlassian-google-mcp-toolbox-critical-auth-cves-december-2026
+1798 anthropic-claude-code-2-1-352-353-mcp-skills-ga-stacked-code-review
+1799 bytedance-doubao-seed-2-2-turbo-1m-context-audio-volcano-engine-ark
+1800 did-you-know-import-chatgpt-claude-memory-chat-history-google-gemini
