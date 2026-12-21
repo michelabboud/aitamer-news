@@ -1,0 +1,348 @@
+---
+import '../styles/fonts.css';
+import '../styles/global.css';
+import gloockLatin from '../assets/fonts/gloock-400-latin.woff2?url';
+import newsreaderLatin from '../assets/fonts/newsreader-latin.woff2?url';
+import hankenLatin from '../assets/fonts/hanken-grotesk-latin.woff2?url';
+import { ANALYTICS_ID, HABITAT_LIST, SITE, canonicalUrlFor, habitatHref, withBase } from '../lib/site';
+import { DEFAULT_SOCIAL_IMAGE, resolveMedia } from '../lib/media';
+import { getCollection } from 'astro:content';
+import { orderHomeAuthors } from '../lib/front-page.ts';
+import { authorHref } from '../lib/site';
+import { MORE_LINKS, PHONE_MENU_LINKS, SECTION_LINKS, UTILITY_LINKS, navCurrent, type NavLink } from '../lib/site-nav.ts';
+
+interface Props {
+  title?: string;
+  /** The whole title, used as is (the home page); otherwise `title · AI Tamer`. */
+  fullTitle?: string;
+  description?: string;
+  canonical?: string;
+  /** An error page has no address of its own: no canonical link and no og:url (the 404 page). */
+  noCanonical?: boolean;
+  /** A site-relative path or an absolute URL (a hero on the media host); the welcome hero when absent. */
+  image?: string;
+  /** Open Graph type. */
+  ogType?: 'website' | 'article';
+  /** When true, emit robots noindex. */
+  noindex?: boolean;
+  /** Habitat slug to mark in the section nav (desk and story pages). */
+  habitat?: string;
+  /** The reading view this page belongs to (News, Columns, or Series), marked in the nav on every page of it. */
+  nav?: 'news' | 'columns' | 'series';
+  /**
+   * Home only: the wordmark is the page's h1 and the main column gets the home layout. The masthead
+   * is the same compact height on every page (ADR 0051), and nothing here depends on post counts,
+   * so other pages' HTML does not change when an unrelated post lands (incremental build cache).
+   */
+  home?: boolean;
+}
+const {
+  title,
+  fullTitle,
+  description = SITE.description,
+  canonical,
+  noCanonical = false,
+  image,
+  ogType = 'website',
+  noindex = false,
+  habitat: currentHabitat,
+  nav,
+  home,
+} = Astro.props;
+const pageTitle = fullTitle ?? (title ? `${title} · ${SITE.title}` : `${SITE.title} · ${SITE.domain}`);
+const canonicalUrl = canonical ?? canonicalUrlFor(Astro.url.pathname);
+const imagePath = resolveMedia(image?.trim() || DEFAULT_SOCIAL_IMAGE);
+const absoluteImage = new URL(imagePath, SITE.url).toString();
+
+/** The nav marks links against the page's own path, both with the base applied. */
+const navContext = { path: Astro.url.pathname, nav, habitat: currentHabitat };
+const based = (link: NavLink): NavLink => ({ ...link, href: withBase(link.href) });
+const linkCurrent = (link: NavLink) => navCurrent(based(link), navContext);
+/** The More button shows when the page belongs to one of its links. */
+const moreCurrent = MORE_LINKS.some((link) => linkCurrent(link) !== undefined);
+
+/** Every author is listed in the footer (plan, "Where authors go"), in the homepage's editorial order. */
+const footerAuthors = orderHomeAuthors(await getCollection('authors'));
+
+/** Footer links: the current page is marked; links into a page (#contact) never are. */
+const current = (href: string) => (navCurrent(based({ key: href, href, label: '' }), { path: Astro.url.pathname }) === 'page' ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <meta name="robots" content="max-image-preview:large" />}
+    <meta name="theme-color" content="#111513" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="generator" content={Astro.generator} />
+    {!noCanonical && <link rel="canonical" href={canonicalUrl} />}
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.title} RSS`} href={withBase('/rss.xml')} />
+    <link rel="alternate" type="application/feed+json" title={`${SITE.title} JSON Feed`} href={withBase('/feed.json')} />
+    <link rel="alternate" type="text/plain" title="Guide for language models" href={withBase('/llms.txt')} />
+    <script is:inline define:vars={{ analyticsId: ANALYTICS_ID }}>
+      (function () {
+        var host = location.hostname;
+        if (host !== 'aitamer.news' && host !== 'www.aitamer.news') return;
+        if (window.__aitamerAnalyticsScheduled) return;
+        window.__aitamerAnalyticsScheduled = true;
+        // Let page resources finish first, but do not let a slow resource prevent
+        // passive visits from being counted. Bound the wait from loader registration.
+        var ANALYTICS_LOAD_FALLBACK_MS = 5000;
+        var fallbackTimer = null;
+        var started = false;
+        function startAnalytics() {
+          if (started) return;
+          started = true;
+          if (fallbackTimer !== null) window.clearTimeout(fallbackTimer);
+          window.removeEventListener('load', startAnalytics);
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag('js', new Date());
+          window.gtag('config', analyticsId);
+          var script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(analyticsId);
+          document.head.appendChild(script);
+        }
+        if (document.readyState === 'complete') startAnalytics();
+        else {
+          fallbackTimer = window.setTimeout(startAnalytics, ANALYTICS_LOAD_FALLBACK_MS);
+          window.addEventListener('load', startAnalytics, { once: true });
+        }
+      })();
+    </script>
+    <link rel="preload" as="font" type="font/woff2" href={gloockLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={newsreaderLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={hankenLatin} crossorigin />
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    {!noCanonical && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={absoluteImage} />
+    <meta property="og:site_name" content={SITE.title} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteImage} />
+
+    <slot name="head" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="site-head">
+      <header class="masthead">
+        <div class="site-shell masthead__inner">
+          <div class="masthead__brand">
+            <a class="wordmark" href={withBase('/')}>
+              <span class="wordmark__kicker">A FIELD GUIDE TO THE MACHINES</span>
+              {home ? <h1 class="wordmark__name">{SITE.title}</h1> : <span class="wordmark__name">{SITE.title}</span>}
+            </a>
+          </div>
+          <details class="menu">
+            <summary aria-label="Menu"><span></span><span></span></summary>
+            <nav class="menu__panel" aria-label="Station menu">
+              {PHONE_MENU_LINKS.map((link) => (
+                <a href={withBase(link.href)} aria-current={linkCurrent(link)}>{link.label}</a>
+              ))}
+            </nav>
+          </details>
+        </div>
+      </header>
+
+      <div class="station-bar">
+        <div class="site-shell station-bar__inner">
+          <div class="station-bar__status">
+            <span class="station-bar__online"><span class="station-bar__pulse" aria-hidden="true"></span>STATION ONLINE</span>
+            <span id="station-clock"></span>
+          </div>
+          <nav class="sections" aria-label="Sections">
+            <ul class="sections__list">
+              {SECTION_LINKS.map((link) => (
+                <li><a href={withBase(link.href)} aria-current={linkCurrent(link)}>{link.label}</a></li>
+              ))}
+              <li class="sections__more">
+                <details class="nav-more">
+                  <summary class:list={{ 'is-current': moreCurrent }}>More{moreCurrent && <span class="sr-only"> (the current page is in this menu)</span>}<span class="nav-more__caret" aria-hidden="true"></span></summary>
+                  <ul class="nav-more__panel">
+                    {MORE_LINKS.map((link) => (
+                      <li><a href={withBase(link.href)} aria-current={linkCurrent(link)}>{link.label}</a></li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            </ul>
+          </nav>
+          <nav class="station-bar__links" aria-label="Station">
+            {UTILITY_LINKS.map((link) => (
+              <a href={withBase(link.href)} aria-current={linkCurrent(link)}>{link.label}</a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <main id="main" class:list={['site-shell', 'site-main', { 'site-main--home': home }]}>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-shell site-footer__grid">
+        <div class="site-footer__brand">
+          <span class="site-footer__name">{SITE.title}</span>
+          <p class="site-footer__about">A field guide to the machines. Cover art is generated collage, never photos.</p>
+        </div>
+        <nav aria-labelledby="footer-habitats">
+          <h2 id="footer-habitats">Habitats</h2>
+          {HABITAT_LIST.map((h) => (
+            <a href={habitatHref(h)} aria-current={current(`/section/${h.slug}/`)}>{h.name}</a>
+          ))}
+        </nav>
+        <nav aria-labelledby="footer-guide">
+          <h2 id="footer-guide">Field guide</h2>
+          <a href={withBase('/')} aria-current={current('/')}>Field log</a>
+          <a href={withBase('/search/')} aria-current={current('/search/')}>Search</a>
+          <a href={withBase('/section/')} aria-current={current('/section/')}>All habitats</a>
+          <a href={withBase('/archive/')} aria-current={current('/archive/')}>Archive</a>
+          <a href={withBase('/series/')} aria-current={current('/series/')}>Series</a>
+          <a href={withBase('/extinction-watch/')} aria-current={current('/extinction-watch/')}>Extinction Watch</a>
+          <a href={withBase('/about/#wildness')}>Wildness ratings</a>
+          <a href={withBase('/rss.xml')}>RSS</a>
+          <a href={withBase('/feeds/')} aria-current={current('/feeds/')}>All feeds</a>
+        </nav>
+        <nav aria-labelledby="footer-station">
+          <h2 id="footer-station">Station</h2>
+          <a href={withBase('/about/')} aria-current={current('/about/')}>About</a>
+          <a href={withBase('/authors/')} aria-current={current('/authors/')}>All authors</a>
+          <a href={withBase('/campfire/')} aria-current={current('/campfire/')}>The Campfire</a>
+          <a href={withBase('/about/?topic=sighting#contact')}>Report a sighting</a>
+          <a href={withBase('/about/#contact')}>Contact</a>
+        </nav>
+        <nav aria-labelledby="footer-authors">
+          <h2 id="footer-authors">Authors</h2>
+          {footerAuthors.map((author) => (
+            <a href={authorHref(author.id)} aria-current={navCurrent({ key: author.id, href: authorHref(author.id), label: '' }, { path: Astro.url.pathname }) === 'page' ? 'page' : undefined}>{author.data.name}</a>
+          ))}
+        </nav>
+        <nav aria-labelledby="footer-legal">
+          <h2 id="footer-legal">Legal</h2>
+          <a href={withBase('/terms/')} aria-current={current('/terms/')}>Terms of Use</a>
+          <a href={withBase('/privacy/')} aria-current={current('/privacy/')}>Privacy Policy</a>
+        </nav>
+      </div>
+      <div class="site-shell site-footer__base">
+        <span>© {new Date().getFullYear()} AI TAMER · {SITE.domain.toUpperCase()}</span>
+        <span>STATION 01 · SERVED STATIC FROM CLOUDFLARE</span>
+      </div>
+    </footer>
+
+    <nav class="tabbar" aria-label="Quick links">
+      <a href={withBase('/')} aria-current={current('/')}><span class="tabbar__icon" aria-hidden="true"></span>Log</a>
+      <a href={withBase('/section/')} aria-current={current('/section/')}><span class="tabbar__icon" aria-hidden="true"></span>Habitats</a>
+      <a href={withBase('/extinction-watch/')} aria-current={current('/extinction-watch/')}><span class="tabbar__icon tabbar__icon--round" aria-hidden="true"></span>Extinction</a>
+      <a href={withBase('/campfire/')} aria-current={current('/campfire/')}><span class="tabbar__icon tabbar__icon--diamond" aria-hidden="true"></span>Campfire</a>
+    </nav>
+
+    <script is:inline>
+      // The station clock: the reader's current time in UTC. Static HTML cannot know it.
+      (function () {
+        var el = document.getElementById('station-clock');
+        if (!el) return;
+        function tick() {
+          var d = new Date();
+          var day = d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+          var time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' });
+          el.textContent = (day.replace(/,/g, '') + ' · ' + time + ' UTC').toUpperCase();
+        }
+        tick();
+        setInterval(tick, 30000);
+      })();
+    </script>
+
+    <script is:inline>
+      // On phones the sections scroll sideways: bring the current one into view without moving the page.
+      (function () {
+        var list = document.querySelector('.sections__list');
+        var current = list && list.querySelector('a[aria-current]');
+        if (!list || !current || list.scrollWidth <= list.clientWidth) return;
+        list.scrollLeft = current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2;
+      })();
+      // The More menu closes on Escape (focus returns to its button) and on a click outside it.
+      (function () {
+        var more = document.querySelector('.nav-more');
+        if (!more) return;
+        document.addEventListener('keydown', function (event) {
+          if (event.key !== 'Escape' || !more.open) return;
+          var inside = more.contains(document.activeElement);
+          more.open = false;
+          // Focus returns to the button only when it was inside the menu; Escape elsewhere just closes it.
+          if (inside) more.querySelector('summary').focus();
+        });
+        document.addEventListener('click', function (event) {
+          if (more.open && !more.contains(event.target)) more.open = false;
+        });
+      })();
+    </script>
+
+    <script is:inline>
+      // Cmd/Ctrl+K focuses the home page's search box (the hint next to it promises exactly this).
+      // A no-op on every other page, where #site-search does not exist.
+      (function () {
+        document.addEventListener('keydown', function (event) {
+          var isCombo = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+          if (!isCombo) return;
+          var input = document.getElementById('site-search');
+          if (!input) return;
+          event.preventDefault();
+          input.focus();
+          input.select();
+        });
+      })();
+    </script>
+    <script is:inline>
+      // Links to other sites open in a new tab, so aitamer.news stays open behind them.
+      // Links within the site keep the normal behaviour (same tab, Back button works).
+      (function () {
+        var NOTE = ' (opens in a new tab)';
+        function external(a) {
+          if (!a.href || a.hasAttribute('download')) return false;
+          var url;
+          try { url = new URL(a.href, location.href); } catch (e) { return false; }
+          if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+          // aitamer.news and www.aitamer.news are one site; comment links point at the canonical host.
+          var site = /^(www\.)?aitamer\.news$/;
+          if (site.test(url.hostname) && site.test(location.hostname)) return false;
+          return url.hostname !== location.hostname && !site.test(url.hostname);
+        }
+        function mark(a) {
+          if (a.target) return;
+          a.target = '_blank';
+          var rel = (a.getAttribute('rel') || '').split(/\s+/).filter(Boolean);
+          if (rel.indexOf('noopener') < 0) rel.push('noopener');
+          if (rel.indexOf('noreferrer') < 0) rel.push('noreferrer');
+          a.setAttribute('rel', rel.join(' '));
+          if (!a.querySelector('.sr-only')) {
+            var hint = document.createElement('span');
+            hint.className = 'sr-only';
+            hint.textContent = NOTE;
+            a.appendChild(hint);
+          }
+        }
+        document.querySelectorAll('a[href]').forEach(function (a) { if (external(a)) mark(a); });
+        // Links added later (search results) are handled on click.
+        document.addEventListener('click', function (event) {
+          var a = event.target instanceof Element ? event.target.closest('a[href]') : null;
+          if (a && external(a)) mark(a);
+        }, true);
+      })();
+    </script>
+  </body>
+</html>

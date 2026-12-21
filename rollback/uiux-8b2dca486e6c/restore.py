@@ -1,0 +1,45 @@
+"""Check a template rollback and optionally stage it in a clean Git checkout."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+
+
+def restore(folder, apply=False):
+    root = folder.parent.parent
+
+    def git(*args):
+        return subprocess.check_output(["git", "--literal-pathspecs", *args], cwd=root).decode().strip()
+
+    if git("rev-parse", "--show-toplevel") != str(root) or git("status", "--porcelain"):
+        raise SystemExit("Use a clean checkout at the repository root.")
+    records = json.loads((folder / "manifest.json").read_text())["files"]
+    for name, entry in records.items():
+        path = root / name
+        original = folder / "files" / name
+        if (not name.startswith(("src/", "scripts/")) or ".." in Path(name).parts
+                or path.resolve() != path or original.resolve() != original):
+            raise SystemExit(f"Unexpected path {name}")
+        if entry["before"] and git("hash-object", "--no-filters", "--", str(original)) != entry["before"]:
+            raise SystemExit(f"Damaged backup {name}")
+        current = git("rev-parse", "HEAD:" + name) if path.exists() else None
+        if current != entry["after"]:
+            raise SystemExit(f"Template drift at {name}. No changes made.")
+    print(f"Validated {len(records)} paths")
+    if not apply:
+        return
+    for name, entry in records.items():
+        path = root / name
+        if entry["before"]:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes((folder / "files" / name).read_bytes())
+        else:
+            git("rm", "--", name)
+    git("add", "--", *(name for name, entry in records.items() if entry["before"]))
+    print("Rollback staged. Review the diff and run the site checks.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--apply", action="store_true")
+    restore(Path(__file__).resolve().parent, parser.parse_args().apply)
