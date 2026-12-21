@@ -1801,3 +1801,6 @@
 1798 anthropic-claude-code-2-1-352-353-mcp-skills-ga-stacked-code-review
 1799 bytedance-doubao-seed-2-2-turbo-1m-context-audio-volcano-engine-ark
 1800 did-you-know-import-chatgpt-claude-memory-chat-history-google-gemini
+1801 openai-voyager-gpt-ada-frontier-partner-program
+1802 vllm-semantic-router-recipes-multi-model-agent-routing
+1803 zeroclaw-cve-2026-91977-rust-agent-shell-path-traversal
