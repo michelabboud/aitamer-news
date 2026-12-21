@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/generate-related.mjs && astro build && node scripts/verify-prepared-heroes.mjs && node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/writer-redirects.mjs && node scripts/check-diagrams.mjs --write dist && pagefind --site dist && node scripts/csp-headers.mjs",
+    "build": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/generate-related.mjs && astro build && node scripts/verify-prepared-heroes.mjs && node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/writer-redirects.mjs && node scripts/check-diagrams.mjs --write dist && node scripts/check-monthly-sitemaps.mjs && pagefind --site dist && node scripts/csp-headers.mjs",
     "related:generate": "node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/generate-related.mjs",
     "heroes:qualify": "HERO_PREPARE_LOCAL=1 astro build && node scripts/finalize-responsive-heroes.mjs",
     "preview": "astro preview",
@@ -58,6 +58,7 @@
   "description": "AI Tamer news site (aitamer.news) — static Astro on Cloudflare Pages",
   "devDependencies": {
     "esbuild": "0.28.2",
+    "fast-xml-parser": "5.12.1",
     "pagefind": "1.5.2",
     "puppeteer-core": "25.17.0",
     "qrcode": "1.5.4"

@@ -70,3 +70,5 @@
 - [0054 · The series catalog is data; the Grok App publishes series rows and diagrams, and Cursor works for it](0054-series-catalog-is-data-with-a-grok-and-cursor-lane.md) — accepted 2026-11-12: series rows move to `src/data/series.json`, read by a strict build-time reader; only the Grok App publishes, through a series lane (`series/<suffix>`, exactly that file, modified) and a diagrams lane (`diagrams/<post-slug>`, that post's SVGs, added or redrawn); Cursor has no lane, and a pull request from a bot branch (`cursor/`, `series/`, `diagrams/`) is never treated as the maintainer's; series without their own icon show a default.
 
 - [0055: Automatic Cursor submissions and publishing assets](0055-automatic-cursor-and-publishing-assets.md)
+
+- [0056. Publish monthly sitemaps by habitat](0056-monthly-sitemaps.md)

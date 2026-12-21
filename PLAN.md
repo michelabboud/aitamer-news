@@ -83,3 +83,12 @@ Dev mode: production (existing public site).
 Threat sketch: publishing inputs are untrusted data; trusted main owns code, credentials, numbering and certification. Only pinned producer identities on same-repository publishing branches qualify. Never execute submitted source with privileged credentials. Bind binary assets to exact blob identities, preserve existing content and refuse deletions/stale overwrites. Required automated checks and current-base merge proofs stay enabled. Human editorial approvals/reviews are removed from these routes by the owner's explicit instruction.
 
 Implement Cursor automatic admission, admit bounded publishing assets, verify identity/binary/tamper/refusal cases, land normal source PR, then exercise PR483 through the automatic finalizer. Article-only receipts remain compatible. See ADR0055. Source and hosted acceptance results are recorded in the task report.
+
+## Monthly sitemaps
+
+Use the existing Astro sitemap eligibility and dates. Group each listed post
+by normalized habitat and UTC publication month. Keep the global index flat
+and advertise parallel habitat indexes through robots.txt, alongside dedicated
+authors, series, other pages, cover images and the unchanged News feed.
+Keep original numbered maps available for existing clients. Verify parity,
+rollovers, base paths and production checks before submitting the PR.
