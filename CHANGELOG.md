@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.161 · 2026-12-22
+
+Show sponsor cards on the News pages with the same spacing as home (campaign revision 5). Feed pages now download each
+sponsor image only when its place comes within 1,500 pixels of the screen, instead of all of them at once.
+
 ## 0.2.160 · 2026-12-22
 
 Update parse5 to 8.1.1 (GHSA-wp8c-jm64-5g84, a crash on malformed text) and semver to 7.8.6 (GHSA-rfgr-cjwv-66j6).
