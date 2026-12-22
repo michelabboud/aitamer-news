@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.159 · 2026-12-22
+
+Posts of 3 or more reading minutes can show one labelled sponsor before a section heading near the middle of the
+story, besides the one after it. The two show different products. Voices and withdrawn posts show none.
+
 ## 0.2.158 · 2026-12-22
 
 Show sponsor placements across the site. Every published post outside Voices can show one labelled banner after

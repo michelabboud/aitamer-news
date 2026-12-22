@@ -4,13 +4,14 @@ import { withBase } from '../lib/site';
 interface Props {
   page: 'home' | 'news' | 'section' | 'article';
   habitat: string;
+  middle?: boolean;
 }
 
-const { page, habitat } = Astro.props;
+const { page, habitat, middle } = Astro.props;
 const eligible = import.meta.env.PUBLIC_ADS_ENABLED === 'true' && habitat !== 'voices';
 ---
 {eligible && (
-  <div hidden data-sponsor-slot={page} data-habitat={habitat} data-directory={withBase('/ads/')} data-pagefind-ignore></div>
+  <div hidden data-sponsor-slot={page} data-habitat={habitat} data-directory={withBase('/ads/')} data-sponsor-middle={middle ? '' : undefined} data-pagefind-ignore></div>
 )}
 
 <script>
@@ -38,7 +39,10 @@ const eligible = import.meta.env.PUBLIC_ADS_ENABLED === 'true' && habitat !== 'v
   .sponsor--article-card a { display: grid; grid-template-columns: 42% 1fr; align-items: center; }
   .sponsor--article-card img { height: 100%; }
   .sponsor--article-card .sponsor-copy { padding: 1rem; }
+  .article__body > .sponsor { font-size: 1.125rem; line-height: 1.6; }
+  .article__body > .sponsor img { border-radius: 0; }
   @media (max-width: 720px) {
+    .article__body > .sponsor { font-size: 1.0625rem; }
     .sponsor--article-card { max-width: 340px; }
     .sponsor--article-card a { display: block; }
     .sponsor--article-card img { height: auto; }
