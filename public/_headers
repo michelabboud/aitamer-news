@@ -2,9 +2,12 @@
 # Cloudflare's zone configuration owns HSTS.
 # Everything under /_astro/ is emitted by the build with a content hash in its file name
 # (BaseLayout.<hash>.css, Reactions…<hash>.js), so a changed file always has a new URL: browsers may
-# keep these for a year without asking again. Nothing else on the site is named by content, so
-# nothing else gets this rule.
+# keep these for a year without asking again. Sponsor artwork is also named by its SHA-256. Nothing
+# else on the site is named by content, so nothing else gets this rule; ads.json keeps the default
+# max-age=0, so a paused campaign reaches readers on their next page.
 /_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+/ads/images/*
   Cache-Control: public, max-age=31536000, immutable
 # Story pages: the browser may reuse one for 30 seconds, then asks again. Short on purpose: a correction
 # or a withdrawal must reach a returning reader quickly, and the open-page notice (/rev/<slug>.json) covers a
