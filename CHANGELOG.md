@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.156 · 2026-12-22
+
+Choose eligible shop campaigns before drawing products. Existing individual ads remain supported.
+
 ## 0.2.155 · 2026-12-21
 
 Allow additional sponsor storefronts by exact domain in the site build. The default remains Black Cats only.

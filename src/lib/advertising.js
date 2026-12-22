@@ -1,6 +1,5 @@
-import { choose, validate } from './ad-engine.js';
+import { choose, validate, manifestLimit } from './ad-engine.js';
 
-const MANIFEST_LIMIT = 256 * 1024;
 const IMAGE_LIMIT = 5 * 1024 * 1024;
 const REQUEST_TIMEOUT = 4000;
 const WIDE = 728;
@@ -65,7 +64,7 @@ function placement(campaign, slot, habitat, image, inList) {
   const target = new URL(campaign.href);
   target.searchParams.set('utm_source', 'aitamer.news');
   target.searchParams.set('utm_medium', 'banner');
-  target.searchParams.set('utm_campaign', campaign.id);
+  target.searchParams.set('utm_campaign', campaign.groupId ?? campaign.id);
   target.searchParams.set('utm_content', habitat + '_' + slot + '_' + image.dataset.format);
   const link = element('a');
   link.rel = 'sponsored noopener noreferrer';
@@ -94,7 +93,7 @@ export async function mountSponsor(marker) {
   try {
     const { sponsorSlot: page, habitat, directory } = marker.dataset;
     const started = performance.now();
-    const file = await download(directory + 'ads.json', MANIFEST_LIMIT);
+    const file = await download(directory + 'ads.json', manifestLimit);
     const manifest = validate(JSON.parse(await file.text()), approvedShops(import.meta.env.PUBLIC_AD_SHOPS));
     const config = manifest.placements;
     const slot = config[page];
