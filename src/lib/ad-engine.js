@@ -33,7 +33,7 @@ export function validate(m,hosts=['blackcats.clothing']) {
   record(p,['home','news','section','article','firstPosition','everyPosts','maxCards'],'placements');
   check(['home','news','section'].every(k=>['off','story-card','banner'].includes(p[k])) &&
     ['off','article-end','article-card'].includes(p.article),'Unknown placement');
-  check(integer(p.firstPosition,3,31) && integer(p.everyPosts,6,30) && integer(p.maxCards,1,2),'Invalid card spacing or cap');
+  check(integer(p.firstPosition,3,31) && integer(p.everyPosts,6,30) && integer(p.maxCards,1,12),'Invalid card spacing or cap');
   check(Array.isArray(m.campaigns) && m.campaigns.length<=maxAds,'Expected up to '+maxAds+' ads');
   const seen=new Set(),groups=new Map();
   for (const c of m.campaigns) {

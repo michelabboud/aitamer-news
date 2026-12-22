@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.158 · 2026-12-22
+
+Show sponsor placements across the site. Every published post outside Voices can show one labelled banner after
+the story, with no sampling or reading-time limit. Home and all habitat listings except Voices show a sponsor card
+after 3 stories and then after every 6, up to 12 per page.
+
 ## 0.2.157 · 2026-12-22
 
 Turn on sponsor placements with the Black Cats Clothing campaign (50 products). Home stories 3 and 16 and

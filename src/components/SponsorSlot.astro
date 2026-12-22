@@ -4,14 +4,10 @@ import { withBase } from '../lib/site';
 interface Props {
   page: 'home' | 'news' | 'section' | 'article';
   habitat: string;
-  articleId?: string;
 }
 
-const { page, habitat, articleId } = Astro.props;
-// Stable one-in-three article sample. No per-reader identifier or persistence.
-const sample = articleId && [...articleId].reduce((hash, c) => (hash * 31 + c.charCodeAt(0)) >>> 0, 0);
-const eligible = import.meta.env.PUBLIC_ADS_ENABLED === 'true' && habitat !== 'voices'
-  && (page !== 'article' || (typeof sample === 'number' && sample % 3 === 0));
+const { page, habitat } = Astro.props;
+const eligible = import.meta.env.PUBLIC_ADS_ENABLED === 'true' && habitat !== 'voices';
 ---
 {eligible && (
   <div hidden data-sponsor-slot={page} data-habitat={habitat} data-directory={withBase('/ads/')} data-pagefind-ignore></div>
