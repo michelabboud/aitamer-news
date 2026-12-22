@@ -1817,3 +1817,4 @@
 1814 red-hat-openshift-ai-two-cvss-9-9-cluster-admin-cves
 1815 subquadratic-subq-savant-1-5-coding-agents-4m-context
 1816 git-2-98-git-3-0-runway-sha256-reftable-rust
+1817 anthropic-claude-holiday-2026-2x-usage-limits-one-time-reset
