@@ -26,6 +26,10 @@ jobs:
     # A matching branch name supplies no required certificate and no merge authority.
     name: ${{ (startsWith(github.event.pull_request.head.ref || github.ref_name, 'specimens/run-') || startsWith(github.event.pull_request.head.ref || github.ref_name, 'grok/') || startsWith(github.event.pull_request.head.ref || github.ref_name, 'cursor/') || startsWith(github.event.pull_request.head.ref || github.ref_name, 'images/') || startsWith(github.event.pull_request.head.ref || github.ref_name, 'quill/') || startsWith(github.event.pull_request.head.ref || github.ref_name, 'desk/posts-') || contains(github.event.pull_request.labels.*.name, 'workflow-numbering') || (github.event_name == 'push' && github.event.sender.id == 334982782)) && 'check-observation' || 'check' }}
     runs-on: ubuntu-26.04
+    env:
+      # The same sponsor settings as deploy-pages.yml, so a pull request checks the build that ships.
+      PUBLIC_ADS_ENABLED: ${{ vars.PUBLIC_ADS_ENABLED || 'false' }}
+      PUBLIC_AD_SHOPS: ${{ vars.PUBLIC_AD_SHOPS || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

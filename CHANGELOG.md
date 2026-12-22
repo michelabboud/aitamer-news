@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.157 · 2026-12-22
+
+Turn on sponsor placements with the Black Cats Clothing campaign (50 products). Home stories 3 and 16 and
+a sample of longer articles can show one labelled ad; Voices stays ad-free. The campaign is a static
+snapshot in `public/ads/` (manager revision 2). To stop ads, set the repository variable
+`PUBLIC_ADS_ENABLED` to `false` and run Deploy Cloudflare Pages.
+
 ## 0.2.156 · 2026-12-22
 
 Choose eligible shop campaigns before drawing products. Existing individual ads remain supported.
