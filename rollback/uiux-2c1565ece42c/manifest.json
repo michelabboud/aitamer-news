@@ -8,15 +8,15 @@
     },
     "src/components/SponsorSlot.astro": {
       "before": null,
-      "after": "0f1a3d2cfcc22778f3af9b14dec993a15ecd52c4"
+      "after": "38f386902453e50971eb10c56948f5790b18fd25"
     },
     "src/lib/ad-engine.js": {
       "before": null,
-      "after": "ff8b8f3a63a030bbc9c27e841476cf16bda39bbb"
+      "after": "072d1a68c5795b0f89885b995aca1fbf8cefbe3e"
     },
     "src/lib/advertising.js": {
       "before": null,
-      "after": "10f10ade43678849420cbcbdbc46bb4656318928"
+      "after": "951735629d9b7dd19985e109e40199e8fdbd60b0"
     },
     "src/pages/index.astro": {
       "before": "d3d4dba0c70607881ed67a93b8921961104bdc1b",
@@ -24,7 +24,7 @@
     },
     "src/pages/posts/[slug].astro": {
       "before": "75970cab5db72678e0f2ebfe26b933cb90f209c7",
-      "after": "e02c3339f1d0bf1a76d05e2d13d128d28e709f7c"
+      "after": "99a53465bc7222b66b1855b76ff691f80bf3e49e"
     },
     "src/pages/section/[section].astro": {
       "before": "1067edaa6df9f054ec801511f8084ce7f725f507",

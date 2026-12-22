@@ -30,9 +30,10 @@ export function validate(m,hosts=['blackcats.clothing']) {
     integer(m.revision,0,Number.MAX_SAFE_INTEGER),'Invalid site, version or status');
   check(new TextEncoder().encode(JSON.stringify(m)).length<=manifestLimit,'Manifest exceeds 2 MiB');
   const p=m.placements;
-  record(p,['home','news','section','article','firstPosition','everyPosts','maxCards'],'placements');
+  record(p,['home','news','section','article','articleMiddle','firstPosition','everyPosts','maxCards'],'placements');
   check(['home','news','section'].every(k=>['off','story-card','banner'].includes(p[k])) &&
-    ['off','article-end','article-card'].includes(p.article),'Unknown placement');
+    ['off','article-end','article-card'].includes(p.article) &&
+    (!Object.hasOwn(p,'articleMiddle') || ['off','article-end','article-card'].includes(p.articleMiddle)),'Unknown placement');
   check(integer(p.firstPosition,3,31) && integer(p.everyPosts,6,30) && integer(p.maxCards,1,12),'Invalid card spacing or cap');
   check(Array.isArray(m.campaigns) && m.campaigns.length<=maxAds,'Expected up to '+maxAds+' ads');
   const seen=new Set(),groups=new Map();
