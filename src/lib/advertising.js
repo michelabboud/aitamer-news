@@ -4,6 +4,8 @@ const IMAGE_LIMIT = 5 * 1024 * 1024;
 const REQUEST_TIMEOUT = 4000;
 const WIDE = 728;
 const LATE_MS = 250;
+const FEED_CARD_LOOKAHEAD = 1500;
+const FEED_CARD_ROOT_MARGIN = `0px 0px ${FEED_CARD_LOOKAHEAD}px 0px`;
 
 // Destination approval comes from the site build, independently of campaign JSON.
 export function approvedShops(setting = '') {
@@ -30,6 +32,19 @@ export function chooseMiddleHeading(headings, height) {
     if (closest !== -1) return closest;
   }
   return -1;
+}
+
+function editorialStories(items) {
+  return [...items].filter((item) => !item.classList.contains('sponsor'));
+}
+
+export function feedCardTargets(items, { firstPosition, everyPosts, maxCards }) {
+  const stories = editorialStories(items);
+  const targets = [];
+  for (let index = firstPosition - 1; index < stories.length && targets.length < maxCards; index += everyPosts) {
+    targets.push(stories[index]);
+  }
+  return targets;
 }
 
 function middleHeading(body) {
@@ -126,6 +141,7 @@ export async function mountSponsor(marker) {
     const manifest = validate(JSON.parse(await file.text()), approvedShops(import.meta.env.PUBLIC_AD_SHOPS));
     const config = manifest.placements;
     const slot = config[page];
+    const lazyCards = slot === 'story-card' && typeof IntersectionObserver === 'function';
     if (!manifest.enabled || (page !== 'article' && slot === 'off')) return;
     const home = page === 'home';
     const list = page === 'article' ? null : home ? document.querySelector('[data-home-feed-cards]') : document.querySelector('ul.cards.listing');
@@ -159,8 +175,10 @@ export async function mountSponsor(marker) {
         const image = await getImage(format);
         const target = middle ? middleHeading(container) : before;
         const anchor = target === marker ? marker.nextElementSibling : target;
-        // Skip a late slot if it would push content the reader has reached.
-        if (!target?.isConnected || (anchor && performance.now() - since > LATE_MS && anchor.getBoundingClientRect().top < innerHeight)) return;
+        if (!target?.isConnected) return;
+        // Keep the late rule and catch jumps past a lazy card within the grace period.
+        const late = performance.now() - since > LATE_MS;
+        if (anchor && (late || lazyCards) && anchor.getBoundingClientRect().top < (late ? innerHeight : 0)) return;
         unit = placement(campaign, slot, habitat, image, inList);
         target.before(unit);
       } finally {
@@ -203,28 +221,51 @@ export async function mountSponsor(marker) {
       await insert(marker, slot);
       return;
     }
+    if (!card) {
+      const stories = editorialStories(list.children);
+      const columns = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+      const deeper = ['devops', 'rust', 'general'].includes(habitat);
+      const after = columns === 1 ? (deeper ? 6 : 4) : deeper ? (columns === 3 ? 9 : 8) : 6;
+      if (stories.length >= after + columns) insert(stories[after], slot).catch(omit);
+      return;
+    }
+
+    const pending = new Set();
+    const intersection = lazyCards ? new IntersectionObserver((entries, observer) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!pending.has(target)) continue;
+        // Recheck live geometry in case the reader jumped after the entry was queued.
+        const top = target.getBoundingClientRect().top;
+        const passed = !target.isConnected || top < 0;
+        if (!passed && (!isIntersecting || top > innerHeight + FEED_CARD_LOOKAHEAD)) continue;
+        observer.unobserve(target);
+        pending.delete(target);
+        if (!passed) insert(target, slot, performance.now()).catch(omit);
+      }
+      if (!pending.size) observer.disconnect();
+    }, { rootMargin: FEED_CARD_ROOT_MARGIN }) : null;
+
     // Read only editorial list items. HomeFeed validates and deduplicates each
     // batch before appending. Never annotate or clone its cards or its counters.
-    const seen = new Set();
-    const render = (since) => {
-      const stories = [...list.children].filter((item) => !item.classList.contains('sponsor'));
-      if (!card) {
-        const columns = getComputedStyle(list).gridTemplateColumns.split(' ').length;
-        const deeper = ['devops', 'rust', 'general'].includes(habitat);
-        const after = columns === 1 ? (deeper ? 6 : 4) : deeper ? (columns === 3 ? 9 : 8) : 6;
-        if (stories.length >= after + columns) insert(stories[after], slot, since).catch(omit);
-        return;
+    // The homepage total includes the lead, which is outside this list.
+    const plannedStories = home ? Number(list.closest('[data-home-feed]')?.dataset.plannedCount) - 1 : 0;
+    let scheduled = 0;
+    const mutations = home ? new MutationObserver(() => render(performance.now())) : null;
+    function render(since) {
+      const targets = feedCardTargets(list.children, config);
+      for (; scheduled < targets.length; scheduled++) {
+        const target = targets[scheduled];
+        if (intersection) {
+          pending.add(target);
+          intersection.observe(target);
+        } else {
+          insert(target, slot, since).catch(omit);
+        }
       }
-      for (let index = 0; index < config.maxCards; index++) {
-        const after = config.firstPosition - 1 + index * config.everyPosts;
-        if (!stories[after] || seen.has(index)) continue;
-        seen.add(index);
-        insert(stories[after], slot, since).catch(omit);
-      }
-      if (seen.size === config.maxCards) observer.disconnect();
-    };
-    const observer = new MutationObserver(() => render(performance.now()));
-    if (home && card) observer.observe(list, { childList: true });
+      const nextPosition = config.firstPosition + scheduled * config.everyPosts;
+      if (scheduled === config.maxCards || nextPosition > plannedStories) mutations?.disconnect();
+    }
+    mutations?.observe(list, { childList: true });
     render(started);
   } catch (error) {
     omit(error);

@@ -16,7 +16,7 @@
     },
     "src/lib/advertising.js": {
       "before": null,
-      "after": "951735629d9b7dd19985e109e40199e8fdbd60b0"
+      "after": "b655d98ee7ab5109be6523daecaab72af13630ed"
     },
     "src/pages/index.astro": {
       "before": "d3d4dba0c70607881ed67a93b8921961104bdc1b",
