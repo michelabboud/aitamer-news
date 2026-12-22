@@ -1,4 +1,5 @@
 ---
+import SponsorSlot from '../components/SponsorSlot.astro';
 import { toJsonLd } from '../lib/json-ld';
 import { kindLabel } from '../lib/author-kinds.ts';
 import { PUBLISHER_ID, SITE_LANGUAGE, publisherOrganization } from '../lib/structured-data.ts';
@@ -153,6 +154,7 @@ const writers = featuredStories(
         </section>
       )}
 
+      <SponsorSlot page="home" habitat="home" />
       <HomeFeed
         cards={feed.initialCards}
         authorOf={authorOf}

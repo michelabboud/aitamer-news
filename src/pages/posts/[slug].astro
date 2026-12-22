@@ -1,4 +1,5 @@
 ---
+import SponsorSlot from '../../components/SponsorSlot.astro';
 import { toJsonLd } from '../../lib/json-ld';
 import { jsonLdAuthorType } from '../../lib/author-kinds.ts';
 import { getTopicIndex } from '../../lib/topics-data.ts';
@@ -121,6 +122,7 @@ export async function getStaticPaths() {
           ...(reactionFiles ? { reactions: reactions?.data } : {}),
         },
         cacheKey: [
+          import.meta.env?.PUBLIC_ADS_ENABLED === 'true' ? 'sponsor-on' : 'sponsor-off',
           entryStamp(post),
           author ? entryStamp(author) : 'missing-author',
           thread ? entryStamp(thread) : 'no-comments',
@@ -143,7 +145,14 @@ export async function getStaticPaths() {
 }
 
 const { post, comments, reactions, series, seriesNext, lessonKitLinks, relatedCards } = Astro.props;
-const { older, newer } = Astro.props;
+// A series can run in either publication order. Compare both live destinations.
+const seriesDestinations = new Set<string>();
+if (series && seriesNext) {
+  if (series.prev) seriesDestinations.add(series.prev.id);
+  if (seriesNext.state === 'live') seriesDestinations.add(seriesNext.id);
+}
+const older = seriesDestinations.has(Astro.props.older?.id ?? '') ? null : Astro.props.older;
+const newer = seriesDestinations.has(Astro.props.newer?.id ?? '') ? null : Astro.props.newer;
 const pinned = (await loadHomepagePins()).ids.has(post.id);
 const rev = revDocument(post);
 const author = await resolveAuthor(post);
@@ -430,6 +439,8 @@ const breadcrumbs = {
           )}.
         </p>
 
+        {!withdrawn && readingMinutes(post.body) >= 3 && <SponsorSlot page="article" habitat={data.section} articleId={post.id} />}
+
         {series && seriesNext && (
           <div class="lesson-end">
             <nav class="series-nav" aria-label={`${series.view.title}: previous and next ${seriesUnitLabel(series.view.unit ?? 'part', 2)}`}>
@@ -461,7 +472,7 @@ const breadcrumbs = {
         )}
 
         {(older || newer) && (
-          <nav class="series-nav" data-reader-neighbors data-pagefind-ignore aria-label="Articles by publication date">
+          <nav class:list={['series-nav', { 'chronology-compact': series && seriesNext }]} data-reader-neighbors data-pagefind-ignore aria-label="Articles by publication date">
             {older && (
               <a class="series-nav__prev" href={withBase(`/posts/${older.id}/`)}>
                 <span class="series-nav__dir">← Previous article</span>
@@ -510,3 +521,16 @@ const breadcrumbs = {
   </article>
   <Freshness mode="post" slug={post.id} rev={rev.rev} corrections={rev.corrections} withdrawn={rev.withdrawn} />
 </BaseLayout>
+
+<style is:global>
+  .series-nav.chronology-compact {
+    padding-top: .625rem;
+    gap: .375rem 1.5rem;
+    font-size: .9375rem;
+  }
+  .series-nav.chronology-compact a { justify-content: center; gap: .125rem; }
+  .series-nav.chronology-compact .series-nav__title { color: var(--ink-soft); font-weight: 400; }
+  @media (max-width: 720px) {
+    .series-nav.chronology-compact .series-nav__next { grid-column: 1; text-align: left; align-items: flex-start; }
+  }
+</style>

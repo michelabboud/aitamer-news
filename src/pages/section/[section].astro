@@ -1,4 +1,5 @@
 ---
+import SponsorSlot from '../../components/SponsorSlot.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
 import Freshness from '../../components/Freshness.astro';
@@ -48,7 +49,7 @@ export async function getStaticPaths() {
       .sort();
     return {
       params: { section },
-      cacheKey: [stamps.join('|'), pinCacheMark(sectionPosts.map((post) => post.id), pinCard.ids), seriesCacheMark(sectionPosts.map((post) => post.id), placements)].join('|'),
+      cacheKey: [import.meta.env?.PUBLIC_ADS_ENABLED === 'true' ? 'sponsor-on' : 'sponsor-off', stamps.join('|'), pinCacheMark(sectionPosts.map((post) => post.id), pinCard.ids), seriesCacheMark(sectionPosts.map((post) => post.id), placements)].join('|'),
     };
   });
   return [...habitats, ...legacy];
@@ -99,6 +100,7 @@ const feedHref = withBase(habitatFeedPath(section));
 
   <Freshness mode="stories" newest={newestShown} section={section} />
 
+  <SponsorSlot page="section" habitat={section} />
   {cards.length === 0 ? (
     <p class="empty">No sightings in this habitat yet.</p>
   ) : (

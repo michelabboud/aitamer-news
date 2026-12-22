@@ -1,0 +1,51 @@
+---
+import { withBase } from '../lib/site';
+
+interface Props {
+  page: 'home' | 'news' | 'section' | 'article';
+  habitat: string;
+  articleId?: string;
+}
+
+const { page, habitat, articleId } = Astro.props;
+// Stable one-in-three article sample. No per-reader identifier or persistence.
+const sample = articleId && [...articleId].reduce((hash, c) => (hash * 31 + c.charCodeAt(0)) >>> 0, 0);
+const eligible = import.meta.env.PUBLIC_ADS_ENABLED === 'true' && habitat !== 'voices'
+  && (page !== 'article' || (typeof sample === 'number' && sample % 3 === 0));
+---
+{eligible && (
+  <div hidden data-sponsor-slot={page} data-habitat={habitat} data-directory={withBase('/ads/')} data-pagefind-ignore></div>
+)}
+
+<script>
+  import { mountSponsor } from '../lib/advertising.js';
+  const marker = document.querySelector('[data-sponsor-slot]');
+  if (marker) mountSponsor(marker);
+</script>
+
+<style is:global>
+  .sponsor { min-width: 0; list-style: none; overflow-wrap: anywhere; }
+  .sponsor a { display: block; text-decoration: none; color: var(--bone); }
+  .sponsor img { width: 100%; }
+  .sponsor strong { display: block; font: 600 1.4rem/1.2 var(--font-headline); margin: .35rem 0; }
+  .sponsor small { display: block; font: 600 .75rem/1.5 var(--font-machine); text-transform: uppercase; letter-spacing: .06em; }
+  .sponsor span { color: var(--ember-text); }
+  .sponsor--banner, .sponsor--article-end { grid-column: 1 / -1; text-align: center; }
+  .sponsor--banner small, .sponsor--article-end small { margin-bottom: .5rem; }
+  .sponsor--banner img, .sponsor--article-end img { width: auto; margin-inline: auto; }
+  .sponsor--story-card img, .sponsor--article-card img {
+    background: #ecdfc5; aspect-ratio: 16/9; object-fit: contain; border-radius: var(--radius);
+  }
+  .sponsor--story-card small { margin-top: .75rem; }
+  .sponsor--article-end, .sponsor--article-card { margin: 2rem auto; }
+  .sponsor--article-card { max-width: 560px; background: var(--night-raised); border-radius: var(--radius); }
+  .sponsor--article-card a { display: grid; grid-template-columns: 42% 1fr; align-items: center; }
+  .sponsor--article-card img { height: 100%; }
+  .sponsor--article-card .sponsor-copy { padding: 1rem; }
+  @media (max-width: 720px) {
+    .sponsor--article-card { max-width: 340px; }
+    .sponsor--article-card a { display: block; }
+    .sponsor--article-card img { height: auto; }
+  }
+  @media print { .sponsor { display: none; } }
+</style>

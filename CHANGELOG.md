@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.156 · 2026-12-22
+
+Choose eligible shop campaigns before drawing products. Existing individual ads remain supported.
+
+## 0.2.155 · 2026-12-21
+
+Allow additional sponsor storefronts by exact domain in the site build. The default remains Black Cats only.
+
+## 0.2.154 · 2026-12-21
+
+Keep the article wrapper intact when styling compact navigation.
+
+## 0.2.153 · 2026-12-21
+
+Prioritize series destinations, compact distinct publication links and place the sponsor after sign-off. Update rollback verification for the revised template.
+
+## 0.2.152 · 2026-12-21
+
+Add a default-off, first-party sponsor reader with capped feed cards and a single optional article unit.
+
 ## 0.2.151 · 2026-12-21
 
 Preserve the previous template and rollback instructions for the optional sponsor placements. No reader change.
