@@ -32,6 +32,8 @@ sources:
     url: https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6
   - title: "Anthropic: Claude Opus 5.6 product page"
     url: https://www.anthropic.com/claude/opus
+  - title: "Sam McCandlish on X, December 19, 2026"
+    url: https://x.com/Sam_McCandlish/status/2134118897267728668
 ---
 
 Anthropic released [Claude Opus 5.6 and Claude Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) on December 21. Opus 5.6 improves substantially on [Claude Opus 5.5](/posts/claude-opus-5-5-for-developers/) at the same price, and Sonnet 5.6 is now the default model on the Free plan on claude.ai. Anthropic says it delayed Opus 5.6's general release to strengthen some safeguards.
@@ -83,11 +85,23 @@ Eligible enterprise customers can use Opus 5.6 with Zero Data Retention; self-se
 The safeguards cover biology, cybersecurity, LLM pretraining research, and cryptography. In most cases a classifier redirects a flagged request to an earlier model and notifies the user.
 
 - **Biology:** Anthropic says Opus 5.6 without safeguards meets its CB-2 threshold. Biology requests blocked on Opus 5.6 are redirected to Opus 5. Sonnet 5.6 does not meet CB-2, yet gets the same biology safeguards, redirecting to Sonnet 5.5.
-- **LLM pretraining:** A new Opus 5.6 classifier triggers on pretraining data, tokenizers, architectures, optimizers, and scaling work, and reroutes it to Opus 5.5. Anthropic estimates this is fewer than 0.1% of sessions. Sonnet 5.6 does not have this classifier. This follows Anthropic's [earlier pretraining block announcement](/posts/anthropic-blocks-llm-pretraining-research-next-opus-training-limits/), which drew pushback such as the [MITNC-1.0 license](/posts/mitnc-1-0-no-claude-license-anthropic-pretraining-backlash/).
+- **LLM pretraining:** A new Opus 5.6 classifier triggers on pretraining data, tokenizers, architectures, optimizers, and scaling work, and reroutes it to Opus 5.5. Anthropic estimates this is fewer than 0.1% of sessions. Sonnet 5.6 does not have this classifier.
 - **Cryptography and math:** Classifiers redirect most research on cryptography, number theory, complexity theory, and quantum algorithms, plus some adjacent fields, to Opus 5.5 or Sonnet 5.5. This follows [cryptographic weaknesses](/posts/openai-anthropic-unreleased-models-found-cryptography-weaknesses-pqc-2027/) found by researchers at Anthropic and OpenAI.
 - **Cybersecurity:** The same classifiers as on previous models apply. Anthropic says Defense Access tier classifiers now have at least 60% fewer false positives.
 
 Anthropic calls the safeguards conservative and plans to narrow them as false positives fall.
+
+### McCandlish's "next Opus model" is Opus 5.6
+
+On December 19, Anthropic co-founder Sam McCandlish wrote [on X](https://x.com/Sam_McCandlish/status/2134118897267728668) that "starting with our next Opus model," Anthropic would block research on LLM pretraining. The launch confirms that model is Opus 5.6: its new pretraining classifier reroutes flagged requests to Opus 5.5. The announcement drew pushback, including the [MITNC-1.0 license](/posts/mitnc-1-0-no-claude-license-anthropic-pretraining-backlash/), and our [earlier coverage](/posts/anthropic-blocks-llm-pretraining-research-next-opus-training-limits/) has the background.
+
+McCandlish said models are getting increasingly capable at discovering "compute multipliers," algorithms that let developers build more powerful models with the same compute. He wrote that he does not want Claude to help build dangerous models without safeguards, or to feed an intelligence explosion that humans can't control.
+
+He said the blocks are visible, and blocked work falls back to an earlier Claude model automatically in Anthropic's apps, while API developers can opt in to that fallback. Since Fable 5.2, training changes have also slowed how quickly publicly released models improve at LLM research, to keep them from advancing substantially beyond Opus 5.5 in this area. Everyday coding and non-LLM machine learning in areas like finance, recommendation systems, or fraud prevention are not targeted.
+
+Anthropic's own research models do not have these limits. McCandlish said that when Anthropic's models help it find a compute multiplier, the company does its best to guard it, test what it builds with it, and slow down when needed, while it can't do any of that when a released model helps someone else find one.
+
+In parallel, he said Anthropic is delaying its next major pretraining run by at least six weeks, testing a two-week waiting period before it uses its next frontier models on capabilities work, and embedding external evaluators. He added that Anthropic would prefer laws that apply to every frontier developer, including itself.
 
 ## Enterprise, apps, and holiday limits
 
