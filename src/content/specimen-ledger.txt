@@ -1811,3 +1811,7 @@
 1808 mistral-voxtral-3-1-audio-model-family-transcribe-realtime-tts
 1809 openai-gpt-6-2-cyber-daybreak-red-binary-exploit-patching
 1810 anthropic-14-day-speed-limit-pilot-ai-self-improvement-model-8
+1811 tencent-hunyuan-hy-world-3-editable-3d-world-model
+1812 google-deepmind-security-oversight-agent-antigravity-gemini
+1813 qdrant-1-21-pipnn-default-indexing-approximate-sparse-search
+1814 red-hat-openshift-ai-two-cvss-9-9-cluster-admin-cves
