@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validate } from '../src/lib/ad-engine.js';
-import { chooseMiddleHeading } from '../src/lib/advertising.js';
+import { chooseMiddleHeading, feedCardTargets } from '../src/lib/advertising.js';
 
 const manifest = (maxCards) => ({
   schemaVersion: 1,
@@ -19,6 +19,31 @@ const manifest = (maxCards) => ({
 test('card cap accepts 1 through 12 and rejects values outside the range', () => {
   for (const count of [1, 12]) assert.doesNotThrow(() => validate(manifest(count)));
   for (const count of [0, 13]) assert.throws(() => validate(manifest(count)), /Invalid card spacing or cap/);
+});
+
+const feedItem = (id, className) => ({ id, classList: { contains: (name) => name === className } });
+
+test('feed card targets use the configured positions and stop at the cap', () => {
+  const stories = Array.from({ length: 75 }, (_, index) => feedItem(index + 1));
+  const { placements } = manifest(12);
+  assert.deepEqual(feedCardTargets(stories, placements).map(({ id }) => id),
+    [3, 9, 15, 21, 27, 33, 39, 45, 51, 57, 63, 69]);
+  assert.deepEqual(feedCardTargets(stories, { firstPosition: 4, everyPosts: 8, maxCards: 2 }).map(({ id }) => id), [4, 12]);
+  assert.deepEqual(feedCardTargets(stories.slice(0, 2), placements), []);
+});
+
+test('feed card targets stay fixed across home batches and out-of-order sponsor inserts', () => {
+  const stories = Array.from({ length: 20 }, (_, index) => feedItem(index + 1));
+  const list = stories.slice(0, 11);
+  const { placements } = manifest(12);
+  const [first, second, third] = [stories[2], stories[8], stories[14]];
+  assert.deepEqual(feedCardTargets(list, placements), [first, second]);
+
+  list.splice(list.indexOf(second), 0, feedItem('second ad', 'sponsor'));
+  list.push(...stories.slice(11));
+  assert.deepEqual(feedCardTargets(list, placements), [first, second, third]);
+  list.splice(list.indexOf(first), 0, feedItem('first ad', 'sponsor'));
+  assert.deepEqual(feedCardTargets(list, placements), [first, second, third]);
 });
 
 test('articleMiddle is optional and accepts only the article formats and off', () => {
