@@ -1815,3 +1815,4 @@
 1812 google-deepmind-security-oversight-agent-antigravity-gemini
 1813 qdrant-1-21-pipnn-default-indexing-approximate-sparse-search
 1814 red-hat-openshift-ai-two-cvss-9-9-cluster-admin-cves
+1815 subquadratic-subq-savant-1-5-coding-agents-4m-context
