@@ -1804,3 +1804,4 @@
 1801 openai-voyager-gpt-ada-frontier-partner-program
 1802 vllm-semantic-router-recipes-multi-model-agent-routing
 1803 zeroclaw-cve-2026-91977-rust-agent-shell-path-traversal
+1804 anthropic-claude-opus-5-6-sonnet-5-6-release-safeguards-1m-context
