@@ -439,7 +439,7 @@ const breadcrumbs = {
           )}.
         </p>
 
-        {!withdrawn && readingMinutes(post.body) >= 3 && <SponsorSlot page="article" habitat={data.section} articleId={post.id} />}
+        {!withdrawn && <SponsorSlot page="article" habitat={data.section} />}
 
         {series && seriesNext && (
           <div class="lesson-end">
