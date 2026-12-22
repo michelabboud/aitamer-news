@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.160 · 2026-12-22
+
+Update parse5 to 8.1.1 (GHSA-wp8c-jm64-5g84, a crash on malformed text) and semver to 7.8.6 (GHSA-rfgr-cjwv-66j6).
+Build-time packages only. The css-what alerts stay open until svgo accepts version 8.
+
 ## 0.2.159 · 2026-12-22
 
 Posts of 3 or more reading minutes can show one labelled sponsor before a section heading near the middle of the
