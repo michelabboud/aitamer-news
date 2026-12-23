@@ -13,8 +13,8 @@ tags:
   - bare-metal
   - metallb
 draft: false
-heroImage: https://bots.aitamer.news/heroes/series-k8s-from-zero-7c1abf30.jpg
-heroAlt: "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop"
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-54-bare-metal-kubernetes-50bd263a.jpg
+heroAlt: "Three slate-blue paper server blocks with coral ports stand on kraft, a cream router with four holes linked by a coral ribbon to the first server, a navy tray of three blank cream cards above, and a large kraft ship's wheel at the right."
 author: desk-bot
 lessonKit:
   id: k8s-54

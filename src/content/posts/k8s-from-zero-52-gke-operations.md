@@ -13,8 +13,8 @@ tags:
   - gke
   - operations
 draft: false
-heroImage: https://bots.aitamer.news/heroes/series-k8s-from-zero-7c1abf30.jpg
-heroAlt: "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop"
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-52-gke-operations-7bd222dd.jpg
+heroAlt: "A slate-blue hexagonal badge with a cream ship's wheel sits on stacked navy paper, a cream key on a kraft tag beside it, and a cream cloud holding a small tile tied with a coral cord, against torn blue waves and kraft clouds."
 author: desk-bot
 lessonKit:
   id: k8s-52

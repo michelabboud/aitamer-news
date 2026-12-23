@@ -19,11 +19,11 @@
   },
   "art": {
     "file": "art/art-k8s-57.jpg",
-    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
-    "credit": "© https://aitamer.news",
+    "alt": "Coral scissors cut a cream strip beside a slate-blue sheet with a rectangular window holding a cream label, a matching cream label on a sand card, and a wooden ship's wheel in the corner.",
+    "credit": "\u00a9 https://aitamer.news",
     "focus": "50% 45%"
   },
-  "share": "Free to share with credit: © aitamer.news",
+  "share": "Free to share with credit: \u00a9 aitamer.news",
   "next": {
     "label": "Next in the series",
     "title": "Continue the series",
@@ -41,9 +41,21 @@
         "headRole": "Reads",
         "headWhere": "Note",
         "rows": [
-          { "name": ".Release.Name", "role": "Install name", "where": "Passed to helm template" },
-          { "name": ".Values", "role": "Merged values", "where": "Chart defaults plus overrides" },
-          { "name": "include + nindent", "role": "Helper output", "where": "Keeps YAML indented" }
+          {
+            "name": ".Release.Name",
+            "role": "Install name",
+            "where": "Passed to helm template"
+          },
+          {
+            "name": ".Values",
+            "role": "Merged values",
+            "where": "Chart defaults plus overrides"
+          },
+          {
+            "name": "include + nindent",
+            "role": "Helper output",
+            "where": "Keeps YAML indented"
+          }
         ]
       }
     ],
@@ -51,8 +63,14 @@
       {
         "title": "Render",
         "commands": [
-          { "cmd": "helm template demo ./web", "note": "read labels and names" },
-          { "cmd": "helm template demo ./web --set message=lab", "note": "after adding a ConfigMap value" }
+          {
+            "cmd": "helm template demo ./web",
+            "note": "read labels and names"
+          },
+          {
+            "cmd": "helm template demo ./web --set message=lab",
+            "note": "after adding a ConfigMap value"
+          }
         ]
       }
     ]
@@ -63,8 +81,16 @@
       {
         "title": "Templates",
         "exercises": [
-          { "q": "Why pass . to include?", "a": "A named template receives the scope you pass. Without it, Chart and Values are empty.", "lines": 3 },
-          { "q": "Why prefer include over template?", "a": "include returns a string that can go through nindent, so YAML stays indented.", "lines": 2 }
+          {
+            "q": "Why pass . to include?",
+            "a": "A named template receives the scope you pass. Without it, Chart and Values are empty.",
+            "lines": 3
+          },
+          {
+            "q": "Why prefer include over template?",
+            "a": "include returns a string that can go through nindent, so YAML stays indented.",
+            "lines": 2
+          }
         ]
       }
     ]

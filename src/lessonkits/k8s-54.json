@@ -19,11 +19,11 @@
   },
   "art": {
     "file": "art/art-k8s-54.jpg",
-    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
-    "credit": "© https://aitamer.news",
+    "alt": "Three slate-blue paper server blocks with coral ports stand on kraft, a cream router with four holes linked by a coral ribbon to the first server, a navy tray of three blank cream cards above, and a large kraft ship's wheel at the right.",
+    "credit": "\u00a9 https://aitamer.news",
     "focus": "50% 45%"
   },
-  "share": "Free to share with credit: © aitamer.news",
+  "share": "Free to share with credit: \u00a9 aitamer.news",
   "next": {
     "label": "Next in the series",
     "title": "Next: Lesson 55, Helm basics",
@@ -41,9 +41,21 @@
         "headRole": "Replacement",
         "headWhere": "Note",
         "rows": [
-          { "name": "LoadBalancer", "role": "MetalLB", "where": "Pool, then L2 or BGP" },
-          { "name": "API HA", "role": "kube-vip or a load balancer", "where": "kubeadm --control-plane-endpoint" },
-          { "name": "Disks", "role": "A CSI you operate", "where": "local-path is node-local" }
+          {
+            "name": "LoadBalancer",
+            "role": "MetalLB",
+            "where": "Pool, then L2 or BGP"
+          },
+          {
+            "name": "API HA",
+            "role": "kube-vip or a load balancer",
+            "where": "kubeadm --control-plane-endpoint"
+          },
+          {
+            "name": "Disks",
+            "role": "A CSI you operate",
+            "where": "local-path is node-local"
+          }
         ]
       }
     ],
@@ -51,8 +63,14 @@
       {
         "title": "MetalLB",
         "commands": [
-          { "cmd": "kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.16.2/config/manifests/metallb-native.yaml", "note": "pinned native install" },
-          { "cmd": "kubectl get pods -n metallb-system", "note": "controller and speakers" }
+          {
+            "cmd": "kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.16.2/config/manifests/metallb-native.yaml",
+            "note": "pinned native install"
+          },
+          {
+            "cmd": "kubectl get pods -n metallb-system",
+            "note": "controller and speakers"
+          }
         ]
       }
     ]
@@ -63,8 +81,16 @@
       {
         "title": "Bare metal",
         "exercises": [
-          { "q": "What two jobs does MetalLB do?", "a": "Address allocation from pools you own, then announcement by Layer 2 or BGP.", "lines": 3 },
-          { "q": "Why disable k3s ServiceLB before installing MetalLB?", "a": "Two LoadBalancer controllers would compete for the same Services.", "lines": 2 }
+          {
+            "q": "What two jobs does MetalLB do?",
+            "a": "Address allocation from pools you own, then announcement by Layer 2 or BGP.",
+            "lines": 3
+          },
+          {
+            "q": "Why disable k3s ServiceLB before installing MetalLB?",
+            "a": "Two LoadBalancer controllers would compete for the same Services.",
+            "lines": 2
+          }
         ]
       }
     ]

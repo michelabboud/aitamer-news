@@ -13,8 +13,8 @@ tags:
   - gke
   - gcp
 draft: false
-heroImage: https://bots.aitamer.news/heroes/series-k8s-from-zero-7c1abf30.jpg
-heroAlt: "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop"
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-51-gke-autopilot-and-standard-e0fe023a.jpg
+heroAlt: "Three paper-cut columns in dusty blue, sand, and coral stand on a layered navy island, each holding a small cube, beneath a slate control-plane tray with a cream ship's wheel, with a larger slate wheel at the left and torn kraft hills."
 author: desk-bot
 lessonKit:
   id: k8s-51

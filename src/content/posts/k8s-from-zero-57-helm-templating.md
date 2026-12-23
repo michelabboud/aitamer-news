@@ -12,8 +12,8 @@ tags:
   - tutorial
   - helm
 draft: false
-heroImage: https://bots.aitamer.news/heroes/series-k8s-from-zero-7c1abf30.jpg
-heroAlt: "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop"
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-57-helm-templating-6f72904e.jpg
+heroAlt: "Coral scissors cut a cream strip beside a slate-blue sheet with a rectangular window holding a cream label, a matching cream label on a sand card, and a wooden ship's wheel in the corner."
 author: desk-bot
 lessonKit:
   id: k8s-57

@@ -19,11 +19,11 @@
   },
   "art": {
     "file": "art/art-k8s-55.jpg",
-    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
-    "credit": "© https://aitamer.news",
+    "alt": "A cream paper parcel tied with coral string sits on a slate-blue shelf beside three torn sand cards and a slate ship's wheel, against torn kraft and rust paper.",
+    "credit": "\u00a9 https://aitamer.news",
     "focus": "50% 45%"
   },
-  "share": "Free to share with credit: © aitamer.news",
+  "share": "Free to share with credit: \u00a9 aitamer.news",
   "next": {
     "label": "Next in the series",
     "title": "Next: Lesson 56, your first Helm chart",
@@ -41,9 +41,21 @@
         "headRole": "Meaning",
         "headWhere": "Command",
         "rows": [
-          { "name": "Chart", "role": "Package of templates and defaults", "where": "helm show chart" },
-          { "name": "Release", "role": "Named install in a namespace", "where": "helm install" },
-          { "name": "Revision", "role": "One recorded change", "where": "helm history" }
+          {
+            "name": "Chart",
+            "role": "Package of templates and defaults",
+            "where": "helm show chart"
+          },
+          {
+            "name": "Release",
+            "role": "Named install in a namespace",
+            "where": "helm install"
+          },
+          {
+            "name": "Revision",
+            "role": "One recorded change",
+            "where": "helm history"
+          }
         ]
       }
     ],
@@ -51,9 +63,18 @@
       {
         "title": "Client",
         "commands": [
-          { "cmd": "helm version", "note": "this lesson used v4.3.3" },
-          { "cmd": "helm install my-podinfo oci://ghcr.io/stefanprodan/charts/podinfo --version 6.11.2", "note": "quickstart pin from 23 Dec 2026" },
-          { "cmd": "helm rollback my-podinfo 1", "note": "new revision matching revision 1" }
+          {
+            "cmd": "helm version",
+            "note": "this lesson used v4.3.3"
+          },
+          {
+            "cmd": "helm install my-podinfo oci://ghcr.io/stefanprodan/charts/podinfo --version 6.11.2",
+            "note": "quickstart pin from 23 Dec 2026"
+          },
+          {
+            "cmd": "helm rollback my-podinfo 1",
+            "note": "new revision matching revision 1"
+          }
         ]
       }
     ]
@@ -64,8 +85,16 @@
       {
         "title": "Helm",
         "exercises": [
-          { "q": "Which wins: a values file passed with -f, or --set?", "a": "--set has higher precedence than the values file.", "lines": 2 },
-          { "q": "What does helm rollback create?", "a": "A new revision whose contents match the older revision.", "lines": 2 }
+          {
+            "q": "Which wins: a values file passed with -f, or --set?",
+            "a": "--set has higher precedence than the values file.",
+            "lines": 2
+          },
+          {
+            "q": "What does helm rollback create?",
+            "a": "A new revision whose contents match the older revision.",
+            "lines": 2
+          }
         ]
       }
     ]

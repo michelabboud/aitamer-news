@@ -19,11 +19,11 @@
   },
   "art": {
     "file": "art/art-k8s-56.jpg",
-    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
-    "credit": "© https://aitamer.news",
+    "alt": "An open kraft folder holds stacked cream sheets clipped with a coral paper clip, a sand card in front, a slate-blue sheet to the right, and a kraft ship's wheel in the corner.",
+    "credit": "\u00a9 https://aitamer.news",
     "focus": "50% 45%"
   },
-  "share": "Free to share with credit: © aitamer.news",
+  "share": "Free to share with credit: \u00a9 aitamer.news",
   "next": {
     "label": "Next in the series",
     "title": "Next: Lesson 57, Helm templating",
@@ -41,9 +41,21 @@
         "headRole": "Job",
         "headWhere": "Note",
         "rows": [
-          { "name": "Chart.yaml", "role": "Name and versions", "where": "version and appVersion" },
-          { "name": "values.yaml", "role": "Defaults", "where": "replicaCount 1, nginx" },
-          { "name": "_helpers.tpl", "role": "Named templates", "where": "Not a manifest" }
+          {
+            "name": "Chart.yaml",
+            "role": "Name and versions",
+            "where": "version and appVersion"
+          },
+          {
+            "name": "values.yaml",
+            "role": "Defaults",
+            "where": "replicaCount 1, nginx"
+          },
+          {
+            "name": "_helpers.tpl",
+            "role": "Named templates",
+            "where": "Not a manifest"
+          }
         ]
       }
     ],
@@ -51,9 +63,18 @@
       {
         "title": "Scaffold",
         "commands": [
-          { "cmd": "helm create web", "note": "write the chart directory" },
-          { "cmd": "helm template demo ./web", "note": "render as release demo" },
-          { "cmd": "helm template demo ./web --set replicaCount=3", "note": "replicas becomes 3" }
+          {
+            "cmd": "helm create web",
+            "note": "write the chart directory"
+          },
+          {
+            "cmd": "helm template demo ./web",
+            "note": "render as release demo"
+          },
+          {
+            "cmd": "helm template demo ./web --set replicaCount=3",
+            "note": "replicas becomes 3"
+          }
         ]
       }
     ]
@@ -64,8 +85,16 @@
       {
         "title": "First chart",
         "exercises": [
-          { "q": "What object name does release demo of chart web produce by default?", "a": "demo-web", "lines": 2 },
-          { "q": "Why is image.tag empty in the scaffold values?", "a": "An empty tag makes the Deployment use appVersion from Chart.yaml.", "lines": 2 }
+          {
+            "q": "What object name does release demo of chart web produce by default?",
+            "a": "demo-web",
+            "lines": 2
+          },
+          {
+            "q": "Why is image.tag empty in the scaffold values?",
+            "a": "An empty tag makes the Deployment use appVersion from Chart.yaml.",
+            "lines": 2
+          }
         ]
       }
     ]

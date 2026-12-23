@@ -13,8 +13,8 @@ tags:
   - k3s
   - edge
 draft: false
-heroImage: https://bots.aitamer.news/heroes/series-k8s-from-zero-7c1abf30.jpg
-heroAlt: "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop"
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-53-k3s-and-the-edge-8cb504dc.jpg
+heroAlt: "A rust-red lattice crate sits on sand beside stacked teal and slate paper shelves that hold a coral lattice mast and a cream ship's wheel, with layered blue paper hills behind."
 author: desk-bot
 lessonKit:
   id: k8s-53
