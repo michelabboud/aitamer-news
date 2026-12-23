@@ -12,7 +12,7 @@ tags:
   - compose
   - tutorial
 draft: true
-heroAlt: "A cream paper scale holds a small notes crate under a coral weight marked 64, beside a CPU dial set halfway, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
+heroAlt: "A cream paper scale holds a small notes crate under a coral weight, beside a CPU dial set halfway, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-15

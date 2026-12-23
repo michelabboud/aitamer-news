@@ -12,7 +12,7 @@ tags:
   - compose
   - tutorial
 draft: true
-heroAlt: "A cream paper desk holds a base Compose sheet, a smaller override sheet on top, and a side tray labelled tools with one backup slip, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
+heroAlt: "A cream paper desk holds a base Compose sheet, a smaller override sheet on top, and a side tray with one backup slip, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-18

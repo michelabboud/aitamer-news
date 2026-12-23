@@ -10,7 +10,7 @@
     "description": "Break the notes app with five faults from lessons 11 to 19, fix each from status and logs, and map the Compose file onto Kubernetes from Zero.",
     "url": "https://aitamer.news/posts/containers-from-zero-20-checkpoint-lab-break-fix-and-map-to-kubernetes/",
     "source": "src/content/posts/containers-from-zero-20-checkpoint-lab-break-fix-and-map-to-kubernetes.md",
-    "tested": "Labs for parts 11 to 19 ran on Engine 29.1.3; this checkpoint uses those same commands, 23 Dec 2026",
+    "tested": "Planted and fixed five notes-app faults on Engine 29.1.3, 23 Dec 2026",
     "cluster": "one Docker Engine host",
     "rule": "Fix one fault at a time from ps, logs and compose config, then read the Compose file as a map onto Kubernetes objects."
   },

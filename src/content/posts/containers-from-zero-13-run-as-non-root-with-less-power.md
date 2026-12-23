@@ -13,7 +13,7 @@ tags:
   - security
   - tutorial
 draft: true
-heroAlt: "A cream paper storefront clerk wears a numbered badge 10001 and stands behind a closed hatch, with a small key rack holding no keys, and a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
+heroAlt: "A cream paper storefront clerk wears a blank badge and stands behind a closed hatch, with a small key rack holding no keys, and a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water."
 author: caret
 lessonKit:
   id: containers-13
@@ -73,16 +73,20 @@ This lab is optional. Commands ran on 23 December 2026 with Engine 29.1.3 and Co
 
 > **Safety: this lab recreates the web container and publishes 8080 on 127.0.0.1.** The database volume stays. A read-only root will make writes under `/app` fail; that is the point of one check. To undo, restore the previous Dockerfile and Compose service and run `docker compose up -d --build --wait`.
 
-**1. Add the user in the runtime stage.** After the `libpq5` install, add:
+**1. Add the user in the runtime stage.** Replace the runtime stage with this. The `useradd` line belongs in the same `RUN` as the `libpq5` install:
 
 ```dockerfile
+FROM python:3.14-slim AS runtime
+WORKDIR /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq5 \
+    && rm -rf /var/lib/apt/lists/* \
     && useradd --uid 10001 --user-group --no-create-home --shell /usr/sbin/nologin notes
-```
-
-and at the end of the runtime stage:
-
-```dockerfile
+COPY --from=build /install /usr/local
+COPY app.py .
+EXPOSE 8000
 USER 10001:10001
+CMD ["python", "app.py"]
 ```
 
 ```bash rail=rebuild-user

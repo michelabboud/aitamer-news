@@ -45,7 +45,7 @@ sources:
     url: https://docs.docker.com/
 ---
 
-[Part 13](https://aitamer.news/posts/containers-from-zero-13-run-as-non-root-with-less-power/) reduced what the running process can do. This part asks what the image contains. An **SBOM**, a software bill of materials, lists packages. A vulnerability scanner matches those packages against published advisories. Then you choose a response: rebuild the image on a newer base, rather than patching a running container.
+[Part 13](https://aitamer.news/posts/containers-from-zero-13-run-as-non-root-with-less-power/) reduced what the running process can do. This part asks what the image contains. An **SBOM**, a software bill of materials, lists packages. A vulnerability scanner matches those packages against published advisories. Then you choose a response: rebuild the image on a newer base. Patching a running container does not survive the next recreate.
 
 ## Time and setup
 
@@ -77,7 +77,7 @@ A scan is a snapshot. New advisories appear after you ship. Re-scan after a rebu
 
 ![Trivy is Apache-2.0. The lab ran aquasec/trivy against notes-web:latest. Findings included util-linux CVEs and setuptools CVE-2025-47273 HIGH, installed 70.3.0, fixed 78.1.1. Counts change as databases update.](/diagrams/containers-from-zero-14-what-is-inside-your-image/trivy-scan.svg)
 
-## Rebuild on a new base; do not patch in place
+## Rebuild on a new base
 
 [Part 2](https://aitamer.news/posts/containers-from-zero-02-images-and-a-dockerfile/) treated the image as the files the container starts from. A running container adds a writable layer. `apt-get upgrade` inside that container changes that one container. The next `docker compose up` recreates from the image, and the patch is gone. Pull a newer `python:3.14-slim`, rebuild, and scan the new image.
 

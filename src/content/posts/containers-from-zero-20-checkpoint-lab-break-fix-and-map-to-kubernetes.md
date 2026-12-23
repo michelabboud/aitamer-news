@@ -20,7 +20,7 @@ lessonKit:
   id: containers-20
 wildness:
   rating: 1
-  verified: "Labs for parts 11 to 19 ran on Engine 29.1.3; this checkpoint uses those same commands, 23 Dec 2026"
+  verified: "Planted and fixed five notes-app faults on Engine 29.1.3, 23 Dec 2026"
   claimed: "The Kubernetes mapping names objects taught in Kubernetes from Zero; this lesson does not start a cluster"
 verdict: "Fix one fault at a time from ps, logs and compose config, then read the Compose file as a map onto Kubernetes objects."
 sources:
@@ -78,21 +78,63 @@ A repaired notes app after five faults, and a mapping table from Compose to Kube
 
 ## Optional lab: five faults
 
-This lab is optional. The commands are the ones parts 11 to 19 ran on 23 December 2026.
+This lab is optional. Every command ran on 23 December 2026 with Engine 29.1.3 and Compose 2.40.3.
 
 > **Safety: this lab breaks the notes app on purpose, one fault at a time.** Take `docker compose exec -T db pg_dump -U notes notes > backup/checkpoint.sql` first. Fault 3 can OOM-kill `web`. Fault 4 can expose the database on the front network. Do not run `docker system prune`. To undo, restore the part 19 files and `docker compose up -d --wait`.
 
 ![Fault 1: runtime image missing libpq5. Fault 2: USER dropped so web runs as root. Fault 3: mem_limit 8m OOM. Fault 4: db joined the front network. Fault 5: latest tag moved, digest still names the good image.](/diagrams/containers-from-zero-20-checkpoint-lab-break-fix-and-map-to-kubernetes/five-faults.svg)
 
-**Fault 1, part 11.** Remove `libpq5` from the runtime stage, rebuild, and start. `web` fails to import `psycopg`. Fix: put `libpq5` back, rebuild, `up --wait`.
+Work in `~/notes`. After each fix, run the smoke test at the end of this list.
 
-**Fault 2, part 13.** Remove `USER 10001:10001` and Compose `user:`. `docker compose exec web id` prints `uid=0(root)`. Fix: restore both, recreate `web`.
+**Fault 1, part 11.** Take `libpq5` out of the runtime `RUN`, rebuild, and start.
 
-**Fault 3, part 15.** Set `mem_limit: 8m` on `web`. The container exits 137 and `OOMKilled=true`. Fix: set `64m` again.
+```bash rail=fault1
+# edit Dockerfile: remove libpq5 from the runtime apt-get line
+docker compose up -d --build --wait
+docker compose logs web | tail -20
+```
 
-**Fault 4, part 17.** Add `front` to `db.networks`. From `proxy`, `getent hosts db` now returns a container address on the front network. Fix: leave `db` only on `back`.
+`web` restarts with exit 1. The log says `libpq.so.5: cannot open shared object file` and `no pq wrapper available`. Fix: put `libpq5` back, rebuild, `up --wait`.
 
-**Fault 5, parts 12 and 19.** Point `web` at a tag you then overwrite with the part 11 build-stage image. The app breaks. The previous digest still names the good image. Fix: pin that digest and `up --wait`.
+**Fault 2, part 13.** Comment out `USER 10001:10001` in the Dockerfile and `user: "10001:10001"` in Compose, then recreate `web`.
+
+```bash rail=fault2
+docker compose up -d --build --wait
+docker compose exec web id
+```
+
+`id` prints `uid=0(root)`. Fix: restore both lines, rebuild, recreate `web`.
+
+**Fault 3, part 15.** Set `mem_limit: 8m` on `web` and recreate it.
+
+```bash rail=fault3
+docker compose up -d --wait
+docker compose ps
+docker inspect notes-web-1 --format 'Exit={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}'
+```
+
+`docker compose ps` showed `Restarting (137)`. `docker inspect` printed `Exit=137 OOMKilled=true`. Fix: set `mem_limit: 64m` again and recreate `web`.
+
+**Fault 4, part 17.** Add `front` to `db.networks`, then recreate.
+
+```bash rail=fault4
+docker compose up -d --wait
+docker compose exec proxy getent hosts db
+```
+
+In this run, `getent hosts db` from `proxy` printed `172.20.0.4`. With `db` only on `back`, the same lookup printed `198.18.128.8`, a public address, because Compose DNS on `front` does not know `db`. Fix: leave `db` only on `back` and recreate.
+
+**Fault 5, parts 12 and 19.** Keep the good image under `notes-web:good`, retag the part 11 build-stage image as `notes-web:latest`, then recreate `web` with `--no-build`.
+
+```bash rail=fault5
+docker tag notes-web:latest notes-web:good
+docker tag notes-web:build notes-web:latest
+docker compose up -d --wait --no-build --force-recreate web
+docker compose ps
+docker compose logs web | tail -20
+```
+
+In this run `web` exited 0: the build stage has no notes app command. Fix: `docker tag notes-web:good notes-web:latest`, then `docker compose up -d --wait --no-build --force-recreate web`.
 
 After each fix:
 
@@ -115,7 +157,7 @@ This table names the Kubernetes object. The linked lessons teach it.
 | healthcheck | probes | [part 10](https://aitamer.news/posts/k8s-from-zero-10-probes-and-graceful-shutdown/) |
 | `mem_limit`, `cpus` | resources limits | [part 11](https://aitamer.news/posts/k8s-from-zero-11-requests-limits-and-qos/) |
 | `compose run` backup | Job | [part 15](https://aitamer.news/posts/k8s-from-zero-15-daemonsets-jobs-cronjobs/) |
-| named volume | PersistentVolumeClaim | part 13 of that series |
+| named volume | PersistentVolumeClaim | [part 13](https://aitamer.news/posts/k8s-from-zero-13-volumes-pv-pvc-storageclass/) |
 
 ![A Compose service maps to a Deployment. A published port maps to a Service. .env maps to a ConfigMap. A Compose secret maps to a Secret. A health check maps to probes. mem_limit maps to resources.limits. A one-off run maps to a Job.](/diagrams/containers-from-zero-20-checkpoint-lab-break-fix-and-map-to-kubernetes/compose-to-k8s.svg)
 
@@ -151,12 +193,80 @@ After the five fixes, `curl /notes.txt` lists the notes, `id` shows 10001, and `
 ## Recap: the arc
 
 - **Parts 11 and 12:** multi-stage images, tags, digests and a local registry.
-- **Parts 13 and 14:** non-root, fewer privileges, SBOM and scan, rebuild rather than patch.
+- **Parts 13 and 14:** non-root, fewer privileges, SBOM and scan, rebuild on a new base.
 - **Parts 15 and 16:** memory, CPU and PID limits; log rotation and stdout.
 - **Parts 17 and 18:** proxy and internal network; overrides, profiles and one-off jobs.
 - **Parts 19 and 20:** secrets, upgrade and rollback; five faults; a map onto Kubernetes from Zero.
 
 *Quoted passages in this lesson come from the [Docker documentation](https://docs.docker.com/). Docker documentation is licensed under [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Docker® is a registered trademark of Docker, Inc. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by Docker, Inc. or the Linux Foundation.*
+
+```rail
+id: "fault1"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "docker compose up -d --build --wait"
+        text: "Rebuild without libpq5 and try to start."
+      - token: "docker compose logs web | tail -20"
+        text: "Read the import error."
+```
+
+```rail
+id: "fault2"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "docker compose up -d --build --wait"
+        text: "Rebuild and recreate web without USER."
+      - token: "docker compose exec web id"
+        text: "The process should show uid 0."
+```
+
+```rail
+id: "fault3"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "docker compose up -d --wait"
+        text: "Recreate web with the 8m memory cap."
+      - token: "docker compose ps"
+        text: "web should not stay healthy."
+      - token: "docker inspect notes-web-1 --format 'Exit={{.State.ExitCode}} OOMKilled={{.State.OOMKilled}}'"
+        text: "Confirm exit 137 and OOMKilled true."
+```
+
+```rail
+id: "fault4"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "docker compose up -d --wait"
+        text: "Recreate db on both networks."
+      - token: "docker compose exec proxy getent hosts db"
+        text: "proxy can now resolve db to a front-network address."
+```
+
+```rail
+id: "fault5"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "docker tag notes-web:latest notes-web:good"
+        text: "Keep the good image under a second tag."
+      - token: "docker tag notes-web:build notes-web:latest"
+        text: "Move the latest tag to the build-stage image."
+      - token: "docker compose up -d --wait --no-build --force-recreate web"
+        text: "Start whatever latest now names, without rebuilding."
+      - token: "docker compose ps"
+        text: "web should not stay healthy."
+      - token: "docker compose logs web | tail -20"
+        text: "Read why the compiler stage cannot serve notes."
+```
 
 ```rail
 id: "smoke"

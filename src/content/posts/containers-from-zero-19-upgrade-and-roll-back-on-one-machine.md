@@ -19,7 +19,7 @@ lessonKit:
   id: containers-19
 wildness:
   rating: 1
-  verified: "Mounted a Compose secret into db, rebuilt web, smoke-tested /healthz, 23 Dec 2026"
+  verified: "Mounted a Compose secret, rebuilt web, rolled back by tag, 23 Dec 2026"
   claimed: "Minor versus major PostgreSQL upgrades are quoted from the PostgreSQL 18 documentation"
 verdict: "Backup first, start the new image, smoke-test, and keep the previous digest ready to roll back."
 sources:
@@ -126,7 +126,8 @@ local-dev-only-7c2f
 
 ```bash rail=upgrade
 docker compose exec -T db pg_dump -U notes notes > backup/pre-upgrade.sql
-docker image inspect notes-web:latest --format '{{.Id}}'
+docker tag notes-web:latest notes-web:before
+docker image inspect notes-web:before --format '{{.Id}}'
 docker compose build web
 docker compose up -d --wait
 curl http://127.0.0.1:8080/healthz
@@ -138,7 +139,26 @@ ok
 PostgreSQL 18.7 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
 ```
 
-Write down the image ID from before the rebuild. To roll back, tag that ID as `notes-web:rollback` or set `web.image` to the digest, then `up --wait` again.
+`notes-web:before` keeps the image from before the rebuild. An untagged image ID can disappear after the next build, so keep the tag. Yours will differ.
+
+**3. Roll back to that tag.** Point `latest` back at `notes-web:before`, then recreate `web` with `--no-build`. A `--build` would recreate the candidate from the Dockerfile.
+
+```bash rail=rollback
+docker tag notes-web:before notes-web:latest
+docker compose up -d --wait --no-build --force-recreate web
+curl http://127.0.0.1:8080/healthz
+curl http://127.0.0.1:8080/notes.txt
+docker compose exec web id
+```
+
+```text
+ok
+1. First note
+2. Buy coffee beans
+uid=10001(notes) gid=10001(notes) groups=10001(notes)
+```
+
+The smoke test is the same as the upgrade. The notes stay in the volume. If you pushed the good image to the part 12 registry, pin that digest as the advanced step shows.
 
 ## Optional advanced: pin the running image by digest
 
@@ -171,7 +191,7 @@ Then `up --wait` cannot silently pick a moved tag.
 | Backup | `pg_dump` to a file | before upgrade |
 | Start and wait | `docker compose up -d --wait` | healthy services |
 | Smoke test | `curl /healthz` and `/notes.txt` | through the proxy |
-| Rollback | pin the previous digest | tags can move |
+| Rollback | `docker tag notes-web:before notes-web:latest` | keep the tag before rebuild |
 | Minor PG | new 18.x image, same volume | storage format unchanged |
 | Major PG | dump and restore | new volume |
 
@@ -215,8 +235,10 @@ items:
     lines:
       - token: "docker compose exec -T db pg_dump -U notes notes > backup/pre-upgrade.sql"
         text: "Save a backup before changing the image."
-      - token: "docker image inspect notes-web:latest --format '{{.Id}}'"
-        text: "Record the image ID you can roll back to."
+      - token: "docker tag notes-web:latest notes-web:before"
+        text: "Keep the current image under a second tag before the rebuild."
+      - token: "docker image inspect notes-web:before --format '{{.Id}}'"
+        text: "Record the image ID that tag now names."
       - token: "docker compose build web"
         text: "Build the candidate image."
       - token: "docker compose up -d --wait"
@@ -225,4 +247,22 @@ items:
         text: "Smoke-test the app through the proxy."
       - token: "docker compose exec db psql -U notes -d notes -c 'select version();'"
         text: "Print the PostgreSQL version."
+```
+
+```rail
+id: "rollback"
+items:
+  - kind: "explain"
+    label: "Explain this command"
+    lines:
+      - token: "docker tag notes-web:before notes-web:latest"
+        text: "Point latest back at the image kept before the rebuild."
+      - token: "docker compose up -d --wait --no-build --force-recreate web"
+        text: "Recreate web from that image without building again."
+      - token: "curl http://127.0.0.1:8080/healthz"
+        text: "The proxy should still answer ok."
+      - token: "curl http://127.0.0.1:8080/notes.txt"
+        text: "The notes should still list."
+      - token: "docker compose exec web id"
+        text: "web should still run as uid 10001."
 ```

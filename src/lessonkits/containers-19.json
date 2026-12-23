@@ -10,7 +10,7 @@
     "description": "Move the database password into a Compose secret, upgrade the notes image, smoke-test, roll back by digest, and separate minor from major PostgreSQL upgrades.",
     "url": "https://aitamer.news/posts/containers-from-zero-19-upgrade-and-roll-back-on-one-machine/",
     "source": "src/content/posts/containers-from-zero-19-upgrade-and-roll-back-on-one-machine.md",
-    "tested": "Mounted a Compose secret into db, rebuilt web, smoke-tested /healthz, 23 Dec 2026",
+    "tested": "Mounted a Compose secret, rebuilt web, rolled back by tag, 23 Dec 2026",
     "cluster": "one Docker Engine host",
     "rule": "Backup first, start the new image, smoke-test, and keep the previous digest ready to roll back."
   },
@@ -120,6 +120,10 @@
           {
             "cmd": "curl http://127.0.0.1:8080/healthz",
             "note": "smoke test"
+          },
+          {
+            "cmd": "docker tag notes-web:before notes-web:latest",
+            "note": "roll back"
           }
         ]
       }

@@ -79,12 +79,169 @@ This lab is optional. Every command ran on 23 December 2026 with Docker Engine 2
 
 > **Safety: this lab publishes port 8080 on 127.0.0.1 and recreates the notes project.** It creates the network `notes_default`, the volume `notes_db-data`, the image `notes-web`, and the containers `notes-web-1` and `notes-db-1`. It reads `~/notes-backup.sql` and does not delete that file. If port 8080 is busy, `web` fails to start. The password in `.env` is for this lab only. Other containers, networks and volumes stay untouched. To undo, run `docker compose down -v` in `~/notes`. The backup file stays in your home folder.
 
-**1. Recreate the project files.** Copy `app.py` from [part 7](https://aitamer.news/posts/containers-from-zero-07-a-small-multi-container-app/). Use the `compose.yaml` and `.env` from [part 9](https://aitamer.news/posts/containers-from-zero-09-when-something-fails/) and [part 8](https://aitamer.news/posts/containers-from-zero-08-configuration-and-the-database-file/). Change `requirements.txt` to the local install:
+**1. Recreate the project files.** Part 10 removed `~/notes`. Save the same `app.py` from [part 7](https://aitamer.news/posts/containers-from-zero-07-a-small-multi-container-app/), the part 9 `compose.yaml`, and the part 7 `.dockerignore`. Change `requirements.txt` to the local install:
 
 ```bash rail=mkdir-notes
 mkdir -p ~/notes && cd ~/notes
 echo 'psycopg[c]==3.3.9' > requirements.txt
 printf 'APP_TITLE=Kitchen notes\nPOSTGRES_PASSWORD=local-dev-only-7c2f\n' > .env
+printf '__pycache__\n*.pyc\n.env\n' > .dockerignore
+```
+
+Save this as `app.py`:
+
+```python
+import html
+import os
+import signal
+import sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs
+
+import psycopg
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if not DATABASE_URL:
+    print("DATABASE_URL is not set", file=sys.stderr, flush=True)
+    sys.exit(1)
+TITLE = os.environ.get("APP_TITLE", "Notes")
+PORT = int(os.environ.get("PORT", "8000"))
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS notes (
+    id serial PRIMARY KEY,
+    body text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+)
+"""
+
+
+def connect():
+    conn = psycopg.connect(DATABASE_URL, connect_timeout=3)
+    conn.execute(SCHEMA)
+    return conn
+
+
+def all_notes():
+    with connect() as conn:
+        return conn.execute("SELECT id, body FROM notes ORDER BY id").fetchall()
+
+
+def add_note(body):
+    with connect() as conn:
+        conn.execute("INSERT INTO notes (body) VALUES (%s)", (body,))
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, status, body, content_type="text/plain; charset=utf-8"):
+        data = body.encode()
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        try:
+            if self.path == "/healthz":
+                with connect() as conn:
+                    conn.execute("SELECT 1")
+                self.reply(200, "ok\n")
+            elif self.path == "/notes.txt":
+                text = "".join(f"{i}. {body}\n" for i, body in all_notes())
+                self.reply(200, text or "no notes yet\n")
+            elif self.path == "/":
+                items = "".join(f"<li>{html.escape(body)}</li>" for _, body in all_notes())
+                page = (
+                    f"<!doctype html><title>{html.escape(TITLE)}</title>"
+                    f"<h1>{html.escape(TITLE)}</h1><ul>{items}</ul>"
+                    '<form method="post" action="/notes">'
+                    '<input name="body" required> <button>Add note</button></form>'
+                )
+                self.reply(200, page, "text/html; charset=utf-8")
+            else:
+                self.reply(404, "not found\n")
+        except psycopg.Error as error:
+            print(f"database error: {error}", flush=True)
+            self.reply(503, "database unavailable\n")
+
+    def do_POST(self):
+        if self.path != "/notes":
+            self.reply(404, "not found\n")
+            return
+        length = int(self.headers.get("Content-Length", 0))
+        form = parse_qs(self.rfile.read(length).decode())
+        body = form.get("body", [""])[0].strip()
+        if not body:
+            self.reply(400, "empty note\n")
+            return
+        try:
+            add_note(body)
+        except psycopg.Error as error:
+            print(f"database error: {error}", flush=True)
+            self.reply(503, "database unavailable\n")
+            return
+        self.send_response(303)
+        self.send_header("Location", "/")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, fmt, *args):
+        print(f"{self.address_string()} {fmt % args}", flush=True)
+
+
+def stop(signum, frame):
+    print("received SIGTERM, shutting down", flush=True)
+    sys.exit(0)
+
+
+signal.signal(signal.SIGTERM, stop)
+print(f"listening on port {PORT}", flush=True)
+HTTPServer(("", PORT), Handler).serve_forever()
+```
+
+Save this as `compose.yaml`. It is the part 9 file, with health checks and restart policies:
+
+```yaml
+name: notes
+
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8000"
+    environment:
+      APP_TITLE: ${APP_TITLE:-Notes}
+      DATABASE_URL: postgresql://notes:${POSTGRES_PASSWORD:?set it in .env}@db:5432/notes
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure:5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      POSTGRES_DB: notes
+    volumes:
+      - db-data:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U notes -d notes"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  db-data:
 ```
 
 Write this `Dockerfile`:
@@ -109,7 +266,7 @@ EXPOSE 8000
 CMD ["python", "app.py"]
 ```
 
-`--prefix=/install` puts the built packages in one folder the runtime stage can copy. `libpq5` is the client library the compiled package loads. Keep the part 7 `.dockerignore`.
+`--prefix=/install` puts the built packages in one folder the runtime stage can copy. `libpq5` is the client library the compiled package loads. `.dockerignore` keeps `__pycache__`, `*.pyc` and `.env` out of the build context.
 
 **2. Build, restore, start.**
 
@@ -207,6 +364,8 @@ items:
         text: "Pin the local, compiled install of psycopg."
       - token: "printf 'APP_TITLE=Kitchen notes\\nPOSTGRES_PASSWORD=local-dev-only-7c2f\\n' > .env"
         text: "Write the same lab settings part 8 used."
+      - token: "printf '__pycache__\\n*.pyc\\n.env\\n' > .dockerignore"
+        text: "Keep cache files and .env out of the build context."
 ```
 
 ```rail
