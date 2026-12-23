@@ -148,12 +148,14 @@ const K8S_ARCS: readonly SeriesArc[] = [
   { name: 'Certification', start: 104 },
 ];
 
-// Ten lessons from the Containers from Zero plan: 1-6 build the pieces the Compose file uses,
-// 7 is the app, 8-10 are change, failure, and cleanup. Kit ids match the lesson-kit JSON names.
+// Containers from Zero: 1-6 build the pieces the Compose file uses, 7 is the app,
+// 8-10 are change, failure, and cleanup, 11-20 are one machine done properly.
+// Kit ids match the lesson-kit JSON names.
 const CONTAINERS_ARCS: readonly SeriesArc[] = [
   { name: 'The pieces', start: 1, end: 6 },
   { name: 'The app', start: 7, end: 7 },
   { name: 'Change, failure, and cleanup', start: 8, end: 10 },
+  { name: 'One machine, done properly', start: 11, end: 20 },
 ];
 
 const CONTAINERS_LESSONS: readonly { post: string; kit: string; arc: string }[] = [
@@ -167,6 +169,16 @@ const CONTAINERS_LESSONS: readonly { post: string; kit: string; arc: string }[] 
   { post: 'containers-from-zero-08-configuration-and-the-database-file', kit: 'containers-08', arc: 'Change, failure, and cleanup' },
   { post: 'containers-from-zero-09-when-something-fails', kit: 'containers-09', arc: 'Change, failure, and cleanup' },
   { post: 'containers-from-zero-10-clean-up-and-the-edge-of-one-machine', kit: 'containers-10', arc: 'Change, failure, and cleanup' },
+  { post: 'containers-from-zero-11-a-smaller-image-with-a-multi-stage-build', kit: 'containers-11', arc: 'One machine, done properly' },
+  { post: 'containers-from-zero-12-tags-digests-and-a-registry-of-your-own', kit: 'containers-12', arc: 'One machine, done properly' },
+  { post: 'containers-from-zero-13-run-as-non-root-with-less-power', kit: 'containers-13', arc: 'One machine, done properly' },
+  { post: 'containers-from-zero-14-what-is-inside-your-image', kit: 'containers-14', arc: 'One machine, done properly' },
+  { post: 'containers-from-zero-15-memory-cpu-and-process-limits', kit: 'containers-15', arc: 'One machine, done properly' },
+  { post: 'containers-from-zero-16-logs-that-do-not-fill-the-disk', kit: 'containers-16', arc: 'One machine, done properly' },
+  { post: 'containers-from-zero-17-a-public-front-and-a-private-back', kit: 'containers-17', arc: 'One machine, done properly' },
+  { post: 'containers-from-zero-18-profiles-overrides-and-one-off-jobs', kit: 'containers-18', arc: 'One machine, done properly' },
+  { post: 'containers-from-zero-19-upgrade-and-roll-back-on-one-machine', kit: 'containers-19', arc: 'One machine, done properly' },
+  { post: 'containers-from-zero-20-checkpoint-lab-break-fix-and-map-to-kubernetes', kit: 'containers-20', arc: 'One machine, done properly' },
 ];
 
 test('an arc plan labels the lesson and the place inside the arc, and an open arc has no total', () => {
@@ -237,7 +249,9 @@ test('the committed course plans match their arc maps, and other series do not o
   assert.equal(containersLabel(7), 'Containers from Zero · The app 1 of 1 · Lesson 7');
   assert.equal(containersLabel(8), 'Containers from Zero · Change, failure, and cleanup 1 of 3 · Lesson 8');
   assert.equal(containersLabel(10), 'Containers from Zero · Change, failure, and cleanup 3 of 3 · Lesson 10');
-  assert.equal(CONTAINERS_LESSONS.length, 10);
+  assert.equal(containersLabel(11), 'Containers from Zero · One machine, done properly 1 of 10 · Lesson 11');
+  assert.equal(containersLabel(20), 'Containers from Zero · One machine, done properly 10 of 10 · Lesson 20');
+  assert.equal(CONTAINERS_LESSONS.length, 20);
   CONTAINERS_LESSONS.forEach((lesson, index) => {
     const number = index + 1;
     assert.equal(seriesArcAt(containers!.arcs!, number)?.name, lesson.arc, lesson.post);
