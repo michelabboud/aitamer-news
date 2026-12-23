@@ -1818,3 +1818,9 @@
 1815 subquadratic-subq-savant-1-5-coding-agents-4m-context
 1816 git-2-98-git-3-0-runway-sha256-reftable-rust
 1817 anthropic-claude-holiday-2026-2x-usage-limits-one-time-reset
+1818 anthropic-claude-3d-builds-beta-cad-simulation
+1819 grok-bot-doubles-weekly-usage-limits-through-january-4
+1820 zyphra-zonos3-small-61b-moe-open-audio-omni-model
+1821 mistral-discovery-open-ai-for-science-research-team
+1822 cloudflare-cloudforce-one-ai-attacks-non-production-sites
+1823 openai-chatgpt-financial-services-gpt-6-3-astra-screeners
