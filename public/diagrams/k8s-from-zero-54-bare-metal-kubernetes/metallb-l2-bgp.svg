@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" role="img" aria-labelledby="t d">
+<title id="t">MetalLB Layer 2 and BGP announcement</title>
+<desc id="d">MetalLB allocates addresses from pools you define. Layer 2 mode has one node answer ARP or NDP for the Service IP. BGP mode peers with your routers so more than one node can attract traffic.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #0078d4; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="820" height="420" rx="12"/>
+
+<text class="th" x="24" y="32">MetalLB: allocate, then announce</text>
+<rect class="boxb" x="40" y="70" width="230" height="120" rx="10"/>
+<text class="t" x="155" y="120" text-anchor="middle">IPAddressPool</text>
+<text class="ts" x="155" y="148" text-anchor="middle">addresses you own</text>
+<line class="ln" x1="270" y1="130" x2="320" y2="130"/>
+<rect class="boxa" x="320" y="70" width="200" height="120" rx="10"/>
+<text class="t" x="420" y="125" text-anchor="middle">LoadBalancer</text>
+<text class="t" x="420" y="150" text-anchor="middle">Service</text>
+<rect class="boxs" x="40" y="230" width="350" height="140" rx="10"/>
+<text class="th" x="215" y="270" text-anchor="middle">Layer 2 (ARP / NDP)</text>
+<text class="ts" x="215" y="305" text-anchor="middle">One node owns the IP</text>
+<text class="ts" x="215" y="330" text-anchor="middle">Works on a simple LAN</text>
+<rect class="boxc" x="430" y="230" width="350" height="140" rx="10"/>
+<text class="th" x="605" y="270" text-anchor="middle">BGP</text>
+<text class="ts" x="605" y="305" text-anchor="middle">Peers with your routers</text>
+<text class="ts" x="605" y="330" text-anchor="middle">Traffic can spread across nodes</text>
+
+</svg>

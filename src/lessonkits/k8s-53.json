@@ -1,0 +1,73 @@
+{
+  "slug": "k8s-53",
+  "campaign": "k8s-53",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 53,
+    "title": "Kubernetes from Zero, part 53: k3s and the edge",
+    "shortTitle": "k3s and the edge",
+    "description": "Install k3s on a Linux host, join an agent, and read Traefik, ServiceLB, and local-path storage on a small cluster.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-53-k3s-and-the-edge/",
+    "source": "src/content/posts/k8s-from-zero-53-k3s-and-the-edge.md",
+    "tested": "k3s docs opened 23 Dec 2026; install script not run on a lab host for this lesson",
+    "cluster": "n/a",
+    "rule": "One k3s server is already a cluster. Agents add capacity. Traefik, ServiceLB, and local-path storage ship with the default install."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-53.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 54, bare metal Kubernetes",
+    "summary": "MetalLB, a control plane VIP, and storage without a cloud CSI.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-54-bare-metal-kubernetes/",
+    "urlLabel": "Lesson 54"
+  },
+  "cheatsheet": {
+    "intro": "Install and join commands from Lesson 53.",
+    "boards": [
+      {
+        "title": "Roles and add-ons",
+        "hint": "recap",
+        "headName": "Piece",
+        "headRole": "Job",
+        "headWhere": "Note",
+        "rows": [
+          { "name": "server", "role": "Control plane and datastore", "where": "SQLite, or etcd in HA" },
+          { "name": "agent", "role": "kubelet, runtime, CNI", "where": "Joins with URL and token" },
+          { "name": "ServiceLB", "role": "LoadBalancer via host ports", "where": "Disable before MetalLB" }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Install",
+        "commands": [
+          { "cmd": "curl -sfL https://get.k3s.io | sh -", "note": "install a server from stable" },
+          { "cmd": "curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.4+k3s1 sh -", "note": "pin the 16 Dec 2026 release" },
+          { "cmd": "curl -sfL https://get.k3s.io | K3S_URL=https://edge-1:6443 K3S_TOKEN=mynodetoken sh -", "note": "join an agent" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read the k3s quick start and packaged components pages.",
+    "sections": [
+      {
+        "title": "k3s",
+        "exercises": [
+          { "q": "Where does a default k3s install write kubeconfig?", "a": "/etc/rancher/k3s/k3s.yaml", "lines": 2 },
+          { "q": "How many servers does embedded etcd HA want?", "a": "Three or more, and an odd count for quorum.", "lines": 2 }
+        ]
+      }
+    ]
+  }
+}

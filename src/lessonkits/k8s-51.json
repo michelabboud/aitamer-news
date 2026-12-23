@@ -1,0 +1,85 @@
+{
+  "slug": "k8s-51",
+  "campaign": "k8s-51",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 51,
+    "title": "Kubernetes from Zero, part 51: GKE Autopilot and Standard",
+    "shortTitle": "GKE Autopilot and Standard",
+    "description": "Compare GKE Autopilot and Standard, pick a release channel, and create a cluster with gcloud while kubectl still talks to the API.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-51-gke-autopilot-and-standard/",
+    "source": "src/content/posts/k8s-from-zero-51-gke-autopilot-and-standard.md",
+    "tested": "GKE Autopilot, Standard, and channel docs opened 23 Dec 2026; no cluster created",
+    "cluster": "n/a",
+    "rule": "Autopilot lets Google run the nodes; Standard leaves node pools with you. Both still speak Kubernetes, and Regular is the default release channel."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-51.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 52, GKE identity, networking and upgrades",
+    "summary": "Workload Identity Federation, VPC-native networking, and upgrade order.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-52-gke-operations/",
+    "urlLabel": "Lesson 52"
+  },
+  "cheatsheet": {
+    "intro": "Create and connect commands from Lesson 51.",
+    "boards": [
+      {
+        "title": "Modes",
+        "hint": "recap",
+        "headName": "Topic",
+        "headRole": "Autopilot",
+        "headWhere": "Standard",
+        "rows": [
+          { "name": "Location", "role": "Regional only", "where": "Regional or zonal" },
+          { "name": "Nodes", "role": "Google manages them", "where": "You create node pools" },
+          { "name": "Channel", "role": "Required", "where": "Default Regular" }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          { "name": "Autopilot", "role": "gcloud container clusters create-auto", "where": "Always regional" },
+          { "name": "Standard", "role": "gcloud container clusters create", "where": "Add --location" },
+          { "name": "Kubeconfig", "role": "gcloud container clusters get-credentials", "where": "Then kubectl" }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Create and connect",
+        "commands": [
+          { "cmd": "gcloud container clusters create-auto gke-lab --location=us-central1 --release-channel=regular", "note": "Autopilot cluster" },
+          { "cmd": "gcloud container clusters get-credentials gke-lab --location=us-central1", "note": "write kubeconfig" },
+          { "cmd": "gcloud container clusters delete gke-lab --location=us-central1", "note": "stop the bill" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read the GKE Autopilot and release channel pages.",
+    "sections": [
+      {
+        "title": "Modes and channels",
+        "exercises": [
+          { "q": "Which GKE mode is always regional?", "a": "Autopilot. Standard can be regional or zonal.", "lines": 2 },
+          { "q": "What is the default release channel, and why is Rapid a poor production default?", "a": "Regular is the default. Rapid versions are excluded from the GKE SLA.", "lines": 3 }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "slug": "k8s-52",
+  "campaign": "k8s-52",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 52,
+    "title": "Kubernetes from Zero, part 52: GKE identity, networking and upgrades",
+    "shortTitle": "GKE identity, networking and upgrades",
+    "description": "Use Workload Identity Federation, keep VPC-native networking, read Dataplane V2, and plan GKE control plane and node upgrades.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-52-gke-operations/",
+    "source": "src/content/posts/k8s-from-zero-52-gke-operations.md",
+    "tested": "GKE identity, VPC-native, Dataplane V2, upgrade docs opened 23 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Give Pods Google Cloud access through Workload Identity Federation, keep VPC-native networking, and upgrade the control plane before the nodes."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-52.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 53, k3s and the edge",
+    "summary": "Install k3s, join an agent, and read the packaged add-ons.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-53-k3s-and-the-edge/",
+    "urlLabel": "Lesson 53"
+  },
+  "cheatsheet": {
+    "intro": "Operations notes from Lesson 52.",
+    "boards": [
+      {
+        "title": "Identity and network",
+        "hint": "recap",
+        "headName": "Topic",
+        "headRole": "Fact",
+        "headWhere": "Where",
+        "rows": [
+          { "name": "Pool", "role": "PROJECT_ID.svc.id.goog", "where": "Workload Identity Federation" },
+          { "name": "Autopilot WI", "role": "Always enabled", "where": "Standard is optional" },
+          { "name": "VPC-native", "role": "Default for new clusters", "where": "Alias IPs for Pods" },
+          { "name": "Dataplane V2", "role": "Default on new Autopilot", "where": "Create-time only" }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Standard identity and upgrades",
+        "commands": [
+          { "cmd": "gcloud container clusters update gke-standard --location=us-west1 --workload-pool=my-gke-project.svc.id.goog", "note": "enable the pool on Standard" },
+          { "cmd": "gcloud container clusters upgrade gke-lab --location=us-central1 --master --cluster-version=VERSION", "note": "placeholder version" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read the Workload Identity and upgrade pages.",
+    "sections": [
+      {
+        "title": "Operations",
+        "exercises": [
+          { "q": "What pool name does GKE create for Workload Identity Federation?", "a": "PROJECT_ID.svc.id.goog", "lines": 2 },
+          { "q": "In which order does GKE upgrade a cluster?", "a": "Control plane first, then nodes.", "lines": 2 }
+        ]
+      }
+    ]
+  }
+}

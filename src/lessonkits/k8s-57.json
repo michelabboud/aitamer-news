@@ -1,0 +1,72 @@
+{
+  "slug": "k8s-57",
+  "campaign": "k8s-57",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 57,
+    "title": "Kubernetes from Zero, part 57: Helm templating",
+    "shortTitle": "Helm templating",
+    "description": "Use the Helm dot, named templates, include with nindent, and whitespace trim so rendered YAML stays valid.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-57-helm-templating/",
+    "source": "src/content/posts/k8s-from-zero-57-helm-templating.md",
+    "tested": "Scaffold helpers and helm template run with Helm 4.3.3 on 23 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Templates read values through the dot. Named helpers need that scope passed in. include plus nindent keeps YAML indented."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-57.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next Helm lessons.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Template syntax from Lesson 57.",
+    "boards": [
+      {
+        "title": "Lookups",
+        "hint": "recap",
+        "headName": "Syntax",
+        "headRole": "Reads",
+        "headWhere": "Note",
+        "rows": [
+          { "name": ".Release.Name", "role": "Install name", "where": "Passed to helm template" },
+          { "name": ".Values", "role": "Merged values", "where": "Chart defaults plus overrides" },
+          { "name": "include + nindent", "role": "Helper output", "where": "Keeps YAML indented" }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Render",
+        "commands": [
+          { "cmd": "helm template demo ./web", "note": "read labels and names" },
+          { "cmd": "helm template demo ./web --set message=lab", "note": "after adding a ConfigMap value" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read the named templates page and the scaffold helpers.",
+    "sections": [
+      {
+        "title": "Templates",
+        "exercises": [
+          { "q": "Why pass . to include?", "a": "A named template receives the scope you pass. Without it, Chart and Values are empty.", "lines": 3 },
+          { "q": "Why prefer include over template?", "a": "include returns a string that can go through nindent, so YAML stays indented.", "lines": 2 }
+        ]
+      }
+    ]
+  }
+}
