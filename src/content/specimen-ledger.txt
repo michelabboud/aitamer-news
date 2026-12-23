@@ -1825,3 +1825,9 @@
 1822 cloudflare-cloudforce-one-ai-attacks-non-production-sites
 1823 openai-chatgpt-financial-services-gpt-6-3-astra-screeners
 1824 cloudflare-autonomous-waf-closed-beta-agentic-attacks
+1825 pymilvus-3-0-6-pypi-supply-chain-hijack-credential-stealer
+1826 zai-glm-5-4-open-weights-754b-loop-transformer-huggingface
+1827 mistral-ai-vibe-max-plan-74-99-5x-usage
+1828 cohere-aleph-alpha-business-combination-complete-sovereign-ai
+1829 cognition-devin-ios-app-iphone-ipad-coding-agent
+1830 docker-sandboxes-built-in-open-weight-inference-sbx-plus-plan
