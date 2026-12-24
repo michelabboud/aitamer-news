@@ -1,0 +1,108 @@
+{
+  "slug": "k8s-74",
+  "campaign": "k8s-74",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 74,
+    "title": "Kubernetes from Zero, part 74: Policy engines",
+    "shortTitle": "Policy engines",
+    "description": "Write one replica rule as ValidatingAdmissionPolicy CEL, a Kyverno policy, and an OPA Gatekeeper constraint, then audit before deny.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-74-policy-engines/",
+    "source": "src/content/posts/k8s-from-zero-74-policy-engines.md",
+    "tested": "VAP, Kyverno and Gatekeeper docs opened 24 Dec 2026; no policy applied on a cluster",
+    "cluster": "n/a",
+    "rule": "Write the rule in English, encode it in one engine, run audit, then deny."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-74.jpg",
+    "alt": "Three paper gatehouses, slate, coral, and sand, stand over a navy path, and a cream card is held in the coral arch.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 74.",
+    "boards": [
+      {
+        "title": "Engines",
+        "hint": "same rule",
+        "headName": "Engine",
+        "headRole": "Where it runs",
+        "headWhere": "Audit setting",
+        "rows": [
+          {
+            "name": "ValidatingAdmissionPolicy",
+            "role": "API server, CEL",
+            "where": "validationActions Audit"
+          },
+          {
+            "name": "Kyverno",
+            "role": "webhook, YAML or CEL",
+            "where": "validate.failureAction Audit"
+          },
+          {
+            "name": "Gatekeeper",
+            "role": "webhook, Rego",
+            "where": "enforcementAction dryrun"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get validatingadmissionpolicy",
+            "note": "built-in CEL policies"
+          },
+          {
+            "cmd": "kubectl get deploy -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,REPLICAS:.spec.replicas",
+            "note": "audit pass for replica counts"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No policy was applied for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Since which Kubernetes version is ValidatingAdmissionPolicy stable?",
+            "a": "Stable since Kubernetes v1.30.",
+            "lines": 2
+          },
+          {
+            "q": "Which two objects does a ValidatingAdmissionPolicy need before it has an effect?",
+            "a": "A ValidatingAdmissionPolicy and a ValidatingAdmissionPolicyBinding.",
+            "lines": 2
+          },
+          {
+            "q": "Which Kyverno field replaced spec.validationFailureAction?",
+            "a": "validate.failureAction, with Audit or Enforce.",
+            "lines": 3
+          },
+          {
+            "q": "What does Gatekeeper enforcementAction dryrun do?",
+            "a": "The constraint is not enforced. Violations appear in the constraint status.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">ExternalDNS record sync</title>
+<desc id="d">ExternalDNS watches Services, Ingresses, and Gateway routes, then writes DNS records at the provider. TXT records mark ownership.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #3d6f9c; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; marker-end: url(#ahb); }
+.ah { fill: #6b7385; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">ExternalDNS writes provider records</text>
+<rect class="boxb" x="40" y="90" width="200" height="80" rx="10"/>
+<text class="t" x="140.0" y="118" text-anchor="middle">Ingress, Service</text>
+<text class="ts" x="140.0" y="136" text-anchor="middle">or HTTPRoute</text>
+<line class="ln" x1="240" y1="130" x2="280" y2="130"/>
+<rect class="boxa" x="280" y="80" width="200" height="100" rx="10"/>
+<text class="t" x="380.0" y="108" text-anchor="middle">ExternalDNS</text>
+<text class="ts" x="380.0" y="126" text-anchor="middle">desired records</text>
+<text class="ts" x="380.0" y="166" text-anchor="middle">txt-owner-id</text>
+<line class="ln" x1="480" y1="130" x2="520" y2="130"/>
+<rect class="boxs" x="520" y="90" width="230" height="80" rx="10"/>
+<text class="t" x="635.0" y="118" text-anchor="middle">DNS provider</text>
+<text class="ts" x="635.0" y="136" text-anchor="middle">A, CNAME, TXT</text>
+<rect class="panel" x="40" y="220" width="720" height="160" rx="10"/>
+<text class="t" x="400.0" y="305.0" text-anchor="middle"></text>
+<text class="t" x="60" y="255">Set a unique txt-owner-id that stays stable for the life of the cluster.</text>
+<text class="t" x="60" y="285">policy upsert-only never deletes. policy sync can delete records it owns.</text>
+<text class="ts" x="60" y="325">Start with --dry-run. Limit zones with domain-filter.</text>
+<text class="ts" x="60" y="350">Apache-2.0. Latest release checked: v0.24.0. kubernetes-sigs project.</text>
+</svg>
