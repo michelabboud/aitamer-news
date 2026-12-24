@@ -1857,3 +1857,9 @@
 1854 anthropic-david-jordan-quantum-topology-lean-golden-library
 1855 ideogram-4-6-layerize-editable-image-layers-api
 1856 openai-bug-bounty-programs-security-safety-bio-payouts-guide
+1857 cognition-devin-free-30-day-max-usage-chatgpt-users-200-credits
+1858 ollama-v0-40-26-rc1-experimental-native-agent-runtime
+1859 sglang-ghsa-5jxr-6mc9-56hw-cve-2026-111392-multimodal-cache-poisoning
+1860 mistral-vibe-harness-update-lifts-mistral-5-nano-flash-coding-scores
+1861 google-antigravity-app-2-43-cli-1-6-4-remote-agents-workspace-trust
+1862 vllm-experimental-sparse-kernels-amazon-ergo-relu2-decode
