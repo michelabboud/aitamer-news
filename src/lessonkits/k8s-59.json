@@ -1,0 +1,121 @@
+{
+  "slug": "k8s-59",
+  "campaign": "k8s-59",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 59,
+    "title": "Kubernetes from Zero, part 59: publishing Helm charts",
+    "shortTitle": "Publishing Helm charts",
+    "description": "Package a chart, publish it to an OCI registry or chart repo, and verify provenance before install.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-59-helm-publishing/",
+    "source": "src/content/posts/k8s-from-zero-59-helm-publishing.md",
+    "tested": "Helm 4.3.3 helm package wrote web-0.1.0.tgz on 24 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Package with the Chart.yaml version, publish to OCI or an index.yaml repo, and verify a provenance file before you trust the archive."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-59.jpg",
+    "alt": "A rust paper tide gauge holds numbered weights beside a kraft crane lifting a framed paper wave, with layered navy water and a slate ship's wheel on a sand shore.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next lessons.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 59.",
+    "boards": [
+      {
+        "title": "Publish targets",
+        "hint": "recap",
+        "headName": "Target",
+        "headRole": "Serves",
+        "headWhere": "Command",
+        "rows": [
+          {
+            "name": "helm package",
+            "role": "name-version.tgz",
+            "where": "Chart.yaml version"
+          },
+          {
+            "name": "chart repo",
+            "role": "index.yaml + tgz",
+            "where": "helm repo add"
+          },
+          {
+            "name": "OCI registry",
+            "role": "chart:version tag",
+            "where": "helm push"
+          },
+          {
+            "name": "provenance",
+            "role": ".prov digest + signature",
+            "where": "helm verify"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "helm package web",
+            "note": "archive name must match Chart.yaml"
+          },
+          {
+            "cmd": "helm push web-0.1.0.tgz oci://localhost:5000/helm-charts",
+            "note": "no chart name or tag on the URL"
+          },
+          {
+            "cmd": "helm pull oci://localhost:5000/helm-charts/web --version 0.1.0",
+            "note": "pull includes the chart name"
+          },
+          {
+            "cmd": "helm verify web-0.1.0.tgz",
+            "note": "needs the .prov file and the public key"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Package locally. Registry login and signing were not run in the writing environment.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "What file name does helm package write for chart web version 0.1.0?",
+            "a": "web-0.1.0.tgz",
+            "lines": 2
+          },
+          {
+            "q": "Why must helm push omit the chart name from the OCI URL?",
+            "a": "Helm takes the name from the chart and the tag from the chart version.",
+            "lines": 3
+          },
+          {
+            "q": "What does helm verify check?",
+            "a": "The provenance file: Chart.yaml, the archive digest, and the PGP signature.",
+            "lines": 3
+          },
+          {
+            "q": "Until when does Helm 3 receive security fixes?",
+            "a": "10 February 2027.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

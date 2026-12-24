@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-61",
+  "campaign": "k8s-61",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 61,
+    "title": "Kubernetes from Zero, part 61: the Pod network model and CNI",
+    "shortTitle": "Pod network model and CNI",
+    "description": "See why every Pod gets its own IP, what a CNI plugin configures, and how overlay and routed data planes differ.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-61-pod-network-model-and-cni/",
+    "source": "src/content/posts/k8s-from-zero-61-pod-network-model-and-cni.md",
+    "tested": "Networking, CNI and Gateway API pages opened 24 Dec 2026; no kind cluster ran here",
+    "cluster": "n/a",
+    "rule": "Each Pod gets a cluster-wide IP. A CNI plugin wires that IP on the node. Overlay and routed data planes both have to honour the same model."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-61.jpg",
+    "alt": "Two sand paper islands each hold two cream paper boats, joined by a coral rope across a slate paper bridge over layered navy waves.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next lessons.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 61.",
+    "boards": [
+      {
+        "title": "Network model",
+        "hint": "recap",
+        "headName": "Piece",
+        "headRole": "Does",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Pod IP",
+            "role": "One cluster-wide address",
+            "where": "CNI assigns it"
+          },
+          {
+            "name": "CNI plugin",
+            "role": "Wire the sandbox",
+            "where": "runtime calls it"
+          },
+          {
+            "name": "Routed",
+            "role": "Pod CIDR on the fabric",
+            "where": "strict planning"
+          },
+          {
+            "name": "Overlay",
+            "role": "Tunnel between nodes",
+            "where": "underlay sees node IPs"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get pods -A -o wide",
+            "note": "read Pod IPs"
+          },
+          {
+            "cmd": "docker exec netlab-control-plane ls /etc/cni/net.d",
+            "note": "CNI config on a kind node"
+          },
+          {
+            "cmd": "kind delete cluster --name netlab",
+            "note": "remove the optional lab cluster"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The writing environment had no Docker, so the kind lab was not run here.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "How do containers in one Pod reach each other?",
+            "a": "They share a network namespace and use localhost.",
+            "lines": 2
+          },
+          {
+            "q": "Who loads CNI plugins after Kubernetes 1.24?",
+            "a": "The container runtime. kubelet CNI flags were removed.",
+            "lines": 3
+          },
+          {
+            "q": "What does kindnet not enforce?",
+            "a": "NetworkPolicy.",
+            "lines": 2
+          },
+          {
+            "q": "Which Kubernetes versions did Cilium 1.20.6 list on 24 Dec 2026?",
+            "a": "1.33 through 1.36. A 1.37 install is unverified in this lesson.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

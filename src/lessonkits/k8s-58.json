@@ -1,0 +1,121 @@
+{
+  "slug": "k8s-58",
+  "campaign": "k8s-58",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 58,
+    "title": "Kubernetes from Zero, part 58: Helm dependencies, hooks, tests and schemas",
+    "shortTitle": "Helm dependencies, hooks, tests and schemas",
+    "description": "Add subcharts, lifecycle hooks, helm test and values.schema.json so a chart can depend, wait, and reject bad values.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-58-helm-dependencies-hooks-tests/",
+    "source": "src/content/posts/k8s-from-zero-58-helm-dependencies-hooks-tests.md",
+    "tested": "Helm 4.3.3 dependency update, lint, template, schema fail and package ran 24 Dec 2026",
+    "cluster": "n/a",
+    "rule": "A parent chart can pull subcharts, wait on hooks, reject bad values with a schema, and prove a release with helm test."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-58.jpg",
+    "alt": "Three nested paper trays in navy, rust and cream sit under a kraft paper fan, with a slate ship's wheel at the lower right on a navy paper ground.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next lessons.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 58.",
+    "boards": [
+      {
+        "title": "Chart extras",
+        "hint": "recap",
+        "headName": "Piece",
+        "headRole": "Does",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "dependencies",
+            "role": "Pull subcharts",
+            "where": "Chart.yaml"
+          },
+          {
+            "name": "helm.sh/hook",
+            "role": "Lifecycle Job or Pod",
+            "where": "template annotations"
+          },
+          {
+            "name": "helm test",
+            "role": "Run test hooks",
+            "where": "after install"
+          },
+          {
+            "name": "values.schema.json",
+            "role": "Reject bad values",
+            "where": "before render"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "helm dependency update web",
+            "note": "fetch file://../cache into charts/"
+          },
+          {
+            "cmd": "helm lint web",
+            "note": "scaffold lint; icon is recommended"
+          },
+          {
+            "cmd": "helm template demo ./web --set replicaCount=0",
+            "note": "schema rejects minimum 1"
+          },
+          {
+            "cmd": "helm package web",
+            "note": "writes web-0.1.0.tgz"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use the lesson commands. Cluster helm test was not run in the writing environment.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "Where do parent values for a cache subchart live?",
+            "a": "Under the cache key in the parent values, for example cache.replicaCount.",
+            "lines": 2
+          },
+          {
+            "q": "What happens if a pre-install Job hook fails?",
+            "a": "Helm waits for Job and Pod hooks. A failed hook fails the release.",
+            "lines": 3
+          },
+          {
+            "q": "What did helm template demo ./web --set replicaCount=0 print?",
+            "a": "A schema error: at '/replicaCount': minimum: got 0, want 1.",
+            "lines": 3
+          },
+          {
+            "q": "Does helm uninstall remove hook Jobs by itself?",
+            "a": "No. Hook resources are not part of the release unless a delete policy removes them.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

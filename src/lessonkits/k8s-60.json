@@ -1,0 +1,121 @@
+{
+  "slug": "k8s-60",
+  "campaign": "k8s-60",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 60,
+    "title": "Kubernetes from Zero, part 60: Helm, Kustomize and helmfile",
+    "shortTitle": "Helm, Kustomize and helmfile",
+    "description": "Compare Helm packaging with Kustomize overlays, then use helmfile when many releases must stay in git.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-60-helm-vs-kustomize/",
+    "source": "src/content/posts/k8s-from-zero-60-helm-vs-kustomize.md",
+    "tested": "kubectl kustomize v5.8.1 rendered a lab overlay on 24 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Helm packages and records releases. Kustomize patches plain YAML. helmfile keeps many Helm releases in one git spec."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-60.jpg",
+    "alt": "A coral paper ship's wheel stands on a sand path that forks toward stacked sand islands topped by a navy paper obelisk, among teal paper plants on navy water.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next lessons.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 60.",
+    "boards": [
+      {
+        "title": "Choose a tool",
+        "hint": "recap",
+        "headName": "Need",
+        "headRole": "Tool",
+        "headWhere": "Why",
+        "rows": [
+          {
+            "name": "Named release and rollback",
+            "role": "Helm",
+            "where": "chart package"
+          },
+          {
+            "name": "Patch YAML you own",
+            "role": "Kustomize",
+            "where": "base and overlay"
+          },
+          {
+            "name": "Patch a rendered chart",
+            "role": "Helm post-renderer",
+            "where": "same renderer every upgrade"
+          },
+          {
+            "name": "Many Helm releases in git",
+            "role": "helmfile",
+            "where": "helmfile.yaml"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl kustomize overlays/lab",
+            "note": "prints lab-web with replicas 2"
+          },
+          {
+            "cmd": "kubectl apply -k overlays/lab",
+            "note": "needs a cluster"
+          },
+          {
+            "cmd": "helm template myrelease ./web --post-renderer ./kustomize-wrapper.sh",
+            "note": "patch rendered manifests"
+          },
+          {
+            "cmd": "helmfile diff",
+            "note": "preview; helmfile was not installed here"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Render the Kustomize overlay. helmfile commands come from the docs and were not executed here.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "What did kubectl kustomize overlays/lab name the Deployment?",
+            "a": "lab-web, with replicas 2 and label env: lab.",
+            "lines": 3
+          },
+          {
+            "q": "Why is commonLabels discouraged in this lesson?",
+            "a": "kubectl kustomize warned that commonLabels is deprecated and to use labels instead.",
+            "lines": 3
+          },
+          {
+            "q": "What does Helm 4 send to a post-renderer by default?",
+            "a": "Hooks and templates together, the combined strategy.",
+            "lines": 3
+          },
+          {
+            "q": "What must already be installed for helmfile?",
+            "a": "Helm, because helmfile delegates to helm.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
