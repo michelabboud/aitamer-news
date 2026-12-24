@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-66",
+  "campaign": "k8s-66",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 66,
+    "title": "Kubernetes from Zero, part 66: Gateway API deep dive",
+    "shortTitle": "Gateway API deep dive",
+    "description": "Use GatewayClass, Gateway, HTTPRoute, and GRPCRoute for TLS, traffic splitting, and cross-namespace routes.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-66-gateway-api-deep-dive/",
+    "source": "src/content/posts/k8s-from-zero-66-gateway-api-deep-dive.md",
+    "tested": "Gateway API v1.7.1 getting started, TLS, gRPC, and security pages opened 24 Dec 2026",
+    "cluster": "n/a",
+    "rule": "A Route attaches only when parentRefs and allowedRoutes agree. Weights are proportions. Cross-namespace refs need a handshake."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-66.jpg",
+    "alt": "A cream paper fortress gate with three arched channels of layered blue water, a dusty-blue ship's wheel on the left sand bank, and two rust-red docks on the right, under torn navy and sand paper hills.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 67, service mesh",
+    "summary": "mTLS, retries, telemetry, sidecar and ambient mode.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-67-service-mesh/",
+    "urlLabel": "Lesson 67"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 66.",
+    "boards": [
+      {
+        "title": "Gateway API",
+        "hint": "recap",
+        "headName": "Object",
+        "headRole": "Owner",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "GatewayClass",
+            "role": "infrastructure",
+            "where": "controller type"
+          },
+          {
+            "name": "Gateway",
+            "role": "cluster operator",
+            "where": "listeners and TLS"
+          },
+          {
+            "name": "HTTPRoute / GRPCRoute",
+            "role": "app developer",
+            "where": "parentRefs must match"
+          },
+          {
+            "name": "ReferenceGrant",
+            "role": "target namespace",
+            "where": "cross-namespace Secret or Service"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml",
+            "note": "standard channel CRDs; a controller is still required"
+          },
+          {
+            "cmd": "go install github.com/kubernetes-sigs/ingress2gateway@v1.0.0",
+            "note": "install the translator"
+          },
+          {
+            "cmd": "ingress2gateway print --providers=ingress-nginx",
+            "note": "print Gateway API YAML; review before apply"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No Gateway controller ran here. CRDs alone route nothing.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "Who writes Routes in the simple three-tier model?",
+            "a": "Application developers. Operators write Gateways. Infrastructure writes GatewayClass.",
+            "lines": 3
+          },
+          {
+            "q": "What must agree before an HTTPRoute attaches?",
+            "a": "The Route parentRefs and the Gateway listener allowedRoutes.",
+            "lines": 2
+          },
+          {
+            "q": "If one rule has weight 90 and weight 10, what share does the first backend get?",
+            "a": "90/100, or 90 percent. Weights are proportions.",
+            "lines": 2
+          },
+          {
+            "q": "What object allows an HTTPRoute to use a Service in another namespace?",
+            "a": "A ReferenceGrant in the target namespace.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

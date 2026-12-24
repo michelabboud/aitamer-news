@@ -1,0 +1,113 @@
+{
+  "slug": "k8s-71",
+  "campaign": "k8s-71",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 71,
+    "title": "Kubernetes from Zero, part 71: RBAC deep dive",
+    "shortTitle": "RBAC deep dive",
+    "description": "Apply least privilege RBAC, aggregated ClusterRoles, and audit bind, escalate, and impersonate paths.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-71-rbac-deep-dive/",
+    "source": "src/content/posts/k8s-from-zero-71-rbac-deep-dive.md",
+    "tested": "RBAC, RBAC good practices, and kubectl auth can-i pages opened 24 Dec 2026; no audit lab ran",
+    "cluster": "n/a",
+    "rule": "Grant the smallest Role that works. Treat bind, escalate, and impersonate as admin verbs. Prove a grant with kubectl auth can-i."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-71.jpg",
+    "alt": "Two navy paper cards: a tangled cream-node graph on the left and a tidy tree on the right, joined by a coral arrow, with coral keys and a padlock below on layered navy waves.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for later security lessons.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 71.",
+    "boards": [
+      {
+        "title": "RBAC",
+        "hint": "recap",
+        "headName": "Practice",
+        "headRole": "Means",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Least privilege",
+            "role": "RoleBinding in one namespace",
+            "where": "avoid wildcards"
+          },
+          {
+            "name": "Aggregation",
+            "role": "aggregationRule labels",
+            "where": "controller overwrites rules"
+          },
+          {
+            "name": "Escalation",
+            "role": "bind, escalate, impersonate",
+            "where": "admin verbs"
+          },
+          {
+            "name": "Proof",
+            "role": "kubectl auth can-i",
+            "where": "YAML is only a claim"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl auth can-i list pods --as=system:serviceaccount:shop:reader -n shop",
+            "note": "impersonation needs permission"
+          },
+          {
+            "cmd": "kubectl auth can-i --list --namespace=shop",
+            "note": "list allowed actions"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No RBAC audit ran on a live cluster here.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "Why prefer a RoleBinding over a ClusterRoleBinding?",
+            "a": "A RoleBinding grants rights in one namespace. Least privilege starts there.",
+            "lines": 2
+          },
+          {
+            "q": "What happens if you hand-edit rules on an aggregated ClusterRole?",
+            "a": "The controller overwrites them. Change the labeled ClusterRoles instead.",
+            "lines": 3
+          },
+          {
+            "q": "Name the three RBAC verbs that bypass normal privilege checks.",
+            "a": "bind, escalate, and impersonate.",
+            "lines": 2
+          },
+          {
+            "q": "How do you prove a ServiceAccount can list Pods?",
+            "a": "kubectl auth can-i list pods --as=system:serviceaccount:shop:reader -n shop",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

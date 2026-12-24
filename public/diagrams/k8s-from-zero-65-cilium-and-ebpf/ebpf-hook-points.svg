@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">eBPF hook points on the packet path</title>
+<desc id="d">A packet can meet eBPF programs at XDP on the NIC, at TC on the interface, and at socket hooks before the process sees the connection.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #3d6f9e; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; marker-end: url(#ahb); }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; marker-end: url(#ahc); }
+.ah { fill: #6b7385; }
+.ahb { fill: #5b85b8; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahb { fill: #8fb3d9; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="400" rx="12"/>
+
+<text class="th" x="24" y="32">Where Cilium attaches eBPF programs</text>
+<rect class="boxa" x="40" y="70" width="140" height="70" rx="10"/>
+<text class="t" x="110" y="100" text-anchor="middle">NIC / XDP</text>
+<text class="ts" x="110" y="120" text-anchor="middle">early drop or pass</text>
+<line class="ln" x1="180" y1="105" x2="230" y2="105"/>
+<rect class="boxb" x="230" y="70" width="140" height="70" rx="10"/>
+<text class="t" x="300" y="100" text-anchor="middle">TC ingress</text>
+<text class="ts" x="300" y="120" text-anchor="middle">policy and LB</text>
+<line class="ln" x1="370" y1="105" x2="420" y2="105"/>
+<rect class="boxs" x="420" y="70" width="150" height="70" rx="10"/>
+<text class="t" x="495" y="100" text-anchor="middle">Socket hooks</text>
+<text class="ts" x="495" y="120" text-anchor="middle">connect rewrite</text>
+<line class="ln" x1="570" y1="105" x2="620" y2="105"/>
+<rect class="boxc" x="620" y="70" width="140" height="70" rx="10"/>
+<text class="t" x="690" y="100" text-anchor="middle">Pod process</text>
+<text class="ts" x="690" y="120" text-anchor="middle">sees Service IP</text>
+<rect class="panel" x="40" y="180" width="720" height="180" rx="10"/>
+<text class="t" x="60" y="214">Maps hold identities, Service backends, and policy verdicts.</text>
+<text class="ts" x="60" y="244">The verifier checks each program before the kernel loads it.</text>
+<text class="ts" x="60" y="274">Identity travels with the packet, so a Pod IP change does not rewrite the rule.</text>
+<text class="ts" x="60" y="304">Hubble reads the same datapath events and turns them into flows.</text>
+<text class="ts" x="60" y="334">kindnet does not load these programs. Cilium does.</text>
+
+</svg>

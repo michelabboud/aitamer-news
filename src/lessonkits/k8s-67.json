@@ -1,0 +1,113 @@
+{
+  "slug": "k8s-67",
+  "campaign": "k8s-67",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 67,
+    "title": "Kubernetes from Zero, part 67: service mesh",
+    "shortTitle": "Service mesh",
+    "description": "Learn what a service mesh adds with mTLS, retries, and telemetry, and when sidecar or ambient mode fits.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-67-service-mesh/",
+    "source": "src/content/posts/k8s-from-zero-67-service-mesh.md",
+    "tested": "Istio 1.32.2 sidecar vs ambient and Linkerd mTLS pages opened 24 Dec 2026; no mesh lab ran",
+    "cluster": "n/a",
+    "rule": "A mesh adds identity, mTLS, retries, and L7 telemetry. Skip a mesh when Services and NetworkPolicy already cover the need."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-67.jpg",
+    "alt": "Two cream paper boats stacked one above the other with a coral eight-point star compass between them, on layered teal and navy torn paper.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 68, dual-stack, egress, and multi-cluster",
+    "summary": "IPv4/IPv6 Services, egress gateways, and MCS discovery.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-68-dual-stack-egress-multicluster/",
+    "urlLabel": "Lesson 68"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 67.",
+    "boards": [
+      {
+        "title": "Mesh choices",
+        "hint": "recap",
+        "headName": "Mode",
+        "headRole": "Data plane",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Istio sidecar",
+            "role": "Envoy in each Pod",
+            "where": "restart Pods to inject"
+          },
+          {
+            "name": "Istio ambient",
+            "role": "node ztunnel, optional waypoint",
+            "where": "label namespace, no restart"
+          },
+          {
+            "name": "Istio mTLS",
+            "role": "PERMISSIVE or STRICT",
+            "where": "STRICT refuses plaintext"
+          },
+          {
+            "name": "Linkerd",
+            "role": "mTLS on for meshed TCP",
+            "where": "trust anchor default 365 days"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get peerauthentication --all-namespaces",
+            "note": "list Istio mTLS policies"
+          },
+          {
+            "cmd": "kubectl apply -n foo -f peerauthentication-strict.yaml",
+            "note": "lock one namespace to STRICT after migration"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No mesh lab ran here. Latency figures are Istio project measurements.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "What does a mesh add that Services and NetworkPolicy do not?",
+            "a": "Workload identity, mTLS, retries, timeouts, and L7 telemetry.",
+            "lines": 3
+          },
+          {
+            "q": "How does ambient mode add L7 features?",
+            "a": "With a waypoint proxy. ztunnel handles L4 only.",
+            "lines": 2
+          },
+          {
+            "q": "What does Istio STRICT PeerAuthentication refuse?",
+            "a": "Plaintext traffic. PERMISSIVE accepts plaintext and mTLS.",
+            "lines": 2
+          },
+          {
+            "q": "When should you skip a mesh?",
+            "a": "When Services, NetworkPolicy, and Gateway API already cover the need.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
