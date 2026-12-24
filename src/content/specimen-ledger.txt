@@ -1832,3 +1832,9 @@
 1829 cognition-devin-ios-app-iphone-ipad-coding-agent
 1830 docker-sandboxes-built-in-open-weight-inference-sbx-plus-plan
 1831 redis-breach-credentials-used-unauthorized-access-signing-key
+1832 mongodb-ops-manager-cve-2026-155101-password-reset
+1833 linux-kernel-548-cves-december-22-2026
+1834 hybrid-rag-bm25-dense-rerank-postgres-qdrant-2026
+1835 rust-ai-runtime-agent-stack-year-end-2026
+1836 agentic-scanning-stateful-web-defense-artex-waf
+1837 mcp-server-security-credential-isolation-coding-clis
