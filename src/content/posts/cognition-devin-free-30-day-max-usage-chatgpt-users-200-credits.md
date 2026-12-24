@@ -1,7 +1,7 @@
 ---
 title: "Cognition offers ChatGPT users 30 days of Devin usage and $200 in credits through January 3"
 description: "Cognition is giving Devin free-plan and new users $200 in Devin credits for 30 days when they connect a ChatGPT account by January 3, 2027."
-pubDate: "2026-12-24T19:03:06Z"
+pubDate: "2026-12-24T19:16:07Z"
 section: tools
 subsection: agents
 tags:
