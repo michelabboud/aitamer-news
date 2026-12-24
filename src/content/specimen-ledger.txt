@@ -1845,3 +1845,8 @@
 1842 inferrax-0-1-0-rust-metal-4-1-apple-silicon-moe-inference
 1843 runway-cli-terminal-video-image-audio-api-agents
 1844 openai-voice-realtime-translation-transcription-models-compared
+1845 openai-chatgpt-codex-sound-generation-model-synthid
+1846 vllm-semantic-router-mobius-1-open-decision-model
+1847 deskdive-rust-desktop-control-agent-v0-4-2
+1848 particle-tracebench-agentic-5000-coding-episodes-inference-benchmark
+1849 fal-ai-plugin-for-devin-generative-media-mcp-skills
