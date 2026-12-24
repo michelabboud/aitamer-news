@@ -71,7 +71,7 @@ OpenAI now points researchers at one hub, [openai.com/bug-bounty](https://openai
 | --- | --- | --- | --- |
 | Focus | Bypass a security control and reach data, features, or systems without authorization | AI safety and abuse: agent hijacks, protected-reasoning leaks, scaled abuse bypasses | Universal jailbreaks that defeat a predefined biosafety challenge |
 | In-scope targets | ChatGPT services, APIs, Codex and desktop clients, and other listed OpenAI products | Agentic tools including MCP, OpenAI proprietary reasoning, account and platform integrity | Frontier models, starting with GPT-5.6 and going forward, per the 9 July 2026 page |
-| Access | Public submissions on [Bugcrowd](https://bugcrowd.com/engagements/openai) | Public submissions on [Bugcrowd](https://bugcrowd.com/engagements/openai-safety) | Rolling application, then invite and NDA |
+| Access | Public submissions on [Bugcrowd](https://bugcrowd.com/engagements/openai) | Public submissions on [Bugcrowd](https://bugcrowd.com/engagements/openai-safety) | Rolling application, then NDA |
 | Payouts | Core P1 ranges up to $30,000; exceptional criticals $100,000 base, up to $172,000 with bonuses | Published P1 range $5,500 to $7,500 on the Safety brief | $50,000 for a universal jailbreak; smaller awards possible for partial wins |
 | Key exclusions | Model behavior, jailbreaks, and hallucinations unless a separate product flaw is shown | Ordinary jailbreaks and content-policy bypasses without demonstrable harm | Public, unsolicited reports; testing outside the accepted researcher set |
 
