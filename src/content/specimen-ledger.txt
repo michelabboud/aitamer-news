@@ -1838,3 +1838,9 @@
 1835 rust-ai-runtime-agent-stack-year-end-2026
 1836 agentic-scanning-stateful-web-defense-artex-waf
 1837 mcp-server-security-credential-isolation-coding-clis
+1838 tencent-hunyuan-hy4-1-flash-open-weights-220b-engram-vllm
+1839 thinking-machines-taming-reward-seeking-inkling-2-alignment
+1840 cloudflare-workers-ai-tepd-disaggregation-vllm-multimodal
+1841 aws-serverless-mcp-server-cve-2026-155803-template-injection
+1842 inferrax-0-1-0-rust-metal-4-1-apple-silicon-moe-inference
+1843 runway-cli-terminal-video-image-audio-api-agents
