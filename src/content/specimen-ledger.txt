@@ -1850,3 +1850,9 @@
 1847 deskdive-rust-desktop-control-agent-v0-4-2
 1848 particle-tracebench-agentic-5000-coding-episodes-inference-benchmark
 1849 fal-ai-plugin-for-devin-generative-media-mcp-skills
+1850 openai-eim-1-resumes-internal-use-after-insider-safety-case-breach
+1851 minicpm-o-5-5-api-full-duplex-omnimodal-agent-tool-calls
+1852 meta-cmu-memor-6b-spatial-memory-model-frozen-backbone-decoders
+1853 microsoft-behind-the-prompts-agentic-attackers-conversations-30-dollar-inference
+1854 anthropic-david-jordan-quantum-topology-lean-golden-library
+1855 ideogram-4-6-layerize-editable-image-layers-api
