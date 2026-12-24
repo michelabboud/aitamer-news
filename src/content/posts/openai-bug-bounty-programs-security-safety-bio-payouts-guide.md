@@ -1,7 +1,7 @@
 ---
 title: "OpenAI's Security, Safety and Bio bug bounties, and the November payout raise"
 description: "OpenAI now runs three bounty programs from one hub. Security payouts rose on 2 November 2026; Safety covers agent abuse; Bio is a private $50,000 jailbreak program."
-pubDate: "2026-12-24T15:35:00Z"
+pubDate: "2026-12-24T15:33:00Z"
 section: devops
 subsection: security
 tags:
