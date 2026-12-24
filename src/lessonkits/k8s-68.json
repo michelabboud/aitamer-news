@@ -4,7 +4,7 @@
   "lesson": {
     "seriesSlug": "k8s-from-zero",
     "number": 68,
-    "title": "Kubernetes from Zero, part 68: dual-stack, egress, and multi-cluster",
+    "title": "Kubernetes from Zero, part 68: dual-stack, egress, and multi\u2011cluster",
     "shortTitle": "Dual-stack, egress, multi-cluster",
     "description": "Configure dual-stack Services, steer egress through a gateway, and discover Services across clusters.",
     "url": "https://aitamer.news/posts/k8s-from-zero-68-dual-stack-egress-multicluster/",
@@ -64,16 +64,12 @@
         "title": "Commands",
         "commands": [
           {
-            "cmd": "kubectl get svc web -o yaml",
-            "note": "confirm clusterIPs and ipFamilies"
-          },
-          {
             "cmd": "helm upgrade cilium cilium/cilium --version 1.20.6 --namespace kube-system --reuse-values --set egressGateway.enabled=true --set bpf.masquerade=true --set kubeProxyReplacement=true",
             "note": "enable Cilium egress gateway"
           },
           {
-            "cmd": "kubectl exec -ti deployment/x-wing -- curl rebel-base-mcsapi.default.svc.clusterset.local",
-            "note": "Cilium MCS example name"
+            "cmd": "rebel-base.default.svc.clusterset.local",
+            "note": "MCS name after exporting Service rebel-base"
           }
         ]
       }

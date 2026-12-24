@@ -69,12 +69,8 @@
         "title": "Commands",
         "commands": [
           {
-            "cmd": "kubectl get peerauthentication --all-namespaces",
-            "note": "list Istio mTLS policies"
-          },
-          {
-            "cmd": "kubectl apply -n foo -f peerauthentication-strict.yaml",
-            "note": "lock one namespace to STRICT after migration"
+            "cmd": "linkerd install",
+            "note": "default trust anchor expires after 365 days"
           }
         ]
       }
