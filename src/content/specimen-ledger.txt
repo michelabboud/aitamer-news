@@ -1869,3 +1869,7 @@
 1866 aws-bedrock-agentcore-third-party-guardrails-policy-ga
 1867 minimax-m4-eda-partnerships-million-gate-accelerator-chinese-chip-design
 1868 fermion-research-neutrino-2-4-8gb-compressed-inkling-2-mini-local-model
+1869 vllm-v0-36-0-qwen4-moe-amazon-ergo-flashattention-4-fp8-kv-rust-frontend
+1870 openrouter-3d-generation-api-alpha-tencent-hy-3d-3-6
+1871 nace-ai-drex-max-v2-5-gemma-4-31b-decision-index-tie-first
+1872 future-agi-trajectdb-open-source-rust-database-ai-agent-trajectories
