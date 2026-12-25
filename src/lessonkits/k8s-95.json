@@ -1,0 +1,136 @@
+{
+  "slug": "k8s-95",
+  "campaign": "k8s-95",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 95,
+    "title": "Kubernetes from Zero, part 95: Multi-cluster",
+    "shortTitle": "Multi-cluster",
+    "description": "Run more than one cluster with a fleet pattern, GitOps fan-out, and a failover plan that includes data.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-95-multi-cluster/",
+    "source": "src/content/posts/k8s-from-zero-95-multi-cluster.md",
+    "tested": "ApplicationSet, Fleet, and Submariner docs opened 25 Dec 2026",
+    "cluster": "n/a",
+    "rule": "A second cluster is a second control plane. Fan out GitOps, and plan failover with data."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-95.jpg",
+    "alt": "A slate paper hub tray tied with cream ropes to three smaller trays, with a coral paper flag on the hub.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 95.",
+    "boards": [
+      {
+        "title": "Fleet",
+        "hint": "shapes",
+        "headName": "Shape",
+        "headRole": "What it shares",
+        "headWhere": "Cost",
+        "rows": [
+          {
+            "name": "independent",
+            "role": "Nothing shared",
+            "where": "high isolation, high drift"
+          },
+          {
+            "name": "hub and spoke",
+            "role": "One GitOps control",
+            "where": "hub holds spoke credentials"
+          },
+          {
+            "name": "mesh",
+            "role": "Cross-cluster Pod traffic",
+            "where": "needs a network project"
+          }
+        ]
+      },
+      {
+        "title": "Tools",
+        "hint": "25 Dec 2026",
+        "headName": "Project",
+        "headRole": "Role",
+        "headWhere": "Checked",
+        "rows": [
+          {
+            "name": "Argo CD",
+            "role": "ApplicationSet fan-out",
+            "where": "v3.6.7, graduated"
+          },
+          {
+            "name": "Fleet",
+            "role": "GitOps to one or many clusters",
+            "where": "v0.17.1, sandbox"
+          },
+          {
+            "name": "Submariner",
+            "role": "Cross-cluster Pods and Services",
+            "where": "sandbox"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl config get-contexts",
+            "note": "list kubeconfig contexts"
+          },
+          {
+            "cmd": "kubectl get applications -n argocd",
+            "note": "list Argo CD Applications"
+          },
+          {
+            "cmd": "kubectl get applicationsets -n argocd",
+            "note": "list ApplicationSets on the hub"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What does a second cluster isolate that zone spread cannot?",
+            "a": "Control-plane failure: API server, etcd, and cluster-wide webhooks.",
+            "lines": 3
+          },
+          {
+            "q": "Name three ApplicationSet generators from the lesson.",
+            "a": "List, cluster, and git.",
+            "lines": 2
+          },
+          {
+            "q": "What does Fleet do with YAML, Helm, and Kustomize sources?",
+            "a": "It turns them into Helm charts and uses Helm as the deploy engine.",
+            "lines": 3
+          },
+          {
+            "q": "Why is GitOps alone not enough for failover?",
+            "a": "It can recreate workloads. It cannot invent unreplicated data.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

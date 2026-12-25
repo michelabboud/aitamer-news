@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">GPU device plugin flow</title>
+<desc id="d">The device plugin registers with the kubelet, advertises nvidia.com/gpu, and Allocate prepares the device for the container.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #3d6f9c; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; marker-end: url(#ahb); }
+.ah { fill: #6b7385; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">Register, advertise, allocate</text>
+<rect class="boxb" x="40" y="70" width="180" height="80" rx="10"/>
+<text class="t" x="130" y="105" text-anchor="middle">Device plugin</text>
+<text class="ts" x="130" y="127" text-anchor="middle">DaemonSet</text>
+<line class="ln" x1="220" y1="110" x2="270" y2="110"/>
+<rect class="boxa" x="270" y="70" width="180" height="80" rx="10"/>
+<text class="t" x="360" y="105" text-anchor="middle">kubelet</text>
+<text class="ts" x="360" y="127" text-anchor="middle">node status</text>
+<line class="ln" x1="450" y1="110" x2="500" y2="110"/>
+<rect class="boxs" x="500" y="70" width="250" height="80" rx="10"/>
+<text class="t" x="625" y="105" text-anchor="middle">nvidia.com/gpu</text>
+<text class="ts" x="625" y="127" text-anchor="middle">allocatable count</text>
+<rect class="panel" x="40" y="180" width="720" height="200" rx="10"/>
+<text class="t" x="60" y="216">GPUs belong in limits. If requests and limits are both set, they must be equal.</text>
+<text class="t" x="60" y="248">You cannot set GPU requests without limits. A limit alone copies to the request.</text>
+<text class="t" x="60" y="280">Allocate may clean the GPU and return runtime config for the container.</text>
+<text class="ts" x="60" y="324">Device plugins have been stable since Kubernetes v1.26.</text>
+<text class="ts" x="60" y="352">The plugin socket lives under /var/lib/kubelet/device-plugins.</text>
+</svg>

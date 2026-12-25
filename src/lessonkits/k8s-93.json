@@ -1,0 +1,168 @@
+{
+  "slug": "k8s-93",
+  "campaign": "k8s-93",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 93,
+    "title": "Kubernetes from Zero, part 93: Reliability and chaos",
+    "shortTitle": "Reliability and chaos",
+    "description": "Spread replicas across zones, set a PodDisruptionBudget, and run a bounded chaos experiment against an SLO.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-93-reliability-and-chaos/",
+    "source": "src/content/posts/k8s-from-zero-93-reliability-and-chaos.md",
+    "tested": "PDB, topology spread, Chaos Mesh and Litmus docs opened 25 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Spread replicas, keep a disruption floor, and test failure on purpose against the same SLO."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-93.jpg",
+    "alt": "Three paper islands on a navy sea, each holding a cream crate, with a coral crack across the teal island.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 93.",
+    "boards": [
+      {
+        "title": "Spread and budgets",
+        "hint": "Kubernetes",
+        "headName": "Control",
+        "headRole": "What it does",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "topology spread",
+            "role": "Balance Pods across a topologyKey",
+            "where": "maxSkew required"
+          },
+          {
+            "name": "PodDisruptionBudget",
+            "role": "Limit voluntary eviction",
+            "where": "stable since v1.21"
+          },
+          {
+            "name": "minAvailable",
+            "role": "Floor of healthy Pods",
+            "where": "or maxUnavailable"
+          }
+        ]
+      },
+      {
+        "title": "Chaos tools",
+        "hint": "25 Dec 2026",
+        "headName": "Project",
+        "headRole": "Role",
+        "headWhere": "Checked",
+        "rows": [
+          {
+            "name": "Chaos Mesh",
+            "role": "CRDs, dashboard, privileged daemon",
+            "where": "v2.8.10, incubating"
+          },
+          {
+            "name": "Litmus",
+            "role": "ChaosCenter and chaos CRDs",
+            "where": "3.33.0, incubating"
+          },
+          {
+            "name": "SLO burn",
+            "role": "Alert when budget is spent fast",
+            "where": "SRE workbook"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get nodes -L topology.kubernetes.io/zone",
+            "note": "list zone labels"
+          },
+          {
+            "cmd": "kubectl apply -f mypdb.yaml",
+            "note": "create a PDB from a file"
+          },
+          {
+            "cmd": "kubectl get poddisruptionbudgets",
+            "note": "list budgets and allowed disruptions"
+          },
+          {
+            "cmd": "kubectl get poddisruptionbudgets zk-pdb -o yaml",
+            "note": "inspect one budget"
+          },
+          {
+            "cmd": "helm repo add chaos-mesh https://charts.chaos-mesh.org",
+            "note": "add the Chaos Mesh chart repo"
+          },
+          {
+            "cmd": "kubectl create ns chaos-mesh",
+            "note": "namespace for Chaos Mesh"
+          },
+          {
+            "cmd": "helm install chaos-mesh chaos-mesh/chaos-mesh --namespace chaos-mesh --version 2.8.10",
+            "note": "install pinned Chaos Mesh"
+          },
+          {
+            "cmd": "kubectl get pods -n chaos-mesh",
+            "note": "check Chaos Mesh Pods"
+          },
+          {
+            "cmd": "kubectl create ns litmus",
+            "note": "namespace for Litmus"
+          },
+          {
+            "cmd": "helm install chaos litmuschaos/litmus --namespace=litmus --set portal.frontend.service.type=NodePort",
+            "note": "install Litmus ChaosCenter"
+          },
+          {
+            "cmd": "kubectl get pods -n litmus",
+            "note": "check Litmus Pods"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What does a PodDisruptionBudget limit?",
+            "a": "API-initiated eviction, also called voluntary disruption.",
+            "lines": 2
+          },
+          {
+            "q": "Which topology spread field is required and must be greater than zero?",
+            "a": "maxSkew.",
+            "lines": 2
+          },
+          {
+            "q": "Why are overlapping PDB selectors a problem?",
+            "a": "If a Pod matches more than one PDB, the eviction API rejects eviction of that Pod.",
+            "lines": 3
+          },
+          {
+            "q": "Name the current Chaos Mesh and Litmus versions cited in the lesson.",
+            "a": "Chaos Mesh v2.8.10 and Litmus 3.33.0.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
