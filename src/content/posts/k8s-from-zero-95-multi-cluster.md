@@ -92,7 +92,7 @@ kubectl get applications -n argocd
 kubectl get applicationsets -n argocd
 ```
 
-[Fleet](https://fleet.rancher.io/) is a CNCF sandbox project. The current release on 25 December 2026 is **v0.17.1**. Fleet manages GitOps for one cluster or many. It accepts raw YAML, Helm, Kustomize, or a combination. Fleet turns those sources into Helm charts and uses Helm as the deploy engine.
+[Fleet](https://fleet.rancher.io/) manages GitOps for one cluster or many. The current release on 25 December 2026 is **v0.17.1**. It accepts raw YAML, Helm, Kustomize, or a combination. Fleet turns those sources into Helm charts and uses Helm as the deploy engine.
 
 Both tools solve fan-out. Pick one control plane for GitOps. Running two writers against the same cluster invites drift.
 

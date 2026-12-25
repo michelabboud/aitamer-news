@@ -31,8 +31,8 @@ sources:
     url: https://kubernetes.io/docs/concepts/workloads/pods/disruptions/
   - title: "Install Chaos Mesh using Helm"
     url: https://chaos-mesh.org/docs/production-installation-using-helm/
-  - title: "Chaos Mesh architecture"
-    url: https://chaos-mesh.org/docs/architecture/
+  - title: "Chaos Mesh overview"
+    url: https://chaos-mesh.org/docs/
   - title: "Litmus ChaosCenter installation"
     url: https://docs.litmuschaos.io/docs/getting-started/installation
   - title: "Alerting on SLOs (Google SRE Workbook)"
@@ -141,7 +141,7 @@ Chaos engineering injects a fault, watches a steady state, then restores the sys
 
 ![Define a steady state, inject a fault, observe the service, then restore and record what broke.](/diagrams/k8s-from-zero-93-reliability-and-chaos/chaos-experiment-loop.svg)
 
-[Chaos Mesh](https://chaos-mesh.org/docs/architecture/) is a CNCF incubating project, license Apache-2.0. The current release on 25 December 2026 is **v2.8.10**. The architecture page names the Chaos Dashboard, the Controller Manager, and a privileged Chaos Daemon DaemonSet. Experiments are custom resources such as `PodChaos` and `NetworkChaos`.
+[Chaos Mesh](https://chaos-mesh.org/docs/) is a CNCF incubating project, license Apache-2.0. The current release on 25 December 2026 is **v2.8.10**. The overview names the Chaos Dashboard, the Chaos Controller Manager, and a privileged Chaos Daemon DaemonSet. Experiments are custom resources such as `PodChaos` and `NetworkChaos`.
 
 The Helm install docs recommend Helm for production. Add the chart repo, create the namespace, then install the pinned chart. On containerd, set the runtime and socket path as the docs show.
 
