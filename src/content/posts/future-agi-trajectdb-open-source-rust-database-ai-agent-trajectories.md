@@ -1,7 +1,7 @@
 ---
 title: "Future AGI open-sources TrajectDB, a single-binary Rust database for AI agent trajectories"
 description: "Apache-2.0 TrajectDB stores agent traces, hybrid text/vector search, and replayable forks in one Rust binary with BLAKE3 prefix dedup."
-pubDate: "2026-12-25T13:07:00Z"
+pubDate: "2026-12-25T13:37:00Z"
 section: rust
 subsection: ai
 tags:

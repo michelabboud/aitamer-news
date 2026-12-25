@@ -1,7 +1,7 @@
 ---
 title: "vLLM v0.36.0 ships Qwen4 MoE, Amazon Ergo, FlashAttention 4 FP8 KV cache, and Anthropic API support in Rust"
 description: "vLLM v0.36.0 lands with 1,055 commits: Qwen4 MoE across three GPU vendors, FlashAttention 4 FP8-KV, NVFP4 KV cache, and Rust /v1/messages."
-pubDate: "2026-12-25T11:37:00Z"
+pubDate: "2026-12-25T12:07:00Z"
 section: devops
 subsection: infra
 tags:

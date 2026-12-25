@@ -1,7 +1,7 @@
 ---
 title: "OpenRouter launches 3D Generation API in alpha with Tencent HY 3D 3.6"
 description: "OpenRouter opens a 3D Generation API (Alpha) starting with Tencent's HY 3D 3.6 at $1.40 text-to-3D and $1.30 image-to-3D for .glb meshes."
-pubDate: "2026-12-25T12:07:00Z"
+pubDate: "2026-12-25T12:37:00Z"
 section: tools
 subsection: image
 tags:

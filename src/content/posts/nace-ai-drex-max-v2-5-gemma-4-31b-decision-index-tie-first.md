@@ -1,7 +1,7 @@
 ---
 title: "Nace.AI releases Drex Max v2.5 on Gemma 4 31B, tying for first on Artificial Analysis Decision Index"
 description: "Drex Max v2.5 hits 81 on Artificial Analysis's Decision Index at $0.035/1M input tokens and 134 ms per task, built on Google Gemma 4 31B."
-pubDate: "2026-12-25T12:37:00Z"
+pubDate: "2026-12-25T13:07:00Z"
 section: models
 subsection: releases
 tags:
