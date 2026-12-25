@@ -1863,3 +1863,9 @@
 1860 mistral-vibe-harness-update-lifts-mistral-5-nano-flash-coding-scores
 1861 google-antigravity-app-2-43-cli-1-6-4-remote-agents-workspace-trust
 1862 vllm-experimental-sparse-kernels-amazon-ergo-relu2-decode
+1863 google-antigravity-holiday-gemini-quota-reset-weekly-schedule-unchanged
+1864 xai-grok-4-8-1-8t-looped-model-beta-after-christmas-3-6t-training
+1865 ibm-contextforge-mcp-gateway-eight-cves-a2a-cross-tenant-hijack
+1866 aws-bedrock-agentcore-third-party-guardrails-policy-ga
+1867 minimax-m4-eda-partnerships-million-gate-accelerator-chinese-chip-design
+1868 fermion-research-neutrino-2-4-8gb-compressed-inkling-2-mini-local-model
