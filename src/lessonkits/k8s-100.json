@@ -1,0 +1,153 @@
+{
+  "slug": "k8s-100",
+  "campaign": "k8s-100",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 100,
+    "title": "Kubernetes from Zero, part 100: Batch and queues",
+    "shortTitle": "Batch and queues",
+    "description": "Queue AI batch jobs with Kueue, JobSet, and Volcano, using fair sharing and gang admission.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-100-batch-and-queues/",
+    "source": "src/content/posts/k8s-from-zero-100-batch-and-queues.md",
+    "tested": "Kueue, JobSet, Volcano and gang docs opened 25 Dec 2026; no cluster lab run",
+    "cluster": "n/a",
+    "rule": "Admit AI jobs through a queue. Hold a gang until the minimum Pods can place, and share unused quota on purpose."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-100.jpg",
+    "alt": "A slate paper gate stands over a navy path, with a coral crate through the arch and two sand crates waiting behind a coral bar.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 100.",
+    "boards": [
+      {
+        "title": "Admission",
+        "hint": "recap",
+        "headName": "Item",
+        "headRole": "Role",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "LocalQueue",
+            "role": "Namespaced submit target",
+            "where": "Kueue"
+          },
+          {
+            "name": "ClusterQueue",
+            "role": "Quota and fair sharing",
+            "where": "Kueue"
+          },
+          {
+            "name": "Workload",
+            "role": "Unit of admission",
+            "where": "Kueue"
+          },
+          {
+            "name": "PodGroup",
+            "role": "Gang minCount or minMember",
+            "where": "Kubernetes or Volcano"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "LocalQueues",
+            "role": "kubectl -n default get localqueues",
+            "where": "Kueue"
+          },
+          {
+            "name": "Workloads",
+            "role": "kubectl -n default get workloads.kueue.x-k8s.io",
+            "where": "Kueue"
+          },
+          {
+            "name": "ClusterQueues",
+            "role": "kubectl get clusterqueues",
+            "where": "Kueue"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Queues",
+        "commands": [
+          {
+            "cmd": "kubectl -n default get localqueues",
+            "note": "namespaced queues"
+          },
+          {
+            "cmd": "kubectl -n default get workloads.kueue.x-k8s.io",
+            "note": "admission state"
+          },
+          {
+            "cmd": "kubectl get clusterqueues",
+            "note": "cluster quota"
+          },
+          {
+            "cmd": "kubectl get resourceflavors",
+            "note": "node or device classes"
+          }
+        ]
+      },
+      {
+        "title": "JobSet",
+        "commands": [
+          {
+            "cmd": "kubectl get jobs --selector=jobset.sigs.k8s.io/jobset-name=pytorch",
+            "note": "child Jobs"
+          },
+          {
+            "cmd": "kubectl get pods --selector=jobset.sigs.k8s.io/jobset-name=pytorch",
+            "note": "worker Pods"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read the Kueue and gang pages before you change a production queue.",
+    "sections": [
+      {
+        "title": "Queues and gangs",
+        "exercises": [
+          {
+            "q": "What does Kueue decide, and what does kube-scheduler still do?",
+            "a": "Kueue decides when a Workload waits, is admitted, or is preempted. kube-scheduler still binds Pods to nodes.",
+            "lines": 3
+          },
+          {
+            "q": "When does gang scheduling bind Pods?",
+            "a": "Only when the cluster can accommodate the group or the defined minCount. Otherwise none of the Pods bind.",
+            "lines": 3
+          },
+          {
+            "q": "What does a cohort allow?",
+            "a": "ClusterQueues in the same cohort can borrow unused nominal quota from each other, within borrowingLimit and lendingLimit.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

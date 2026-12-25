@@ -1,0 +1,161 @@
+{
+  "slug": "k8s-103",
+  "campaign": "k8s-103",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 103,
+    "title": "Kubernetes from Zero, part 103: Agents on Kubernetes",
+    "shortTitle": "Agents on Kubernetes",
+    "description": "Isolate AI agent workloads with sandboxed runtimes, egress controls, Secrets, and per-tenant namespaces.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-103-agents-on-kubernetes/",
+    "source": "src/content/posts/k8s-from-zero-103-agents-on-kubernetes.md",
+    "tested": "RuntimeClass, NetworkPolicy, gVisor, Kata and agent-sandbox pages opened 25 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Give each agent tenant a namespace, a sandbox runtime, default-deny egress, and Secrets that other tenants cannot read."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-103.jpg",
+    "alt": "A cream workshop sits inside a coral fence and a slate fence, with a coral gate facing outward on torn sand.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 103.",
+    "boards": [
+      {
+        "title": "Isolation",
+        "hint": "recap",
+        "headName": "Item",
+        "headRole": "Role",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "RuntimeClass",
+            "role": "Selects gVisor or Kata",
+            "where": "stable since v1.20"
+          },
+          {
+            "name": "Agent Sandbox",
+            "role": "Sandbox and warm pools",
+            "where": "v1.0.15"
+          },
+          {
+            "name": "NetworkPolicy",
+            "role": "Default-deny egress",
+            "where": "CNI must enforce"
+          },
+          {
+            "name": "Namespace",
+            "role": "Tenant boundary",
+            "where": "RBAC and quota"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "Runtimes",
+            "role": "kubectl get runtimeclass",
+            "where": "RuntimeClass"
+          },
+          {
+            "name": "Policies",
+            "role": "kubectl get networkpolicy",
+            "where": "egress"
+          },
+          {
+            "name": "Sandboxes",
+            "role": "kubectl get sandboxes",
+            "where": "Agent Sandbox"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Sandbox",
+        "commands": [
+          {
+            "cmd": "kubectl get runtimeclass",
+            "note": "available handlers"
+          },
+          {
+            "cmd": "kubectl get sandboxes",
+            "note": "agent sessions"
+          },
+          {
+            "cmd": "kubectl get sandboxwarmpools",
+            "note": "pre-created sandboxes"
+          },
+          {
+            "cmd": "kubectl get ns",
+            "note": "tenant namespaces"
+          }
+        ]
+      },
+      {
+        "title": "Egress and RBAC",
+        "commands": [
+          {
+            "cmd": "kubectl get networkpolicy",
+            "note": "namespace policies"
+          },
+          {
+            "cmd": "kubectl describe networkpolicy agent-egress",
+            "note": "allowed destinations"
+          },
+          {
+            "cmd": "kubectl get sa,rolebinding,resourcequota,secret",
+            "note": "tenant objects"
+          },
+          {
+            "cmd": "kubectl auth can-i get secrets --as=system:serviceaccount:tenant-a:agent",
+            "note": "Secret access check"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read the RuntimeClass and NetworkPolicy pages before you isolate an agent namespace.",
+    "sections": [
+      {
+        "title": "Agent isolation",
+        "exercises": [
+          {
+            "q": "What happens if runtimeClassName names a class the node cannot run?",
+            "a": "The Pod enters Failed.",
+            "lines": 3
+          },
+          {
+            "q": "Why allow DNS when you default-deny egress?",
+            "a": "If DNS is blocked, every name lookup fails and the agent looks broken.",
+            "lines": 3
+          },
+          {
+            "q": "Does a sandbox runtime replace tenant RBAC?",
+            "a": "No. Isolation still fails if RBAC lets another tenant read the Secret.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

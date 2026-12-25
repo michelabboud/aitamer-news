@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">Kueue queue admission</title>
+<desc id="d">A Job labelled with a LocalQueue becomes a Workload. Kueue admits it only when the ClusterQueue has quota.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #3d6f9c; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; marker-end: url(#ahb); }
+.ah { fill: #6b7385; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">Queue admission</text>
+<rect class="boxb" x="40" y="80" width="180" height="80" rx="10"/>
+<text class="t" x="130.0" y="108" text-anchor="middle">Job or JobSet</text>
+<text class="ts" x="130.0" y="128" text-anchor="middle">queue-name label</text>
+<line class="lnb" x1="220" y1="120" x2="270" y2="120"/>
+<rect class="boxa" x="270" y="80" width="200" height="80" rx="10"/>
+<text class="t" x="370.0" y="108" text-anchor="middle">LocalQueue</text>
+<text class="ts" x="370.0" y="128" text-anchor="middle">namespaced tenant queue</text>
+<line class="ln" x1="470" y1="120" x2="520" y2="120"/>
+<rect class="boxs" x="520" y="80" width="230" height="80" rx="10"/>
+<text class="t" x="635.0" y="108" text-anchor="middle">ClusterQueue</text>
+<text class="ts" x="635.0" y="128" text-anchor="middle">quota and fair sharing</text>
+<rect class="boxc" x="40" y="220" width="220" height="90" rx="10"/>
+<text class="t" x="150.0" y="248" text-anchor="middle">Pending Workload</text>
+<text class="ts" x="150.0" y="268" text-anchor="middle">waiting for quota</text>
+<rect class="boxs" x="300" y="220" width="220" height="90" rx="10"/>
+<text class="t" x="410.0" y="248" text-anchor="middle">Admitted Workload</text>
+<text class="ts" x="410.0" y="268" text-anchor="middle">Pods may start</text>
+<rect class="box" x="560" y="220" width="190" height="90" rx="10"/>
+<text class="t" x="655.0" y="248" text-anchor="middle">kube-scheduler</text>
+<text class="ts" x="655.0" y="268" text-anchor="middle">binds Pods to nodes</text>
+<text class="ts" x="40" y="350">Kueue decides when a job waits, starts, or is preempted. It does not replace kube-scheduler.</text>
+<text class="ts" x="40" y="374">Quota is a budget. Nodes still have to exist before Pods can run.</text>
+</svg>
