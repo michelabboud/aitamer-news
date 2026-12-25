@@ -1,0 +1,122 @@
+{
+  "slug": "k8s-81",
+  "campaign": "k8s-81",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 81,
+    "title": "Kubernetes from Zero, part 81: cluster UIs",
+    "shortTitle": "Cluster UIs",
+    "description": "Headlamp, Lens, k9s, Rancher, and Kubernetes Dashboard: where each UI runs, how access works, and current licenses.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-81-cluster-uis/",
+    "source": "src/content/posts/k8s-from-zero-81-cluster-uis.md",
+    "tested": "Headlamp, Lens, Rancher, Dashboard, and k9s pages opened 25 Dec 2026; no UI installed",
+    "cluster": "n/a",
+    "rule": "A cluster UI is a client of the Kubernetes API. Dashboard is archived. Headlamp, Lens, k9s, and Rancher remain maintained."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-81.jpg",
+    "alt": "Three framed paper windows each show a coral crate and a slate crate, with a folded grey sheet on the sand below.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and facts from Lesson 81.",
+    "boards": [
+      {
+        "title": "UIs",
+        "hint": "25 Dec 2026",
+        "headName": "Name",
+        "headRole": "License and release",
+        "headWhere": "Standing",
+        "rows": [
+          {
+            "name": "Headlamp",
+            "role": "Apache-2.0, v0.47.0",
+            "where": "CNCF Sandbox"
+          },
+          {
+            "name": "Lens",
+            "role": "subscription",
+            "where": "desktop IDE"
+          },
+          {
+            "name": "k9s",
+            "role": "Apache-2.0, v0.60.0",
+            "where": "terminal UI"
+          },
+          {
+            "name": "Rancher",
+            "role": "Apache-2.0, v2.16.0",
+            "where": "management server"
+          },
+          {
+            "name": "Dashboard",
+            "role": "Apache-2.0, 7.14.0 last",
+            "where": "archived"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl cluster-info",
+            "note": "API server for this context"
+          },
+          {
+            "cmd": "kubectl config current-context",
+            "note": "kubeconfig context a laptop UI uses"
+          },
+          {
+            "cmd": "k9s version",
+            "note": "installed terminal UI version"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Where can Headlamp run?",
+            "a": "In-cluster through a browser, or as a desktop application that reads kubeconfig.",
+            "lines": 3
+          },
+          {
+            "q": "What happened to Kubernetes Dashboard?",
+            "a": "The repository is archived and no longer maintained. The README points to Headlamp.",
+            "lines": 3
+          },
+          {
+            "q": "When does Lens require a paid subscription?",
+            "a": "Organizations with over $10 million in annual revenue or funding, except evaluation for up to 30 days.",
+            "lines": 3
+          },
+          {
+            "q": "Does a UI replace RBAC?",
+            "a": "No. Every view and edit still goes through the Kubernetes API as some user or ServiceAccount.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
