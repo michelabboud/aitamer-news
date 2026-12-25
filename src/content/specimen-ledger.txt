@@ -1873,3 +1873,8 @@
 1870 openrouter-3d-generation-api-alpha-tencent-hy-3d-3-6
 1871 nace-ai-drex-max-v2-5-gemma-4-31b-decision-index-tie-first
 1872 future-agi-trajectdb-open-source-rust-database-ai-agent-trajectories
+1873 llm-jp-4-2-8b-thinking-open-weights-japanese-reasoning-gguf-eagle3
+1874 servicenow-ai-platform-cve-2026-138442-cisa-kev-forensic-triage
+1875 deepnote-data-apps-benchmark-claude-code-codex-gemini-cli-harnesses
+1876 tether-qvac-grid-open-source-cpp-llm-inference-engine-nvidia
+1877 worldverse-tencent-hunyuan-casia-video-diffusion-world-model-rankrope
