@@ -1878,3 +1878,8 @@
 1875 deepnote-data-apps-benchmark-claude-code-codex-gemini-cli-harnesses
 1876 tether-qvac-grid-open-source-cpp-llm-inference-engine-nvidia
 1877 worldverse-tencent-hunyuan-casia-video-diffusion-world-model-rankrope
+1878 cloudflare-react-agentic-cyber-attacks-preview-urls-default-routes
+1879 apple-flito-one-step-image-to-3d-gaussian-splatting-mlx
+1880 openai-ends-intel-mac-support-chatgpt-codex-cli-january-2027
+1881 magibu-melez-34b-apache-2-mamba-3-hybrid-turkish-multimodal
+1882 x-algorithm-commit-303c941-reply-spam-threshold-rust-rescore
