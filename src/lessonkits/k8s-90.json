@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-90",
+  "campaign": "k8s-90",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 90,
+    "title": "Kubernetes from Zero, part 90: Observability metrics",
+    "shortTitle": "Observability metrics",
+    "description": "Scrape cluster metrics with Prometheus, kube-state-metrics, and node-exporter, then chart golden signals and route alerts.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-90-observability-metrics/",
+    "source": "src/content/posts/k8s-from-zero-90-observability-metrics.md",
+    "tested": "Prometheus, kube-state-metrics, node_exporter and Grafana pages opened 25 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Scrape metrics, chart the four golden signals, and route alerts to a person who can act."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-90.jpg",
+    "alt": "A paper chart table holds four cream gauges labeled by shape, with thin threads running from small navy nodes.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Metrics and alerts from Lesson 90.",
+    "boards": [
+      {
+        "title": "Golden signals",
+        "hint": "SRE book",
+        "headName": "Signal",
+        "headRole": "Question",
+        "headWhere": "Example source",
+        "rows": [
+          {
+            "name": "Latency",
+            "role": "How long a request takes",
+            "where": "application metrics"
+          },
+          {
+            "name": "Traffic",
+            "role": "How much demand is served",
+            "where": "request rate"
+          },
+          {
+            "name": "Errors",
+            "role": "Rate of failed requests",
+            "where": "5xx ratio"
+          },
+          {
+            "name": "Saturation",
+            "role": "How full the constrained resource is",
+            "where": "CPU, memory, queue"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get --raw /metrics",
+            "note": "API server metrics text"
+          },
+          {
+            "cmd": "kubectl top nodes",
+            "note": "current node CPU and memory"
+          },
+          {
+            "cmd": "kubectl top pods -A",
+            "note": "current Pod CPU and memory"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No metrics stack was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What does kube-state-metrics report?",
+            "a": "Kubernetes object state, such as Deployment replica counts, Pod phase, and Job success.",
+            "lines": 3
+          },
+          {
+            "q": "What does node_exporter report?",
+            "a": "Machine metrics: CPU, memory, disk, and network for the node.",
+            "lines": 2
+          },
+          {
+            "q": "What are the four golden signals?",
+            "a": "Latency, traffic, errors, and saturation.",
+            "lines": 2
+          },
+          {
+            "q": "What does Alertmanager do with a firing alert?",
+            "a": "It groups, silences, and routes the alert to a receiver.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "slug": "k8s-86",
+  "campaign": "k8s-86",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 86,
+    "title": "Kubernetes from Zero, part 86: Policy tooling",
+    "shortTitle": "Policy tooling",
+    "description": "Compare Kyverno, OPA Gatekeeper, and Kubewarden by language, license, CNCF status, and how each tool reports policy results.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-86-policy-tooling/",
+    "source": "src/content/posts/k8s-from-zero-86-policy-tooling.md",
+    "tested": "Kyverno, Gatekeeper, Kubewarden and CNCF pages opened 25 Dec 2026; no engine installed",
+    "cluster": "n/a",
+    "rule": "Pick one policy engine, write rules in its language, report first, then enforce."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-86.jpg",
+    "alt": "Three paper gatehouses stand over a navy path, each holding a cream card written in a different pattern.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Policy tools from Lesson 86.",
+    "boards": [
+      {
+        "title": "Engines",
+        "hint": "25 Dec 2026",
+        "headName": "Tool",
+        "headRole": "Language",
+        "headWhere": "CNCF status",
+        "rows": [
+          {
+            "name": "Kyverno",
+            "role": "YAML and CEL",
+            "where": "Graduated, 16 March 2026"
+          },
+          {
+            "name": "Gatekeeper",
+            "role": "Rego",
+            "where": "OPA graduated, 29 January 2021"
+          },
+          {
+            "name": "Kubewarden",
+            "role": "WebAssembly modules",
+            "where": "Sandbox, 17 June 2022"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get validatingpolicy",
+            "note": "Kyverno ValidatingPolicy objects"
+          },
+          {
+            "cmd": "kubectl get constraints",
+            "note": "Gatekeeper constraints"
+          },
+          {
+            "cmd": "kubectl get clusteradmissionpolicy",
+            "note": "Kubewarden cluster policies"
+          },
+          {
+            "cmd": "kubectl get policyreport -A",
+            "note": "Kyverno reports in every namespace"
+          },
+          {
+            "cmd": "kubectl get clusterpolicyreport",
+            "note": "reports for cluster-scoped objects"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No policy engine was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Which policy language does Gatekeeper use?",
+            "a": "Rego, inside a ConstraintTemplate. A Constraint supplies the match and the parameters.",
+            "lines": 3
+          },
+          {
+            "q": "On 25 December 2026, what CNCF maturity did Kubewarden have?",
+            "a": "Sandbox, accepted 17 June 2022.",
+            "lines": 2
+          },
+          {
+            "q": "What does Kubewarden mode monitor do?",
+            "a": "The policy accepts every request and still records what protect mode would have done.",
+            "lines": 3
+          },
+          {
+            "q": "Why run a rule in report mode before deny?",
+            "a": "Reports list objects that would fail, so you can fix workloads or write a narrow exception before the same rule rejects writes.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

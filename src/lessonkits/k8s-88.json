@@ -1,0 +1,121 @@
+{
+  "slug": "k8s-88",
+  "campaign": "k8s-88",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 88,
+    "title": "Kubernetes from Zero, part 88: GitOps with Flux",
+    "shortTitle": "GitOps with Flux",
+    "description": "Use Flux sources, Kustomizations, and HelmReleases to apply Git to a cluster, then close the loop with image automation.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-88-gitops-flux/",
+    "source": "src/content/posts/k8s-from-zero-88-gitops-flux.md",
+    "tested": "Flux docs, image-update guide and CNCF Flux page opened 25 Dec 2026; Flux not installed",
+    "cluster": "n/a",
+    "rule": "Flux splits GitOps into sources, appliers, and optional image updates written back to Git."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-88.jpg",
+    "alt": "Five paper gears sit in a row above a navy path, feeding cream cards from a ledger into a small cluster of crates.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Flux sources and appliers from Lesson 88.",
+    "boards": [
+      {
+        "title": "Objects",
+        "hint": "GitOps Toolkit",
+        "headName": "Object",
+        "headRole": "Job",
+        "headWhere": "Controller",
+        "rows": [
+          {
+            "name": "GitRepository",
+            "role": "Fetch a Git revision as an Artifact",
+            "where": "source-controller"
+          },
+          {
+            "name": "Kustomization",
+            "role": "Build a path and apply it",
+            "where": "kustomize-controller"
+          },
+          {
+            "name": "HelmRelease",
+            "role": "Install or upgrade a chart",
+            "where": "helm-controller"
+          },
+          {
+            "name": "ImagePolicy",
+            "role": "Select a tag from scanned images",
+            "where": "image automation"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get fluxcd -A",
+            "note": "Flux resources across the toolkit APIs"
+          },
+          {
+            "cmd": "kubectl get gitrepository -A",
+            "note": "Git sources and fetch readiness"
+          },
+          {
+            "cmd": "kubectl get kustomization -A",
+            "note": "Flux Kustomizations that apply sources"
+          },
+          {
+            "cmd": "kubectl get helmrelease -A",
+            "note": "HelmRelease objects"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Flux was not installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What does a Flux GitRepository produce?",
+            "a": "It fetches a Git revision and stores it as an Artifact.",
+            "lines": 2
+          },
+          {
+            "q": "How is a Flux Kustomization different from a kustomization.yaml file?",
+            "a": "The Flux object names a source, a path, and whether to prune. It is not the Kustomize file itself.",
+            "lines": 3
+          },
+          {
+            "q": "What does prune true do?",
+            "a": "It deletes objects that left the current revision.",
+            "lines": 2
+          },
+          {
+            "q": "Where does image automation write a new tag?",
+            "a": "It commits the tag to Git. Flux then deploys that commit.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

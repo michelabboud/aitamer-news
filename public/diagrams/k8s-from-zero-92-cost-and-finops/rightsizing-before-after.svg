@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">Rightsizing a workload from requests</title>
+<desc id="d">A request far above usage reserves idle capacity. Lowering the request toward measured usage frees room on the node.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #3d6f9c; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; marker-end: url(#ahb); }
+.ah { fill: #6b7385; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+
+<text class="th" x="24" y="32">Requests reserve capacity the scheduler counts</text>
+<rect class="boxc" x="40" y="80" width="340" height="220" rx="10"/>
+<text class="t" x="210" y="120" text-anchor="middle">Before</text>
+<text class="ts" x="70" y="160">request: 2 CPU</text>
+<text class="ts" x="70" y="190">usage: 0.3 CPU</text>
+<text class="ts" x="70" y="220">idle reserved: 1.7 CPU</text>
+<text class="ts" x="70" y="260">node looks full</text>
+<rect class="boxs" x="420" y="80" width="340" height="220" rx="10"/>
+<text class="t" x="590" y="120" text-anchor="middle">After</text>
+<text class="ts" x="450" y="160">request: 0.5 CPU</text>
+<text class="ts" x="450" y="190">usage: 0.3 CPU</text>
+<text class="ts" x="450" y="220">headroom remains</text>
+<text class="ts" x="450" y="260">more Pods can schedule</text>
+<text class="ts" x="40" y="350">Measure usage over a busy window. Leave headroom. Then change the request.</text>
+<text class="ts" x="40" y="380">Limits cap use. Requests decide placement and idle reservation.</text>
+
+</svg>
