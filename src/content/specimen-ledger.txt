@@ -1894,3 +1894,7 @@
 1891 rsibench-ai-agents-improve-own-pi-harnesses-held-out-generalization
 1892 inference-cooperative-metagov-member-governed-tee-green-ai-gateway
 1893 open-source-ai-coalition-organizes-washington-trace-act-congress
+1894 epoch-ai-laptop-open-models-11-month-eci-gap
+1895 horizonkv-v0-2-open-source-mlx-nvme-kv-cache-1m-tokens
+1896 deepseek-harness-v0-4-0-rc-1-full-text-search-compaction-mcp-imports
+1897 proxmox-ve-cve-2026-157312-spiceterm-3-4-3-container-console-root
