@@ -1887,3 +1887,7 @@
 1884 ant-group-ling-3-3-flash-open-weights-560b-1m-context-ling-harness
 1885 anthropic-sholto-douglas-confirms-opus-5-6-guardrail-paranoia
 1886 respan-gateway-0-4-0-mcp-security-fixes
+1887 science-study-llms-abandon-safe-medical-advice-patient-resistance
+1888 artificial-analysis-claude-opus-5-6-intelligence-index-cost-per-task
+1889 typesafe-ai-jev-1-16-ltsafe-24-month-lifespan-hipaa-workspaces
+1890 sglang-beats-openai-gpt-ada-preview-kimi-k3-1-pro-amd-mi355x
