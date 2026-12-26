@@ -1,0 +1,159 @@
+{
+  "$comment": "Lesson-kit content for Lesson 80. Facts and commands are copied from the lesson post.",
+  "slug": "k8s-80",
+  "campaign": "k8s-80",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 80,
+    "title": "Kubernetes from Zero, part 80: Velero and External Secrets Operator",
+    "shortTitle": "Velero and External Secrets Operator",
+    "description": "Velero backs up API objects and volume data to object storage. External Secrets Operator fills Kubernetes Secrets from a store. On kind, only the second has a full task.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-80-velero-and-external-secrets/",
+    "source": "src/content/posts/k8s-from-zero-80-velero-and-external-secrets.md",
+    "tested": "Docs opened 1 Dec 2026. Commands were not run on a cluster.",
+    "cluster": "kind-from-part-3",
+    "rule": "Back up with Velero only after you have named the bucket. On kind, copy one Secret across namespaces with External Secrets."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-80.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 81, cluster UIs",
+    "summary": "Headlamp, Lens, k9s, Rancher, and the archived Dashboard, and the RBAC they all share.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Velero and External Secrets Operator from Lesson 80.",
+    "boards": [
+      {
+        "title": "What the lesson showed",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Velero",
+            "role": "Server plus client. Backups need object storage.",
+            "where": "v1.19 basic install"
+          },
+          {
+            "name": "v1.19.0",
+            "role": "Apache-2.0, CNCF sandbox since 11 Mar 2026.",
+            "where": "release and CNCF"
+          },
+          {
+            "name": "ESO",
+            "role": "Writes a Kubernetes Secret from a store. Values land in etcd.",
+            "where": "getting started"
+          },
+          {
+            "name": "Kind task",
+            "role": "Kubernetes provider copies one key across namespaces.",
+            "where": "provider page"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lesson showed",
+      "hint": "docs checked 1 Dec 2026",
+      "items": [
+        {
+          "who": "Velero",
+          "what": "Do not run velero install on kind until a bucket exists."
+        },
+        {
+          "who": "ESO",
+          "what": "Helm install from charts.external-secrets.io. CRDs need server-side apply."
+        },
+        {
+          "who": "Ready",
+          "what": "SecretSynced is the condition name in the getting started example."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "helm install external-secrets external-secrets/external-secrets -n external-secrets --create-namespace",
+            "note": "getting started"
+          },
+          {
+            "cmd": "kubectl describe externalsecret copied-username -n k8s-from-zero",
+            "note": "look for SecretSynced"
+          },
+          {
+            "cmd": "helm delete external-secrets --namespace external-secrets",
+            "note": "after ExternalSecrets are gone"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers come from the lesson. The page records documented commands and does not include captured cluster output.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "What does Velero require before the server install?",
+            "a": "An object storage provider you have already chosen, plus kubectl and a cluster at v1.16 or later. Volume snapshots are optional.",
+            "lines": 3
+          },
+          {
+            "q": "Which identity must the Kubernetes provider not use?",
+            "a": "The ServiceAccount mounted in the operator Pod. Pass a bearer token, a ServiceAccount name, or a client certificate.",
+            "lines": 3
+          },
+          {
+            "q": "What is the relationship between a Velero backup of a Secret and ESO?",
+            "a": "The backup is a copy from one time. ESO writes the Secret again from the store on refreshInterval. Point a restored cluster at the store.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Explain",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Why does the getting started page mention server-side apply?",
+            "a": "The CRDs have reached the 256KB limit, so they need server-side apply.",
+            "lines": 2
+          },
+          {
+            "q": "What does SecretSynced mean?",
+            "a": "The ExternalSecret condition that the getting started page shows when the Secret was synced.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "Predict, then check.",
+        "exercises": [
+          {
+            "q": "You restore a Secret from Velero and ESO still points at the store. What happens on the next refresh?",
+            "a": "ESO writes the target Secret again from the store. The store remains the source.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

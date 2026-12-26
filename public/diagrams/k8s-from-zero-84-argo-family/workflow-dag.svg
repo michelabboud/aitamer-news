@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" role="img" aria-labelledby="t d">
+<title id="t">A workflow DAG</title>
+<desc id="d">An Argo Workflow template of type DAG names tasks. Task A has no dependency. Tasks B and C depend on A. Task D depends on B and C. The controller starts a Pod per task when its dependencies succeed. A failed task does not start its children unless you say otherwise.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="880" height="360" rx="12"/>
+<rect class="boxn" x="360" y="60" width="140" height="60" rx="6"/><text class="t" x="372" y="84">A fetch</text><text class="ts" x="372" y="102">no dependencies</text><line class="ln" x1="400" y1="120" x2="230" y2="160" marker-end="url(#ah)"/><line class="ln" x1="460" y1="120" x2="620" y2="160" marker-end="url(#ah)"/><rect class="boxb" x="120" y="170" width="160" height="60" rx="6"/><text class="t" x="132" y="194">B build</text><text class="ts" x="132" y="212">depends on A</text><rect class="boxb" x="560" y="170" width="160" height="60" rx="6"/><text class="t" x="572" y="194">C test</text><text class="ts" x="572" y="212">depends on A</text><line class="ln" x1="200" y1="230" x2="380" y2="270" marker-end="url(#ah)"/><line class="ln" x1="640" y1="230" x2="480" y2="270" marker-end="url(#ah)"/><rect class="boxs" x="340" y="280" width="180" height="60" rx="6"/><text class="t" x="352" y="304">D publish</text><text class="ts" x="352" y="322">depends on B and C</text>
+</svg>
