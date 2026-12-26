@@ -1,0 +1,186 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 17. Every fact and command is copied from the lesson post.",
+  "slug": "containers-17",
+  "campaign": "containers-17",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 17,
+    "title": "Containers from Zero, part 17: a public front and a private back",
+    "shortTitle": "A public front and a private back",
+    "description": "Put nginx in front as the only published port, keep PostgreSQL on an internal network, and prove the database is unreachable from the proxy.",
+    "url": "https://aitamer.news/posts/containers-from-zero-17-a-public-front-and-a-private-back/",
+    "source": "src/content/posts/containers-from-zero-17-a-public-front-and-a-private-back.md",
+    "tested": "Ran nginx as the only published port; db stayed on an internal network, 23 Dec 2026",
+    "cluster": "one Docker Engine host",
+    "rule": "Publish only the proxy. Keep the database on an internal network that the proxy does not join."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-17.jpg",
+    "alt": "A cream paper gatehouse stands at the front of a wooden pier, a coral rope running back to a storefront with a coral awning, a sand filing cabinet beside a closed slate-blue hatch, and a closed slate-blue shipping container on a torn-paper island at left, against layered blue water.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 18, profiles, overrides and one-off jobs",
+    "summary": "compose.override.yaml, a tools profile, and docker compose run --rm for backup.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "nginx proxy, two networks, and proving db is private, from Lesson 17.",
+    "boards": [
+      {
+        "title": "Who is published",
+        "hint": "ports",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "proxy",
+            "role": "127.0.0.1:8080",
+            "where": "only host port"
+          },
+          {
+            "name": "web",
+            "role": "expose 8000",
+            "where": "unpublished"
+          },
+          {
+            "name": "db",
+            "role": "5432/tcp",
+            "where": "unpublished"
+          }
+        ],
+        "note": "Publish only the proxy. Keep the database on an internal network that the proxy does not join."
+      },
+      {
+        "title": "Networks",
+        "hint": "front and back",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "front",
+            "role": "proxy and web",
+            "where": "not internal"
+          },
+          {
+            "name": "back",
+            "role": "web and db",
+            "where": "internal: true"
+          },
+          {
+            "name": "proof",
+            "role": "wget from proxy to db",
+            "where": "fails"
+          }
+        ],
+        "note": "Commands and sizes come from the lesson lab on 23 December 2026."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "IDs and sizes differ on your machine",
+      "items": [
+        {
+          "who": "curl http://127.0.0.1:80",
+          "what": "through nginx"
+        },
+        {
+          "who": "docker compose exec prox",
+          "what": "DNS"
+        },
+        {
+          "who": "ss -lnt | grep 8080",
+          "what": "host socket"
+        }
+      ],
+      "note": "Optional lab. Engine 29.1.3, Compose 2.40.3, 23 December 2026."
+    },
+    "commandGroups": [
+      {
+        "title": "Key commands",
+        "commands": [
+          {
+            "cmd": "curl http://127.0.0.1:8080/notes.txt",
+            "note": "through nginx"
+          },
+          {
+            "cmd": "docker compose exec proxy getent hosts web db",
+            "note": "DNS"
+          },
+          {
+            "cmd": "ss -lnt | grep 8080",
+            "note": "host socket"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and sizes will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Why does web join both networks?",
+            "a": "It must talk to the proxy and to the database.",
+            "lines": 2
+          },
+          {
+            "q": "What does internal: true do?",
+            "a": "Creates a network with no external connectivity.",
+            "lines": 2
+          },
+          {
+            "q": "What does proxy_pass use?",
+            "a": "http://web:8000, the Compose DNS name.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "From proxy, did wget to db succeed?",
+            "a": "No. proxy-cannot-reach-db",
+            "lines": 2
+          },
+          {
+            "q": "What did ss show on the host?",
+            "a": "LISTEN 127.0.0.1:8080",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "db is added to front. Can proxy resolve db to a container address?",
+            "a": "Yes, and the isolation is gone.",
+            "lines": 2
+          },
+          {
+            "q": "curl to 8080 fails after web ports are removed and proxy is missing. Why?",
+            "a": "Nothing publishes 8080.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
