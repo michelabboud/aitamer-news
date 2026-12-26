@@ -1,0 +1,132 @@
+{
+  "slug": "k8s-72",
+  "campaign": "k8s-72",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 72,
+    "title": "Kubernetes from Zero, part 72: Secrets management",
+    "shortTitle": "Secrets management",
+    "description": "Encrypt Secrets in etcd with KMS v2, then compare External Secrets, Sealed Secrets, and the Secrets Store CSI driver.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-72-secrets-management/",
+    "source": "src/content/posts/k8s-from-zero-72-secrets-management.md",
+    "tested": "KMS, ESO, Sealed Secrets and CSI docs opened 24 Dec 2026; no cluster lab run",
+    "cluster": "n/a",
+    "rule": "Base64 is encoding. Encrypt Secrets in etcd, keep live values out of Git, and pick one delivery path."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-72.jpg",
+    "alt": "A slate paper strongbox with a coral wax seal holds a cream envelope in its slot, on torn navy and sand paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 72.",
+    "boards": [
+      {
+        "title": "At rest",
+        "hint": "recap",
+        "headName": "Setting",
+        "headRole": "What it does",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "identity",
+            "role": "Stores plaintext in etcd",
+            "where": "default provider"
+          },
+          {
+            "name": "KMS v2",
+            "role": "Envelope encryption, prefix k8s:enc:kms:v2:",
+            "where": "stable since v1.29"
+          },
+          {
+            "name": "KMS v1",
+            "role": "Deprecated; disabled by default since v1.29",
+            "where": "needs KMSv1 gate"
+          }
+        ]
+      },
+      {
+        "title": "Delivery",
+        "hint": "options",
+        "headName": "Tool",
+        "headRole": "Where the value lives",
+        "headWhere": "Checked 24 Dec 2026",
+        "rows": [
+          {
+            "name": "External Secrets",
+            "role": "Remote store, writes a Secret",
+            "where": "v3.0.0, CNCF sandbox"
+          },
+          {
+            "name": "Sealed Secrets",
+            "role": "Cluster public key, commit SealedSecret",
+            "where": "v0.41.2, Apache-2.0"
+          },
+          {
+            "name": "Secrets Store CSI",
+            "role": "Mount files; Secret sync is alpha",
+            "where": "v1.6.2, Apache-2.0"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get secrets --all-namespaces -o json | kubectl replace -f -",
+            "note": "rewrite Secrets after encryption is on"
+          },
+          {
+            "cmd": "kubectl create secret generic secret1 -n default --from-literal=mykey=mydata",
+            "note": "docs example before an etcd read"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What does a default cluster store in etcd for Secret objects?",
+            "a": "Plain-text representations, with no at-rest encryption.",
+            "lines": 2
+          },
+          {
+            "q": "Which KMS version should a Kubernetes 1.38 cluster use?",
+            "a": "KMS v2. KMS v1 is deprecated since v1.28 and disabled by default since v1.29.",
+            "lines": 3
+          },
+          {
+            "q": "What prefix marks a Secret encrypted with KMS v2 in etcd?",
+            "a": "k8s:enc:kms:v2:",
+            "lines": 2
+          },
+          {
+            "q": "Name the three External Secrets Operator resources in the project introduction.",
+            "a": "ExternalSecret, SecretStore, and ClusterSecretStore.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
