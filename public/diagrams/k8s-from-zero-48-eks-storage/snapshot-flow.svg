@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">Volume snapshot from PVC to new claim</title>
+<desc id="d">A VolumeSnapshot object names a point-in-time copy of an EBS volume behind a bound PersistentVolumeClaim. The external-snapshotter creates a VolumeSnapshotContent that points at an EBS snapshot in the AWS account. A new claim with dataSource set to that snapshot provisions a fresh volume with the captured data.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="400" rx="12"/>
+<text class="th" x="24" y="32">Snapshot and restore flow</text>
+<rect class="boxs" x="40" y="70" width="120" height="50" rx="6"/>
+<text class="ts" x="56" y="100">PVC data</text>
+<text class="ln" x="160" y="95" d="M160,95 L220,95"/>
+<rect class="box" x="220" y="70" width="120" height="50" rx="6"/>
+<text class="ts" x="236" y="100">PV + EBS vol</text>
+<text class="ln" x="340" y="95" d="M340,95 L400,95"/>
+<rect class="boxc" x="400" y="64" width="140" height="62" rx="6"/>
+<text class="ts" x="416" y="92">VolumeSnapshot</text>
+<text class="ts" x="416" y="112">snap-db-1</text>
+<text class="ln" x="540" y="95" d="M540,95 L600,95"/>
+<rect class="box" x="600" y="70" width="160" height="50" rx="6"/>
+<text class="ts" x="616" y="92">EBS snapshot</text>
+<text class="ts" x="616" y="112">snap-0abc...</text>
+<text class="t" x="40" y="190">Restore path</text>
+<rect class="boxc" x="40" y="210" width="160" height="50" rx="6"/>
+<text class="ts" x="56" y="240">PVC data-clone</text>
+<text class="ts" x="56" y="258">dataSource: snap</text>
+<text class="ln" x="200" y="235" d="M200,235 L280,235"/>
+<rect class="boxs" x="280" y="210" width="140" height="50" rx="6"/>
+<text class="ts" x="296" y="240">New PV + volume</text>
+<text class="ln" x="420" y="235" d="M420,235 L500,235" stroke-dasharray="6 4"/>
+<rect class="box" x="500" y="210" width="120" height="50" rx="6"/>
+<text class="ts" x="516" y="240">cloned data</text>
+<text class="ts" x="40" y="320">VolumeSnapshotContent holds driver-specific handle</text>
+<text class="ts" x="40" y="342">DeletionPolicy Retain keeps the EBS snapshot if the CR is removed</text>
+</svg>

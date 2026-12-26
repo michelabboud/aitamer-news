@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">EKS upgrade sequence</title>
+<desc id="d">First update the control plane version, then managed node groups or Karpenter AMIs, then EKS add-ons such as VPC CNI and CSI drivers, and finally validate workload manifests against deprecated APIs.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.step { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .ts { fill: #b3bacb; }
+  .step { fill: #243650; stroke: #8fb3d9; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="400" rx="12"/>
+<text class="th" x="24" y="32">Supported upgrade order</text>
+<rect class="step" x="40" y="80" width="160" height="56" rx="8"/><text class="ts" x="56" y="114">1 Control plane</text>
+<rect class="step" x="220" y="80" width="160" height="56" rx="8"/><text class="ts" x="236" y="114">2 Node groups</text>
+<rect class="step" x="400" y="80" width="160" height="56" rx="8"/><text class="ts" x="416" y="114">3 EKS add-ons</text>
+<rect class="step" x="580" y="80" width="180" height="56" rx="8"/><text class="ts" x="596" y="114">4 App manifests</text>
+</svg>

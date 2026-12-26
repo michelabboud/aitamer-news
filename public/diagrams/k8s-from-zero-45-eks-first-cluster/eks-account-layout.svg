@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">Typical AWS objects after eksctl create cluster</title>
+<desc id="d">eksctl creates a dedicated VPC with public and private subnets across two Availability Zones, security groups, an EKS cluster resource, one or more managed node groups backed by Auto Scaling groups and EC2 instances, and IAM roles for the cluster and nodes. CloudFormation or eksctl state tracks the stack; kubectl talks to the public or private API endpoint depending on how you built access.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 11px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.4; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="460" rx="12"/>
+<text class="th" x="24" y="32">Account layout after a simple eksctl cluster</text>
+<rect class="boxn" x="24" y="52" width="752" height="56" rx="10"/>
+<text class="t" x="400" y="86" text-anchor="middle">AWS account / region (for example us-east-2)</text>
+<rect class="boxb" x="48" y="128" width="320" height="140" rx="10"/>
+<text class="t" x="64" y="156">VPC</text>
+<text class="ts" x="64" y="178">Public subnets (NAT, LB)</text>
+<text class="ts" x="64" y="198">Private subnets (nodes)</text>
+<text class="ts" x="64" y="218">Route tables + IGW</text>
+<rect class="boxs" x="408" y="128" width="344" height="140" rx="10"/>
+<text class="t" x="424" y="156">EKS cluster</text>
+<text class="ts" x="424" y="178">Cluster IAM role</text>
+<text class="ts" x="424" y="198">OIDC provider (for IRSA)</text>
+<text class="ts" x="424" y="218">API endpoint public/private</text>
+<path class="ln" d="M368,198 L408,198"/>
+<rect class="boxs" x="120" y="300" width="280" height="120" rx="10"/>
+<text class="t" x="260" y="328" text-anchor="middle">Managed node group</text>
+<text class="ts" x="260" y="352" text-anchor="middle">ASG + Launch template</text>
+<text class="ts" x="260" y="372" text-anchor="middle">Node IAM role</text>
+<path class="ln" d="M208,268 L208,300"/>
+<path class="ln" d="M580,268 L260,300"/>
+<rect class="boxn" x="448" y="300" width="304" height="120" rx="10"/>
+<text class="t" x="600" y="328" text-anchor="middle">Your laptop</text>
+<text class="tm" x="464" y="356">kubeconfig context</text>
+<text class="ts" x="464" y="376">aws eks update-kubeconfig</text>
+<text class="ts" x="464" y="396">kubectl get nodes</text>
+</svg>
