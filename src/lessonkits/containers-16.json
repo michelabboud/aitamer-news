@@ -1,0 +1,186 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 16. Every fact and command is copied from the lesson post.",
+  "slug": "containers-16",
+  "campaign": "containers-16",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 16,
+    "title": "Containers from Zero, part 16: logs that do not fill the disk",
+    "shortTitle": "Logs that do not fill the disk",
+    "description": "Compare json-file and local log drivers, rotate with max-size and max-file, filter logs with --since and --until, and keep request logs on stdout.",
+    "url": "https://aitamer.news/posts/containers-from-zero-16-logs-that-do-not-fill-the-disk/",
+    "source": "src/content/posts/containers-from-zero-16-logs-that-do-not-fill-the-disk.md",
+    "tested": "Set json-file max-size 1m max-file 3 on notes web and read compose logs, 23 Dec 2026",
+    "cluster": "one Docker Engine host",
+    "rule": "Give each service a log driver with a size cap, and write request lines to stdout so docker logs can see them."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-16.jpg",
+    "alt": "A cream paper log spool unwinds a short strip of blank lines into a small tray that holds only three coils, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 17, a public front and a private back",
+    "summary": "nginx is the only published port. The database stays on an internal network.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "json-file versus local, rotation, and --since/--until, from Lesson 16.",
+    "boards": [
+      {
+        "title": "Drivers",
+        "hint": "defaults",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "json-file",
+            "role": "default",
+            "where": "max-size unlimited"
+          },
+          {
+            "name": "local",
+            "role": "compact files",
+            "where": "20m x 5, compress on"
+          },
+          {
+            "name": "lab json-file",
+            "role": "max-size 1m, max-file 3",
+            "where": "after recreate"
+          }
+        ],
+        "note": "Give each service a log driver with a size cap, and write request lines to stdout so docker logs can see them."
+      },
+      {
+        "title": "Reading logs",
+        "hint": "time window",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "--since",
+            "role": "start of window",
+            "where": "30s or a timestamp"
+          },
+          {
+            "name": "--until",
+            "role": "end of window",
+            "where": "1s"
+          },
+          {
+            "name": "stdout",
+            "role": "what Docker collects",
+            "where": "print with flush"
+          }
+        ],
+        "note": "Commands and sizes come from the lesson lab on 23 December 2026."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "IDs and sizes differ on your machine",
+      "items": [
+        {
+          "who": "docker inspect notes-web",
+          "what": "driver and options"
+        },
+        {
+          "who": "docker compose logs --si",
+          "what": "short window"
+        },
+        {
+          "who": "docker compose up -d --w",
+          "what": "recreate after logging change"
+        }
+      ],
+      "note": "Optional lab. Engine 29.1.3, Compose 2.40.3, 23 December 2026."
+    },
+    "commandGroups": [
+      {
+        "title": "Key commands",
+        "commands": [
+          {
+            "cmd": "docker inspect notes-web-1 --format '{{json .HostConfig.LogConfig}}'",
+            "note": "driver and options"
+          },
+          {
+            "cmd": "docker compose logs --since 30s --until 1s web",
+            "note": "short window"
+          },
+          {
+            "cmd": "docker compose up -d --wait",
+            "note": "recreate after logging change"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and sizes will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "When does max-file take effect?",
+            "a": "Only when max-size is also set.",
+            "lines": 2
+          },
+          {
+            "q": "Why must the container be recreated after a logging change?",
+            "a": "Existing containers keep the old driver.",
+            "lines": 2
+          },
+          {
+            "q": "What does docker logs show?",
+            "a": "stdout and stderr of the main process.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Before the logging block, what did LogConfig Config show?",
+            "a": "{}",
+            "lines": 2
+          },
+          {
+            "q": "After, which options appeared?",
+            "a": "max-size 1m and max-file 3",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "The app writes only to /var/log/app.log. What does docker logs show?",
+            "a": "Nothing useful from that file.",
+            "lines": 2
+          },
+          {
+            "q": "You change logging and do not recreate. What driver is in use?",
+            "a": "The old one.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

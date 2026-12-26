@@ -1,0 +1,186 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 13. Every fact and command is copied from the lesson post.",
+  "slug": "containers-13",
+  "campaign": "containers-13",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 13,
+    "title": "Containers from Zero, part 13: run as non-root, with less power",
+    "shortTitle": "Run as non-root, with less power",
+    "description": "Run the notes web process as UID 10001, drop every capability, set a read-only root filesystem, and read Uid, CapEff and NoNewPrivs from /proc/1/status.",
+    "url": "https://aitamer.news/posts/containers-from-zero-13-run-as-non-root-with-less-power/",
+    "source": "src/content/posts/containers-from-zero-13-run-as-non-root-with-less-power.md",
+    "tested": "Ran notes web as 10001 with read_only, cap_drop ALL, no-new-privileges, 23 Dec 2026",
+    "cluster": "one Docker Engine host",
+    "rule": "Give the process a non-root user, drop capabilities, and make the root filesystem read-only."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-13.jpg",
+    "alt": "A cream paper storefront clerk wears a blank badge and stands behind a closed hatch, with a small key rack holding no keys, and a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 14, what is inside your image",
+    "summary": "An SBOM lists packages. A scan finds advisories. Rebuild on a new base.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "USER 10001, capabilities, read-only root, and /proc/1/status, from Lesson 13.",
+    "boards": [
+      {
+        "title": "Process identity",
+        "hint": "/proc/1/status",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "Uid",
+            "role": "real, effective, saved, filesystem",
+            "where": "10001 after USER"
+          },
+          {
+            "name": "CapEff",
+            "role": "effective capabilities",
+            "where": "0 after USER or cap_drop"
+          },
+          {
+            "name": "NoNewPrivs",
+            "role": "no_new_privs bit",
+            "where": "1 with no-new-privileges"
+          }
+        ],
+        "note": "Give the process a non-root user, drop capabilities, and make the root filesystem read-only."
+      },
+      {
+        "title": "Compose fields",
+        "hint": "web service",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "user",
+            "role": "10001:10001",
+            "where": "overrides the image"
+          },
+          {
+            "name": "read_only",
+            "role": "true",
+            "where": "/app writes fail"
+          },
+          {
+            "name": "tmpfs",
+            "role": "/tmp",
+            "where": "writable scratch"
+          }
+        ],
+        "note": "Commands and sizes come from the lesson lab on 23 December 2026."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "IDs and sizes differ on your machine",
+      "items": [
+        {
+          "who": "docker compose exec web ",
+          "what": "uid=10001(notes)"
+        },
+        {
+          "who": "docker compose exec web ",
+          "what": "Uid, CapEff, NoNewPrivs"
+        },
+        {
+          "who": "docker inspect notes-web",
+          "what": "true"
+        }
+      ],
+      "note": "Optional lab. Engine 29.1.3, Compose 2.40.3, 23 December 2026."
+    },
+    "commandGroups": [
+      {
+        "title": "Key commands",
+        "commands": [
+          {
+            "cmd": "docker compose exec web id",
+            "note": "uid=10001(notes)"
+          },
+          {
+            "cmd": "docker compose exec web cat /proc/1/status",
+            "note": "Uid, CapEff, NoNewPrivs"
+          },
+          {
+            "cmd": "docker inspect notes-web-1 --format '{{.HostConfig.ReadonlyRootfs}}'",
+            "note": "true"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and sizes will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does USER 10001:10001 set?",
+            "a": "The user and group for the rest of that stage and at runtime.",
+            "lines": 2
+          },
+          {
+            "q": "Why add tmpfs /tmp with read_only?",
+            "a": "The root filesystem is read-only; the app may still need scratch space.",
+            "lines": 2
+          },
+          {
+            "q": "What does cap_drop: [ALL] do?",
+            "a": "Drops every capability.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "After hardening, what is NoNewPrivs?",
+            "a": "1",
+            "lines": 2
+          },
+          {
+            "q": "What does touch /app/x print?",
+            "a": "Read-only file system",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "USER is set but Compose user is omitted. Who does the process run as?",
+            "a": "UID 10001, from the image.",
+            "lines": 2
+          },
+          {
+            "q": "You exec as root with docker compose exec -u 0. Does that undo cap_drop?",
+            "a": "No. Capabilities stay dropped for the container.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

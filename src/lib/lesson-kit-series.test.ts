@@ -25,6 +25,7 @@ test('Containers from Zero kits name a host, and lesson 1 sits in The pieces', (
   assert.equal(line.placeLabel, 'Host');
   assert.equal(line.headings, null);
   assert.equal(seriesLine(catalog(), 'containers-from-zero', 10).label, 'Containers from Zero · Change, failure, and cleanup 3 of 3 · Lesson 10');
+  assert.equal(seriesLine(catalog(), 'containers-from-zero', 11).label, 'Containers from Zero · One machine, done properly 1 of 10 · Lesson 11');
 });
 
 test('the cover and the answer key take their place word from the series', () => {
