@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
+<title id="t">RBAC: subjects, bindings, and roles</title>
+<desc id="d">ServiceAccount ci in namespace build binds through RoleBinding in production to Role ci-deploy-shop with patch on named Deployments. ClusterRoleBinding connects Groups to ClusterRoles. Effective permission is the union of all bindings.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
+<text class="th" x="24" y="32">Bindings connect subjects to rule sets</text>
+<rect class="boxs" x="40" y="80" width="140" height="56" rx="8"/>
+<text class="tm" x="110" y="112" text-anchor="middle">SA ci</text>
+<text class="ts" x="110" y="128" text-anchor="middle">ns build</text>
+<rect class="boxb" x="220" y="72" width="160" height="72" rx="10"/>
+<text class="tm" x="300" y="100" text-anchor="middle">RoleBinding</text>
+<text class="ts" x="300" y="122" text-anchor="middle">ns production</text>
+<rect class="box" x="420" y="80" width="180" height="56" rx="8"/>
+<text class="ts" x="510" y="112" text-anchor="middle">Role ci-deploy-shop</text>
+<rect class="boxc" x="640" y="64" width="120" height="88" rx="10"/>
+<text class="tc" x="700" y="96" text-anchor="middle">patch</text>
+<text class="ts" x="700" y="118" text-anchor="middle">deployments</text>
+<text class="ts" x="700" y="136" text-anchor="middle">shop, api</text>
+<line class="lnb" x1="180" y1="108" x2="220" y2="108" marker-end="url(#ah)"/>
+<line class="ln" x1="380" y1="108" x2="420" y2="108" marker-end="url(#ah)"/>
+<line class="ln" x1="600" y1="108" x2="640" y2="108" marker-end="url(#ah)"/>
+<rect class="box" x="40" y="200" width="160" height="56" rx="8"/>
+<text class="ts" x="120" y="232" text-anchor="middle">Group oidc:eng</text>
+<rect class="boxb" x="240" y="192" width="180" height="72" rx="10"/>
+<text class="tm" x="330" y="220" text-anchor="middle">ClusterRoleBinding</text>
+<rect class="boxs" x="460" y="200" width="160" height="56" rx="8"/>
+<text class="ts" x="540" y="232" text-anchor="middle">ClusterRole view</text>
+<rect class="box" x="40" y="300" width="720" height="120" rx="10"/>
+<text class="ts" x="56" y="328">Union: every RoleBinding and ClusterRoleBinding adds permissions</text>
+<text class="ts" x="56" y="352">Cross-namespace RoleBinding: subject in build, Role in production</text>
+<text class="ts" x="56" y="376">Quarterly jq export catches cluster-admin drift from part 69 tabletop</text>
+<text class="ts" x="56" y="400">RBAC allows API call; PSS enforce from part 70 may still reject Pod spec</text>
+</svg>

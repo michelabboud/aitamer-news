@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
+<title id="t">Pod Security Standard levels from privileged to restricted</title>
+<desc id="d">Three profiles: privileged allows host namespaces and wild capabilities; baseline blocks known escalation paths; restricted requires non-root, dropped capabilities, RuntimeDefault seccomp, and limited volume types. Namespace labels select which profile Pod Security admission enforces.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.4; fill: none; }
+.ah { fill: #6b7385; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
+<text class="th" x="24" y="32">PSS profiles: pick namespace labels to match workload trust</text>
+<rect class="boxc" x="40" y="56" width="220" height="200" rx="10"/>
+<text class="tc" x="150" y="84" text-anchor="middle">privileged</text>
+<text class="ts" x="56" y="112">hostPID, hostNetwork</text>
+<text class="ts" x="56" y="134">privileged: true</text>
+<text class="ts" x="56" y="156">any capabilities</text>
+<text class="ts" x="56" y="178">hostPath volumes</text>
+<text class="ts" x="56" y="216">node agents only</text>
+<rect class="box" x="290" y="56" width="220" height="200" rx="10"/>
+<text class="tm" x="400" y="84" text-anchor="middle">baseline</text>
+<text class="ts" x="306" y="112">blocks host namespaces</text>
+<text class="ts" x="306" y="134">may run as root</text>
+<text class="ts" x="306" y="156">some cap adds</text>
+<text class="ts" x="306" y="178">mesh sidecars often here</text>
+<text class="ts" x="306" y="216">legacy charts</text>
+<rect class="boxs" x="540" y="56" width="220" height="200" rx="10"/>
+<text class="tm" x="650" y="84" text-anchor="middle">restricted</text>
+<text class="ts" x="556" y="112">runAsNonRoot required</text>
+<text class="ts" x="556" y="134">capabilities.drop ALL</text>
+<text class="ts" x="556" y="156">seccomp RuntimeDefault</text>
+<text class="ts" x="556" y="178">no privilege escalation</text>
+<text class="ts" x="556" y="216">tenant SaaS default</text>
+<line class="ln" x1="260" y1="156" x2="290" y2="156" marker-end="url(#ah)"/>
+<line class="ln" x1="510" y1="156" x2="540" y2="156" marker-end="url(#ah)"/>
+<rect class="boxb" x="40" y="280" width="720" height="148" rx="10"/>
+<text class="tm" x="56" y="308">Namespace label pod-security.kubernetes.io/enforce=restricted</text>
+<text class="ts" x="56" y="332">enforce rejects violating Pods with violation id in API status</text>
+<text class="ts" x="56" y="356">warn admits and emits warnings; audit logs only</text>
+<text class="ts" x="56" y="380">Rollout: warn two releases, then enforce on new namespaces</text>
+<text class="ts" x="56" y="404">PSS replaced removed PodSecurityPolicy API</text>
+</svg>
