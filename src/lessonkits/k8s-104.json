@@ -1,0 +1,210 @@
+{
+  "slug": "k8s-104",
+  "campaign": "k8s-104",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 104,
+    "title": "Kubernetes from Zero, part 104: CKAD mock lab",
+    "shortTitle": "CKAD mock lab",
+    "description": "Fifteen original CKAD-style practice tasks, a two-hour time budget, and solutions. Not real exam items.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-104-ckad-mock-lab/",
+    "source": "src/content/posts/k8s-from-zero-104-ckad-mock-lab.md",
+    "tested": "CKAD public page opened 25 Dec 2026; mock tasks written for this lesson",
+    "cluster": "n/a",
+    "rule": "Treat this as original practice. Work the namespace first, verify every object, and keep eight minutes in reserve."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-104.jpg",
+    "alt": "A blank slate clipboard, a coral hourglass, a sand pencil, and three empty practice cards rest on torn navy and sand paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands from Lesson 104. Original practice, not exam items.",
+    "boards": [
+      {
+        "title": "Domains",
+        "hint": "public page",
+        "headName": "Item",
+        "headRole": "Role",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Design and Build",
+            "role": "20%",
+            "where": "CKAD"
+          },
+          {
+            "name": "Deployment",
+            "role": "20%",
+            "where": "CKAD"
+          },
+          {
+            "name": "Observability",
+            "role": "15%",
+            "where": "CKAD"
+          },
+          {
+            "name": "Environment",
+            "role": "25%",
+            "where": "CKAD"
+          },
+          {
+            "name": "Networking",
+            "role": "20%",
+            "where": "CKAD"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "Namespace",
+            "role": "kubectl create namespace ckad-lab",
+            "where": "setup"
+          },
+          {
+            "name": "Context",
+            "role": "kubectl config set-context --current --namespace=ckad-lab",
+            "where": "setup"
+          },
+          {
+            "name": "Verify",
+            "role": "kubectl get deploy,po,svc,ing,netpol,cm,secret,sa,role,rolebinding,pvc,cronjob,quota",
+            "where": "end"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Setup",
+        "commands": [
+          {
+            "cmd": "kubectl create namespace ckad-lab",
+            "note": "practice namespace"
+          },
+          {
+            "cmd": "kubectl config set-context --current --namespace=ckad-lab",
+            "note": "default namespace"
+          },
+          {
+            "cmd": "kubectl get ns",
+            "note": "confirm the namespace"
+          }
+        ]
+      },
+      {
+        "title": "Tasks",
+        "commands": [
+          {
+            "cmd": "kubectl run ledger --image=nginx:1.27 --dry-run=client -o yaml > ledger.yaml",
+            "note": "generate Pod YAML"
+          },
+          {
+            "cmd": "kubectl create cronjob nightly --image=busybox:1.36 --schedule=\"0 2 * * *\" -- date",
+            "note": "CronJob"
+          },
+          {
+            "cmd": "kubectl create deployment web --image=nginx:1.26 --replicas=3",
+            "note": "stable Deployment"
+          },
+          {
+            "cmd": "kubectl set image deployment/web nginx=nginx:1.27",
+            "note": "rolling update"
+          },
+          {
+            "cmd": "kubectl rollout status deployment/web",
+            "note": "wait for rollout"
+          },
+          {
+            "cmd": "kubectl logs deploy/web --tail=20 > /tmp/web.log",
+            "note": "save logs"
+          },
+          {
+            "cmd": "kubectl create configmap app-config --from-literal=MODE=lab",
+            "note": "ConfigMap"
+          },
+          {
+            "cmd": "kubectl create secret generic db-pass --from-literal=password=labpass",
+            "note": "Secret"
+          },
+          {
+            "cmd": "kubectl create serviceaccount reader",
+            "note": "ServiceAccount"
+          },
+          {
+            "cmd": "kubectl create role pod-reader --verb=get,list --resource=pods",
+            "note": "Role"
+          },
+          {
+            "cmd": "kubectl create rolebinding reader-pods --role=pod-reader --serviceaccount=ckad-lab:reader",
+            "note": "bind Role"
+          },
+          {
+            "cmd": "kubectl create quota lab-quota --hard=pods=10,requests.cpu=2",
+            "note": "ResourceQuota"
+          },
+          {
+            "cmd": "kubectl expose deployment web --port=80 --target-port=80 --name=web",
+            "note": "ClusterIP"
+          },
+          {
+            "cmd": "kubectl get networkpolicy",
+            "note": "list policies"
+          },
+          {
+            "cmd": "kubectl get ingress",
+            "note": "list Ingress"
+          },
+          {
+            "cmd": "kubectl get deploy,po,svc,ing,netpol,cm,secret,sa,role,rolebinding,pvc,cronjob,quota",
+            "note": "final check"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "These homework questions refer to the original practice lab in Lesson 104.",
+    "sections": [
+      {
+        "title": "Mock lab",
+        "exercises": [
+          {
+            "q": "Are the fifteen tasks real CKAD exam questions?",
+            "a": "No. They are 100% original practice exercises written for aitamer.news.",
+            "lines": 3
+          },
+          {
+            "q": "How long is the public CKAD exam, and which Kubernetes version did the page list on 25 December 2026?",
+            "a": "2 hours, Kubernetes v1.37.",
+            "lines": 3
+          },
+          {
+            "q": "Why set the namespace on the current context?",
+            "a": "A correct object in the wrong namespace does not meet the task.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "slug": "k8s-102",
+  "campaign": "k8s-102",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 102,
+    "title": "Kubernetes from Zero, part 102: Training on Kubernetes",
+    "shortTitle": "Training on Kubernetes",
+    "description": "Run distributed training with Kubeflow Trainer, save checkpoints, and resume after preemption.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-102-training-on-kubernetes/",
+    "source": "src/content/posts/k8s-from-zero-102-training-on-kubernetes.md",
+    "tested": "Kubeflow Trainer docs and JobSet concepts opened 25 Dec 2026; no training job run",
+    "cluster": "n/a",
+    "rule": "Start every worker together, write checkpoints off the Pod disk, and treat preemption as a resume from the last complete save."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-102.jpg",
+    "alt": "Four slate paper huts stand on torn sand, joined by a coral rope, with the last hut tilted beside an open cream chest of sand sheets.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 102.",
+    "boards": [
+      {
+        "title": "Training",
+        "hint": "recap",
+        "headName": "Item",
+        "headRole": "Role",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "TrainJob",
+            "role": "Kubeflow training run",
+            "where": "Trainer v2"
+          },
+          {
+            "name": "JobSet",
+            "role": "Grouped Jobs and DNS",
+            "where": "jobset.x-k8s.io"
+          },
+          {
+            "name": "Checkpoint",
+            "role": "PVC or object storage",
+            "where": "survives the Pod"
+          },
+          {
+            "name": "Preemption",
+            "role": "Suspend, then resume",
+            "where": "Kueue plus trainer"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "TrainJobs",
+            "role": "kubectl get trainjobs",
+            "where": "Trainer"
+          },
+          {
+            "name": "PVCs",
+            "role": "kubectl get pvc",
+            "where": "checkpoints"
+          },
+          {
+            "name": "Runtimes",
+            "role": "kubectl get clustertrainingruntimes",
+            "where": "Trainer"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Trainer",
+        "commands": [
+          {
+            "cmd": "kubectl get trainjobs",
+            "note": "training runs"
+          },
+          {
+            "cmd": "kubectl get clustertrainingruntimes",
+            "note": "available runtimes"
+          },
+          {
+            "cmd": "kubectl describe jobset pytorch",
+            "note": "grouped Job status"
+          }
+        ]
+      },
+      {
+        "title": "Storage and workers",
+        "commands": [
+          {
+            "cmd": "kubectl get jobs --selector=jobset.sigs.k8s.io/jobset-name=pytorch",
+            "note": "child Jobs"
+          },
+          {
+            "cmd": "kubectl get pvc",
+            "note": "checkpoint volumes"
+          },
+          {
+            "cmd": "kubectl exec -it pytorch-workers-0-0 -- ls /checkpoints",
+            "note": "list saved files"
+          },
+          {
+            "cmd": "kubectl get jobs",
+            "note": "all Jobs in the namespace"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read the Kubeflow Trainer overview before you submit a distributed run.",
+    "sections": [
+      {
+        "title": "Checkpoints and preemption",
+        "exercises": [
+          {
+            "q": "Where should checkpoints live?",
+            "a": "On a PersistentVolumeClaim or object storage that survives the Pod and the node.",
+            "lines": 3
+          },
+          {
+            "q": "What must training code do after Kueue suspends a Job?",
+            "a": "Resume from the last complete checkpoint. Starting from step zero throws the run away.",
+            "lines": 3
+          },
+          {
+            "q": "Why write a checkpoint to a temporary name first?",
+            "a": "A crash during write then leaves the previous complete file in place.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

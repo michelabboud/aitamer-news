@@ -1,0 +1,242 @@
+{
+  "slug": "k8s-105",
+  "campaign": "k8s-105",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 105,
+    "title": "Kubernetes from Zero, part 105: CKA mock lab",
+    "shortTitle": "CKA mock lab",
+    "description": "Original CKA-style cluster and troubleshooting tasks, a two-hour budget, and solutions. Not real exam items.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-105-cka-mock-lab/",
+    "source": "src/content/posts/k8s-from-zero-105-cka-mock-lab.md",
+    "tested": "CKA public page opened 25 Dec 2026; mock tasks written for this lesson",
+    "cluster": "n/a",
+    "rule": "Read the node and the control plane before you rewrite YAML. Original practice tasks, checked with kubectl and the kubelet logs."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-105.jpg",
+    "alt": "A slate desk with an open drawer of a coral wrench and sand cable sits beside a cream toolbox on torn paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands from Lesson 105. Original practice, not exam items.",
+    "boards": [
+      {
+        "title": "Domains",
+        "hint": "public page",
+        "headName": "Item",
+        "headRole": "Role",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Storage",
+            "role": "10%",
+            "where": "CKA"
+          },
+          {
+            "name": "Troubleshooting",
+            "role": "30%",
+            "where": "CKA"
+          },
+          {
+            "name": "Workloads",
+            "role": "15%",
+            "where": "CKA"
+          },
+          {
+            "name": "Cluster architecture",
+            "role": "25%",
+            "where": "CKA"
+          },
+          {
+            "name": "Networking",
+            "role": "20%",
+            "where": "CKA"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "Nodes",
+            "role": "kubectl get nodes",
+            "where": "Ready"
+          },
+          {
+            "name": "Events",
+            "role": "kubectl get events -A --sort-by=.lastTimestamp",
+            "where": "cluster"
+          },
+          {
+            "name": "Drain",
+            "role": "kubectl drain node-1 --ignore-daemonsets --delete-emptydir-data",
+            "where": "maintenance"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Inspect",
+        "commands": [
+          {
+            "cmd": "kubectl get nodes",
+            "note": "node Ready state"
+          },
+          {
+            "cmd": "kubectl get pods -A",
+            "note": "all Pods"
+          },
+          {
+            "cmd": "kubectl get events -A --sort-by=.lastTimestamp",
+            "note": "recent events"
+          },
+          {
+            "cmd": "kubectl describe node node-1",
+            "note": "node conditions"
+          },
+          {
+            "cmd": "kubectl create namespace cka-lab",
+            "note": "practice namespace"
+          },
+          {
+            "cmd": "kubectl config set-context --current --namespace=cka-lab",
+            "note": "default namespace"
+          }
+        ]
+      },
+      {
+        "title": "Repair and admin",
+        "commands": [
+          {
+            "cmd": "kubectl cordon node-1",
+            "note": "stop new Pods"
+          },
+          {
+            "cmd": "kubectl drain node-1 --ignore-daemonsets --delete-emptydir-data",
+            "note": "evict workloads"
+          },
+          {
+            "cmd": "kubectl uncordon node-1",
+            "note": "allow scheduling"
+          },
+          {
+            "cmd": "kubectl logs deploy/api --previous",
+            "note": "crash logs"
+          },
+          {
+            "cmd": "kubectl describe pod -l app=api",
+            "note": "Pod events"
+          },
+          {
+            "cmd": "kubectl get endpoints api",
+            "note": "Service backends"
+          },
+          {
+            "cmd": "kubectl get pods --show-labels",
+            "note": "label check"
+          },
+          {
+            "cmd": "kubectl run dns-test --image=busybox:1.36 --restart=Never -- nslookup kubernetes.default",
+            "note": "DNS check"
+          },
+          {
+            "cmd": "kubectl -n kube-system get pods -l k8s-app=kube-dns",
+            "note": "CoreDNS Pods"
+          },
+          {
+            "cmd": "kubectl top nodes > /tmp/top-nodes.txt",
+            "note": "node usage"
+          },
+          {
+            "cmd": "kubectl rollout undo deployment/web",
+            "note": "rollback"
+          },
+          {
+            "cmd": "kubectl rollout status deployment/web",
+            "note": "wait"
+          },
+          {
+            "cmd": "kubectl autoscale deployment web --min=2 --max=5 --cpu-percent=70",
+            "note": "HPA"
+          },
+          {
+            "cmd": "kubectl create clusterrole node-reader --verb=get,list --resource=nodes",
+            "note": "ClusterRole"
+          },
+          {
+            "cmd": "kubectl create clusterrolebinding jane-nodes --clusterrole=node-reader --user=jane",
+            "note": "bind user"
+          },
+          {
+            "cmd": "kubeadm upgrade plan",
+            "note": "upgrade targets"
+          },
+          {
+            "cmd": "kubectl get gatewayclass",
+            "note": "Gateway classes"
+          },
+          {
+            "cmd": "kubectl get gateway,httproute",
+            "note": "Gateway API objects"
+          },
+          {
+            "cmd": "kubectl get pv,pvc,sc",
+            "note": "storage objects"
+          },
+          {
+            "cmd": "kubectl get deploy,hpa,gateway,httproute,netpol",
+            "note": "final check"
+          },
+          {
+            "cmd": "kubectl auth can-i list nodes --as=jane",
+            "note": "RBAC check"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "These homework questions refer to the original practice lab in Lesson 105.",
+    "sections": [
+      {
+        "title": "Mock lab",
+        "exercises": [
+          {
+            "q": "Are these tasks real CKA exam questions?",
+            "a": "No. They are 100% original practice exercises written for aitamer.news.",
+            "lines": 3
+          },
+          {
+            "q": "Which public CKA domain has the largest weight?",
+            "a": "Troubleshooting, 30%.",
+            "lines": 3
+          },
+          {
+            "q": "What should you inspect first when a node is NotReady?",
+            "a": "Node conditions and whether the kubelet is running.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
