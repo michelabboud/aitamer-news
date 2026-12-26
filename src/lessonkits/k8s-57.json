@@ -1,0 +1,69 @@
+{
+  "slug": "k8s-57",
+  "campaign": "k8s-57",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 57,
+    "title": "Kubernetes from Zero, part 57: Helm template scope, helpers and whitespace",
+    "shortTitle": "Helm scope, helpers and whitespace",
+    "description": "The dot, include versus template, range, tpl, lookup, and whitespace.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-57-helm-templating/",
+    "source": "src/content/posts/k8s-from-zero-57-helm-templating.md",
+    "tested": "helm template of scope-chart on v3.22.1, 1 Dec 2026",
+    "cluster": "none required",
+    "rule": "with rebinds the dot. $ stays at the root. include can be indented. A dash on both sides of an action can glue YAML keys."
+  },
+  "series": { "title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/" },
+  "art": { "file": "art/art-k8s-57.jpg", "alt": "Paper stencil and trimmed margin", "credit": "© https://aitamer.news", "focus": "50% 45%" },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "The Helm arc continues",
+    "summary": "Later Helm lessons are listed on the Kubernetes from Zero series page.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series"
+  },
+  "cheatsheet": {
+    "intro": "Renders from the local scope-chart on Helm v3.22.1. No release was installed.",
+    "boards": [
+      {
+        "title": "Template pieces",
+        "hint": "from the render",
+        "headName": "Piece",
+        "headRole": "Behavior",
+        "headWhere": "This chart",
+        "rows": [
+          { "name": ".", "role": "Current scope. Inside with, it is the favorite map.", "where": ".drink is coffee" },
+          { "name": "$", "role": "Root scope for the whole execution.", "where": "$.Release.Name is lab" },
+          { "name": "include", "role": "Returns helper text so nindent can place it.", "where": "scope-chart.labels" },
+          { "name": "{{-", "role": "Trims whitespace to the left. Needs a space after the dash.", "where": "newlines included" }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Render",
+        "commands": [
+          { "cmd": "helm template lab scope-chart", "note": "drink coffee, release lab" },
+          { "cmd": "helm template lab scope-chart --debug --show-only templates/glued.yaml", "note": "food: \"pizza\"mug: \"true\" then YAML parse error" },
+          { "cmd": "helm template lab scope-chart --show-only templates/tpl-configmap.yaml", "note": "banner: hello lab" },
+          { "cmd": "helm template lab scope-chart --show-only templates/lookup-configmap.yaml", "note": "looked is {}" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson renders.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          { "q": "Inside with .Values.favorite, how did the template still print the release name lab?", "a": "It used $.Release.Name. The dollar stays at the root. .Release.Name would look for Release on the favorite map.", "lines": 2 },
+          { "q": "Why did food and mug end up on one line?", "a": "The if trimmed whitespace on both sides, so the newline after the food line was removed and mug was glued on: food: \"pizza\"mug: \"true\". Helm exited 1.", "lines": 3 },
+          { "q": "What did include plus nindent do that the template action did not?", "a": "include indented both labels under labels. The template action glued the first label onto labels: and left the second key at column 0, and Helm still exited 0.", "lines": 3 },
+          { "q": "What did lookup print under helm template, and what did tpl print for the banner?", "a": "lookup returned an empty object, so the ConfigMap data was looked: \"{}\". tpl evaluated the banner to hello lab.", "lines": 3 }
+        ]
+      }
+    ]
+  }
+}

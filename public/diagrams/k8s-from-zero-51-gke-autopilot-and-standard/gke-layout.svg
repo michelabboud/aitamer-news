@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">A regional GKE cluster layout</title>
+<desc id="d">A regional GKE cluster spans three zones in one Google Cloud region. The managed control plane (API server, scheduler, controller manager) is replicated by Google across zones. Worker nodes live in subnets per zone; Services can use internal load balancers or external ones. Cloud Logging and Cloud Monitoring sit beside the cluster for observability exports.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.cp { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.zn { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.obs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.4; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .cp { fill: #243650; stroke: #8fb3d9; }
+  .zn { fill: #4a2d2a; stroke: #e8806b; }
+  .obs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">Regional cluster: one control plane, nodes in three zones</text>
+<rect class="cp" x="200" y="52" width="400" height="72" rx="10"/>
+<text class="t" x="400" y="82" text-anchor="middle">Managed control plane (multi-zone)</text>
+<text class="tm" x="400" y="104" text-anchor="middle">kube-apiserver · scheduler · controllers</text>
+<line class="ln" x1="400" y1="124" x2="400" y2="160"/>
+<rect class="zn" x="40" y="168" width="220" height="200" rx="10"/>
+<text class="t" x="150" y="198" text-anchor="middle">Zone a</text>
+<text class="tm" x="56" y="228">node pool nodes</text>
+<text class="tm" x="56" y="248">Pods + Services</text>
+<rect class="zn" x="290" y="168" width="220" height="200" rx="10"/>
+<text class="t" x="400" y="198" text-anchor="middle">Zone b</text>
+<rect class="zn" x="540" y="168" width="220" height="200" rx="10"/>
+<text class="t" x="650" y="198" text-anchor="middle">Zone c</text>
+<rect class="obs" x="140" y="390" width="520" height="56" rx="10"/>
+<text class="t" x="400" y="422" text-anchor="middle">VPC-native cluster · secondary pod/service ranges · Cloud Logging / Monitoring</text>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">range, tpl and lookup</title>
+<desc id="d">range over a list sets the dot to each element and title-cases it. range over a map binds key and value variables. tpl evaluates a string from values with the scope you pass. lookup during helm template returns an empty object even if the question names a real ConfigMap.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="36">Three functions, three renders</text>
+<rect class="boxb" x="24" y="60" width="240" height="160" rx="10"/>
+<text class="th" x="144.0" y="88" text-anchor="middle">range list</text>
+<text class="t" x="144.0" y="110" text-anchor="middle">mushrooms, cheese, peppers</text>
+<text class="t" x="144.0" y="132" text-anchor="middle">title and quote</text>
+<text class="t" x="144.0" y="154" text-anchor="middle">"Mushrooms"</text>
+<text class="t" x="144.0" y="176" text-anchor="middle">order follows the list</text>
+<rect class="boxn" x="280" y="60" width="240" height="160" rx="10"/>
+<text class="th" x="400.0" y="88" text-anchor="middle">tpl</text>
+<text class="t" x="400.0" y="110" text-anchor="middle">banner holds an action</text>
+<text class="t" x="400.0" y="132" text-anchor="middle">scope is the root dot</text>
+<text class="t" x="400.0" y="154" text-anchor="middle">hello lab</text>
+<text class="t" x="400.0" y="176" text-anchor="middle">without tpl, braces stay</text>
+<rect class="boxc" x="536" y="60" width="240" height="160" rx="10"/>
+<text class="th" x="656.0" y="88" text-anchor="middle">lookup</text>
+<text class="t" x="656.0" y="110" text-anchor="middle">ConfigMap in default</text>
+<text class="t" x="656.0" y="132" text-anchor="middle">helm template rule</text>
+<text class="t" x="656.0" y="154" text-anchor="middle">empty object</text>
+<text class="t" x="656.0" y="176" text-anchor="middle">looked: "{}"</text>
+<rect class="panel" x="24" y="244" width="752" height="196" rx="8"/>
+<text class="t" x="40" y="276">Map range printed drink then food. That order is this run, not a promise.</text>
+<text class="ts" x="40" y="304">$key is a variable name. $.Release.Name is the root. They are different dollars.</text>
+<text class="ts" x="40" y="328">Inside the list loop the dot is the string, so .Values would be empty. This range sat at the root.</text>
+<text class="ts" x="40" y="352">lookup of kube-root-ca.crt returned nothing because template does not query a cluster.</text>
+<text class="ts" x="40" y="376">An if on that empty dict is false. Install can take the other branch. We did not install.</text>
+<text class="ts" x="40" y="408">Release name on all three objects starts with lab-scope-chart.</text></svg>

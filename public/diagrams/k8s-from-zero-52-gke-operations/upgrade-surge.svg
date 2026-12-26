@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Surge upgrades on a node pool</title>
+<desc id="d">During a node upgrade GKE adds extra surge nodes, drains old nodes one by one, then removes surge capacity so Pod capacity stays available.</desc>
+<style>.bg{fill:#f7f3ea}.t{font-family:system-ui,sans-serif;font-size:13px;fill:#2b3445}.th{font-size:16px;font-weight:700}.old{fill:#e3ecf7;stroke:#5b85b8}.new{fill:#e5ede2;stroke:#6f8f68}</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="t th" x="24" y="32">Surge nodes keep capacity during roll</text>
+<text class="t" x="40" y="70">1. Add surge nodes · 2. Cordon/drain old · 3. Remove old · 4. Scale surge down</text>
+<rect class="old" x="60" y="120" width="100" height="50" rx="6"/><text class="t" x="110" y="150" text-anchor="middle">old</text>
+<rect class="old" x="180" y="120" width="100" height="50" rx="6"/>
+<rect class="new" x="320" y="120" width="100" height="50" rx="6"/><text class="t" x="370" y="150" text-anchor="middle">surge</text>
+<rect class="new" x="440" y="120" width="100" height="50" rx="6"/>
+<text class="t" x="40" y="230">Maintenance windows and exclusions pause auto upgrades without stopping the control plane.</text>
+</svg>

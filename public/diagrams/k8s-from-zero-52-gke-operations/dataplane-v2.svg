@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Dataplane V2 networking</title>
+<desc id="d">With Dataplane V2, eBPF programs on each node enforce Kubernetes NetworkPolicy without kube-proxy iptables rules for policy. Cilium powers the data plane on many new GKE clusters.</desc>
+<style>.bg{fill:#f7f3ea}.t{font-family:system-ui,sans-serif;font-size:13px;fill:#2b3445}.th{font-size:16px;font-weight:700}.nd{fill:#fbe3dc;stroke:#d9674f;stroke-width:1.5}</style>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="t th" x="24" y="32">eBPF policy on the node</text>
+<rect class="nd" x="80" y="80" width="280" height="300" rx="10"/><text class="t" x="220" y="120" text-anchor="middle">Node</text>
+<text class="t" x="100" y="160">Cilium / eBPF</text>
+<text class="t" x="100" y="190">NetworkPolicy enforced</text>
+<text class="t" x="100" y="220">Pod A → Pod B allowed/denied</text>
+<rect class="nd" x="440" y="80" width="280" height="300" rx="10"/><text class="t" x="580" y="120" text-anchor="middle">API server</text>
+<text class="t" x="460" y="170">NetworkPolicy objects</text>
+</svg>
