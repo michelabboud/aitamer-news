@@ -1891,3 +1891,6 @@
 1888 artificial-analysis-claude-opus-5-6-intelligence-index-cost-per-task
 1889 typesafe-ai-jev-1-16-ltsafe-24-month-lifespan-hipaa-workspaces
 1890 sglang-beats-openai-gpt-ada-preview-kimi-k3-1-pro-amd-mi355x
+1891 rsibench-ai-agents-improve-own-pi-harnesses-held-out-generalization
+1892 inference-cooperative-metagov-member-governed-tee-green-ai-gateway
+1893 open-source-ai-coalition-organizes-washington-trace-act-congress
