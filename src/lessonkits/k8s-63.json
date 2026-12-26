@@ -1,0 +1,91 @@
+{
+  "$comment": "Lesson-kit content for Lesson 63 draft.",
+  "slug": "k8s-63",
+  "campaign": "k8s-63",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 63,
+    "title": "Kubernetes from Zero, part 63: DNS, CoreDNS and NodeLocal cache",
+    "shortTitle": "DNS and CoreDNS",
+    "description": "Read resolv.conf search domains and ndots, trace lookups through kube-dns to CoreDNS, debug failing names, and see how NodeLocal DNSCache shortens the path.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-63-dns-and-coredns/",
+    "source": "src/content/posts/k8s-from-zero-63-dns-and-coredns.md",
+    "tested": "Every command ran on a three-node kind v0.33.0 cluster (node v1.37.0, kubectl v1.37.2) on 30 Nov 2026",
+    "cluster": "k8s-ep28",
+    "rule": "Pods resolve cluster names through the kube-dns Service to CoreDNS; search lists and ndots decide how many queries a short name costs."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-63.jpg",
+    "alt": "Hero pending: teal paper nameservers and coral query trails between nested zone folders.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 64, NetworkPolicy",
+    "summary": "Default deny, selectors, testing, DNS egress.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-64-networkpolicy/",
+    "urlLabel": "Lesson page"
+  },
+  "cheatsheet": {
+    "intro": "CoreDNS, resolv.conf, ndots, headless DNS, debugging, NodeLocal.",
+    "boards": [
+      {
+        "title": "Resolver",
+        "hint": "defaults",
+        "headName": "Piece",
+        "headRole": "Role",
+        "headWhere": "Where",
+        "rows": [
+          {"name": "kube-dns", "role": "ClusterIP fronting CoreDNS.", "where": "kube-system"},
+          {"name": "search", "role": "Suffix list for relative names.", "where": "/etc/resolv.conf"},
+          {"name": "ndots:5", "role": "Dots threshold before FQDN.", "where": "resolv options"},
+          {"name": "dnsPolicy", "role": "ClusterFirst, None, Default.", "where": "Pod spec"}
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Debug DNS",
+        "commands": [
+          {"cmd": "kubectl exec -n k8s-from-zero client -- cat /etc/resolv.conf", "note": "nameserver and search"},
+          {"cmd": "kubectl exec client -- dig +comments web", "note": "search trials"},
+          {"cmd": "kubectl -n kube-system get configmap coredns -o jsonpath='{.data.Corefile}'", "note": "Corefile"},
+          {"cmd": "kubectl -n kube-system logs deploy/coredns --tail=20", "note": "NXDOMAIN and forward errors"},
+          {"cmd": "kubectl get endpointslice -l kubernetes.io/service-name=kube-dns -n kube-system", "note": "CoreDNS backends"}
+        ]
+      },
+      {
+        "title": "Labs",
+        "commands": [
+          {"cmd": "kubectl apply -f ndots2 pod manifest", "note": "dnsConfig.options ndots"},
+          {"cmd": "kubectl exec client -- dig +short web-headless.k8s-from-zero.svc.cluster.local", "note": "headless A records"},
+          {"cmd": "kubectl exec client -- dig +tcp kubernetes.default.svc.cluster.local", "note": "TCP 53"}
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "kind cluster, namespace k8s-from-zero; keep client Pod when possible.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          {"q": "Why can a short Service name cause multiple DNS queries?", "a": "search suffixes are tried while dot count is below ndots.", "lines": 2},
+          {"q": "Why allow TCP 53 in NetworkPolicy?", "a": "Large answers and some resolvers fall back to TCP DNS.", "lines": 2}
+        ]
+      },
+      {
+        "title": "Lab",
+        "exercises": [
+          {"q": "Compare dig timing for FQDN versus short name web.", "a": "Short names often show higher query time due to search fan-out.", "lines": 2}
+        ]
+      }
+    ]
+  }
+}

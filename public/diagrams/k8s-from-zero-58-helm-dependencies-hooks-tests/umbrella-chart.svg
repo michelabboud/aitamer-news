@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">Umbrella chart with file dependencies and merged values</title>
+<desc id="d">Chart umbrella version 1.4.0 lists dependencies in Chart.yaml, child chart version 0.2.x from a file repository. helm dependency update vendors child-0.2.1.tgz under charts/. Helm renders the parent templates plus each subchart with values nested under the dependency name, here child.replicaCount flows into the child Deployment.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">Parent chart bundles subcharts and passes nested values</text>
+<rect class="boxb" x="24" y="56" width="240" height="120" rx="10"/>
+<text class="tm" x="40" y="82">umbrella/</text>
+<text class="ts" x="40" y="104">Chart.yaml dependencies[]</text>
+<text class="ts" x="40" y="124">values.yaml child.replicaCount: 2</text>
+<text class="ts" x="40" y="144">templates/ (hooks)</text>
+<text class="ts" x="40" y="164">charts/child-0.2.1.tgz</text>
+<rect class="boxs" x="320" y="72" width="200" height="88" rx="10"/>
+<text class="tm" x="336" y="100">helm dependency update</text>
+<text class="ts" x="336" y="122">vendors child into charts/</text>
+<text class="ts" x="336" y="142">locks versions in Chart.lock</text>
+<line class="ln" x1="264" y1="116" x2="320" y2="116" marker-end="url(#ah)"/>
+<rect class="box" x="568" y="56" width="208" height="120" rx="10"/>
+<text class="tm" x="584" y="82">child subchart</text>
+<text class="ts" x="584" y="104">version 0.2.1</text>
+<text class="ts" x="584" y="124">Deployment template</text>
+<text class="ts" x="584" y="144">replicas: .Values.replicaCount</text>
+<line class="lnc" x1="520" y1="116" x2="568" y2="116" marker-end="url(#ahc)"/>
+<rect class="panel" x="24" y="210" width="752" height="90" rx="10"/>
+<text class="tm" x="40" y="238">helm template demo umbrella</text>
+<text class="ts" x="40" y="260">Parent hook ConfigMaps plus child Deployment demo-child with replicas 2 from merged values.</text>
+<text class="ts" x="40" y="282">Subchart values live under the dependency name in the parent values file.</text>
+<rect class="boxn" x="24" y="320" width="360" height="76" rx="10"/>
+<text class="ts" x="40" y="342">conditions: optional dependencies</text>
+<text class="ts" x="40" y="362">alias: install the same chart twice under different value keys</text>
+<rect class="boxc" x="416" y="320" width="360" height="76" rx="10"/>
+<text class="tc" x="432" y="342">tags: enable or disable groups</text>
+<text class="ts" x="432" y="362">Our lab uses a single unconditional child dependency</text>
+</svg>

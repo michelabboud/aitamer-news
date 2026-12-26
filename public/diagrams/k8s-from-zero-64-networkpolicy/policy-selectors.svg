@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">NetworkPolicy podSelector and namespaceSelector together</title>
+<desc id="d">A policy on Pods with tier=frontend in namespace shop allows ingress from Pods with tier=api in namespaces labeled env=prod. namespaceSelector matches namespace labels; podSelector matches Pod labels inside those namespaces. An empty podSelector inside a namespaceSelector peer means all Pods in the matched namespaces.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.ah { fill: #5b85b8; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3428; stroke: #d9cbb0; }
+  .ln { stroke: #8fb3d9; }
+  .ah { fill: #8fb3d9; }
+}
+</style>
+<rect class="bg" width="800" height="460"/>
+<text class="th" x="40" y="36">Who the policy applies to and who may connect</text>
+<rect class="boxn" x="40" y="70" width="320" height="160" rx="12"/>
+<text class="th" x="56" y="98">namespace shop</text>
+<text class="ts" x="56" y="120">policy targets:</text>
+<text class="tm" x="56" y="142">podSelector: tier=frontend</text>
+<rect class="boxs" x="60" y="160" width="120" height="48" rx="8"/>
+<text class="t" x="78" y="190">frontend</text>
+<rect class="boxn" x="420" y="70" width="340" height="160" rx="12"/>
+<text class="th" x="436" y="98">namespaces env=prod</text>
+<text class="ts" x="436" y="120">ingress from:</text>
+<text class="tm" x="436" y="142">namespaceSelector: env=prod</text>
+<text class="tm" x="436" y="160">podSelector: tier=api</text>
+<rect class="boxb" x="440" y="180" width="100" height="44" rx="8"/>
+<text class="t" x="458" y="208">api</text>
+<path class="ln" d="M180 184 H420"/>
+<polygon class="ah" points="420,184 412,180 412,188"/>
+<text class="ts" x="230" y="176">TCP 8080 allowed</text>
+<rect class="box" x="40" y="260" width="720" height="170" rx="12"/>
+<text class="th" x="56" y="288">Combination rules</text>
+<text class="t" x="56" y="314">ipBlock: except 169.254.169.254/32 for metadata hardening</text>
+<text class="t" x="56" y="338">egress to kube-system with namespaceSelector and port 53 UDP and TCP</text>
+<text class="t" x="56" y="362">policyTypes lists Ingress, Egress, or both; missing direction is not filtered</text>
+<text class="ts" x="56" y="400">Services are not policy objects; you filter Pod endpoints behind them.</text>
+</svg>

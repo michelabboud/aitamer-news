@@ -1,0 +1,230 @@
+{
+  "$comment": "Lesson-kit content for Lesson 60. Every fact and command is copied from the lesson post.",
+  "slug": "k8s-60",
+  "campaign": "k8s-60",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 60,
+    "title": "Kubernetes from Zero, part 60: Helm, Kustomize and helmfile",
+    "shortTitle": "Helm, Kustomize and helmfile",
+    "description": "Layer Kustomize bases and overlays with patches, compare Helm packaging to plain YAML workflows, and use helmfile to drive many releases from git.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-60-helm-vs-kustomize/",
+    "source": "src/content/posts/k8s-from-zero-60-helm-vs-kustomize.md",
+    "tested": "Kustomize v5.5 build and kubectl v1.31.4 apply -k ran on kind v0.26.0 (node v1.31.4) on 28 Nov 2026",
+    "cluster": "k8s-from-zero (kind)",
+    "rule": "Kustomize keeps one shared base and renders per-environment overlays in git. Helm packages versioned charts with values. Pick Helm for publishable apps with hooks, Kustomize for fork-free YAML overlays, and helmfile when many Helm releases share one repo."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-60.jpg",
+    "alt": "Paper cutouts of two ship wheels, one bronze and one teal, sit beside stacked chart folders labelled base and overlay on a sand-coloured desk.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 61, the flat Pod network, CNI and overlays",
+    "summary": "Why every Pod gets its own IP and how the CNI wires veth, bridges, routes and tunnels.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-61-pod-network-model-and-cni/",
+    "urlLabel": "Lesson 61"
+  },
+  "cheatsheet": {
+    "intro": "Kustomize bases and overlays, patches, generators, Helm versus Kustomize, helmfile, and commands from Lesson 60.",
+    "boards": [
+      {
+        "title": "Concepts",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "What to use",
+        "rows": [
+          {
+            "name": "Base",
+            "role": "Shared Deployment and Service YAML without environment specifics.",
+            "where": "manifests/.../base/"
+          },
+          {
+            "name": "Overlay",
+            "role": "kustomization.yaml lists the base plus namespace, labels, replicas, images, and patches.",
+            "where": "overlays/dev, overlays/prod"
+          },
+          {
+            "name": "configMapGenerator",
+            "role": "Builds ConfigMaps from literals or files without editing base.",
+            "where": "kustomization.yaml"
+          },
+          {
+            "name": "components",
+            "role": "Reusable partial kustomizations shared across overlays.",
+            "where": "components/"
+          },
+          {
+            "name": "Helm",
+            "role": "Versioned chart with values.yaml templates and optional hooks.",
+            "where": "helm install, part 59"
+          },
+          {
+            "name": "helmfile",
+            "role": "One file listing many Helm releases, versions, values paths, and needs ordering.",
+            "where": "helmfile.yaml"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Render overlay",
+            "role": "kustomize build manifests/web/overlays/dev",
+            "where": "inspect before apply"
+          },
+          {
+            "name": "Apply overlay",
+            "role": "kubectl apply -k manifests/web/overlays/dev",
+            "where": "embedded Kustomize"
+          },
+          {
+            "name": "Diff prod",
+            "role": "kubectl diff -k manifests/web/overlays/prod || true",
+            "where": "exit 1 when diff exists"
+          },
+          {
+            "name": "CI validate",
+            "role": "kustomize build overlays/prod | kubectl apply --dry-run=client -f -",
+            "where": "PR gate without cluster"
+          },
+          {
+            "name": "Remove lab",
+            "role": "kubectl delete -k manifests/web/overlays/prod",
+            "where": "same tree as apply"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kustomize v5.5, kubectl v1.31.4",
+      "items": [
+        {
+          "who": "Dev overlay",
+          "what": "kustomize build showed namespace k8s-from-zero, replicas 2, and LOG_LEVEL=debug from the strategic merge patch."
+        },
+        {
+          "who": "Prod overlay",
+          "what": "images transformer set busybox:1.37 and JSON patch set LOG_LEVEL=info with replicas 4."
+        },
+        {
+          "who": "Apply",
+          "what": "kubectl apply -k dev created web-kust Deployment and Service with two ready Pods; endpoints matched selectors."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Kustomize workflow",
+        "commands": [
+          {
+            "cmd": "kustomize build manifests/web/overlays/dev | head -n 40",
+            "note": "render dev"
+          },
+          {
+            "cmd": "kubectl apply -k manifests/web/overlays/dev",
+            "note": "apply dev"
+          },
+          {
+            "cmd": "kubectl diff -k manifests/web/overlays/prod || true",
+            "note": "preview prod delta"
+          },
+          {
+            "cmd": "kubectl apply -k manifests/web/overlays/prod",
+            "note": "switch to prod overlay"
+          }
+        ]
+      },
+      {
+        "title": "Verification",
+        "commands": [
+          {
+            "cmd": "kubectl get endpoints web-kust -o wide",
+            "note": "selector drift check"
+          },
+          {
+            "cmd": "diff -u <(kustomize build .../dev | grep replicas) <(kustomize build .../prod | grep replicas)",
+            "note": "overlay comparison"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson uses kind with node v1.31.4 and the namespace k8s-from-zero. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What problem does a Kustomize overlay solve compared to copying YAML per environment?",
+            "a": "The base stays one source of truth. Each overlay lists the base and declares only deltas: namespace, labels, replicas, images, and patches. You render with kustomize build without maintaining duplicate files.",
+            "lines": 3
+          },
+          {
+            "q": "When does Helm fit better than Kustomize?",
+            "a": "When you ship a versioned application as a chart with values consumers tune, when you need chart dependencies or lifecycle hooks, or when you publish to an OCI registry. Kustomize fits plain YAML in git and kubectl apply -k.",
+            "lines": 3
+          },
+          {
+            "q": "What does helmfile add on top of Helm?",
+            "a": "A declarative file that lists many releases with chart versions, repositories, and values paths so one command can template, diff, or sync the whole set from git.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run kustomize build on the prod overlay and grep for replicas and image. What changed versus dev?",
+            "a": "Prod should show replicas 4, busybox:1.37 from the images block, and LOG_LEVEL info from the JSON patch. Dev had replicas 2, the default busybox tag from base, and LOG_LEVEL debug.",
+            "lines": 3
+          },
+          {
+            "q": "Apply the dev overlay, then run kubectl diff -k on prod. Why might diff exit non-zero?",
+            "a": "kubectl diff compares built prod manifests to live objects. Different replicas, image tag, and env values produce a patch on the Deployment, so diff exits 1 even though that is expected.",
+            "lines": 2
+          },
+          {
+            "q": "Why check endpoints after apply?",
+            "a": "commonLabels changes that do not match the Service selector leave the Service with no backends even when Pods are Running.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You delete a strategic merge patch file but leave the patch entry in kustomization.yaml. What happens at build time?",
+            "a": "kustomize build fails because it cannot read the missing patch path. Remove or fix the patches entry before apply.",
+            "lines": 2
+          },
+          {
+            "q": "Helm upgrade and kubectl apply -k both target the same Deployment. What failure mode appears?",
+            "a": "Field manager conflicts, drift, and surprise overwrites on the next helm upgrade or apply.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

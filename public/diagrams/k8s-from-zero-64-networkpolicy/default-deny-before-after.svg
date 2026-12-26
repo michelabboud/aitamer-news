@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="t d">
+<title id="t">Default allow, then default deny with explicit permits</title>
+<desc id="d">Before any NetworkPolicy, all Pod to Pod traffic is allowed in Kubernetes. After applying a default-deny policy that selects all Pods in namespace app but defines no ingress rules, traffic is blocked until additional policies allow specific ports and peers. Egress default deny is separate and must also allow DNS if resolvers live in kube-system.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxd { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.ln { stroke: #6f8f68; stroke-width: 2; fill: none; }
+.lnd { stroke: #d9674f; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxd { fill: #4a2d2a; stroke: #e8806b; }
+  .ln { stroke: #9bb693; }
+  .lnd { stroke: #e8806b; }
+  .panel { fill: #2a2620; }
+}
+</style>
+<rect class="bg" width="800" height="450"/>
+<text class="th" x="40" y="36">Namespace app: before and after default deny</text>
+<text class="th" x="80" y="80">Before</text>
+<rect class="boxs" x="60" y="100" width="100" height="56" rx="8"/>
+<text class="t" x="82" y="132">web</text>
+<rect class="boxs" x="200" y="100" width="100" height="56" rx="8"/>
+<text class="t" x="214" y="132">api</text>
+<path class="ln" d="M160 128 H200"/>
+<text class="ts" x="120" y="120">any port</text>
+<text class="th" x="420" y="80">After default-deny</text>
+<rect class="boxd" x="400" y="100" width="100" height="56" rx="8"/>
+<text class="t" x="422" y="132">web</text>
+<rect class="boxd" x="540" y="100" width="100" height="56" rx="8"/>
+<text class="t" x="554" y="132">api</text>
+<path class="lnd" d="M500 128 H540"/>
+<text class="tc" x="480" y="120">denied</text>
+<rect class="panel" x="40" y="200" width="720" height="90" rx="12"/>
+<text class="t" x="56" y="228">Policy deny-all: podSelector {}, policyTypes [Ingress] and no ingress rules → deny all ingress to selected Pods.</text>
+<text class="ts" x="56" y="252">Separate policy api-allow-from-web: ingress from Pods with label role=web on port 8080.</text>
+<rect class="box" x="40" y="310" width="720" height="120" rx="12"/>
+<text class="th" x="56" y="338">CNI must enforce</text>
+<text class="ts" x="56" y="366">kindnet has limited support; Calico, Cilium, and cloud CNIs implement NetworkPolicy. If nothing enforces, policies are no-ops.</text>
+<text class="ts" x="56" y="390">kubectl describe networkpolicy shows events; test with an ephemeral debug Pod and curl or nc.</text>
+</svg>
