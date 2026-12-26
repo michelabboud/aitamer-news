@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-63",
+  "campaign": "k8s-63",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 63,
+    "title": "Kubernetes from Zero, part 63: DNS, CoreDNS and NodeLocal cache",
+    "shortTitle": "DNS, CoreDNS and NodeLocal cache",
+    "description": "Read resolv.conf search domains and ndots, debug CoreDNS lookups, and see how NodeLocal DNSCache shortens the path.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-63-dns-and-coredns/",
+    "source": "src/content/posts/k8s-from-zero-63-dns-and-coredns.md",
+    "tested": "DNS, CoreDNS debug and NodeLocal DNSCache pages opened 24 Dec 2026; no nslookup ran here",
+    "cluster": "n/a",
+    "rule": "Pods search their namespace first. CoreDNS answers through the kube-dns Service. NodeLocal DNSCache can keep that lookup on the node."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-63.jpg",
+    "alt": "Concentric teal paper rings catch a pale beam above a coral paper reef, with a rolled cream scroll on sand at the lower left.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next lessons.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 63.",
+    "boards": [
+      {
+        "title": "DNS path",
+        "hint": "recap",
+        "headName": "Piece",
+        "headRole": "Does",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "resolv.conf",
+            "role": "nameserver, search, ndots:5",
+            "where": "kubelet writes it"
+          },
+          {
+            "name": "kube-dns Service",
+            "role": "Cluster DNS IP",
+            "where": "CoreDNS Pods"
+          },
+          {
+            "name": "search list",
+            "role": "namespace first",
+            "where": "short names"
+          },
+          {
+            "name": "NodeLocal DNSCache",
+            "role": "node cache",
+            "where": "not default on kind"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl exec dnsutils -- cat /etc/resolv.conf",
+            "note": "nameserver, search, ndots"
+          },
+          {
+            "cmd": "kubectl exec dnsutils -- nslookup kubernetes.default",
+            "note": "cluster DNS check"
+          },
+          {
+            "cmd": "kubectl get pods -n kube-system -l k8s-app=kube-dns",
+            "note": "CoreDNS Pods"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No cluster DNS lookup ran in the writing environment.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "A Pod in test looks up data. Where does that query search?",
+            "a": "The test namespace. Use data.prod for a Service in prod.",
+            "lines": 3
+          },
+          {
+            "q": "What is the cluster DNS Service named?",
+            "a": "kube-dns, for compatibility. CoreDNS Pods keep k8s-app=kube-dns.",
+            "lines": 3
+          },
+          {
+            "q": "What is the default dnsPolicy when unset?",
+            "a": "ClusterFirst.",
+            "lines": 2
+          },
+          {
+            "q": "Does kind enable NodeLocal DNSCache by default?",
+            "a": "No.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
