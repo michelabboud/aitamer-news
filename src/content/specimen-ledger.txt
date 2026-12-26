@@ -1883,3 +1883,7 @@
 1880 openai-ends-intel-mac-support-chatgpt-codex-cli-january-2027
 1881 magibu-melez-34b-apache-2-mamba-3-hybrid-turkish-multimodal
 1882 x-algorithm-commit-303c941-reply-spam-threshold-rust-rescore
+1883 openai-codex-christmas-double-usage-reset-dec-25-26
+1884 ant-group-ling-3-3-flash-open-weights-560b-1m-context-ling-harness
+1885 anthropic-sholto-douglas-confirms-opus-5-6-guardrail-paranoia
+1886 respan-gateway-0-4-0-mcp-security-fixes
