@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">ExternalDNS turns Kubernetes objects into DNS records</title>
+<desc id="d">ExternalDNS watches sources you name, such as Service, Ingress, or Gateway API routes. It computes the desired records, usually from an annotation or from the Ingress host. It writes them at a DNS provider. A TXT record carries the txt-owner-id so this controller knows which records it owns. It is not a DNS server. kind has no public zone. Use dry-run against a provider you control, or stop at the desired-record list.</desc>
+
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="460" rx="12"/>
+<text class="th" x="24" y="32">It writes to a DNS provider. It does not answer queries.</text>
+<rect class="boxb" x="20" y="64" width="180" height="120" rx="10"/>
+<text class="tm" x="34" y="88">sources</text>
+<text class="ts" x="34" y="106">Service</text>
+<text class="ts" x="34" y="124">Ingress</text>
+<text class="ts" x="34" y="142">HTTPRoute</text>
+<text class="ts" x="34" y="160">annotation or host</text>
+<line class="ln" x1="200" y1="124" x2="240" y2="124" marker-end="url(#ah)"/>
+<rect class="boxc" x="240" y="64" width="200" height="120" rx="10"/>
+<text class="tc" x="254" y="88">ExternalDNS</text>
+<text class="ts" x="254" y="106">desired records</text>
+<text class="ts" x="254" y="124">--domain-filter</text>
+<text class="ts" x="254" y="142">--txt-owner-id</text>
+<text class="ts" x="254" y="160">--dry-run first</text>
+<line class="lnc" x1="440" y1="100" x2="480" y2="80" marker-end="url(#ahc)"/>
+<rect class="boxn" x="480" y="56" width="296" height="80" rx="10"/>
+<text class="tm" x="494" y="80">DNS provider</text>
+<text class="ts" x="494" y="98">Route 53, Cloud DNS, others</text>
+<text class="ts" x="494" y="116">A and TXT records</text>
+<line class="ln" x1="440" y1="150" x2="480" y2="180" marker-end="url(#ah)"/>
+<rect class="box" x="480" y="156" width="296" height="70" rx="10"/>
+<text class="tm" x="494" y="180">not CoreDNS</text>
+<text class="ts" x="494" y="198">in-cluster DNS is separate</text>
+<rect class="panel" x="20" y="260" width="756" height="160" rx="10"/>
+<text class="tm" x="34" y="284">Ownership</text>
+<text class="ts" x="34" y="302">TXT records store the owner id. A second cluster with the</text>
+<text class="ts" x="34" y="320">same id will treat those records as its own.</text>
+<text class="ts" x="34" y="338">policy upsert-only never deletes. policy sync deletes</text>
+<text class="ts" x="34" y="356">records this owner created when the source goes away.</text>
+<text class="ts" x="34" y="374">No new in-tree providers. New ones are webhooks.</text>
+
+</svg>
