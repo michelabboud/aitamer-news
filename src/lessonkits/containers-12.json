@@ -1,0 +1,186 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 12. Every fact and command is copied from the lesson post.",
+  "slug": "containers-12",
+  "campaign": "containers-12",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 12,
+    "title": "Containers from Zero, part 12: tags, digests and a registry of your own",
+    "shortTitle": "Tags, digests and a registry of your own",
+    "description": "Run registry:3 on 127.0.0.1:5000, push the notes image, overwrite a tag, roll back by digest, and pin postgres:18-alpine to the digest you pulled.",
+    "url": "https://aitamer.news/posts/containers-from-zero-12-tags-digests-and-a-registry-of-your-own/",
+    "source": "src/content/posts/containers-from-zero-12-tags-digests-and-a-registry-of-your-own.md",
+    "tested": "Pushed notes-web to registry:3, overwrote tag 11, pinned postgres by digest, 23 Dec 2026",
+    "cluster": "one Docker Engine host",
+    "rule": "A tag is a movable name. A digest names one image. Keep the digest when you need to roll back."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-12.jpg",
+    "alt": "A sand paper quay holds a closed slate-blue shipping container, two cream crates with a tag on the larger one, a coral cord ending in a wax seal, and a cream hut with a blank square window, against torn-paper hills and layered blue water.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 13, run as non-root, with less power",
+    "summary": "The web process runs as UID 10001, with capabilities dropped and a read-only root filesystem.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "A local registry, tags versus digests, and pinning postgres, from Lesson 12.",
+    "boards": [
+      {
+        "title": "Names",
+        "hint": "tag and digest",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "tag",
+            "role": "A movable name, default latest",
+            "where": "notes-web:11"
+          },
+          {
+            "name": "digest",
+            "role": "Content hash of the manifest",
+            "where": "sha256:..."
+          },
+          {
+            "name": "registry name",
+            "role": "HOST:PORT/repo:tag",
+            "where": "127.0.0.1:5000/notes-web:11"
+          }
+        ],
+        "note": "A tag is a movable name. A digest names one image. Keep the digest when you need to roll back."
+      },
+      {
+        "title": "Lab registry",
+        "hint": "registry:3",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "bind",
+            "role": "127.0.0.1:5000",
+            "where": "localhost only"
+          },
+          {
+            "name": "check",
+            "role": "curl /v2/",
+            "where": "{}"
+          },
+          {
+            "name": "pin db",
+            "role": "postgres@sha256:...",
+            "where": "from RepoDigests"
+          }
+        ],
+        "note": "Commands and sizes come from the lesson lab on 23 December 2026."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "IDs and sizes differ on your machine",
+      "items": [
+        {
+          "who": "docker run -d --name reg",
+          "what": "lab registry"
+        },
+        {
+          "who": "docker push 127.0.0.1:50",
+          "what": "prints digest"
+        },
+        {
+          "who": "docker buildx imagetools",
+          "what": "current digest"
+        }
+      ],
+      "note": "Optional lab. Engine 29.1.3, Compose 2.40.3, 23 December 2026."
+    },
+    "commandGroups": [
+      {
+        "title": "Key commands",
+        "commands": [
+          {
+            "cmd": "docker run -d --name registry -p 127.0.0.1:5000:5000 registry:3",
+            "note": "lab registry"
+          },
+          {
+            "cmd": "docker push 127.0.0.1:5000/notes-web:11",
+            "note": "prints digest"
+          },
+          {
+            "cmd": "docker buildx imagetools inspect 127.0.0.1:5000/notes-web:11",
+            "note": "current digest"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and sizes will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does a digest name?",
+            "a": "One image manifest.",
+            "lines": 2
+          },
+          {
+            "q": "Why bind the registry to 127.0.0.1?",
+            "a": "So only this machine can push; the lab registry has no TLS.",
+            "lines": 2
+          },
+          {
+            "q": "What happens when you overwrite a tag?",
+            "a": "The tag moves. The old digest still names the old image.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "What does curl http://127.0.0.1:5000/v2/ return?",
+            "a": "{}",
+            "lines": 2
+          },
+          {
+            "q": "Where do you read the digest you pulled for postgres:18-alpine?",
+            "a": "docker image inspect ... RepoDigests",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You pull by the old digest after the tag moved. Which image do you get?",
+            "a": "The first image, the one that digest names.",
+            "lines": 2
+          },
+          {
+            "q": "compose push skips web. Why?",
+            "a": "The service has build: and no image: name.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
