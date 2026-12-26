@@ -154,6 +154,7 @@ const CONTAINERS_ARCS: readonly SeriesArc[] = [
   { name: 'The pieces', start: 1, end: 6 },
   { name: 'The app', start: 7, end: 7 },
   { name: 'Change, failure, and cleanup', start: 8, end: 10 },
+  { name: 'One machine, done properly', start: 11, end: 20 },
 ];
 
 const CONTAINERS_LESSONS: readonly { post: string; kit: string; arc: string }[] = [
