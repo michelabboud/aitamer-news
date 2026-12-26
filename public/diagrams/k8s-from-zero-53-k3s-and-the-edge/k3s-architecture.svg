@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" role="img" aria-labelledby="t d">
+<title id="t">k3s server and agent roles</title>
+<desc id="d">A k3s server runs the control plane and datastore. An agent runs kubelet, the runtime, and CNI. A single server with SQLite is a full cluster. HA uses three or more servers with embedded etcd.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #0078d4; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="820" height="420" rx="12"/>
+
+<text class="th" x="24" y="32">Servers hold the control plane</text>
+<rect class="boxa" x="50" y="70" width="340" height="280" rx="10"/>
+<text class="th" x="220" y="110" text-anchor="middle">k3s server</text>
+<rect class="box" x="80" y="135" width="280" height="40" rx="8"/>
+<text class="t" x="220" y="160" text-anchor="middle">API server and controllers</text>
+<rect class="boxb" x="80" y="190" width="280" height="40" rx="8"/>
+<text class="t" x="220" y="215" text-anchor="middle">SQLite, or etcd in HA</text>
+<rect class="boxs" x="80" y="245" width="280" height="40" rx="8"/>
+<text class="t" x="220" y="270" text-anchor="middle">kubelet, runtime, CNI</text>
+<text class="ts" x="220" y="320" text-anchor="middle">One server is already a cluster</text>
+<rect class="boxc" x="430" y="70" width="340" height="280" rx="10"/>
+<text class="th" x="600" y="110" text-anchor="middle">k3s agent</text>
+<rect class="boxs" x="460" y="150" width="280" height="50" rx="8"/>
+<text class="t" x="600" y="180" text-anchor="middle">kubelet, runtime, CNI</text>
+<rect class="box" x="460" y="220" width="280" height="50" rx="8"/>
+<text class="t" x="600" y="250" text-anchor="middle">No datastore</text>
+<text class="ts" x="600" y="320" text-anchor="middle">Joins with K3S_URL and K3S_TOKEN</text>
+
+</svg>
