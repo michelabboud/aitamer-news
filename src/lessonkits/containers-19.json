@@ -1,0 +1,190 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 19. Every fact and command is copied from the lesson post.",
+  "slug": "containers-19",
+  "campaign": "containers-19",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 19,
+    "title": "Containers from Zero, part 19: upgrade and roll back on one machine",
+    "shortTitle": "Upgrade and roll back on one machine",
+    "description": "Move the database password into a Compose secret, upgrade the notes image, smoke-test, retag the saved image, and separate PostgreSQL minor from major.",
+    "url": "https://aitamer.news/posts/containers-from-zero-19-upgrade-and-roll-back-on-one-machine/",
+    "source": "src/content/posts/containers-from-zero-19-upgrade-and-roll-back-on-one-machine.md",
+    "tested": "Mounted a Compose secret, rebuilt web, rolled back by tag, 23 Dec 2026",
+    "cluster": "one Docker Engine host",
+    "rule": "Backup first, start the new image, smoke-test, and keep the previous image tagged so you can retag it to roll back."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-19.jpg",
+    "alt": "A closed slate-blue shipping container sits at the left of a cream surface, a sealed cream envelope with a coral wax seal in front, an open kraft crate of stacked papers, and a second open crate on a raised shelf with a blank tag, against torn kraft-paper hills and layered blue water.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 20, checkpoint lab",
+    "summary": "Five faults from parts 11 to 19, then a map from Compose to Kubernetes.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Compose secrets, the upgrade loop, and PostgreSQL minor versus major, from Lesson 19.",
+    "boards": [
+      {
+        "title": "Secret",
+        "hint": "file mount",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "file",
+            "role": "db_password.txt",
+            "where": "host"
+          },
+          {
+            "name": "mount",
+            "role": "/run/secrets/db_password",
+            "where": "in db"
+          },
+          {
+            "name": "postgres",
+            "role": "POSTGRES_PASSWORD_FILE",
+            "where": "first init only"
+          }
+        ],
+        "note": "Backup first, start the new image, smoke-test, and keep the previous image tagged so you can retag it to roll back."
+      },
+      {
+        "title": "Upgrade",
+        "hint": "one machine",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "minor PG",
+            "role": "18.x to 18.y",
+            "where": "same volume"
+          },
+          {
+            "name": "major PG",
+            "role": "18 to 19",
+            "where": "dump and restore"
+          },
+          {
+            "name": "rollback",
+            "role": "retag notes-web:before",
+            "where": "saved tag"
+          }
+        ],
+        "note": "Commands and sizes come from the lesson lab on 23 December 2026."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "IDs and sizes differ on your machine",
+      "items": [
+        {
+          "who": "docker compose exec db c",
+          "what": "secret file"
+        },
+        {
+          "who": "docker compose up -d --w",
+          "what": "wait for healthy"
+        },
+        {
+          "who": "curl http://127.0.0.1:80",
+          "what": "smoke test"
+        }
+      ],
+      "note": "Optional lab. Engine 29.1.3, Compose 2.40.3, 23 December 2026."
+    },
+    "commandGroups": [
+      {
+        "title": "Key commands",
+        "commands": [
+          {
+            "cmd": "docker compose exec db cat /run/secrets/db_password",
+            "note": "secret file"
+          },
+          {
+            "cmd": "docker compose up -d --wait",
+            "note": "wait for healthy"
+          },
+          {
+            "cmd": "curl http://127.0.0.1:8080/healthz",
+            "note": "smoke test"
+          },
+          {
+            "cmd": "docker tag notes-web:before notes-web:latest",
+            "note": "roll back"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and sizes will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Where is a Compose secret mounted?",
+            "a": "/run/secrets/<secret_name>",
+            "lines": 2
+          },
+          {
+            "q": "Does changing POSTGRES_PASSWORD_FILE change an existing volume password?",
+            "a": "No. POSTGRES_* apply only on an empty data directory.",
+            "lines": 2
+          },
+          {
+            "q": "What is the difference between a PostgreSQL minor and major upgrade?",
+            "a": "Minor reuses the data directory. Major needs dump/restore or pg_upgrade.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "What did /healthz print after the rebuild?",
+            "a": "ok",
+            "lines": 2
+          },
+          {
+            "q": "What PostgreSQL version did the lab print?",
+            "a": "18.7",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You point postgres:19 at the 18 volume. What should you expect?",
+            "a": "The server refuses the incompatible data directory.",
+            "lines": 2
+          },
+          {
+            "q": "You roll back by tag latest after latest moved. What can go wrong?",
+            "a": "latest may no longer name the good image. Retag notes-web:before as latest.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

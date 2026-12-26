@@ -1,0 +1,186 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 18. Every fact and command is copied from the lesson post.",
+  "slug": "containers-18",
+  "campaign": "containers-18",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 18,
+    "title": "Containers from Zero, part 18: profiles, overrides and one-off jobs",
+    "shortTitle": "Profiles, overrides and one-off jobs",
+    "description": "Use compose.override.yaml, a tools profile, docker compose run --rm for a backup job, and docker compose config to see the merged file.",
+    "url": "https://aitamer.news/posts/containers-from-zero-18-profiles-overrides-and-one-off-jobs/",
+    "source": "src/content/posts/containers-from-zero-18-profiles-overrides-and-one-off-jobs.md",
+    "tested": "Merged compose.override.yaml, ran a profiled backup job, 23 Dec 2026",
+    "cluster": "one Docker Engine host",
+    "rule": "Keep the base file stable. Put local changes in an override, and run backup as a one-off job."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-18.jpg",
+    "alt": "A closed slate-blue shipping container sits at the upper left of a cream surface, beside a lined cream sheet with a smaller sand sheet clipped on top by a coral paperclip, and a navy tray holding one cream slip, against torn kraft-paper hills and layered blue water.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 19, upgrade and roll back on one machine",
+    "summary": "A Compose secret, a smoke test, and rollback by retagging the saved previous image.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Overrides, profiles, compose run --rm, and compose config, from Lesson 18.",
+    "boards": [
+      {
+        "title": "Merge",
+        "hint": "two files",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "compose.yaml",
+            "role": "base",
+            "where": "always read"
+          },
+          {
+            "name": "compose.override.yaml",
+            "role": "automatic overlay",
+            "where": "no -f needed"
+          },
+          {
+            "name": "compose config",
+            "role": "merged model",
+            "where": "APP_TITLE Override notes"
+          }
+        ],
+        "note": "Keep the base file stable. Put local changes in an override, and run backup as a one-off job."
+      },
+      {
+        "title": "Jobs",
+        "hint": "profiles",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "no profiles",
+            "role": "always enabled",
+            "where": "db, web, proxy"
+          },
+          {
+            "name": "profiles: [tools]",
+            "role": "backup",
+            "where": "hidden from default up"
+          },
+          {
+            "name": "run --rm backup",
+            "role": "one-off",
+            "where": "98 line dump"
+          }
+        ],
+        "note": "Commands and sizes come from the lesson lab on 23 December 2026."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "IDs and sizes differ on your machine",
+      "items": [
+        {
+          "who": "docker compose config | ",
+          "what": "merged title"
+        },
+        {
+          "who": "docker compose config --",
+          "what": "hides backup"
+        },
+        {
+          "who": "docker compose run --rm ",
+          "what": "pg_dump once"
+        }
+      ],
+      "note": "Optional lab. Engine 29.1.3, Compose 2.40.3, 23 December 2026."
+    },
+    "commandGroups": [
+      {
+        "title": "Key commands",
+        "commands": [
+          {
+            "cmd": "docker compose config | grep APP_TITLE",
+            "note": "merged title"
+          },
+          {
+            "cmd": "docker compose config --services",
+            "note": "hides backup"
+          },
+          {
+            "cmd": "docker compose run --rm backup",
+            "note": "pg_dump once"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and sizes will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "When is compose.override.yaml loaded?",
+            "a": "By default, with compose.yaml, without -f.",
+            "lines": 2
+          },
+          {
+            "q": "Does compose up start a profiled backup service?",
+            "a": "No, unless the profile is enabled or the service is named.",
+            "lines": 2
+          },
+          {
+            "q": "What does --rm do on compose run?",
+            "a": "Removes the one-off container when it exits.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "With the override present, what h1 did curl show?",
+            "a": "Override notes",
+            "lines": 2
+          },
+          {
+            "q": "After removing the override?",
+            "a": "Kitchen notes",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You name backup in compose run without --profile tools. Does it run?",
+            "a": "Yes. Naming the service activates it.",
+            "lines": 2
+          },
+          {
+            "q": "compose run publishes ports?",
+            "a": "No, unless you pass --service-ports.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
