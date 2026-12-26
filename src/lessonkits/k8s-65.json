@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-65",
+  "campaign": "k8s-65",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 65,
+    "title": "Kubernetes from Zero, part 65: Cilium and eBPF",
+    "shortTitle": "Cilium and eBPF",
+    "description": "See how Cilium uses eBPF for the datapath, kube-proxy replacement, Hubble flows, and L7 policy.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-65-cilium-and-ebpf/",
+    "source": "src/content/posts/k8s-from-zero-65-cilium-and-ebpf.md",
+    "tested": "Cilium 1.20.6, Hubble, kube-proxy replacement pages opened 24 Dec 2026; no lab ran here",
+    "cluster": "n/a",
+    "rule": "Cilium attaches eBPF programs at XDP, TC, and sockets. kube-proxy replacement needs kubeProxyReplacement=true and the API server address."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-65.jpg",
+    "alt": "A slate-blue paper network switch with coral port lights sends blue and coral cables through a magnifying glass to three coral hexagonal pods, each stamped with a cream ship's wheel, on torn cream paper with navy and rust corners.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 66, Gateway API deep dive",
+    "summary": "GatewayClass, Gateway, HTTPRoute, TLS, and traffic splitting.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-66-gateway-api-deep-dive/",
+    "urlLabel": "Lesson 66"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 65.",
+    "boards": [
+      {
+        "title": "Cilium datapath",
+        "hint": "recap",
+        "headName": "Piece",
+        "headRole": "Means",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "eBPF hooks",
+            "role": "XDP, TC, sockets",
+            "where": "identity on packets"
+          },
+          {
+            "name": "kube-proxy replacement",
+            "role": "kubeProxyReplacement=true",
+            "where": "needs API server address if kube-proxy skipped"
+          },
+          {
+            "name": "Hubble",
+            "role": "flows and drop verdicts",
+            "where": "Relay joins every node"
+          },
+          {
+            "name": "L7 policy",
+            "role": "HTTP method and path",
+            "where": "CiliumNetworkPolicy"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "helm install cilium cilium/cilium --version 1.20.6 --namespace kube-system --set kubeProxyReplacement=true --set k8sServiceHost=${API_SERVER_IP} --set k8sServicePort=${API_SERVER_PORT}",
+            "note": "full replacement when kube-proxy was skipped"
+          },
+          {
+            "cmd": "helm upgrade cilium cilium/cilium --version 1.20.6 --namespace kube-system --reuse-values --set hubble.relay.enabled=true",
+            "note": "enable Hubble Relay"
+          },
+          {
+            "cmd": "hubble observe -P",
+            "note": "list flows through a port-forward"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No Cilium lab ran here. kindnet does not load these eBPF programs.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "Where can Cilium attach eBPF programs on the packet path?",
+            "a": "At XDP on the NIC, at TC on the interface, and at socket hooks such as connect().",
+            "lines": 3
+          },
+          {
+            "q": "What Helm value enables full kube-proxy replacement?",
+            "a": "kubeProxyReplacement=true. If kube-proxy was skipped, also set k8sServiceHost and k8sServicePort.",
+            "lines": 3
+          },
+          {
+            "q": "What does a Hubble DROPPED verdict prove?",
+            "a": "That policy refused the flow. Listing a policy object does not prove a drop.",
+            "lines": 3
+          },
+          {
+            "q": "Which Kubernetes versions did Cilium 1.20.6 list as e2e tested on 24 December 2026?",
+            "a": "1.33 through 1.36. A 1.38 install was unverified against that table.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
