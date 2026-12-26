@@ -1,0 +1,152 @@
+{
+  "slug": "k8s-99",
+  "campaign": "k8s-99",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 99,
+    "title": "Kubernetes from Zero, part 99: Dynamic Resource Allocation",
+    "shortTitle": "Dynamic Resource Allocation",
+    "description": "Claim GPUs and other devices with DRA ResourceClaims and DeviceClasses on Kubernetes v1.38.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-99-dynamic-resource-allocation/",
+    "source": "src/content/posts/k8s-from-zero-99-dynamic-resource-allocation.md",
+    "tested": "DRA concept, setup, allocate, and API object pages opened 25 Dec 2026",
+    "cluster": "n/a",
+    "rule": "DRA claims named devices with attributes. Count-only device requests stay the older path."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-99.jpg",
+    "alt": "A cream claim ticket is clipped with a coral clip to a tray of slate paper slices.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 99.",
+    "boards": [
+      {
+        "title": "Status",
+        "hint": "v1.38",
+        "headName": "Item",
+        "headRole": "State",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "DRA",
+            "role": "Stable since v1.35, locked",
+            "where": "concept page"
+          },
+          {
+            "name": "setup task",
+            "role": "Server at least v1.34",
+            "where": "set up DRA"
+          },
+          {
+            "name": "DRAPreemption",
+            "role": "Alpha, default off",
+            "where": "v1.38"
+          }
+        ]
+      },
+      {
+        "title": "Objects",
+        "hint": "resource.k8s.io/v1",
+        "headName": "Kind",
+        "headRole": "Role",
+        "headWhere": "Who writes it",
+        "rows": [
+          {
+            "name": "ResourceSlice",
+            "role": "Published devices",
+            "where": "driver"
+          },
+          {
+            "name": "DeviceClass",
+            "role": "Category plus CEL",
+            "where": "admin or driver"
+          },
+          {
+            "name": "ResourceClaim",
+            "role": "Request, shareable",
+            "where": "workload or template"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get deviceclasses",
+            "note": "verify DRA APIs"
+          },
+          {
+            "cmd": "kubectl get resourceslices",
+            "note": "list published devices"
+          },
+          {
+            "cmd": "kubectl apply -f https://k8s.io/examples/dra/deviceclass.yaml",
+            "note": "create the example DeviceClass"
+          },
+          {
+            "cmd": "kubectl apply -f https://k8s.io/examples/dra/resourceclaimtemplate.yaml",
+            "note": "create a per-Pod template"
+          },
+          {
+            "cmd": "kubectl apply -f https://k8s.io/examples/dra/resourceclaim.yaml",
+            "note": "create a shareable claim"
+          },
+          {
+            "cmd": "kubectl get resourceclaims",
+            "note": "list claims"
+          },
+          {
+            "cmd": "kubectl get resourceclaimtemplates",
+            "note": "list templates"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Since which Kubernetes version do the current DRA docs say the feature is stable?",
+            "a": "v1.35. The feature is locked, and the gate is ignored.",
+            "lines": 2
+          },
+          {
+            "q": "What does a ResourceClaimTemplate create?",
+            "a": "One ResourceClaim per Pod, deleted when that Pod terminates.",
+            "lines": 2
+          },
+          {
+            "q": "Where must a named ResourceClaim live?",
+            "a": "In the same namespace as the Pod that references it.",
+            "lines": 2
+          },
+          {
+            "q": "Name two DRA benefits the concept page lists over device plugins.",
+            "a": "CEL filtering and device sharing. Per-workload configuration is another.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

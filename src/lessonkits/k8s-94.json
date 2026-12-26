@@ -1,0 +1,136 @@
+{
+  "slug": "k8s-94",
+  "campaign": "k8s-94",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 94,
+    "title": "Kubernetes from Zero, part 94: Platform engineering",
+    "shortTitle": "Platform engineering",
+    "description": "Treat the cluster as an internal platform: golden paths, Backstage templates, and self-service namespaces.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-94-platform-engineering/",
+    "source": "src/content/posts/k8s-from-zero-94-platform-engineering.md",
+    "tested": "CNCF platforms paper and Backstage template docs opened 25 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Give teams a supported path and a bounded namespace. Keep cluster-admin with the platform."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-94.jpg",
+    "alt": "A cream paper path of stepping stones leads to a slate paper kiosk with an open hatch and stacked cream cards.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 94.",
+    "boards": [
+      {
+        "title": "Platform",
+        "hint": "CNCF paper",
+        "headName": "Piece",
+        "headRole": "What users see",
+        "headWhere": "Source",
+        "rows": [
+          {
+            "name": "portal",
+            "role": "Consistent web experience",
+            "where": "platforms paper"
+          },
+          {
+            "name": "templates",
+            "role": "Golden path defaults",
+            "where": "platforms paper"
+          },
+          {
+            "name": "self-service APIs",
+            "role": "Request without a ticket queue",
+            "where": "platforms paper"
+          }
+        ]
+      },
+      {
+        "title": "Backstage",
+        "hint": "25 Dec 2026",
+        "headName": "Item",
+        "headRole": "Detail",
+        "headWhere": "Checked",
+        "rows": [
+          {
+            "name": "Software Templates",
+            "role": "Skeleton, variables, publish",
+            "where": "/create"
+          },
+          {
+            "name": "Backstage",
+            "role": "CNCF incubating, Apache-2.0",
+            "where": "v1.58.0"
+          },
+          {
+            "name": "namespace",
+            "role": "Team boundary plus quota and RBAC",
+            "where": "Kubernetes"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get ns",
+            "note": "list namespaces"
+          },
+          {
+            "cmd": "kubectl create namespace team-a",
+            "note": "create the namespace primitive"
+          },
+          {
+            "cmd": "kubectl auth can-i create namespaces",
+            "note": "product teams should usually get no"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Name three experiences the CNCF platforms paper lists for a good platform.",
+            "a": "Web portals, project templates, and self-service APIs.",
+            "lines": 2
+          },
+          {
+            "q": "Where do imported Backstage Software Templates appear?",
+            "a": "Under /create.",
+            "lines": 2
+          },
+          {
+            "q": "What should a platform add besides the Namespace object?",
+            "a": "ResourceQuota, LimitRange, RoleBinding, and a default NetworkPolicy.",
+            "lines": 3
+          },
+          {
+            "q": "Who should usually be allowed to create namespaces?",
+            "a": "The platform identity. Product teams request a namespace through the platform.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
