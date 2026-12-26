@@ -1,0 +1,150 @@
+{
+  "slug": "k8s-44",
+  "campaign": "k8s-44",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 44,
+    "title": "Kubernetes from Zero, part 44: AKS scaling, node pools and cost",
+    "shortTitle": "AKS scaling, node pools and cost",
+    "description": "Scale pods with HPA and the KEDA add-on, compare Cluster Autoscaler with node auto-provisioning, size user pools and Spot capacity, and enable AKS cost analysis.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-44-aks-scaling-and-cost/",
+    "source": "src/content/posts/k8s-from-zero-44-aks-scaling-and-cost.md",
+    "tested": "Microsoft Learn scaling, KEDA, NAP, Spot, and cost-analysis pages rechecked 16 Dec 2026; no az scale commands run on a subscription",
+    "cluster": "n/a",
+    "rule": "Scale pods with HPA or KEDA, grow nodes with Cluster Autoscaler or NAP, keep Spot on interruptible work, and turn on cost analysis before you guess at spend."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-44.jpg",
+    "alt": "A steel-blue crane on a sand pier lifts a coral-edged crate onto a dusty-blue barge while a rust-red balance scale weighs stacked cream coins against folded steel-blue crates, with a slate cloud of empty paper squares overhead.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 45, your first Amazon EKS cluster",
+    "summary": "Create an EKS cluster with eksctl, pick a compute mode, and wire kubectl with update-kubeconfig.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-45-eks-first-cluster/",
+    "urlLabel": "Lesson 45"
+  },
+  "cheatsheet": {
+    "intro": "Scaling and cost from Lesson 44.",
+    "boards": [
+      {
+        "title": "Layers",
+        "hint": "recap",
+        "headName": "Tool",
+        "headRole": "Acts on",
+        "headWhere": "Notes",
+        "rows": [
+          {
+            "name": "HPA",
+            "role": "Pod replicas",
+            "where": "CPU / custom metrics"
+          },
+          {
+            "name": "KEDA",
+            "role": "Pod replicas",
+            "where": "Events; scale to zero"
+          },
+          {
+            "name": "Cluster Autoscaler",
+            "role": "Node count",
+            "where": "Fixed pools min/max"
+          },
+          {
+            "name": "NAP",
+            "role": "Node provisioning",
+            "where": "Karpenter; SKU pick"
+          },
+          {
+            "name": "Spot pool",
+            "role": "Cheap capacity",
+            "where": "Secondary; tolerations"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "Enable KEDA",
+            "role": "az aks update --enable-keda",
+            "where": "keda-about"
+          },
+          {
+            "name": "Pool autoscaler",
+            "role": "az aks nodepool update --enable-cluster-autoscaler",
+            "where": "cluster-autoscaler"
+          },
+          {
+            "name": "Add Spot",
+            "role": "az aks nodepool add --priority Spot",
+            "where": "spot-node-pool"
+          },
+          {
+            "name": "Cost analysis",
+            "role": "az aks update --enable-cost-analysis",
+            "where": "cost-analysis"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Scale and cost",
+        "commands": [
+          {
+            "cmd": "az aks update --resource-group myResourceGroup --name myAKSCluster --enable-keda",
+            "note": "Standard clusters; Automatic already has KEDA"
+          },
+          {
+            "cmd": "az aks nodepool update --resource-group myResourceGroup --cluster-name myAKSCluster --name userpool1 --enable-cluster-autoscaler --min-count 1 --max-count 5",
+            "note": "bounds on a user pool"
+          },
+          {
+            "cmd": "az aks nodepool add --resource-group myResourceGroup --cluster-name myAKSCluster --name spotpool1 --priority Spot --eviction-policy Delete --spot-max-price -1 --enable-cluster-autoscaler --min-count 1 --max-count 3 --mode User",
+            "note": "secondary Spot pool only"
+          },
+          {
+            "cmd": "az aks update --resource-group myResourceGroup --name myAKSCluster --enable-cost-analysis",
+            "note": "Standard or Premium; wait for Cost Management data"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read Microsoft Learn before you change production scale settings.",
+    "sections": [
+      {
+        "title": "Scaling",
+        "exercises": [
+          {
+            "q": "Why must you not attach both a KEDA ScaledObject and a separate HPA to the same Deployment?",
+            "a": "KEDA already creates and drives an HPA for that workload; a second HPA competes and produces odd scaling.",
+            "lines": 3
+          },
+          {
+            "q": "When would you choose node auto-provisioning instead of Cluster Autoscaler on fixed pools?",
+            "a": "When you want Karpenter-style VM selection from pending pod requirements instead of pre-sizing every pool SKU; AKS Automatic ships NAP preconfigured.",
+            "lines": 3
+          },
+          {
+            "q": "What must a Pod carry to schedule on an AKS Spot node pool, and why is Spot never the only pool?",
+            "a": "A toleration for kubernetes.azure.com/scalesetpriority=spot:NoSchedule (and usually matching affinity). Spot has no SLA and can be evicted; it must be a secondary pool.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

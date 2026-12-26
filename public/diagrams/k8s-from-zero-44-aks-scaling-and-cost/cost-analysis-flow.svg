@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">AKS cost analysis flow</title>
+<desc id="d">The cost analysis add-on collects usage on the cluster, reconciles it with the Azure invoice, and shows Kubernetes-scoped views in Cost Management.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #0078d4; stroke-width: 2; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.ah { fill: #6b7385; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" width="800" height="400"/>
+<text class="th" x="24" y="36">AKS cost analysis flow</text>
+<rect class="boxa" x="40" y="80" width="180" height="100" rx="6"/>
+<text class="t" x="60" y="120">AKS cluster</text>
+<text class="ts" x="60" y="142">Standard / Premium</text>
+<text class="ts" x="60" y="162">cost-agent add-on</text>
+<path class="ln" d="M220 130 H300"/>
+<rect class="boxb" x="300" y="80" width="200" height="100" rx="6"/>
+<text class="t" x="320" y="120">Usage + invoice</text>
+<text class="ts" x="320" y="142">OpenCost-based agent</text>
+<text class="ts" x="320" y="162">Reconcile ARM assets</text>
+<path class="ln" d="M500 130 H580"/>
+<rect class="boxs" x="580" y="80" width="180" height="100" rx="6"/>
+<text class="t" x="600" y="120">Cost Management</text>
+<text class="ts" x="600" y="142">Kubernetes clusters</text>
+<text class="ts" x="600" y="162">Namespaces / assets</text>
+<rect class="box" x="120" y="240" width="560" height="110" rx="6"/>
+<text class="t" x="140" y="278">Charge buckets you will see</text>
+<text class="ts" x="140" y="304">Idle · Service (SLA, Defender) · System (kubelet reserved) · Unallocated</text>
+<text class="ts" x="140" y="328">Data often lands within about 8 to 24 hours after enablement</text>
+</svg>
