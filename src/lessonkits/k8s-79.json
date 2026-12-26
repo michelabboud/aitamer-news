@@ -1,0 +1,121 @@
+{
+  "slug": "k8s-79",
+  "campaign": "k8s-79",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 79,
+    "title": "Kubernetes from Zero, part 79: KEDA and Karpenter",
+    "shortTitle": "KEDA and Karpenter",
+    "description": "KEDA scales Pods from events. Karpenter adds nodes. Compare licenses, CNCF status, and scale to zero.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-79-keda-and-karpenter/",
+    "source": "src/content/posts/k8s-from-zero-79-keda-and-karpenter.md",
+    "tested": "KEDA, Karpenter, and Kubernetes autoscaling pages opened 25 Dec 2026; no scaler installed",
+    "cluster": "n/a",
+    "rule": "KEDA changes replica counts from events. Karpenter adds and removes nodes. They solve different layers."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-79.jpg",
+    "alt": "A coral paper metronome stands between a row of cream cards and three small paper boats, with two crates on a sand shore.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and facts from Lesson 79.",
+    "boards": [
+      {
+        "title": "Scalers",
+        "hint": "25 Dec 2026",
+        "headName": "Name",
+        "headRole": "License and release",
+        "headWhere": "Standing",
+        "rows": [
+          {
+            "name": "KEDA",
+            "role": "Apache-2.0, v2.21.2",
+            "where": "CNCF graduated"
+          },
+          {
+            "name": "Karpenter",
+            "role": "Apache-2.0, v1.16.0",
+            "where": "SIG Autoscaling"
+          },
+          {
+            "name": "HPA",
+            "role": "built in",
+            "where": "Kubernetes v1.38.0"
+          },
+          {
+            "name": "Cluster Autoscaler",
+            "role": "node groups",
+            "where": "SIG Autoscaling"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get hpa",
+            "note": "replica autoscalers"
+          },
+          {
+            "cmd": "kubectl get scaledobject",
+            "note": "KEDA ScaledObjects"
+          },
+          {
+            "cmd": "kubectl get nodepool",
+            "note": "Karpenter NodePools"
+          },
+          {
+            "cmd": "kubectl get nodeclaim",
+            "note": "Karpenter NodeClaims"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What does KEDA add to the Horizontal Pod Autoscaler?",
+            "a": "Event metrics. KEDA works alongside the HPA and does not replace it.",
+            "lines": 3
+          },
+          {
+            "q": "Why can CPU or memory triggers not scale to zero?",
+            "a": "Without running Pods there are no CPU or memory metrics to scale back up.",
+            "lines": 3
+          },
+          {
+            "q": "What does Karpenter watch for?",
+            "a": "Pods the scheduler marked unschedulable.",
+            "lines": 3
+          },
+          {
+            "q": "Is Karpenter a CNCF graduated project?",
+            "a": "No. It is a Kubernetes SIG Autoscaling project listed on the CNCF landscape with no maturity field.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

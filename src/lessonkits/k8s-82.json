@@ -1,0 +1,107 @@
+{
+  "slug": "k8s-82",
+  "campaign": "k8s-82",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 82,
+    "title": "Kubernetes from Zero, part 82: Crossplane and Cluster API",
+    "shortTitle": "Crossplane and Cluster API",
+    "description": "Crossplane builds cloud APIs from Kubernetes. Cluster API manages cluster lifecycle. Compare scope, licenses, and status.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-82-crossplane-and-cluster-api/",
+    "source": "src/content/posts/k8s-from-zero-82-crossplane-and-cluster-api.md",
+    "tested": "Crossplane and Cluster API docs opened 25 Dec 2026; neither control plane installed",
+    "cluster": "n/a",
+    "rule": "Crossplane exposes cloud resources as Kubernetes APIs. Cluster API manages Kubernetes cluster lifecycle from a management cluster."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-82.jpg",
+    "alt": "A slate paper control desk faces layered sand clouds, with a coral crate and a teal crate on the shore below.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and facts from Lesson 82.",
+    "boards": [
+      {
+        "title": "Projects",
+        "hint": "25 Dec 2026",
+        "headName": "Name",
+        "headRole": "License and release",
+        "headWhere": "Standing",
+        "rows": [
+          {
+            "name": "Crossplane",
+            "role": "Apache-2.0, v2.5.0",
+            "where": "CNCF graduated"
+          },
+          {
+            "name": "Cluster API",
+            "role": "Apache-2.0, v1.15.1",
+            "where": "SIG Cluster Lifecycle"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get compositions",
+            "note": "Crossplane Composition objects"
+          },
+          {
+            "cmd": "kubectl get clusters.cluster.x-k8s.io",
+            "note": "Cluster API Cluster objects"
+          },
+          {
+            "cmd": "kubectl get machines",
+            "note": "Cluster API Machine objects"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What is a Crossplane managed resource?",
+            "a": "A Kubernetes object that stands for one external thing, reconciled by a provider.",
+            "lines": 3
+          },
+          {
+            "q": "What does a Composition do?",
+            "a": "It names the resources a composite resource should create.",
+            "lines": 3
+          },
+          {
+            "q": "What is a Cluster API management cluster?",
+            "a": "The cluster where Cluster API and its providers run.",
+            "lines": 3
+          },
+          {
+            "q": "Are Cluster API Machines updated in place by default?",
+            "a": "No. Machines are immutable and are replaced, except for labels, annotations, and status.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
