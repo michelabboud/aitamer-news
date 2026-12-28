@@ -1902,3 +1902,4 @@
 1899 openai-math-strong-bsd-leading-coefficient-abelian-varieties-lean-4
 1900 did-you-know-playstation-privacy-policy-ai-training-player-data
 1901 google-gemini-cryptanalysis-safeguards-carbon-neon-prohibited-use-policy
+1902 anthropic-claude-desktop-umber-finch-device-check-test-turned-off
