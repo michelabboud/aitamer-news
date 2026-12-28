@@ -1907,3 +1907,7 @@
 1904 dexmal-dm1-flash-open-5b-robot-foundation-model
 1905 china-draft-ai-law-npc-standing-committee-first-reading
 1906 mistral-ai-security-incident-sandboxes-stolen-credentials-revoked
+1907 ansible-galaxy-security-incident-offline-lava-compromise
+1908 fastapi-0-169-0-built-in-mcp-server-fastmcp
+1909 singapore-spf-csa-advisory-artex-agentic-offensive-frameworks
+1910 trump-wont-sign-export-controls-modernization-act-becomes-law-without-signature
