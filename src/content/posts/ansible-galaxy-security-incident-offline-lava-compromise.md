@@ -57,7 +57,7 @@ StepSecurity's recommendations:
 - Verify installed collections against git tags, GitHub releases or a mirror's first copy, not against Galaxy.
 - If you run self-hosted galaxy_ng or Private Automation Hub, set `run_ansible_doc = False` in `/etc/galaxy-importer/galaxy-importer.cfg`, review imports since 7 December, and rotate the credentials the import workers hold.
 
-On the forum, Felix Fontein [wrote on 28 December](https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041) that the next Ansible community package release, 15.2.0, and collection releases such as community.general 14.2.0 will wait until Galaxy is back. The pinned incident notice was still last updated at 14:20 UTC on 28 December when the thread was re-read on 29 December. No later official restoration time had been posted. At 09:20 UTC on 29 December, galaxy.ansible.com still returned HTTP 503.
+On the forum, Felix Fontein [wrote on 28 December](https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041) that the next Ansible community package release, 15.2.0, and collection releases such as community.general 14.2.0 will wait until Galaxy is back. The pinned incident notice was still last updated at 14:20 UTC on 28 December when the thread was re-read on 29 December. The last reply in the thread was at 23:06 UTC on 28 December. No later official restoration time had been posted. At 09:31 UTC on 29 December, galaxy.ansible.com still returned HTTP 503.
 
 ## What the Ansible Community team says
 
