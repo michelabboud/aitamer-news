@@ -50,6 +50,6 @@ If you make video today, MAGI-2 is one more paid option to test against Seedance
 
 ## Update, 29 December 2026: Higgsfield announces MAGI-2 Pro
 
-On December 29, [Higgsfield announced on X](https://x.com/higgsfield_ai/status/2137721918732337594) **MAGI-2 Pro**, a post-trained version of MAGI-2 built on what Higgsfield describes as the same 482B-parameter architecture. Higgsfield says its multi-stage post-training combines continual learning, targeted fine-tuning and distillation.
+On December 29, [Higgsfield announced MAGI-2 Pro on X](https://x.com/higgsfield_ai/status/2137721918732337594). It is a post-trained version of MAGI-2 built on what Higgsfield describes as the same 482B-parameter architecture. Higgsfield says its multi-stage post-training combines continual learning, targeted fine-tuning and distillation.
 
 According to Higgsfield, MAGI-2 Pro produces more natural acting, richer texture detail and greater color depth than the base MAGI-2, and distillation means it needs fewer inference steps. These are Higgsfield's own descriptions of the model. The company says open weights are coming soon; the announcement gives no release date or license for the Pro weights. The original article above uses Sand.ai's figure of 480B parameters for MAGI-2.
