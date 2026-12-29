@@ -3,7 +3,7 @@ title: "Ansible Community confirms a security incident at Galaxy, offline since 
 description: "Galaxy is still offline. StepSecurity recovered attack uploads aimed at Galaxy credentials and GitHub OAuth tokens, and checked 1,026 published versions."
 pubDate: "2026-12-28T19:37:00Z"
 specimen: 1907
-updatedDate: "2026-12-29T09:43:00Z"
+updatedDate: "2026-12-29T10:59:00Z"
 section: devops
 subsection: security
 tags:
@@ -32,6 +32,8 @@ sources:
     url: https://www.stepsecurity.io/blog/ansible-galaxy-compromise-what-we-verified-how-to-check-exposure
   - title: "The Hacker News: Hackers Breached Ansible Galaxy and Planted Code Targeting Users' GitHub OAuth Tokens (Swati Khandelwal, 29 December 2026)"
     url: https://thehackernews.com/2026/12/hackers-breached-ansible-galaxy-and.html
+  - title: "Lava: Ansible Galaxy Registry Breach: Full Technical Details (December 29, 2026)"
+    url: https://lava.security/blog/ansible-galaxy-zero-day-breach
 ---
 
 The Ansible Community leadership says it is "aware of a security incident related to Ansible Community Galaxy," the free community site where Ansible users share collections and roles. The statement is in a [pinned post on the Ansible Community Forum](https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041) by the forum user gundalow. The thread was opened on December 26 as a notice that galaxy.ansible.com was "down for maintenance." The forum's revision history shows the security incident wording was added on December 28 at 14:20 UTC.
@@ -89,3 +91,13 @@ StepSecurity's recommendations:
 - If you run self-hosted galaxy_ng or Private Automation Hub, set `run_ansible_doc = False` in `/etc/galaxy-importer/galaxy-importer.cfg`, review imports since 7 December, and rotate the credentials the import workers hold.
 
 On the forum, Felix Fontein [wrote on 28 December](https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041) that the next Ansible community package release, 15.2.0, and collection releases such as community.general 14.2.0 will wait until Galaxy is back. The pinned incident notice was still last updated at 14:20 UTC on 28 December when the thread was re-read on 29 December. The only later reply, at 09:46 UTC on 29 December, was a reader asking how to verify collections, not an official update. No official restoration time had been posted. At 09:46 UTC on 29 December, galaxy.ansible.com still returned HTTP 503.
+
+## Update, 29 December 2026: Lava names the collections the attacker uploaded
+
+The security firm Lava published a [follow-up report on December 29](https://lava.security/blog/ansible-galaxy-zero-day-breach) naming six collections it says the attacker uploaded to Ansible Galaxy on December 7: `exfilpoc`, `exfilprobe`, `exfilprobe2`, `exfilprobe3`, `exfilprobe4` and `exfilprobe5`. Lava says the attacker uploaded 14 versions of these collections between 09:02 and 09:18 UTC. These are the collections Lava attributes to the attacker, not a list of trusted community collections found to have been altered. Lava's count and timeline differ from StepSecurity's account above, which describes 14 collections recorded by a public mirror between 09:11 and 09:22 UTC.
+
+According to Lava, the uploaded code targeted Galaxy's cloud and cluster credentials, its database and users' GitHub OAuth tokens. Lava says public import logs exposed 31 Galaxy API tokens, 62 GitHub user tokens and several credentials belonging to Galaxy itself, including its production database password and an AWS access key pair. Lava also says the attacker's attempts to create a new AWS key and assume other roles were denied.
+
+Lava recommends that anyone who has ever signed in to Galaxy with GitHub revoke the "Ansible Galaxy" app in GitHub settings, under Applications and then Authorized OAuth Apps, and rotate any Galaxy API token used for publishing. Lava says self-hosted Galaxy NG and Red Hat Private Automation Hub registries are likely affected as well, because they use the same importer. For those registries, it recommends setting `run_ansible_doc = False` in the importer configuration until Red Hat ships a fix, and rotating the credentials held by import workers.
+
+The latest official notice in the [Ansible Community Forum thread](https://forum.ansible.com/t/galaxy-ansible-com-currently-down/47041) is still the December 28 update, which says Galaxy will remain offline during the investigation. The new details above come from Lava; the forum notice does not confirm them.
