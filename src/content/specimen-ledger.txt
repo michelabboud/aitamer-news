@@ -1917,3 +1917,5 @@
 1914 litellm-gateway-attacks-react2shell-sql-injection-provider-keys
 1915 opencode-2-7-0-code-mode-api-permissions-webfetch-removed
 1916 google-gemini-4-hydrogen-carbon-code-exfiltrated-testing-environment
+1917 minicpm-o-5-5-open-weights-apache-2-full-duplex-omnimodal
+1918 uk-fca-warns-ai-agents-bank-logins-korea-agent-privacy
