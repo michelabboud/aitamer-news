@@ -1919,3 +1919,4 @@
 1916 google-gemini-4-hydrogen-carbon-code-exfiltrated-testing-environment
 1917 minicpm-o-5-5-open-weights-apache-2-full-duplex-omnimodal
 1918 uk-fca-warns-ai-agents-bank-logins-korea-agent-privacy
+1919 linux-kernel-bunkerbuster-ipv6-fragment-firewall-bypass-cve-2026-157642
