@@ -1,0 +1,102 @@
+{
+  "slug": "k8s-56",
+  "campaign": "k8s-56",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 56,
+    "title": "Kubernetes from Zero, part 56: your first Helm chart",
+    "shortTitle": "Your first Helm chart",
+    "description": "Scaffold a chart with helm create, read Chart.yaml and values.yaml, and render manifests with helm template before install.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-56-helm-first-chart/",
+    "source": "src/content/posts/k8s-from-zero-56-helm-first-chart.md",
+    "tested": "helm create and helm template run with Helm 4.3.3 on 23 Dec 2026",
+    "cluster": "n/a",
+    "rule": "helm create writes a working chart. helm template renders it with a release name so you can read the YAML before anything reaches the cluster."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-56.jpg",
+    "alt": "An open kraft folder holds stacked cream sheets clipped with a coral paper clip, a sand card in front, a slate-blue sheet to the right, and a kraft ship's wheel in the corner.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 57, Helm templating",
+    "summary": "Named templates, include, nindent, and whitespace.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-57-helm-templating/",
+    "urlLabel": "Lesson 57"
+  },
+  "cheatsheet": {
+    "intro": "Scaffold and render commands from Lesson 56.",
+    "boards": [
+      {
+        "title": "Chart files",
+        "hint": "recap",
+        "headName": "File",
+        "headRole": "Job",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Chart.yaml",
+            "role": "Name and versions",
+            "where": "version and appVersion"
+          },
+          {
+            "name": "values.yaml",
+            "role": "Defaults",
+            "where": "replicaCount 1, nginx"
+          },
+          {
+            "name": "_helpers.tpl",
+            "role": "Named templates",
+            "where": "Not a manifest"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Scaffold",
+        "commands": [
+          {
+            "cmd": "helm create web",
+            "note": "write the chart directory"
+          },
+          {
+            "cmd": "helm template demo ./web",
+            "note": "render as release demo"
+          },
+          {
+            "cmd": "helm template demo ./web --set replicaCount=3",
+            "note": "replicas becomes 3"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Run helm create and helm template on your machine.",
+    "sections": [
+      {
+        "title": "First chart",
+        "exercises": [
+          {
+            "q": "What object name does release demo of chart web produce by default?",
+            "a": "demo-web",
+            "lines": 2
+          },
+          {
+            "q": "Why is image.tag empty in the scaffold values?",
+            "a": "An empty tag makes the Deployment use appVersion from Chart.yaml.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
