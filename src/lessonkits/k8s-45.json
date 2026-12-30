@@ -1,0 +1,213 @@
+{
+  "$comment": "Lesson-kit content for Lesson 45. Every fact and command is copied from the lesson post.",
+  "slug": "k8s-45",
+  "campaign": "k8s-45",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 45,
+    "title": "Kubernetes from Zero, part 45: your first Amazon EKS cluster with eksctl",
+    "shortTitle": "Your first Amazon EKS cluster with eksctl",
+    "description": "Create an EKS cluster with eksctl, compare Auto Mode, managed node groups, self-managed nodes and Fargate, and wire kubectl with aws eks update-kubeconfig.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-45-eks-first-cluster/",
+    "source": "src/content/posts/k8s-from-zero-45-eks-first-cluster.md",
+    "tested": "AWS EKS version calendar and eksctl docs opened 16 Dec 2026; cloud create and delete commands NOT RUN",
+    "cluster": "k8s-ep45 (reference)",
+    "rule": "Start with eksctl and a small managed node group, pin a current standard-support Kubernetes version, use aws eks update-kubeconfig for kubectl, and only add Auto Mode or Fargate when your constraints map to what those paths actually manage."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-45.jpg",
+    "alt": "A navy cut-paper boat with yellow sails and a coral streamer crosses teal waves toward a far shore with a boathouse, a pier with a small boat, a buoy and a floating pontoon, a rust-red ship's wheel above.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 46, EKS networking, VPC CNI and load balancers",
+    "summary": "VPC CNI pod IPs, prefix delegation, security groups for Pods, and the AWS Load Balancer Controller.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-46-eks-networking/",
+    "urlLabel": "Lesson 46"
+  },
+  "cheatsheet": {
+    "intro": "EKS compute choices, version pinning, eksctl create, and kubeconfig from Lesson 45.",
+    "boards": [
+      {
+        "title": "Compute options",
+        "hint": "from the comparison table",
+        "headName": "Option",
+        "headRole": "You manage",
+        "headWhere": "Use when",
+        "rows": [
+          {
+            "name": "Managed node group",
+            "role": "Instance types and scaling; AWS handles ASG and EKS-optimized AMI nudges.",
+            "where": "Default first cluster"
+          },
+          {
+            "name": "EKS Auto Mode",
+            "role": "Workload placement; AWS patches and provisions nodes.",
+            "where": "Minimal node operations"
+          },
+          {
+            "name": "Fargate",
+            "role": "Pod sizing and profiles; no nodes or DaemonSets on Fargate.",
+            "where": "Serverless isolation"
+          },
+          {
+            "name": "Self-managed",
+            "role": "AMIs, bootstrap, kubelet and CNI.",
+            "where": "Hard customization"
+          }
+        ]
+      },
+      {
+        "title": "Version facts (16 Dec 2026)",
+        "hint": "from the EKS lifecycle page",
+        "headName": "Fact",
+        "headRole": "Value",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Standard support",
+            "role": "1.37, 1.36, 1.35",
+            "where": "Pin --version explicitly"
+          },
+          {
+            "name": "Extended support",
+            "role": "1.34, 1.33, 1.32",
+            "where": "Extra cost per cluster hour"
+          },
+          {
+            "name": "Lifecycle",
+            "role": "14 months standard + 12 months extended",
+            "where": "26 months total"
+          },
+          {
+            "name": "Lab pin",
+            "role": "1.36",
+            "where": "eksctl default can lag"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Create",
+            "role": "eksctl create cluster --name k8s-ep45 --version 1.36 \u2026 --with-oidc --managed",
+            "where": "VPC plus MNG"
+          },
+          {
+            "name": "kubeconfig",
+            "role": "aws eks update-kubeconfig --region \u2026 --name \u2026",
+            "where": "exec auth"
+          },
+          {
+            "name": "Delete",
+            "role": "eksctl delete cluster --name \u2026 --wait",
+            "where": "stop billing"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "k8s-ep45 in us-east-2",
+      "items": [
+        {
+          "who": "Create",
+          "what": "eksctl provisions VPC, cluster, and two m5.large managed nodes on Kubernetes 1.36."
+        },
+        {
+          "who": "Connect",
+          "what": "update-kubeconfig adds context k8s-ep45; kubectl get nodes shows Ready workers."
+        },
+        {
+          "who": "Workloads",
+          "what": "busybox sleeper Deployment spreads across both nodes in k8s-from-zero."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Lifecycle",
+        "commands": [
+          {
+            "cmd": "eksctl create cluster --name k8s-ep45 --region us-east-2 --version 1.36 --nodes 2 --with-oidc --managed",
+            "note": "pin standard-support version; eksctl v0.234.0+"
+          },
+          {
+            "cmd": "aws eks update-kubeconfig --region us-east-2 --name k8s-ep45 --alias k8s-ep45",
+            "note": "merge context"
+          },
+          {
+            "cmd": "eksctl delete cluster --name k8s-ep45 --region us-east-2 --wait",
+            "note": "tear down"
+          }
+        ]
+      },
+      {
+        "title": "Inspect",
+        "commands": [
+          {
+            "cmd": "aws eks describe-cluster-versions",
+            "note": "defaultVersion and support status"
+          },
+          {
+            "cmd": "eksctl get nodegroup --cluster k8s-ep45 --region us-east-2",
+            "note": "ASG bounds"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero get pods -o wide",
+            "note": "node placement"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Requires an AWS account and eksctl. Delete the cluster when finished.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does --with-oidc on eksctl create cluster enable later?",
+            "a": "It creates the IAM OIDC identity provider for the cluster, which IAM Roles for Service Accounts needs to trust Kubernetes service account tokens.",
+            "lines": 2
+          },
+          {
+            "q": "Why pin --version instead of relying on eksctl's default?",
+            "a": "eksctl's built-in default can lag newer EKS releases. Pin a current standard-support minor such as 1.36 or 1.37 so the lab matches today's calendar.",
+            "lines": 2
+          },
+          {
+            "q": "Why can DaemonSets be a problem on Fargate-only compute?",
+            "a": "Fargate does not run DaemonSets because there is no node kubelet to host them. Log or metric agents that rely on DaemonSets need sidecars or a different compute path.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "Write your prediction first.",
+        "exercises": [
+          {
+            "q": "You delete the cluster with eksctl delete cluster --wait. What happens to the VPC eksctl created?",
+            "a": "eksctl deletes the CloudFormation stacks it created, including the VPC, subnets, and node group, when deletion succeeds.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
