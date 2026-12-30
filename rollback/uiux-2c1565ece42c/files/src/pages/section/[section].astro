@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Freshness from '../../components/Freshness.astro';
+import { getCollection } from 'astro:content';
+import { LEGACY_SECTIONS, isLegacySection } from '../../lib/habitats';
+import { redirectStubHtml } from '../../lib/redirect-stub';
+import {
+  ALL_SECTIONS,
+  SECTION_LABELS,
+  canonicalUrlFor,
+  habitatOf,
+  sectionHref,
+  entryStamp,
+  getPostsBySection,
+  getPublishedPosts,
+  isSection,
+  resolveAuthor,
+  withBase,
+  type Section,
+} from '../../lib/site';
+import { postCover, coverForSection } from '../../lib/covers';
+import { resolveMedia, shareImageUrl } from '../../lib/media';
+import { habitatFeedPath } from '../../lib/feeds';
+import { pinCacheMark } from '../../lib/home-pins.ts';
+import { loadHomepagePins } from '../../lib/shown-pins.ts';
+import { seriesCacheMark, seriesMark } from '../../lib/series.ts';
+import { placementsFor } from '../../lib/series-live.ts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const placements = placementsFor(posts);
+  const pinCard = await loadHomepagePins();
+  const authors = await getCollection('authors');
+  const authorById = new Map(authors.map((author) => [author.id, author]));
+  // Retired desks get a redirect page at their old URL; the cache key is the target only.
+  const legacy = Object.entries(LEGACY_SECTIONS).map(([section, target]) => ({
+    params: { section },
+    cacheKey: `legacy:${target}`,
+  }));
+  const habitats = ALL_SECTIONS.map((section) => {
+    const sectionPosts = posts.filter((post) => post.data.section === section);
+    const stamps = sectionPosts
+      .flatMap((post) => {
+        const author = authorById.get(post.data.author.id);
+        return [entryStamp(post), author ? entryStamp(author) : 'missing-author'];
+      })
+      .sort();
+    return {
+      params: { section },
+      cacheKey: [stamps.join('|'), pinCacheMark(sectionPosts.map((post) => post.id), pinCard.ids), seriesCacheMark(sectionPosts.map((post) => post.id), placements)].join('|'),
+    };
+  });
+  return [...habitats, ...legacy];
+}
+
+const raw = Astro.params.section ?? '';
+const legacyTarget = isLegacySection(raw) ? LEGACY_SECTIONS[raw] : null;
+const stub = legacyTarget
+  ? redirectStubHtml({
+      to: sectionHref(legacyTarget),
+      canonical: canonicalUrlFor(`/section/${legacyTarget}/`),
+      label: SECTION_LABELS[legacyTarget],
+    })
+  : null;
+if (!stub && !isSection(raw)) throw new Error(`Unknown section ${raw}`);
+const section = (legacyTarget ?? raw) as Section;
+const posts = await getPostsBySection(section);
+const pinCard = await loadHomepagePins();
+const placements = placementsFor(await getPublishedPosts());
+const cards = await Promise.all(
+  posts.map(async (post) => {
+    const author = await resolveAuthor(post);
+    if (!author) throw new Error(`Missing author for post ${post.id}`);
+    return { post, author };
+  }),
+);
+const habitat = habitatOf(section);
+const newestShown = posts.reduce((max, post) => (post.data.pubDate > max ? post.data.pubDate : max), new Date(0)).toISOString();
+/* Share cards keep JPEG: a bot WebP hero shares its same-name JPEG twin (src/lib/media.ts shareImageUrl). */
+const leadHero = cards[0]?.post.data.heroImage?.trim();
+const ogImage = leadHero ? resolveMedia(shareImageUrl(leadHero)) : coverForSection(section);
+const feedHref = withBase(habitatFeedPath(section));
+---
+{stub ? <Fragment set:html={stub} /> : (
+<BaseLayout
+  title={habitat.name}
+  description={`AI Tamer sightings in Habitat ${habitat.code}: ${habitat.name}. ${habitat.blurb}`}
+  image={ogImage}
+  habitat={habitat.slug}
+>
+  <link slot="head" rel="alternate" type="application/rss+xml" title={`${habitat.name} RSS`} href={feedHref} />
+  <header class="page-head">
+    <p class="page-kicker">Habitat {habitat.code} · {cards.length} {cards.length === 1 ? 'sighting' : 'sightings'}</p>
+    <h1 class="page-title">{habitat.name}</h1>
+    <p class="lede">{habitat.blurb} Every sighting here, newest first, with its specimen number{habitat.slug === 'voices' ? ', and a wildness rating where it reports a claim.' : ' and wildness rating.'}</p>
+    <p class="page-feed"><a href={feedHref}>RSS for {habitat.name}</a> · <a href={withBase('/feeds/')}>All feeds</a></p>
+  </header>
+
+  <Freshness mode="stories" newest={newestShown} section={section} />
+
+  {cards.length === 0 ? (
+    <p class="empty">No sightings in this habitat yet.</p>
+  ) : (
+    <ul class="cards listing">
+      {cards.map(({ post, author }, i) => (
+        <li><PostCard post={post} author={author} heading="h2" showDesc eager={i < 3} pinned={pinCard.ids.has(post.id)} series={seriesMark(placements.get(post.id))} /></li>
+      ))}
+    </ul>
+  )}
+</BaseLayout>
+)}

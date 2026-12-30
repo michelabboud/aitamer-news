@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  FEED_LIMIT,
+  FEED_LIMIT, RSS_LIMIT, rssCover, rssChannel,
   habitatFeedPath,
   inSubsection,
   subsectionFeedPath,
@@ -31,7 +31,7 @@ function post(overrides: Partial<FeedPost> = {}): FeedPost {
   };
 }
 
-test('FEED_LIMIT is the named cap every feed uses by default', () => {
+test('FEED_LIMIT is the default for short feeds', () => {
   assert.equal(FEED_LIMIT, 100);
 });
 
@@ -213,4 +213,14 @@ test('inSubsection narrows to one habitat and subsection and keeps newest-first 
     { id: 'z', data: { section: 'dev' } },
   ];
   assert.deepEqual(inSubsection(entries, 'dev', 'agents').map((e) => e.id), ['c', 'a']);
+});
+
+test('RSS bounds catch-up history and preserves XML attributes and the UTC timestamp', () => {
+  assert.equal(takeNewest(Array.from({length: 300}, (_, i) => i), RSS_LIMIT).at(-1), 249);
+  assert.equal(rssCover(undefined), '');
+  assert.equal(rssCover('data:text/plain,test'), '');
+  assert.equal(rssCover('https://example.org/a.jpg?a=1&b=2'), '<media:content medium="image" url="https://example.org/a.jpg?a=1&amp;b=2" />');
+  const channel = rssChannel('https://example.org/base/rss/dev.xml', new Date('2026-11-01T01:02:03Z'));
+  assert.ok(channel.includes('href="https://example.org/base/rss/dev.xml"'));
+  assert.ok(channel.includes('<lastBuildDate>Sun, 01 Nov 2026 01:02:03 GMT</lastBuildDate>'));
 });

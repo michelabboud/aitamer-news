@@ -16,7 +16,7 @@ export interface BatchExpectation {
 export const HOME_POST_ID = /^[a-z0-9][a-z0-9-]*$/;
 export const HOME_POST_ID_MAX = 120;
 const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
-const CARD_TAGS = new Set(['li', 'article', 'a', 'picture', 'source', 'img', 'span', 'div', 'h3', 'p']);
+const CARD_TAGS = new Set(['li', 'article', 'a', 'picture', 'source', 'img', 'span', 'div', 'h3', 'p', 'time']);
 const CARD_ATTRS = new Set(['class', 'id', 'data-home-post', 'data-responsive-hero', 'href', 'tabindex', 'aria-hidden', 'aria-label', 'role', 'src', 'srcset', 'sizes', 'type', 'alt', 'width', 'height', 'loading', 'decoding', 'fetchpriority', 'style']);
 const fail = (message: string): never => { throw new HomeFeedProtocolError(message); };
 const meaningful = (nodes: FeedTree[]) => nodes.filter((node) => node.tag || node.text?.trim());
@@ -74,6 +74,8 @@ export function validateBatchTree(tree: FeedTree, expected: BatchExpectation): s
     if (!node.tag) { node.children.forEach((child) => cardTree(child, false)); return; }
     if (!CARD_TAGS.has(node.tag) || node.namespace !== HTML_NAMESPACE) fail('Active or unsupported content in homepage batch');
     for (const { name, value } of node.attrs) {
+      if (name === 'datetime' && node.tag === 'time' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)
+        && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value) continue;
       if (!CARD_ATTRS.has(name) || (!root && ['id', 'data-home-post'].includes(name))) fail('Unsupported attribute in homepage card');
       if (name === 'style' && !/^background:\s*var\(--wild-(?:[1-5]|empty)\)\s*;?$/.test(value)) fail('Unsupported style in homepage card');
       if (name === 'href' || name === 'src') validateUrl(value, expected.pageUrl, name === 'href');

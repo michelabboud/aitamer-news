@@ -8,8 +8,9 @@ import rss from '@astrojs/rss';
 import type { CollectionEntry } from 'astro:content';
 import { lastChange } from './article-dates.ts';
 import { feedAuthorName } from './author-kinds.ts';
-import { FEED_LIMIT, RSS_MODIFIED_NAMESPACE, rssModifiedData, takeNewest } from './feeds';
-import { SECTION_LABELS, SITE, postHref, resolveAuthor, type Section } from './site';
+import { resolveMedia, shareImageUrl } from './media';
+import { RSS_LIMIT as FEED_LIMIT, rssCover, rssChannel, RSS_MODIFIED_NAMESPACE, rssModifiedData, takeNewest } from './feeds';
+import { BUILD_TIME, SECTION_LABELS, SITE, postHref, resolveAuthor, type Section } from './site';
 
 export interface RssFeedOptions {
   /** Published posts, newest first; capped here to the newest `FEED_LIMIT`. */
@@ -18,11 +19,14 @@ export interface RssFeedOptions {
   description: string;
   /** Absolute URL for the channel `<link>`; item links resolve against it. */
   site: string;
+  self: string;
 }
 
 /** One post as an RSS item. */
 export async function rssItem(post: CollectionEntry<'posts'>) {
   const author = await resolveAuthor(post);
+  const hero = post.data.heroImage?.trim();
+  const cover = hero ? new URL(resolveMedia(shareImageUrl(hero)), SITE.url).href : undefined;
   const section = post.data.section as Section;
   return {
     title: post.data.title,
@@ -31,12 +35,12 @@ export async function rssItem(post: CollectionEntry<'posts'>) {
     link: postHref(post),
     categories: [SECTION_LABELS[section], ...post.data.tags],
     author: author ? feedAuthorName(author.data.name, author.data.kind) : undefined,
-    customData: rssModifiedData(lastChange(post.data)),
+    customData: ((rssModifiedData(lastChange(post.data)) ?? '') + rssCover(cover)) || undefined,
   };
 }
 
 /** The whole RSS response. */
-export async function rssFeed({ posts, title, description, site }: RssFeedOptions) {
+export async function rssFeed({ posts, title, description, site, self }: RssFeedOptions) {
   // Capped to the newest FEED_LIMIT posts: at a 10,000-post scale an uncapped feed would keep
   // growing forever, and Cloudflare Pages' free plan caps a deploy at 20,000 files besides.
   const items = await Promise.all(takeNewest(posts, FEED_LIMIT).map(rssItem));
@@ -45,9 +49,8 @@ export async function rssFeed({ posts, title, description, site }: RssFeedOption
     description,
     site,
     items,
-    // The namespace is declared only when an item uses it, so a feed with no changed story is unchanged.
-    ...(items.some((item) => item.customData) ? { xmlns: RSS_MODIFIED_NAMESPACE } : {}),
-    customData: `<language>en-us</language>`,
+    xmlns: { ...RSS_MODIFIED_NAMESPACE, atom: 'http://www.w3.org/2005/Atom', media: 'http://search.yahoo.com/mrss/' },
+    customData: rssChannel(self, BUILD_TIME),
   });
 }
 

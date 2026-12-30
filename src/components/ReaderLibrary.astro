@@ -1,0 +1,79 @@
+---
+import { withBase } from '../lib/site';
+---
+<dialog id="reader-library" data-posts={withBase('/posts/')} aria-labelledby="library-heading" data-pagefind-ignore>
+  <header>
+    <h2 id="library-heading">Your library</h2>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </header>
+  <p>Stored in this browser only. Download a backup before clearing site data or switching devices.</p>
+  <p role="status" data-library-status>Opening library…</p>
+  <fieldset disabled>
+    <label><input type="checkbox" data-library-history /> Remember recent articles and reading position</label>
+    <details>
+      <summary>Manage data</summary>
+      <p>Backups include saved articles, recent reading, text settings and filters. Keep the file private.</p>
+      <div class="actions">
+        <button type="button" data-library-export>Export JSON</button>
+        <button type="button" data-library-import>Import JSON</button>
+        <input type="file" accept=".json,application/json" hidden />
+        <button type="button" data-library-clear>Clear all data</button>
+      </div>
+    </details>
+    <h3>Saved</h3>
+    <ul data-library-saved></ul>
+    <h3>Recently read</h3>
+    <ul data-library-recent></ul>
+  </fieldset>
+</dialog>
+
+<script>
+  import '../scripts/reader-library.ts';
+</script>
+
+<style>
+  dialog {
+    margin: auto;
+    width: min(42rem, 94vw);
+    max-height: 88dvh;
+    padding: 0 clamp(1rem, 4vw, 2rem) 1.5rem;
+    background: var(--night-raised);
+    color: var(--bone);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / .7); }
+  header, .actions, label, ul :global(li) { display: flex; align-items: center; gap: .75rem; }
+  header { position: sticky; top: 0; padding-block: 1rem; background: var(--night-raised); justify-content: space-between; }
+  h2, h3 { font-family: var(--font-headline); margin: 0; }
+  h3 { margin-block: 1.5rem .5rem; }
+  p, ul { color: var(--ink-muted); margin: 0 0 .5rem; }
+  [role=status] { color: var(--human); }
+  fieldset, ul { padding: 0; border: 0; min-width: 0; margin: 0; }
+  input[type=checkbox] { accent-color: var(--ember); width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+  label, summary { padding-block: .7rem; cursor: pointer; min-height: var(--tap-min); }
+  summary { color: var(--ember-text); }
+  .actions { flex-wrap: wrap; }
+  dialog :global(button) {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--night);
+    color: var(--bone);
+    font: inherit;
+    cursor: pointer;
+    padding-inline: .8rem;
+    min-height: var(--tap-min);
+  }
+  dialog :global(button:hover), dialog [data-library-clear] { color: var(--ember-text); }
+  ul :global(li) { border-top: 1px solid var(--line-strong); padding-block: .55rem; justify-content: space-between; }
+  ul :global(a) { color: var(--bone); padding-block: .5rem; }
+  ul :global(a:hover) { color: var(--ember-text); }
+  ul :global(small), :global(.reader-indicator) {
+    display: block;
+    color: var(--tamed);
+    font: .75rem/1.6 var(--font-machine);
+    letter-spacing: .03em;
+  }
+</style>

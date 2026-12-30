@@ -69,6 +69,10 @@ jobs:
     env:
       PAGES_PROJECT: aitamer-news
       SITE_URL: https://aitamer.news
+      # Sponsor reader. Job-wide, so the build and the check that re-renders posts agree.
+      # Off unless the repository variable is exactly "true".
+      PUBLIC_ADS_ENABLED: ${{ vars.PUBLIC_ADS_ENABLED || 'false' }}
+      PUBLIC_AD_SHOPS: ${{ vars.PUBLIC_AD_SHOPS || '' }}
     steps:
       - name: Checkout
         # Pinned to a commit, like the deploy action: this job goes on to hold the Cloudflare token.

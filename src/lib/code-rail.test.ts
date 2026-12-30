@@ -93,9 +93,9 @@ test('indented and nested ordinary code keeps a top-level rail attached to its c
   const parsed = parseCodeRails(source);
   const html = decorateCodeBoxes(await render(source), parsed.fences, parsed.rails);
   assert.equal(parsed.fences.length, 5);
-  assert.equal((html.match(/class="codebox"/g) ?? []).length, 1);
+  assert.equal((html.match(/class="codebox"/g) ?? []).length, 5);
   assert.match(html, /<figure class="codebox"[\s\S]*?<pre[^>]*><code[^>]*>kubectl get nodes/);
-  assert.doesNotMatch(html, /class="codebox"[^]*?indented example/);
+  assert.match(html, /indented example/);
 });
 
 for (const container of ['blockquote', 'list'] as const) {
@@ -162,4 +162,55 @@ test('an extra raw HTML pre fails closed instead of attaching a rail to the wron
   const parsed = parseCodeRails(source);
   const html = await render(source);
   assert.throws(() => decorateCodeBoxes(html, parsed.fences, parsed.rails), /rendered <pre> count is 3 and code fence count is 2/);
+});
+
+test('YAML and file blocks receive Copy while preserving the highlighted pre bytes', async () => {
+  const source = '```yaml\napiVersion: v1\nmetadata:\n  name: web\n  annotations:\n    note: "two  spaces"\n```\n\n```text\n  file contents\n\tindented\n```';
+  const parsed = parseCodeRails(source);
+  const rendered = await render(source);
+  const html = decorateCodeBoxes(rendered, parsed.fences, parsed.rails);
+  assert.equal((html.match(/data-codebox-copy/g) ?? []).length, 2);
+  for (const pre of rendered.match(/<pre[\s\S]*?<\/pre>/g) ?? []) assert.ok(html.includes(pre));
+  assert.doesNotMatch(html, /data-codebox-open/);
+});
+
+test('explanations for one target share a control without losing either explanation', () => {
+  const fence = { lang: 'bash', meta: '', railId: 'get', code: 'kubectl get pods -o wide' };
+  const rail = { id: 'get', items: [
+    { kind: 'explain' as const, label: 'Explain this command', lines: [{ token: 'kubectl', text: 'The client.' }] },
+    { kind: 'explain' as const, label: 'Explain the rest', lines: [{ token: '-o wide', text: 'The output format.' }] },
+  ] };
+  const html = decorateCodeBoxes('<pre><code>kubectl get pods -o wide</code></pre>', [fence], [rail]);
+  assert.equal((html.match(/data-codebox-open/g) ?? []).length, 1);
+  assert.equal((html.match(/The client\./g) ?? []).length, 2);
+  assert.equal((html.match(/The output format\./g) ?? []).length, 2);
+  assert.match(html, /<h3>Explain the rest<\/h3>/);
+});
+
+test('different command lines keep distinct accessible controls and continuation chunks merge', () => {
+  const code = 'kubectl get pods \\\n  -o wide\nkubectl delete pod web';
+  const rail = { id: 'commands', items: [
+    { kind: 'explain' as const, label: 'Explain this command', lines: [{ token: 'get', text: 'List Pods.' }] },
+    { kind: 'explain' as const, label: 'Explain this command', lines: [{ token: '-o wide', text: 'Wide output.' }] },
+    { kind: 'explain' as const, label: 'Explain this command', lines: [{ token: 'delete', text: 'Remove a Pod.' }] },
+  ] };
+  const html = decorateCodeBoxes(`<pre><code>${code}</code></pre>`, [{ lang: 'bash', meta: '', railId: 'commands', code }], [rail]);
+  assert.equal((html.match(/data-codebox-open/g) ?? []).length, 2);
+  assert.match(html, /aria-label="Explain this command, code block 1, line 1: kubectl get pods/);
+  assert.match(html, /aria-label="Explain this command, code block 1, line 3: kubectl delete pod web"/);
+  assert.match(html, /List Pods\./);
+  assert.match(html, /Wide output\./);
+  assert.match(html, /Remove a Pod\./);
+});
+
+test('ambiguous repeated command targets retain their content and unique accessible names', () => {
+  const code = 'echo same\necho same';
+  const rail = { id: 'commands', items: [
+    { kind: 'explain' as const, label: 'Explain this command', lines: [{ token: 'echo', text: 'First explanation.' }] },
+    { kind: 'explain' as const, label: 'Explain this command', lines: [{ token: 'echo', text: 'Second explanation.' }] },
+  ] };
+  const html = decorateCodeBoxes(`<pre><code>${code}</code></pre>`, [{ lang: 'bash', meta: '', railId: 'commands', code }], [rail]);
+  assert.equal((html.match(/data-codebox-open/g) ?? []).length, 2);
+  assert.match(html, /code block 1, explanation 1/);
+  assert.match(html, /code block 1, explanation 2/);
 });

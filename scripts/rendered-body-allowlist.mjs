@@ -75,6 +75,9 @@ export const PROTECTED_IDS = Object.freeze(
     'corrections-title',
     'sunset-title',
     'sources-title',
+    'reader-library',
+    'library-heading',
+    'explore',
     'lesson-kit-title',
   'related-title',
     // src/components/PostNarration.astro

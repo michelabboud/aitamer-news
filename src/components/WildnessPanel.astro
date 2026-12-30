@@ -4,9 +4,10 @@ import WildnessMeter from './WildnessMeter.astro';
 import { WILDNESS_LABELS, withBase, type WildnessRating } from '../lib/site';
 
 interface Props {
+  sourceCount?: number;
   wildness: NonNullable<CollectionEntry<'posts'>['data']['wildness']>;
 }
-const { wildness } = Astro.props;
+const { wildness, sourceCount = 0 } = Astro.props;
 const level = wildness.rating as WildnessRating;
 ---
 <div class="wildness">
@@ -18,7 +19,9 @@ const level = wildness.rating as WildnessRating;
   </div>
   <WildnessMeter level={level} />
   <div class="wildness__notes">
-    <span><span class="sr-only">Verified: </span>{wildness.verified}</span>
-    <span><span class="sr-only">Only claimed: </span>{wildness.claimed}</span>
+    <span><strong>Verified</strong> {wildness.verified}{' '}
+      {sourceCount > 0 && <a href="#sources-title" data-pagefind-ignore>View {sourceCount} {sourceCount === 1 ? 'source' : 'sources'} ↓</a>}
+    </span>
+    <span><strong>Only claimed</strong> {wildness.claimed}</span>
   </div>
 </div>

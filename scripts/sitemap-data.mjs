@@ -7,6 +7,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { normalizeSection } from '../src/lib/habitats.ts';
 import { readFrontmatter } from './frontmatter.mjs';
 
 export const POSTS_DIR = 'src/content/posts';
@@ -26,7 +27,7 @@ function asDate(value) {
  * @param {string} slug
  * @param {Record<string, any>} data parsed frontmatter
  * @param {Date} now build time
- * @returns {{ slug: string, listed: boolean, lastmod: Date | null, tags: string[], series: string | null, seriesOrder: number | null }}
+ * @returns {{ slug: string, listed: boolean, lastmod: Date | null, tags: string[], series: string | null, seriesOrder: number | null, section: string, month: string | null, heroImage: string | null }}
  */
 export function sitemapEntry(slug, data, now) {
   const published = asDate(data.pubDate);
@@ -37,10 +38,14 @@ export function sitemapEntry(slug, data, now) {
   const tags = Array.isArray(data.tags) ? data.tags.filter((tag) => typeof tag === 'string') : [];
   const series = typeof data.series === 'string' && data.series ? data.series : null;
   const seriesOrder = Number.isInteger(data.series_order) && data.series_order > 0 ? data.series_order : null;
-  return { slug, listed: live && !data.withdrawn, lastmod, tags, series, seriesOrder };
+  return {
+    slug, listed: live && !data.withdrawn, lastmod, tags, series, seriesOrder,
+    section: normalizeSection(data.section), month: published?.toISOString().slice(0, 7) ?? null,
+    heroImage: typeof data.heroImage === 'string' ? data.heroImage.trim() : null,
+  };
 }
 
-/** @returns {Map<string, { listed: boolean, lastmod: Date | null, tags: string[], series: string | null, seriesOrder: number | null }>} keyed by slug */
+/** @returns {Map<string, { listed: boolean, lastmod: Date | null, tags: string[], series: string | null, seriesOrder: number | null, section: string, month: string | null, heroImage: string | null }>} keyed by slug */
 export function loadSitemapData(dir = POSTS_DIR, now = new Date()) {
   const entries = new Map();
   for (const name of readdirSync(dir)) {
@@ -49,8 +54,7 @@ export function loadSitemapData(dir = POSTS_DIR, now = new Date()) {
     const fm = readFrontmatter(readFileSync(join(dir, name), 'utf8'));
     if (fm === null) throw new Error(`sitemap: ${join(dir, name)} has no frontmatter (POST.md §2)`);
     const { data } = fm;
-    const { listed, lastmod, tags, series, seriesOrder } = sitemapEntry(slug, data, now);
-    entries.set(slug, { listed, lastmod, tags, series, seriesOrder });
+    entries.set(slug, sitemapEntry(slug, data, now));
   }
   return entries;
 }

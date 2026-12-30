@@ -4,14 +4,14 @@
  * the pages under `src/pages/*.ts` do the Astro-side work (resolving authors, canonical URLs,
  * absolute image URLs) and hand the result to these functions.
  *
- * Every feed is capped to the newest `FEED_LIMIT` posts: at a 10,000-post scale, an uncapped
+ * Feeds are capped to the newest posts: at a 10,000-post scale, an uncapped
  * feed or a page per post would blow past Cloudflare Pages' 20,000-files-per-deploy limit on
  * the free plan, and nobody reads post 9,000 of an RSS feed anyway.
  */
 import { formatSpecimen } from './specimen.ts';
 
 /**
- * Newest posts kept in every feed (the site-wide RSS, each per-Habitat RSS feed, JSON Feed and
+ * Newest posts kept in the short feeds (JSON Feed and
  * llms.txt's "Latest" list). Raised from 50 to 100 on 2026-10-28, when the per-Habitat feeds were
  * added: about a week of posts at the current pace.
  */
@@ -259,4 +259,21 @@ export function inSubsection<T extends { data: { section: string; subsection?: s
   subsection: string,
 ): T[] {
   return posts.filter((post) => post.data.section === section && subsectionFeedSlug(post.data.subsection) === subsection);
+}
+
+/** RSS keeps a longer catch-up window than JSON Feed and llms.txt. */
+export const RSS_LIMIT = 250;
+
+function xmlAttribute(value: string): string {
+  return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+export function rssCover(url: string | undefined): string {
+  if (!url || new URL(url).protocol !== 'https:') return '';
+  return '<media:content medium="image" url="' + xmlAttribute(url) + '" />';
+}
+
+export function rssChannel(self: string, built: Date): string {
+  return '<language>en-us</language><atom:link rel="self" type="application/rss+xml" href="' +
+    xmlAttribute(self) + '" /><lastBuildDate>' + built.toUTCString() + '</lastBuildDate>';
 }

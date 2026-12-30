@@ -38,6 +38,43 @@ function openDialog(button: HTMLButtonElement): void {
   dialog.addEventListener('close', () => { button.focus(); }, { once: true });
 }
 
+/** Add copy tools to ordinary Markdown/file blocks without rebuilding their code nodes. */
+function enhancePlainCodeBlocks(): void {
+  document.querySelectorAll('.article__body pre').forEach((pre) => {
+    if (!(pre instanceof HTMLElement) || pre.closest('.codebox')) return;
+    const box = document.createElement('figure');
+    box.className = 'codebox';
+    const rail = document.createElement('div');
+    rail.className = 'codebox__rail';
+    const main = document.createElement('div');
+    main.className = 'codebox__main';
+    const bar = document.createElement('div');
+    bar.className = 'codebox__bar';
+    const language = pre.getAttribute('data-language') ?? pre.querySelector('code')?.className.match(/(?:^|\s)language-([^\s]+)/)?.[1];
+    if (language) {
+      const label = document.createElement('span');
+      label.className = 'codebox__lang';
+      label.textContent = language;
+      bar.append(label);
+    }
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'codebox__copy';
+    copy.setAttribute('data-codebox-copy', '');
+    copy.textContent = 'Copy';
+    const status = document.createElement('span');
+    status.className = 'codebox__status';
+    status.setAttribute('role', 'status');
+    bar.append(copy, status);
+    main.append(bar);
+    pre.before(box);
+    main.append(pre);
+    box.append(rail, main);
+  });
+}
+
+enhancePlainCodeBlocks();
+
 document.querySelectorAll('[data-codebox-copy]').forEach((node) => {
   if (!(node instanceof HTMLButtonElement)) return;
   node.addEventListener('click', () => { void copyCode(node); });

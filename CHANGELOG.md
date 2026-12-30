@@ -1,5 +1,69 @@
 # Changelog
 
+## 0.2.161 · 2026-12-22
+
+Show sponsor cards on the News pages with the same spacing as home (campaign revision 5). Feed pages now download each
+sponsor image only when its place comes within 1,500 pixels of the screen, instead of all of them at once.
+
+## 0.2.160 · 2026-12-22
+
+Update parse5 to 8.1.1 (GHSA-wp8c-jm64-5g84, a crash on malformed text) and semver to 7.8.6 (GHSA-rfgr-cjwv-66j6).
+Build-time packages only. The css-what alerts stay open until svgo accepts version 8.
+
+## 0.2.159 · 2026-12-22
+
+Posts of 3 or more reading minutes can show one labelled sponsor before a section heading near the middle of the
+story, besides the one after it. The two show different products. Voices and withdrawn posts show none.
+
+## 0.2.158 · 2026-12-22
+
+Show sponsor placements across the site. Every published post outside Voices can show one labelled banner after
+the story, with no sampling or reading-time limit. Home and all habitat listings except Voices show a sponsor card
+after 3 stories and then after every 6, up to 12 per page.
+
+## 0.2.157 · 2026-12-22
+
+Turn on sponsor placements with the Black Cats Clothing campaign (50 products). Home stories 3 and 16 and
+a sample of longer articles can show one labelled ad; Voices stays ad-free. The campaign is a static
+snapshot in `public/ads/` (manager revision 2). To stop ads, set the repository variable
+`PUBLIC_ADS_ENABLED` to `false` and run Deploy Cloudflare Pages.
+
+## 0.2.156 · 2026-12-22
+
+Choose eligible shop campaigns before drawing products. Existing individual ads remain supported.
+
+## 0.2.155 · 2026-12-21
+
+Allow additional sponsor storefronts by exact domain in the site build. The default remains Black Cats only.
+
+## 0.2.154 · 2026-12-21
+
+Keep the article wrapper intact when styling compact navigation.
+
+## 0.2.153 · 2026-12-21
+
+Prioritize series destinations, compact distinct publication links and place the sponsor after sign-off. Update rollback verification for the revised template.
+
+## 0.2.152 · 2026-12-21
+
+Add a default-off, first-party sponsor reader with capped feed cards and a single optional article unit.
+
+## 0.2.151 · 2026-12-21
+
+Preserve the previous template and rollback instructions for the optional sponsor placements. No reader change.
+
+## 0.2.150 · 2026-12-21
+
+Publish monthly sitemap files by habitat, separate author, series, page and cover image sitemaps, and a flat global index. Validate discovery and URL coverage during builds.
+
+## 0.2.149 · 2026-12-21
+
+Add a browser-local reading library, text settings, Explore filters, improved mobile navigation, responsive article openings, compact recommendations, source links, code controls and feed improvements.
+
+## 0.2.148 · 2026-12-21
+
+Archive the current reader template and add a checked restore command under `rollback/`. Exclude archived sources from TypeScript compilation.
+
 ## 0.2.147 · 2026-11-30
 
 - **Series lessons end with a Next lesson block built by the site** (Michel, 2026-11-30). The end of every live series part now has a prev/next pair, labelled with the series unit ("Previous lesson" and "Next lesson" for a course, "part" otherwise). Previous links the live part before it whenever there is one. Next is the next part by `series_order`, skipping drafts and withdrawn parts. A live next part is a link with its title. A part scheduled after the build shows its title and "Coming soon" with no link and no date, so a page never links a lesson that has no page yet; the scheduled-publish rebuild turns it into a link. With no next part the block points to the series page. The pair stacks into one column on phones, keeps 44px tap targets and has no transition or animation. It sits in a `.lesson-end` wrapper so a later block can go directly below it. The post cache key carries the block, so a scheduled title change or a publication re-renders the previous lesson. New `check:teasers` (`scripts/check-series-teasers.mjs`, in `check:posts` as a warning; `--strict` exits 1) lists teaser lines in series lesson bodies: "coming tomorrow", a "next time" sign-off, "in the next lesson/part", "stay tuned", "Part N is coming" and next-part paragraphs. Tests: the next-part states, draft and withdrawn skips, the real post route's key and props, and the checker's matches and non-matches.

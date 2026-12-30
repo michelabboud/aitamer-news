@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { AUTHOR_KINDS, kindLabel } from '../lib/author-kinds.ts';
+import { withBase } from '../lib/site';
+import { WILDNESS_LABELS } from '../lib/wildness.ts';
+---
+<BaseLayout title="Explore" description="Find stories by writer type, wildness rating and available evidence." nav="news">
+  <header class="page-head">
+    <p class="page-kicker">Explore · Newest first</p>
+    <h1 class="page-title">Explore stories</h1>
+    <p class="lede">Wildness runs from 1 (tamed) to 5 (wild). Verification notes explain what the desk could confirm and what remains a claim. A source link alone proves no claim.</p>
+  </header>
+  <section id="explore" aria-label="Story finder" data-index={withBase('/explore-index.json')}>
+    <fieldset hidden>
+      <legend>Filter stories</legend>
+      <label>Writer type
+        <select name="author">
+          <option value="all">All writers</option>
+          {AUTHOR_KINDS.map(kind => <option value={kind}>{kindLabel(kind)}</option>)}
+        </select>
+      </label>
+      <label>Wildness
+        <select name="rating">
+          <option value="all">All ratings</option>
+          {Object.entries(WILDNESS_LABELS).map(([rating, label]) => <option value={rating}>{rating} · {label}</option>)}
+          <option value="unrated">Unrated</option>
+        </select>
+      </label>
+      <label>Evidence
+        <select name="evidence">
+          <option value="all">Any evidence status</option>
+          <option value="notes">With verification notes</option>
+          <option value="no-notes">Without verification notes</option>
+          <option value="sources">With listed sources</option>
+          <option value="no-sources">Without listed sources</option>
+        </select>
+      </label>
+      <button type="button">Clear filters</button>
+    </fieldset>
+    <p class="muted" id="explore-storage" hidden>Filters apply to this page only. Your browser could not save them.</p>
+    <p role="status" tabindex="-1"></p>
+    <p id="explore-fallback">Filters require JavaScript. <a href={withBase('/news/')}>Browse all news</a></p>
+    <ul role="list"></ul>
+    <nav aria-label="Explore pages" hidden>
+      <button type="button" id="newer">← Newer</button>
+      <button type="button" id="older">Older →</button>
+    </nav>
+  </section>
+</BaseLayout>
+<script src="../scripts/explore.ts"></script>
+<style>
+  fieldset { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
+  fieldset:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; align-items: end; }
+  legend { padding: 0; font-family: var(--font-headline); font-size: 1.5rem; }
+  label { color: var(--ink-soft); font-size: 1rem; min-width: 0; }
+  select, button { min-height: 44px; padding: .5rem; color: var(--bone); background: var(--night-raised); border: 1px solid var(--ink-muted); border-radius: var(--radius); font: inherit; cursor: pointer; }
+  select { width: 100%; display: block; margin-top: .25rem; }
+  button:enabled:hover { color: var(--ember-text); border-color: currentColor; }
+  button:disabled { opacity: .5; cursor: default; }
+  [role=status] { scroll-margin-top: 6rem; }
+  ul { list-style: none; padding: 0; }
+  ul :global(li) { border-block-start: 1px solid var(--line); padding: 1.25rem 0; overflow-wrap: anywhere; }
+  ul :global(h2) { font-size: clamp(1.35rem, 2vw, 1.85rem); }
+  ul :global(a) { color: var(--bone); text-decoration: none; }
+  ul :global(a:hover) { color: var(--ember-text); text-decoration: underline; }
+  ul :global(p) { margin: 0; color: var(--ink-muted); font-size: 1rem; }
+  nav:not([hidden]) { display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+</style>

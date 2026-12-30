@@ -7,12 +7,19 @@ import { CONTACT_FORM_LIVE, REACTIONS_LIVE, SITE, TURNSTILE_SITE_KEY, withBase }
   <h1 class="page-title">Privacy</h1>
   <div class="article">
     <p class="lede">
-      {SITE.title} does not run accounts or a mailing list.{CONTACT_FORM_LIVE ? ' The about page can email the desk.' : ' The contact form on the about page opens soon.'} Last updated 26 October 2026.
+      {SITE.title} does not run accounts or a mailing list.{CONTACT_FORM_LIVE ? ' The about page can email the desk.' : ' The contact form on the about page opens soon.'} Last updated 21 December 2026.
     </p>
     <div class="article__body">
       <p>
         The pages do not ask you to make an account on {SITE.domain}. The RSS feed is a public file.
         It does not record who subscribes.
+      </p>
+      <p>
+        The Library keeps saved stories, reading history and progress in this browser’s IndexedDB.
+        Text size, line spacing and Explore filters use local storage. These records stay on this
+        device and do not sync between browsers. Use Library to turn off history, export or import
+        a backup, or clear reading data. A backup can reveal what you read. Keep the file private.
+        Clearing site data also removes your local library.
       </p>
       <p>
         Comments under a story are kept by the desk. A published comment is stored as a small

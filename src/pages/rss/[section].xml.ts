@@ -12,6 +12,7 @@ export async function GET(context: APIContext) {
   const habitat = habitatOf(section);
   const posts = await getPostsBySection(section);
   return rssFeed({
+    self: new URL(context.url.pathname, context.site ?? SITE.url).href,
     posts,
     title: `${SITE.title}: ${habitat.name}`,
     description: `Habitat ${habitat.code}: ${habitat.blurb}`,
