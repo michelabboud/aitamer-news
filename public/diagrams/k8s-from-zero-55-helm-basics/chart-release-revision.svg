@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Chart, release and revision</title>
+<desc id="d">A chart is the package of templates, values and Chart.yaml. helm install creates one named release. The first revision is 1. Upgrade and rollback each store a new revision. Rollback copies an older revision into a new number.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="36">Three words Helm keeps apart</text>
+<rect class="boxn" x="24" y="60" width="230" height="140" rx="10"/>
+<text class="th" x="139.0" y="88" text-anchor="middle">Chart</text>
+<text class="t" x="139.0" y="110" text-anchor="middle">templates and values</text>
+<text class="t" x="139.0" y="132" text-anchor="middle">Chart.yaml version</text>
+<text class="t" x="139.0" y="154" text-anchor="middle">directory or .tgz</text>
+<rect class="boxb" x="286" y="60" width="220" height="140" rx="10"/>
+<text class="th" x="396.0" y="88" text-anchor="middle">Release</text>
+<text class="t" x="396.0" y="110" text-anchor="middle">name you choose</text>
+<text class="t" x="396.0" y="132" text-anchor="middle">one install</text>
+<text class="t" x="396.0" y="154" text-anchor="middle">status and history</text>
+<rect class="boxc" x="538" y="60" width="238" height="140" rx="10"/>
+<text class="th" x="657.0" y="88" text-anchor="middle">Revision</text>
+<text class="t" x="657.0" y="110" text-anchor="middle">starts at 1</text>
+<text class="t" x="657.0" y="132" text-anchor="middle">upgrade adds one</text>
+<text class="t" x="657.0" y="154" text-anchor="middle">rollback adds one</text>
+<line class="ln" x1="254" y1="130" x2="286" y2="130" marker-end="url(#ah)"/>
+<line class="lnc" x1="506" y1="130" x2="538" y2="130" marker-end="url(#ahc)"/>
+<rect class="box" x="24" y="230" width="752" height="120" rx="10"/>
+<text class="th" x="400.0" y="258" text-anchor="middle">helm template stops at YAML</text>
+<text class="t" x="400.0" y="280" text-anchor="middle">It uses a release name and does not store a revision.</text>
+<text class="t" x="400.0" y="302" text-anchor="middle">helm get values contacts the API. On this VM it was refused at localhost:8080.</text>
+<rect class="panel" x="24" y="370" width="752" height="78" rx="8"/>
+<text class="ts" x="40" y="400">Install, upgrade and rollback were not run. There is no kubeconfig.</text>
+<text class="ts" x="40" y="424">A rollback to revision 1 writes a new revision whose content matches revision 1.</text></svg>

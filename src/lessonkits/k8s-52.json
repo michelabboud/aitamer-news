@@ -1,0 +1,64 @@
+{
+  "slug": "k8s-52",
+  "campaign": "k8s-52",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 52,
+    "title": "Kubernetes from Zero, part 52: GKE operations, identity, networking and upgrades",
+    "shortTitle": "GKE operations",
+    "description": "Workload Identity Federation, VPC-native networking, Dataplane V2 and upgrade surge.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-52-gke-operations/",
+    "source": "src/content/posts/k8s-from-zero-52-gke-operations.md",
+    "tested": "GKE docs read 1 Dec 2026; gcloud not executed on lesson VM",
+    "cluster": "GKE cluster from lesson 51",
+    "rule": "Bind KSA to GSA for API access; VPC-native is the default routing model; surge keeps capacity during node upgrades."
+  },
+  "series": { "title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/" },
+  "art": { "file": "art/art-k8s-52.jpg", "alt": "GKE operations hero.", "credit": "© https://aitamer.news", "focus": "50% 45%" },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 53, k3s and the edge",
+    "summary": "Lightweight k3s installs and KubeEdge overview.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-53-k3s-and-the-edge/",
+    "urlLabel": "Lesson 53"
+  },
+  "cheatsheet": {
+    "intro": "Identity, networking and upgrades from Lesson 52.",
+    "boards": [
+      {
+        "title": "Ideas",
+        "hint": "recap",
+        "headName": "Topic",
+        "headRole": "Lesson summary",
+        "headWhere": "Where",
+        "rows": [
+          { "name": "Workload Identity", "role": "KSA annotated to GSA; metadata server returns GCP tokens.", "where": "iam.gke.io/gcp-service-account" },
+          { "name": "VPC-native", "role": "Pod IPs from subnet secondary ranges.", "where": "--enable-ip-alias" },
+          { "name": "Dataplane V2", "role": "eBPF policy enforcement via Cilium.", "where": "NetworkPolicy" },
+          { "name": "Surge upgrade", "role": "Extra nodes before drain.", "where": "node pool upgrade" }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Workload Identity setup",
+        "commands": [
+          { "cmd": "gcloud container clusters update CLUSTER --workload-pool=PROJECT.svc.id.goog", "note": "enable on cluster" },
+          { "cmd": "kubectl annotate serviceaccount app iam.gke.io/gcp-service-account=GSA@PROJECT.iam.gserviceaccount.com", "note": "bind KSA" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use your GKE cluster from lesson 51.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          { "q": "Why avoid mounting GSA JSON keys in Pods?", "a": "Keys leak and rotate poorly; Workload Identity mints short-lived tokens via the metadata server.", "lines": 2 }
+        ]
+      }
+    ]
+  }
+}

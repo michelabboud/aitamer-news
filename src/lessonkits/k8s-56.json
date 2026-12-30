@@ -1,0 +1,77 @@
+{
+  "slug": "k8s-56",
+  "campaign": "k8s-56",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 56,
+    "title": "Kubernetes from Zero, part 56: your first Helm chart",
+    "shortTitle": "Your first Helm chart",
+    "description": "helm create, lint, package, and helm template before any install.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-56-helm-first-chart/",
+    "source": "src/content/posts/k8s-from-zero-56-helm-first-chart.md",
+    "tested": "helm create, lint, package and template on v3.22.1, 1 Dec 2026",
+    "cluster": "none required",
+    "rule": "helm create writes the chart. helm template merges templates and values into YAML and does not call the API."
+  },
+  "series": { "title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/" },
+  "art": { "file": "art/art-k8s-56.jpg", "alt": "Chart folder becoming a manifest page", "credit": "© https://aitamer.news", "focus": "50% 45%" },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Lesson 57: Helm template scope, helpers and whitespace",
+    "summary": "The dot inside with, include of a named helper, and whitespace dashes.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-57-helm-templating/",
+    "urlLabel": "Lesson 57"
+  },
+  "cheatsheet": {
+    "intro": "Output from helm create and helm template on Helm v3.22.1. Nothing was applied.",
+    "boards": [
+      {
+        "title": "Chart tree",
+        "hint": "demo-chart",
+        "headName": "Path",
+        "headRole": "Role",
+        "headWhere": "This run",
+        "rows": [
+          { "name": "Chart.yaml", "role": "Chart identity and versions.", "where": "0.1.0 / appVersion 1.16.0" },
+          { "name": "values.yaml", "role": "Defaults the templates read.", "where": "replicas 1, nginx, ClusterIP" },
+          { "name": "templates/", "role": "Manifests Helm renders.", "where": "Deployment, Service, and more" },
+          { "name": "_helpers.tpl", "role": "Named templates. A leading underscore is not a manifest.", "where": "fullname, labels" }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Create and render",
+        "commands": [
+          { "cmd": "helm create demo-chart", "note": "Creating demo-chart" },
+          { "cmd": "helm template demo demo-chart", "note": "names demo-demo-chart, image nginx:1.16.0" },
+          { "cmd": "helm template demo demo-chart --set service.type=LoadBalancer", "note": "Service type changes" },
+          { "cmd": "helm lint demo-chart", "note": "0 chart(s) failed; icon is recommended" },
+          { "cmd": "helm package demo-chart", "note": "demo-chart-0.1.0.tgz, 4922 bytes" },
+          { "cmd": "helm template demo demo-chart --set autoscaling.enabled=true --show-only templates/hpa.yaml", "note": "HPA min 1 max 100 CPU 80" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Run the commands in an empty directory.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          { "q": "Which four kinds did helm template demo demo-chart emit with default values?", "a": "ServiceAccount, Service, Deployment, and a test Pod. Ingress, HPA and HTTPRoute stayed out because their values left them disabled.", "lines": 2 },
+          { "q": "Why was the container image nginx:1.16.0?", "a": "image.tag in values.yaml was empty, so the render used appVersion 1.16.0 from Chart.yaml.", "lines": 2 }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "exercises": [
+          { "q": "Run helm template demo demo-chart --set service.type=LoadBalancer and read the Service type.", "a": "The Service type is LoadBalancer. Port 80 is unchanged. --set overrides the chart values for that render.", "lines": 2 },
+          { "q": "What did helm lint demo-chart print, and what did helm package write?", "a": "Lint printed an INFO that icon is recommended and 0 chart(s) failed. Package wrote /tmp/helm-lab/demo-chart-0.1.0.tgz, 4922 bytes.", "lines": 3 },
+          { "q": "With autoscaling.enabled true, what happened to replicas on the Deployment?", "a": "The replicas key was omitted. An autoscaling/v2 HorizontalPodAutoscaler rendered with minReplicas 1, maxReplicas 100 and CPU averageUtilization 80.", "lines": 3 }
+        ]
+      }
+    ]
+  }
+}

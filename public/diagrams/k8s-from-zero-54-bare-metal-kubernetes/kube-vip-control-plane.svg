@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">kube-vip control plane VIP</title>
+<desc id="d">kubeadm and clients use one virtual IP. A static Pod manifest exists before the API server can schedule workloads. In ARP mode one elected leader binds the VIP and sends gratuitous ARP. The BGP example advertises the same VIP from every control-plane node with the address on the loopback interface.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="36">One API address, two ways to announce it</text>
+<rect class="boxn" x="24" y="58" width="200" height="120" rx="10"/>
+<text class="th" x="124.0" y="86" text-anchor="middle">Clients and kubeadm</text>
+<text class="t" x="124.0" y="108" text-anchor="middle">control-plane-endpoint</text>
+<text class="t" x="124.0" y="130" text-anchor="middle">the VIP</text>
+<rect class="boxc" x="280" y="58" width="230" height="120" rx="10"/>
+<text class="th" x="395.0" y="86" text-anchor="middle">Static Pod</text>
+<text class="t" x="395.0" y="108" text-anchor="middle">/etc/kubernetes/manifests</text>
+<text class="t" x="395.0" y="130" text-anchor="middle">starts with the kubelet</text>
+<rect class="boxb" x="560" y="58" width="216" height="120" rx="10"/>
+<text class="th" x="668.0" y="86" text-anchor="middle">API server</text>
+<text class="t" x="668.0" y="108" text-anchor="middle">joins later nodes</text>
+<text class="t" x="668.0" y="130" text-anchor="middle">copy the manifest</text>
+<line class="ln" x1="224" y1="118" x2="280" y2="118" marker-end="url(#ah)"/>
+<line class="ln" x1="510" y1="118" x2="560" y2="118" marker-end="url(#ah)"/>
+<rect class="boxb" x="24" y="220" width="360" height="140" rx="10"/>
+<text class="th" x="204.0" y="248" text-anchor="middle">ARP mode</text>
+<text class="t" x="204.0" y="270" text-anchor="middle">leader election</text>
+<text class="t" x="204.0" y="292" text-anchor="middle">VIP bound to a real NIC</text>
+<text class="t" x="204.0" y="314" text-anchor="middle">gratuitous ARP updates caches</text>
+<text class="t" x="204.0" y="336" text-anchor="middle">set kubelet --node-ip</text>
+<rect class="boxs" x="416" y="220" width="360" height="140" rx="10"/>
+<text class="th" x="596.0" y="248" text-anchor="middle">BGP example</text>
+<text class="t" x="596.0" y="270" text-anchor="middle">interface lo</text>
+<text class="t" x="596.0" y="292" text-anchor="middle">every control plane advertises</text>
+<text class="t" x="596.0" y="314" text-anchor="middle">peers address:AS:password</text>
+<text class="t" x="596.0" y="336" text-anchor="middle">no single leader binding</text>
+<rect class="panel" x="24" y="380" width="752" height="70" rx="8"/>
+<text class="ts" x="40" y="410">Sample VIP 192.168.0.40 on ens160 is the static Pod page. Keep it out of any MetalLB pool.</text>
+<text class="ts" x="40" y="432">This VM did not run kube-vip manifest pod and did not pull the image.</text></svg>

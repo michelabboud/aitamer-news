@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">Longhorn engine and replicas</title>
+<desc id="d">The Longhorn Manager DaemonSet creates one Engine on the node where the volume is attached and replica processes on other nodes. Writes go to every replica. N replicas tolerate N-1 failures. The CSI driver formats the block device and the kubelet bind-mounts it into the Pod.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="36">One volume, one Engine, replicas on other disks</text>
+<rect class="boxc" x="300" y="56" width="200" height="110" rx="10"/>
+<text class="th" x="400.0" y="84" text-anchor="middle">Pod</text>
+<text class="t" x="400.0" y="106" text-anchor="middle">ReadWriteOnce claim</text>
+<text class="t" x="400.0" y="128" text-anchor="middle">mount /data</text>
+<rect class="boxb" x="300" y="190" width="200" height="110" rx="10"/>
+<text class="th" x="400.0" y="218" text-anchor="middle">Engine on that node</text>
+<text class="t" x="400.0" y="240" text-anchor="middle">v1 Linux process</text>
+<text class="t" x="400.0" y="262" text-anchor="middle">or v2 SPDK bdev</text>
+<rect class="boxs" x="24" y="190" width="200" height="110" rx="10"/>
+<text class="th" x="124.0" y="218" text-anchor="middle">Replica A</text>
+<text class="t" x="124.0" y="240" text-anchor="middle">sparse file</text>
+<text class="t" x="124.0" y="262" text-anchor="middle">snapshot chain</text>
+<rect class="boxs" x="576" y="190" width="200" height="110" rx="10"/>
+<text class="th" x="676.0" y="218" text-anchor="middle">Replica B</text>
+<text class="t" x="676.0" y="240" text-anchor="middle">separate host</text>
+<text class="t" x="676.0" y="262" text-anchor="middle">read index in RAM</text>
+<line class="lnc" x1="400" y1="166" x2="400" y2="190" marker-end="url(#ahc)"/>
+<line class="ln" x1="300" y1="245" x2="224" y2="245" marker-end="url(#ah)"/>
+<line class="ln" x1="500" y1="245" x2="576" y2="245" marker-end="url(#ah)"/>
+<rect class="panel" x="24" y="324" width="752" height="122" rx="8"/>
+<text class="t" x="40" y="352">Example StorageClass: provisioner driver.longhorn.io, numberOfReplicas 3, fsType ext4.</text>
+<text class="ts" x="40" y="378">v1 nodes need open-iscsi or iscsiadm. v2 needs the SPDK frontend modules in the 1.10.0 concepts.</text>
+<text class="ts" x="40" y="402">A 1 TB replica keeps a 256 MB in-memory read index. Thin provisioning does not shrink when files are deleted.</text>
+<text class="ts" x="40" y="426">The StorageClass and PVC were parsed with PyYAML. Longhorn was not installed.</text></svg>

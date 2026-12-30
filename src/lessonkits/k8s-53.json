@@ -1,0 +1,48 @@
+{
+  "slug": "k8s-53",
+  "campaign": "k8s-53",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 53,
+    "title": "Kubernetes from Zero, part 53: k3s, edge clusters and KubeEdge",
+    "shortTitle": "k3s and the edge",
+    "description": "Install k3s, datastore choices, edge footprint, KubeEdge overview.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-53-k3s-and-the-edge/",
+    "source": "src/content/posts/k8s-from-zero-53-k3s-and-the-edge.md",
+    "tested": "k3s v1.37.2+k3s1 binary on VM 1 Dec 2026",
+    "cluster": "k3s single or multi node",
+    "rule": "One binary runs the control plane; external datastore enables HA; KubeEdge extends cloud-to-edge sync."
+  },
+  "series": { "title": "Kubernetes from Zero", "url": "https://aitamer.news/series/k8s-from-zero/" },
+  "art": { "file": "art/art-k8s-53.jpg", "alt": "k3s edge hero", "credit": "© https://aitamer.news", "focus": "50% 45%" },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Lesson 54: bare metal Kubernetes",
+    "url": "https://aitamer.news/posts/k8s-from-zero-54-bare-metal-kubernetes/",
+    "urlLabel": "Lesson 54"
+  },
+  "cheatsheet": {
+    "intro": "k3s install and agent joins.",
+    "commandGroups": [
+      {
+        "title": "k3s",
+        "commands": [
+          { "cmd": "curl -sfL https://get.k3s.io | sh -", "note": "server" },
+          { "cmd": "kubectl get nodes", "note": "with KUBECONFIG from /etc/rancher/k3s/k3s.yaml" }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "On a Linux host with systemd.",
+    "sections": [
+      {
+        "title": "Recall",
+        "exercises": [
+          { "q": "When do you need an external datastore with k3s?", "a": "When running multiple server nodes for HA; single-node can use embedded etcd or SQLite.", "lines": 2 }
+        ]
+      }
+    ]
+  }
+}
