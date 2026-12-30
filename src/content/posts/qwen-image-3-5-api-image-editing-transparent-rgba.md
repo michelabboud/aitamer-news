@@ -1,7 +1,7 @@
 ---
 title: "Alibaba releases Qwen-Image-3.5 for repeated edits and transparent images"
 description: "Qwen-Image-3.5 is available on QwenCloud for image generation and editing, with up to 10 reference images and native transparent output."
-pubDate: "2026-12-30T19:00:20Z"
+pubDate: "2026-12-30T19:07:13Z"
 section: models
 subsection: releases
 tags:
