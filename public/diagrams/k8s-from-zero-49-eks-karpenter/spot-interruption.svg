@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380" role="img" aria-labelledby="t d">
+<title id="t">Spot interruption handling</title>
+<desc id="d">EC2 sends a spot interruption notice; Karpenter cordons the node, drains workloads respecting PDBs, and may provision on-demand replacement capacity before the two-minute window ends.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .th { fill: #f1f2f6; }
+  .ts { fill: #b3bacb; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="380" rx="12"/>
+<text class="th" x="24" y="32">Spot two-minute notice</text>
+<rect class="boxc" x="40" y="80" width="200" height="60" rx="8"/>
+<text class="ts" x="56" y="115">SpotInterruption event</text>
+<rect class="boxs" x="280" y="80" width="200" height="60" rx="8"/>
+<text class="ts" x="296" y="108">Cordon and drain</text>
+<text class="ts" x="296" y="126">honor PDB</text>
+<rect class="boxs" x="520" y="80" width="200" height="60" rx="8"/>
+<text class="ts" x="536" y="115">Replace on-demand</text>
+</svg>

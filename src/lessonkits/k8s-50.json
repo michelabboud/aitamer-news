@@ -1,0 +1,263 @@
+{
+  "$comment": "Lesson-kit content for Lesson 50. Every fact and command is copied from the lesson post.",
+  "slug": "k8s-50",
+  "campaign": "k8s-50",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 50,
+    "title": "Kubernetes from Zero, part 50: EKS upgrades, extended support, add-ons and observability",
+    "shortTitle": "EKS upgrades, support, add-ons and observability",
+    "description": "Plan EKS control plane and node upgrades, read the 26-month support window, manage EKS add-ons, and wire Container Insights and managed Prometheus for operations.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-50-eks-operations/",
+    "source": "src/content/posts/k8s-from-zero-50-eks-operations.md",
+    "tested": "EKS upgrade, add-on, and CloudWatch observability guides opened 1 Dec 2026",
+    "cluster": "k8s-from-zero",
+    "rule": "Upgrade the control plane first, then nodes and add-ons; standard support covers roughly 14 months and extended support adds another year at higher cost; Container Insights and AMP close the operations loop."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-50.jpg",
+    "alt": "A slate upgrade ladder climbs a 26-month support timeline while three coral instrument panels watch add-ons, metrics and cost on the pier.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 51, GKE and edge",
+    "summary": "The series continues with Google Kubernetes Engine and edge patterns.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "EKS support calendar, upgrade order, add-ons, observability, and cost signals from Lesson 50.",
+    "boards": [
+      {
+        "title": "Upgrade order",
+        "hint": "from the recap",
+        "headName": "Step",
+        "headRole": "What to change",
+        "headWhere": "Tooling",
+        "rows": [
+          {
+            "name": "1",
+            "role": "Control plane Kubernetes version",
+            "where": "aws eks update-cluster-version"
+          },
+          {
+            "name": "2",
+            "role": "Node kubelet and AMI",
+            "where": "update-nodegroup-version, Karpenter EC2NodeClass, or Fargate roll"
+          },
+          {
+            "name": "3",
+            "role": "EKS add-ons (CNI, proxy, DNS, CSI, observability)",
+            "where": "aws eks update-addon"
+          },
+          {
+            "name": "4",
+            "role": "Application manifests and operators",
+            "where": "GitOps / kubectl"
+          }
+        ]
+      },
+      {
+        "title": "Support lifecycle (EKS doc)",
+        "hint": "kubernetes-versions page, Dec 2026",
+        "headName": "Phase",
+        "headRole": "Duration",
+        "headWhere": "Implication",
+        "rows": [
+          {
+            "name": "Standard support",
+            "role": "About 14 months from EKS release",
+            "where": "Default control plane pricing"
+          },
+          {
+            "name": "Extended support",
+            "role": "About 12 months after standard ends",
+            "where": "Surcharge per cluster hour unless policy disables"
+          },
+          {
+            "name": "End of extended",
+            "role": "AWS auto plane upgrade",
+            "where": "You still upgrade nodes and add-ons"
+          }
+        ]
+      },
+      {
+        "title": "Observability signals during upgrades",
+        "hint": "from alarms table",
+        "headName": "Signal",
+        "headRole": "Source",
+        "headWhere": "Why",
+        "rows": [
+          {
+            "name": "API server 5xx",
+            "role": "Container Insights",
+            "where": "Webhooks or APF during plane work"
+          },
+          {
+            "name": "Pod restarts",
+            "role": "Container Insights or AMP",
+            "where": "Kubelet or CNI regressions on new nodes"
+          },
+          {
+            "name": "Extended support cost",
+            "role": "Cost Explorer EKS split",
+            "where": "Finance surprise before calendar end"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "Runbook beats from the lesson",
+      "hint": "staging before production",
+      "items": [
+        {
+          "who": "Inventory",
+          "what": "describe-cluster plus describe-cluster-versions table before every quarter."
+        },
+        {
+          "who": "Plane bump",
+          "what": "One minor via update-cluster-version; poll describe-update to Successful."
+        },
+        {
+          "who": "Nodes",
+          "what": "Planes do not roll nodes; managed groups, Karpenter AMIs, or Fargate restarts follow."
+        },
+        {
+          "who": "Add-ons",
+          "what": "describe-addon-versions per target minor; vpc-cni before workload surges."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Version and support calendar",
+        "commands": [
+          {
+            "cmd": "aws eks describe-cluster --name k8s-from-zero --query 'cluster.version'",
+            "note": "Live control plane minor"
+          },
+          {
+            "cmd": "aws eks describe-cluster-versions --query 'clusterVersions[?status==`STANDARD_SUPPORT`]' --output table",
+            "note": "Standard support runway"
+          },
+          {
+            "cmd": "aws eks describe-cluster --name k8s-from-zero --query 'cluster.upgradePolicy'",
+            "note": "EXTENDED vs STANDARD policy"
+          }
+        ]
+      },
+      {
+        "title": "Upgrade execution",
+        "commands": [
+          {
+            "cmd": "aws eks update-cluster-version --name k8s-from-zero --kubernetes-version 1.36",
+            "note": "One minor at a time"
+          },
+          {
+            "cmd": "aws eks describe-update --name k8s-from-zero --update-id UPDATE_ID --query 'update.status'",
+            "note": "Poll until Successful"
+          },
+          {
+            "cmd": "aws eks update-nodegroup-version --cluster-name k8s-from-zero --nodegroup-name apps --kubernetes-version 1.36",
+            "note": "Roll managed nodes after plane"
+          }
+        ]
+      },
+      {
+        "title": "Add-ons and observability",
+        "commands": [
+          {
+            "cmd": "aws eks describe-addon-versions --kubernetes-version 1.36 --addon-name vpc-cni --query 'addons[0].addonVersions[0].addonVersion'",
+            "note": "Pin before update-addon"
+          },
+          {
+            "cmd": "kubectl -n amazon-cloudwatch get pods -o wide",
+            "note": "Container Insights agents per node"
+          },
+          {
+            "cmd": "aws amp list-workspaces --region us-east-1",
+            "note": "AMP workspace for remote_write"
+          }
+        ]
+      },
+      {
+        "title": "Skew check",
+        "commands": [
+          {
+            "cmd": "kubectl version",
+            "note": "Client vs server"
+          },
+          {
+            "cmd": "kubectl get nodes -o custom-columns=NAME:.metadata.name,KUBELET:.status.nodeInfo.kubeletVersion",
+            "note": "Match plane minor when possible"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Document support runway and upgrade readiness on a workbook cluster. Answers align with the lesson prose.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "How long does a Kubernetes minor typically stay in standard support and extended support on EKS?",
+            "a": "About 14 months in standard support after the version is released on EKS, then about 12 months in extended support before AWS forces an automatic control plane upgrade at end of extended support.",
+            "lines": 3
+          },
+          {
+            "q": "Why does EKS upgrade the control plane before nodes, and do managed node groups auto-follow the plane?",
+            "a": "Operators call update-cluster-version first so the API server matches the target minor; nodes and add-ons are separate steps. Managed node groups do not automatically upgrade when the plane changes; you call update-nodegroup-version or refresh AMIs.",
+            "lines": 3
+          },
+          {
+            "q": "What is the recommended skew between control plane and kubelet on EKS?",
+            "a": "Kubernetes allows up to three minor versions between kubelet and control plane, but EKS recommends matching the same minor on plane and nodes for production.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Read-only on any cluster you may administer.",
+        "exercises": [
+          {
+            "q": "Run describe-cluster-versions and note the endOfStandardSupportDate for your cluster's minor. Are you in standard or extended support?",
+            "a": "Compare cluster.version from describe-cluster to the status and end dates in describe-cluster-versions. Status STANDARD_SUPPORT means default pricing tier; EXTENDED_SUPPORT means surcharge unless policy disabled.",
+            "lines": 3
+          },
+          {
+            "q": "Run describe-addon-versions for vpc-cni against the next minor you plan in staging. Why pin the version before update-addon?",
+            "a": "LATEST or an unpinned update can pull an unexpected build during a plane bump. Pinning the addonVersion string from describe-addon-versions in Git or the change ticket makes rollback one version explicit.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first, then check the lesson.",
+        "exercises": [
+          {
+            "q": "You bump the plane successfully but skip node rolls. kubectl version shows server 1.36 and nodes still report kubelet 1.34. What risk remains?",
+            "a": "You remain within the three-minor skew rule but outside EKS best practice. Add-on and CNI behavior may assume newer kubelet features; production should finish node rolls before closing the upgrade ticket.",
+            "lines": 3
+          },
+          {
+            "q": "Container Insights goes quiet during a node roll but agents show Running. What should you check first from part 47?",
+            "a": "IRSA or Pod Identity on the observability ServiceAccount: role annotation, trust policy, and whether new nodes still mount the agent DaemonSet successfully.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

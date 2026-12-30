@@ -1,0 +1,165 @@
+{
+  "$comment": "Lesson-kit content for Lesson 46. Every fact and command is copied from the lesson post.",
+  "slug": "k8s-46",
+  "campaign": "k8s-46",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 46,
+    "title": "Kubernetes from Zero, part 46: EKS networking, VPC CNI and load balancers",
+    "shortTitle": "EKS networking, VPC CNI and load balancers",
+    "description": "Follow VPC CNI pod IPs, prefix delegation, security groups for Pods and the AWS Load Balancer Controller on a part 45 EKS cluster.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-46-eks-networking/",
+    "source": "src/content/posts/k8s-from-zero-46-eks-networking.md",
+    "tested": "AWS EKS and AWS Load Balancer Controller documentation cross-checked for CNI env keys and Ingress annotations on 28 Nov 2026",
+    "cluster": "k8s-ep45",
+    "rule": "On EKS each Pod IP is a VPC address from the VPC CNI; prefix delegation and security groups stretch and secure that model, and the AWS Load Balancer Controller publishes Ingress-backed ALBs that target those IPs."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-46.jpg",
+    "alt": "A sand paper harbour with three teal paper buoys marking pod-sized slots on a coral rope between navy EC2 docks, while a cream paper load balancer crane lowers a cable toward the nearest slot.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 47, EKS identity, access entries and Pod Identity",
+    "summary": "Access entries, Pod Identity versus IRSA, and least-privilege IAM for people and workloads.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-47-eks-identity/",
+    "urlLabel": "Lesson 47"
+  },
+  "cheatsheet": {
+    "intro": "VPC CNI, prefix delegation, security groups for Pods, AWS Load Balancer Controller, and commands from Lesson 46.",
+    "boards": [
+      {
+        "title": "EKS networking ideas",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where to look",
+        "rows": [
+          {
+            "name": "VPC CNI",
+            "role": "Each Pod gets a secondary IPv4 on a node ENI from the worker subnet; status.podIP is VPC-routable.",
+            "where": "aws-node DaemonSet"
+          },
+          {
+            "name": "Prefix delegation",
+            "role": "ENABLE_PREFIX_DELEGATION requests IPv4 prefixes on ENIs so dense node groups exhaust smaller subnets more slowly.",
+            "where": "aws-node env"
+          },
+          {
+            "name": "Security groups for Pods",
+            "role": "SecurityGroupPolicy selects Pods and attaches EC2 security groups via trunk ENIs.",
+            "where": "vpcresources.k8s.aws"
+          },
+          {
+            "name": "ALB controller",
+            "role": "Ingress with ingressClassName alb becomes an ALB with target-type ip registering Pod IPs.",
+            "where": "kube-system controller"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "CNI version",
+            "role": "kubectl -n kube-system get ds aws-node -o jsonpath='{.spec.template.spec.containers[0].image}'",
+            "where": "addon version"
+          },
+          {
+            "name": "Prefix delegation",
+            "role": "kubectl -n kube-system set env daemonset/aws-node ENABLE_PREFIX_DELEGATION=true",
+            "where": "roll aws-node"
+          },
+          {
+            "name": "ALB Ingress",
+            "role": "kubectl get ingress -n eks-net-lab",
+            "where": "wait for ADDRESS"
+          },
+          {
+            "name": "Subnet tags",
+            "role": "aws ec2 describe-subnets --filters Name=tag:kubernetes.io/cluster/...",
+            "where": "ELB discovery"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "cluster k8s-ep45",
+      "items": [
+        {
+          "who": "Pod IPs",
+          "what": "frontend Pods received addresses from the worker subnet CIDR via the VPC CNI."
+        },
+        {
+          "who": "Prefix delegation",
+          "what": "After ENABLE_PREFIX_DELEGATION, more replicas fit before Pending."
+        },
+        {
+          "who": "Ingress",
+          "what": "AWS Load Balancer Controller filled Ingress status with an ELB DNS name targeting Pod IPs."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "CNI and IPs",
+        "commands": [
+          {
+            "cmd": "kubectl -n kube-system rollout status daemonset/aws-node --timeout=120s",
+            "note": "after env change"
+          },
+          {
+            "cmd": "kubectl -n eks-net-lab get pods -o wide",
+            "note": "Pod IP in VPC"
+          }
+        ]
+      },
+      {
+        "title": "Load balancer",
+        "commands": [
+          {
+            "cmd": "kubectl -n eks-net-lab apply -f frontend-ing.yaml",
+            "note": "Ingress class alb"
+          },
+          {
+            "cmd": "kubectl -n kube-system logs -l app.kubernetes.io/name=aws-load-balancer-controller --tail=20",
+            "note": "on errors"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "The lesson assumes cluster k8s-ep45 from part 45 and namespace eks-net-lab.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Why is a Pod IP on EKS visible in the VPC console?",
+            "a": "The VPC CNI assigns a secondary private IPv4 on the node ENI from the subnet, not an isolated overlay network.",
+            "lines": 2
+          },
+          {
+            "q": "What does ENABLE_PREFIX_DELEGATION change?",
+            "a": "The CNI requests IPv4 prefixes on ENIs and assigns Pod addresses from those prefixes, improving density on supported instance types.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

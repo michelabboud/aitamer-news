@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">AKS Kubernetes version support and LTS on a timeline</title>
+<desc id="d">Each Kubernetes minor version gets about one year of community support on AKS, then optionally one more year of Long-Term Support on the Premium tier with AKSLongTermSupport. LTS backports security fixes for only the two most recent patch versions of that minor. After community or LTS end-of-life, a 60-day grace period remains; from June 1 2027 platform-initiated upgrades can force unsupported clusters forward without respecting maintenance windows or PodDisruptionBudgets.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 2; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">Support phases for one minor version</text>
+<line class="ln" x1="48" y1="200" x2="752" y2="200"/>
+<text class="ts" x="48" y="220">GA</text>
+<text class="ts" x="680" y="220">EOL + 60d grace</text>
+<rect class="boxb" x="80" y="120" width="240" height="64" rx="10"/>
+<text class="t" x="200" y="148" text-anchor="middle">Community support</text>
+<text class="ts" x="200" y="168" text-anchor="middle">~12 months, 3 latest minors</text>
+<rect class="boxs" x="340" y="120" width="240" height="64" rx="10"/>
+<text class="t" x="460" y="148" text-anchor="middle">LTS (optional)</text>
+<text class="ts" x="460" y="168" text-anchor="middle">Premium + patch channel</text>
+<rect class="boxc" x="600" y="120" width="140" height="64" rx="10"/>
+<text class="t" x="670" y="148" text-anchor="middle">Unsupported</text>
+<text class="ts" x="670" y="168" text-anchor="middle">risk window</text>
+<rect class="boxn" x="24" y="268" width="752" height="120" rx="10"/>
+<text class="tc" x="40" y="296">Platform-initiated upgrade (from 2027-06-01)</text>
+<text class="ts" x="40" y="320">Ignores maintenance window and may override PDB blocking drain</text>
+<text class="ts" x="40" y="340">Customer auto-upgrade still upgrades N-3 toward N-2 before falling off support</text>
+<text class="tm" x="40" y="368">--tier premium --k8s-support-plan AKSLongTermSupport extends calendar, not add-on lifetimes</text>
+</svg>

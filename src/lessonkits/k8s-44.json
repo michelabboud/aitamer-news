@@ -1,0 +1,132 @@
+{
+  "$comment": "Lesson-kit content for Lesson 44. Every fact and command is copied from the lesson post.",
+  "slug": "k8s-44",
+  "campaign": "k8s-44",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 44,
+    "title": "Kubernetes from Zero, part 44: AKS operations, upgrades, LTS and monitoring",
+    "shortTitle": "AKS operations, upgrades, LTS and monitoring",
+    "description": "Run day-two AKS with auto-upgrade channels, planned maintenance, Long-Term Support, the 2027 platform-initiated upgrade policy, and Container Insights with managed Prometheus.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-44-aks-operations/",
+    "source": "src/content/posts/k8s-from-zero-44-aks-operations.md",
+    "tested": "Azure CLI examples and kubectl checks are reference material verified against Microsoft Learn on 1 Dec 2026",
+    "cluster": "ops-lab",
+    "rule": "Pick stable or rapid auto-upgrade with a four-hour maintenance window, keep patches current on Premium LTS if you need calendar slack, and wire Container Insights plus managed Prometheus before you need them in an incident."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-44.jpg",
+    "alt": "Slate-blue lighthouse beam over an azure harbour maintenance pier with coral buoys and a small monitoring chart console on sand paper.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 45, your first Amazon EKS cluster",
+    "summary": "Create an EKS cluster with eksctl, pick a compute mode, and wire kubectl with update-kubeconfig.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Auto-upgrade channels, planned maintenance, LTS, platform-initiated upgrades, and monitoring from Lesson 44.",
+    "boards": [
+      {
+        "title": "Operations knobs",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "What to read",
+        "rows": [
+          {
+            "name": "Cluster auto-upgrade",
+            "role": "patch, stable, rapid, or none move Kubernetes on control plane and all pools together.",
+            "where": "autoUpgradeProfile.upgradeChannel"
+          },
+          {
+            "name": "Planned maintenance",
+            "role": "aksManagedAutoUpgradeSchedule windows of at least four hours tie channel work to a schedule.",
+            "where": "maintenance configuration"
+          },
+          {
+            "name": "LTS",
+            "role": "Premium AKSLongTermSupport adds a year on a minor; patch channel recommended; some add-ons excluded.",
+            "where": "k8s-support-plan"
+          },
+          {
+            "name": "Platform-initiated upgrade",
+            "role": "From June 2027 unsupported clusters may upgrade past a 60-day grace even without your window.",
+            "where": "Microsoft Learn"
+          },
+          {
+            "name": "Monitoring",
+            "role": "Container Insights to Log Analytics; managed Prometheus for PromQL metrics.",
+            "where": "addon monitoring, ama-logs Pods"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab described",
+      "hint": "reference cluster ops-lab",
+      "items": [
+        {
+          "who": "Read",
+          "what": "az aks show surfaces upgradeChannel and nodeOsUpgradeChannel before you attach maintenance."
+        },
+        {
+          "who": "Schedule",
+          "what": "aksManagedAutoUpgradeSchedule must exist when auto-upgrade is on; channel changes need 24 hours."
+        },
+        {
+          "who": "Monitor",
+          "what": "Enable monitoring addon with a workspace ID; confirm ama-logs Pods in kube-system."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Upgrade and maintenance",
+        "commands": [
+          {
+            "cmd": "az aks show --resource-group rg-k8s-ops --name ops-lab --query autoUpgradeProfile -o json",
+            "note": "current channels"
+          },
+          {
+            "cmd": "az aks update --resource-group rg-k8s-ops --name ops-lab --auto-upgrade-channel stable",
+            "note": "set stable channel"
+          },
+          {
+            "cmd": "az aks get-upgrades --resource-group rg-k8s-ops --name ops-lab -o table",
+            "note": "allowed targets"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Reference material against Microsoft Learn; answers in the lesson post.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What is the difference between cluster auto-upgrade channels and node OS auto-upgrade channels?",
+            "a": "Cluster channels change Kubernetes version on control plane and pools. Node OS channels refresh node images and OS patches without bumping Kubernetes.",
+            "lines": 2
+          },
+          {
+            "q": "Why can you not run control-plane-only upgrade when cluster auto-upgrade is enabled?",
+            "a": "Microsoft couples control plane and pool upgrades when auto-upgrade is on.",
+            "lines": 1
+          }
+        ]
+      }
+    ]
+  }
+}

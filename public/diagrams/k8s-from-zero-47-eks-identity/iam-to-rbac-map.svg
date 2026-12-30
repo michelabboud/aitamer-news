@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">IAM access entry and Kubernetes RBAC layers</title>
+<desc id="d">The AWS layer through access entries and EKS access policies gates cluster endpoint access and eks API calls. The Kubernetes layer through Role and ClusterRole bindings gates verbs like get pods or delete deployments. Both layers must align for least privilege.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">Two authorization layers on human access</text>
+<rect class="boxb" x="40" y="72" width="320" height="280" rx="10"/>
+<text class="t" x="56" y="100">AWS (EKS access entry)</text>
+<text class="ts" x="56" y="128">Principal ARN → username / groups</text>
+<text class="ts" x="56" y="152">AmazonEKSViewPolicy on namespace scope</text>
+<text class="ts" x="56" y="176">Controls eks:AccessKubernetesApi path</text>
+<rect class="boxs" x="440" y="72" width="320" height="280" rx="10"/>
+<text class="t" x="456" y="100">Kubernetes RBAC</text>
+<text class="ts" x="456" y="128">Group viewers → Role view</text>
+<text class="ts" x="456" y="152">Verbs: get, list, watch</text>
+<text class="ts" x="456" y="176">Resources: pods, services, ...</text>
+<path class="ln" d="M360 200 L440 200"/>
+<text class="ts" x="280" y="232">Both required</text>
+<text class="ts" x="56" y="320">Workload Pods skip this diagram; they use Pod Identity / IRSA to AWS APIs, plus RBAC if they call the Kubernetes API.</text>
+</svg>
