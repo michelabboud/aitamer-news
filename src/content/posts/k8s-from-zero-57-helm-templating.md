@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 57: Helm templating"
 description: "Use the Helm dot, named templates, include with nindent, and whitespace trim so rendered YAML stays valid."
 pubDate: "2027-01-07T22:00:00Z"
+specimen: 1933
 series: k8s-from-zero
 series_order: 57
 section: devops

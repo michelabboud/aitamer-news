@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 52: GKE identity, networking and upgrades"
 description: "Use Workload Identity Federation, keep VPC-native networking, read Dataplane V2, and plan GKE control plane and node upgrades."
 pubDate: "2027-01-02T22:00:00Z"
+specimen: 1928
 series: k8s-from-zero
 series_order: 52
 section: devops

@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 47: EKS identity, access entries and Pod Identity"
 description: "Map IAM principals with access entries, compare EKS Pod Identity to IRSA and tighten least-privilege policies for people and workloads."
 pubDate: "2026-12-28T22:00:00Z"
+specimen: 1923
 section: devops
 subsection: kubernetes
 series: k8s-from-zero

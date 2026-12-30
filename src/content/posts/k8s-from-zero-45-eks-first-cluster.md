@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 45: your first Amazon EKS cluster with eksctl"
 description: "Create an EKS cluster with eksctl, compare Auto Mode, managed node groups, self-managed nodes and Fargate, and wire kubectl with aws eks update-kubeconfig."
 pubDate: "2026-12-26T22:00:00Z"
+specimen: 1921
 series: k8s-from-zero
 series_order: 45
 section: devops

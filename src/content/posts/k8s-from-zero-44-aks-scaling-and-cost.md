@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 44: AKS scaling, node pools and cost"
 description: "Scale pods with HPA and the KEDA add-on, compare Cluster Autoscaler with node auto-provisioning, size user pools and Spot capacity, and enable AKS cost analysis."
 pubDate: "2026-12-25T22:00:00Z"
+specimen: 1920
 series: k8s-from-zero
 series_order: 44
 section: devops

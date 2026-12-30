@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 51: GKE Autopilot and Standard"
 description: "Compare GKE Autopilot and Standard, pick a release channel, and create a cluster with gcloud while kubectl still talks to the API."
 pubDate: "2027-01-01T22:00:00Z"
+specimen: 1927
 series: k8s-from-zero
 series_order: 51
 section: devops

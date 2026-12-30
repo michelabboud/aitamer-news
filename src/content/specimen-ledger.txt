@@ -1920,3 +1920,17 @@
 1917 minicpm-o-5-5-open-weights-apache-2-full-duplex-omnimodal
 1918 uk-fca-warns-ai-agents-bank-logins-korea-agent-privacy
 1919 linux-kernel-bunkerbuster-ipv6-fragment-firewall-bypass-cve-2026-157642
+1920 k8s-from-zero-44-aks-scaling-and-cost
+1921 k8s-from-zero-45-eks-first-cluster
+1922 k8s-from-zero-46-eks-networking
+1923 k8s-from-zero-47-eks-identity
+1924 k8s-from-zero-48-eks-storage
+1925 k8s-from-zero-49-eks-karpenter
+1926 k8s-from-zero-50-eks-operations
+1927 k8s-from-zero-51-gke-autopilot-and-standard
+1928 k8s-from-zero-52-gke-operations
+1929 k8s-from-zero-53-k3s-and-the-edge
+1930 k8s-from-zero-54-bare-metal-kubernetes
+1931 k8s-from-zero-55-helm-basics
+1932 k8s-from-zero-56-helm-first-chart
+1933 k8s-from-zero-57-helm-templating

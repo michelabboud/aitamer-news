@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 50: EKS upgrades, extended support, add-ons and observability"
 description: "Plan EKS control plane and node upgrades, read the 26-month support window, manage EKS add-ons, and wire Container Insights and managed Prometheus for operations."
 pubDate: "2026-12-31T22:00:00Z"
+specimen: 1926
 series: k8s-from-zero
 series_order: 50
 section: devops

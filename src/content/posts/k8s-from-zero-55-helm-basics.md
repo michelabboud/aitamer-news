@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 55: Helm basics"
 description: "Install Helm 4, treat a chart as a package, install a release, override values, and roll back a revision without rewriting YAML by hand."
 pubDate: "2027-01-05T22:00:00Z"
+specimen: 1931
 series: k8s-from-zero
 series_order: 55
 section: devops

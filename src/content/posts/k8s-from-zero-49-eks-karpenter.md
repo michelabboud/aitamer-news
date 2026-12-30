@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 49: Karpenter on EKS, spot, consolidation and disruption budgets"
 description: "Install Karpenter on EKS, define NodePools and EC2NodeClasses, use spot capacity with consolidation, and respect PodDisruptionBudgets when nodes drain."
 pubDate: "2026-12-30T22:00:00Z"
+specimen: 1925
 series: k8s-from-zero
 series_order: 49
 section: devops
