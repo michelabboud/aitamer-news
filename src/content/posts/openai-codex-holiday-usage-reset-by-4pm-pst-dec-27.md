@@ -3,7 +3,7 @@ title: "OpenAI's Tibo says the stuck holiday reset is done and schedules another
 description: "OpenAI Codex lead Thibault Sottiaux said the delayed Dec 26 reset is done and another holiday reset lands by 4:00 PM PST on Dec 27."
 pubDate: "2026-12-27T07:17:00Z"
 specimen: 1898
-updatedDate: "2026-12-29T10:59:00Z"
+updatedDate: "2026-12-30T19:00:00Z"
 section: tools
 subsection: clis
 tags:
@@ -30,6 +30,10 @@ sources:
     url: https://x.com/thsottiaux/status/2137685978311720999
   - title: "Thibault Sottiaux on X: another reset tomorrow (December 29, 2026)"
     url: https://x.com/thsottiaux/status/2137714741552595054
+  - title: "Thibault Sottiaux on X: reset propagated by 6pm PST, last one for a bit (December 30, 2026)"
+    url: https://x.com/thsottiaux/status/2138086935554113935
+  - title: "Thibault Sottiaux on X: When is a good time? (December 30, 2026)"
+    url: https://x.com/thsottiaux/status/2138064766333804799
 ---
 
 OpenAI Codex and ChatGPT lead Thibault "Tibo" Sottiaux ([@thsottiaux](https://x.com/thsottiaux/status/2136995950824673692)) said the holiday usage reset that had been delayed is now complete, and announced another reset to celebrate the holidays that lands by 4:00 PM PST on December 27 (00:00 UTC December 28, or 02:00 IST December 28).
@@ -55,3 +59,9 @@ If you rely on Codex or ChatGPT for long coding runs, the December 27 reset give
 At 23:03 UTC on December 28 (01:03 IST on December 29), Sottiaux [said on X](https://x.com/thsottiaux/status/2137685978311720999) that OpenAI would ship a reset by 4pm PST, which was 00:00 UTC on December 29 (02:00 IST on December 29). At 00:58 UTC on December 29 (02:58 IST), he [replied to a user](https://x.com/thsottiaux/status/2137714741552595054): "We will reset again tomorrow."
 
 The unofficial Codex Resets tracker reported a reset observed at 00:00 UTC on December 29 (02:00 IST), linked to the December 28 announcement, and listed the next reset as scheduled by 08:00 UTC on December 30 (10:00 IST). These are observations and scheduling details from an unofficial tracker, not confirmation from OpenAI. Sottiaux's reply did not give a time for the next reset, and neither post specified which plans or limits are included.
+
+## Update, 30 December 2026: another reset, described as the last one for a bit
+
+At 01:37 UTC on December 30 (03:37 IST on December 30; 5:37 PM PST on December 29), Sottiaux [posted on X](https://x.com/thsottiaux/status/2138086935554113935): "OK. We're going, will be propagated by 6pm PST. Last one for a bit, make it count and happy holidays to you all." He was quoting his [earlier post](https://x.com/thsottiaux/status/2138064766333804799) from 00:08 UTC (02:08 IST): "When is a good time?"
+
+Taken as the next 6pm PST, that deadline was 02:00 UTC on December 30 (04:00 IST). Sottiaux did not name any subscription plans or specify which limits this reset covers. His phrase "Last one for a bit" indicates a pause in these resets, but he did not give a date for the next one. The unofficial Codex Resets tracker lists this post as its latest regular reset.
