@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">EKS Pod Identity versus IRSA credential paths</title>
+<desc id="d">IRSA projects a service account token into the Pod and calls STS AssumeRoleWithWebIdentity against the cluster OIDC provider with a trust policy scoped to the ServiceAccount sub claim. Pod Identity uses associations on the control plane and an eks-pod-identity-agent DaemonSet on the node to vend AWS credentials to the Pod without mounting the legacy annotation path.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="460" rx="12"/>
+<text class="th" x="24" y="32">Two ways a Pod calls AWS APIs</text>
+<rect class="boxn" x="24" y="56" width="360" height="360" rx="10"/>
+<text class="t" x="40" y="84">IRSA</text>
+<text class="ts" x="40" y="112">SA annotation role-arn</text>
+<text class="ts" x="40" y="136">Projected token volume</text>
+<text class="ts" x="40" y="160">STS AssumeRoleWithWebIdentity</text>
+<text class="ts" x="40" y="184">Trust: OIDC sub = SA path</text>
+<text class="ts" x="40" y="220">Helm charts still default here</text>
+<rect class="boxb" x="416" y="56" width="360" height="360" rx="10"/>
+<text class="t" x="432" y="84">EKS Pod Identity</text>
+<text class="ts" x="432" y="112">create-pod-identity-association</text>
+<text class="ts" x="432" y="136">eks-pod-identity-agent DaemonSet</text>
+<text class="ts" x="432" y="160">Trust: pods.eks.amazonaws.com</text>
+<text class="ts" x="432" y="184">No long-lived OIDC sub drift</text>
+<text class="ts" x="432" y="220">Preferred for new LBC / workloads</text>
+<path class="ln" d="M384 236 L416 236"/>
+<text class="ts" x="340" y="280">Same IAM role can exist with either trust shape; do not attach both paths to one SA without migration plan.</text>
+</svg>
