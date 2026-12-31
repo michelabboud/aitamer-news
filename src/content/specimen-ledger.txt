@@ -1934,3 +1934,6 @@
 1931 k8s-from-zero-55-helm-basics
 1932 k8s-from-zero-56-helm-first-chart
 1933 k8s-from-zero-57-helm-templating
+1934 qwen-image-3-5-api-image-editing-transparent-rgba
+1935 bytedance-seedworld-1-0-preview-programmable-world-model
+1936 kimi-life-science-plugin-biomedical-databases-early-release
