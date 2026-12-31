@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-labelledby="t d">
+<title id="t">Chart release pipeline from lint to registry</title>
+<desc id="d">A typical chart release runs helm lint and chart-testing ct lint in CI, packages the chart with helm package, optionally signs provenance, publishes to an OCI registry or classic Helm repo index, and consumers install with helm install oci:// or a version pin.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="450" rx="12"/>
+<text class="th" x="24" y="32">Ship a chart: validate, package, publish, install</text>
+<rect class="boxb" x="24" y="70" width="140" height="50" rx="8"/><text class="tm" x="40" y="100">git commit</text>
+<line class="ln" x1="164" y1="95" x2="188" y2="95" marker-end="url(#ah)"/>
+<rect class="box" x="188" y="70" width="140" height="50" rx="8"/><text class="ts" x="204" y="100">helm lint</text>
+<line class="ln" x1="328" y1="95" x2="352" y2="95" marker-end="url(#ah)"/>
+<rect class="box" x="352" y="70" width="140" height="50" rx="8"/><text class="ts" x="368" y="100">ct lint</text>
+<line class="ln" x1="492" y1="95" x2="516" y2="95" marker-end="url(#ah)"/>
+<rect class="boxs" x="516" y="70" width="140" height="50" rx="8"/><text class="ts" x="532" y="100">ct install</text>
+<line class="ln" x1="656" y1="95" x2="680" y2="95" marker-end="url(#ah)"/>
+<rect class="boxc" x="680" y="70" width="96" height="50" rx="8"/><text class="tc" x="696" y="100">merge</text>
+<rect class="boxb" x="188" y="180" width="180" height="56" rx="8"/>
+<text class="tm" x="204" y="212">helm package</text>
+<line class="lnc" x1="278" y1="236" x2="278" y2="268" marker-end="url(#ahc)"/>
+<rect class="box" x="188" y="268" width="180" height="56" rx="8"/>
+<text class="ts" x="204" y="300">chart-1.4.0.tgz</text>
+<rect class="boxs" x="420" y="180" width="200" height="144" rx="8"/>
+<text class="tm" x="436" y="208">optional provenance</text>
+<text class="ts" x="436" y="232">helm package --sign</text>
+<text class="ts" x="436" y="256">.prov file beside .tgz</text>
+<text class="ts" x="436" y="280">helm verify on pull</text>
+<line class="ln" x1="368" y1="296" x2="420" y2="252" marker-end="url(#ah)"/>
+<rect class="boxc" x="660" y="220" width="116" height="64" rx="8"/>
+<text class="tc" x="676" y="252">OCI push</text>
+<text class="ts" x="676" y="274">helm push</text>
+<line class="ln" x1="620" y1="296" x2="660" y2="252" marker-end="url(#ah)"/>
+<rect class="panel" x="24" y="360" width="752" height="70" rx="10"/>
+<text class="ts" x="40" y="386">chart-testing (ct) from the helm/chart-testing project runs lint and optional install against a real cluster in GitHub Actions.</text>
+<text class="ts" x="40" y="408">Our lab ran helm lint and helm package locally on 1 Dec 2026; OCI push needs registry credentials.</text>
+</svg>

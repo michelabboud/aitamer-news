@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" role="img" aria-labelledby="t d">
+<title id="t">OCI registry flow for helm push and helm install</title>
+<desc id="d">Helm 3.8 and later treats OCI registries as chart stores. helm package produces a tarball, helm push uploads it to oci://registry/namespace/chart, and consumers run helm install oci://registry/namespace/chart --version x.y.z. Authentication uses the same registry login as container images.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="430" rx="12"/>
+<text class="th" x="24" y="32">Charts as OCI artifacts in a registry</text>
+<rect class="boxb" x="24" y="70" width="200" height="56" rx="8"/>
+<text class="tm" x="40" y="104">helm package ./mychart</text>
+<line class="ln" x1="224" y1="98" x2="268" y2="98" marker-end="url(#ah)"/>
+<rect class="box" x="268" y="70" width="180" height="56" rx="8"/>
+<text class="ts" x="284" y="104">mychart-1.4.0.tgz</text>
+<line class="ln" x1="448" y1="98" x2="492" y2="98" marker-end="url(#ah)"/>
+<rect class="boxc" x="492" y="70" width="284" height="56" rx="8"/>
+<text class="tc" x="508" y="104">helm push … oci://REG/charts/mychart</text>
+<rect class="boxs" x="268" y="180" width="508" height="100" rx="10"/>
+<text class="tm" x="284" y="208">OCI registry (Harbor, ECR, GHCR, …)</text>
+<text class="ts" x="284" y="232">Stores chart layers like container images</text>
+<text class="ts" x="284" y="256">Tag = chart version SemVer</text>
+<line class="lnc" x1="634" y1="126" x2="522" y2="180" marker-end="url(#ahc)"/>
+<rect class="boxb" x="24" y="180" width="200" height="100" rx="10"/>
+<text class="tm" x="40" y="208">helm registry login</text>
+<text class="ts" x="40" y="232">same credential flow</text>
+<text class="ts" x="40" y="256">as docker login</text>
+<line class="ln" x1="224" y1="230" x2="268" y2="230" marker-end="url(#ah)"/>
+<rect class="box" x="24" y="320" width="752" height="88" rx="10"/>
+<text class="tm" x="40" y="348">helm install myrel oci://REG/charts/mychart --version 1.4.0</text>
+<text class="ts" x="40" y="372">helm pull oci://… --version 1.4.0 unpacks to inspect locally</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">kube-proxy modes: iptables, IPVS and nftables</title>
+<desc id="d">Three columns compare how kube-proxy programs the node. iptables adds a KUBE-SERVICES chain with per-Service jumps and per-endpoint rules, simple but rule count grows with endpoints. IPVS keeps a small set of virtual servers and real servers with faster lookups at scale. nftables uses the nft backend with a similar layout to iptables but on modern kernels. A footer notes that some CNIs bypass kube-proxy entirely.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .panel { fill: #2a2620; }
+}
+</style>
+<rect class="bg" width="800" height="470"/>
+<text class="th" x="40" y="36">Three dataplane backends for Services</text>
+<rect class="box" x="40" y="60" width="220" height="300" rx="12"/>
+<text class="th" x="56" y="88">iptables</text>
+<text class="ts" x="56" y="112">Default on many clusters for years</text>
+<text class="t" x="56" y="142">Chains: KUBE-SERVICES →</text>
+<text class="t" x="56" y="162">KUBE-SVC-* → KUBE-SEP-*</text>
+<text class="tm" x="56" y="192">probabilistic balance with</text>
+<text class="tm" x="56" y="208">statistics targets</text>
+<text class="ts" x="56" y="248">Cost: O(services × endpoints) rules</text>
+<text class="ts" x="56" y="270">full sync on every change</text>
+<text class="ts" x="56" y="300">kind 0.33 often uses nftables instead</text>
+<rect class="boxb" x="290" y="60" width="220" height="300" rx="12"/>
+<text class="th" x="306" y="88">IPVS</text>
+<text class="ts" x="306" y="112">--proxy-mode ipvs</text>
+<text class="t" x="306" y="142">Virtual server per ClusterIP:port</text>
+<text class="t" x="306" y="162">Real servers = Pod IPs</text>
+<text class="tm" x="306" y="192">scheduler rr, lc, dh, …</text>
+<text class="ts" x="306" y="248">Lookup scales better</text>
+<text class="ts" x="306" y="270">needs ip_vs kernel modules</text>
+<text class="ts" x="306" y="300">still uses iptables for masquerade</text>
+<rect class="boxs" x="540" y="60" width="220" height="300" rx="12"/>
+<text class="th" x="556" y="88">nftables</text>
+<text class="ts" x="556" y="112">--proxy-mode nft</text>
+<text class="t" x="556" y="142">nft table inet kube-proxy</text>
+<text class="t" x="556" y="162">maps and vmaps for endpoints</text>
+<text class="ts" x="556" y="248">Newer default on kind</text>
+<text class="ts" x="556" y="270">Linux 5.13+ friendly</text>
+<text class="ts" x="556" y="300">same Service model, different backend</text>
+<rect class="panel" x="40" y="380" width="720" height="70" rx="10"/>
+<text class="tc" x="56" y="408">CNI replacement</text>
+<text class="t" x="56" y="430">Cilium, kube-proxy-less setups, and some cloud CNIs implement Service load balancing without kube-proxy. The API objects stay the same.</text>
+</svg>

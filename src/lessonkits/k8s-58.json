@@ -1,0 +1,261 @@
+{
+  "$comment": "Lesson-kit content for Lesson 58. Facts and commands match the lesson post.",
+  "slug": "k8s-58",
+  "campaign": "k8s-58",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 58,
+    "title": "Kubernetes from Zero, part 58: Helm dependencies, hooks, tests and values schemas",
+    "shortTitle": "Helm dependencies, hooks, tests and values schemas",
+    "description": "Bundle subcharts under an umbrella chart, order lifecycle hooks, run helm test and helm lint, and reject bad values with values.schema.json.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-58-helm-dependencies-hooks-tests/",
+    "source": "src/content/posts/k8s-from-zero-58-helm-dependencies-hooks-tests.md",
+    "tested": "helm lint, helm template and helm package on helm v3.16.3, 1 Dec 2026; no cluster for install or helm test",
+    "cluster": "kind from part 3 for reader install and helm test steps",
+    "rule": "Declare dependencies in Chart.yaml, vendor them with helm dependency update, gate optional charts with condition and tags, isolate install-time work in weighted hooks, add values.schema.json so lint fails before bad releases, and keep test Pods under templates/tests for helm test."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-58.jpg",
+    "alt": "Teal and sand cut-paper harbor cranes stack nested chart boxes beside a tide gauge marked with hook weights, while a small test skiff waits at a coral buoy under a folded umbrella rigging.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 59, publishing Helm charts, OCI registries and CI",
+    "summary": "Version charts with SemVer, package and push to OCI, sign provenance, and gate releases with chart-testing.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-59-helm-publishing/",
+    "urlLabel": "Lesson 59"
+  },
+  "cheatsheet": {
+    "intro": "Dependencies, condition, tags, hooks, helm test, values.schema.json, and commands from Lesson 58.",
+    "boards": [
+      {
+        "title": "Compose and validate charts",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where it lives",
+        "rows": [
+          {
+            "name": "Dependencies",
+            "role": "Parent Chart.yaml lists name, version constraint, and repository; helm dependency update vendors charts/*.tgz and writes Chart.lock.",
+            "where": "Chart.yaml, charts/, Chart.lock"
+          },
+          {
+            "name": "Subchart values",
+            "role": "Parent values nest under the dependency name, e.g. child.replicaCount becomes .Values.replicaCount in the child.",
+            "where": "values.yaml"
+          },
+          {
+            "name": "condition and tags",
+            "role": "Optional subcharts need condition true and every listed tag true; tags.observability false skips cache even when cache.enabled is true.",
+            "where": "Chart.yaml dependencies, values tags map"
+          },
+          {
+            "name": "Hooks",
+            "role": "helm.sh/hook chooses phase; hook-weight orders within the phase; hook-delete-policy cleans up; failed hooks can mark the release failed while workloads still run.",
+            "where": "template annotations"
+          },
+          {
+            "name": "Chart tests",
+            "role": "templates/tests with helm.sh/hook: test; helm test --logs runs them after install.",
+            "where": "templates/tests/"
+          },
+          {
+            "name": "values.schema.json",
+            "role": "JSON Schema rejects invalid values during lint, template, install, and upgrade; additionalProperties and if/then tighten CI.",
+            "where": "chart root"
+          }
+        ]
+      },
+      {
+        "title": "Commands from the lab",
+        "hint": "from the cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Vendor deps",
+            "role": "helm dependency update",
+            "where": "run in parent chart dir"
+          },
+          {
+            "name": "Lint",
+            "role": "helm lint . --with-subcharts",
+            "where": "parent plus vendored child"
+          },
+          {
+            "name": "Render",
+            "role": "helm template demo .",
+            "where": "offline; use --show-only for one template"
+          },
+          {
+            "name": "Optional cache",
+            "role": "helm template demo . --set cache.enabled=true",
+            "where": "condition and tags gate cache"
+          },
+          {
+            "name": "Install",
+            "role": "helm upgrade --install demo . -n k8s-from-zero --wait",
+            "where": "reader cluster"
+          },
+          {
+            "name": "Test release",
+            "role": "helm test demo -n k8s-from-zero --logs",
+            "where": "after install"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "helm v3.16.3, 1 Dec 2026",
+      "items": [
+        {
+          "who": "Lint",
+          "what": "helm lint reported only an INFO about a missing chart icon; zero failures."
+        },
+        {
+          "who": "Template",
+          "what": "helm template demo rendered demo-child with replicas 2, pre and post hook ConfigMaps, and a test Pod manifest."
+        },
+        {
+          "who": "Schema",
+          "what": "child.replicaCount 99 failed template with Must be less than or equal to 5; replicaCount 0 failed lint."
+        },
+        {
+          "who": "condition and tags",
+          "what": "cache subchart appears only when cache.enabled and tags.observability are both true in merged values."
+        },
+        {
+          "who": "Cluster",
+          "what": "Reader steps: helm upgrade --install with --wait, helm test --logs expects helm test ok, helm uninstall cleans up."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Dependencies and render",
+        "commands": [
+          {
+            "cmd": "helm dependency update",
+            "note": "refresh charts/ and Chart.lock"
+          },
+          {
+            "cmd": "helm lint . --with-subcharts",
+            "note": "parent plus vendored child"
+          },
+          {
+            "cmd": "helm template demo .",
+            "note": "inspect hooks and subchart output"
+          },
+          {
+            "cmd": "helm template demo . --set cache.enabled=true --set tags.observability=false",
+            "note": "tags override condition for optional cache"
+          }
+        ]
+      },
+      {
+        "title": "Cluster steps",
+        "commands": [
+          {
+            "cmd": "helm upgrade --install demo . -n k8s-from-zero --create-namespace --wait --timeout 5m",
+            "note": "from part 58 umbrella chart on reader kind cluster"
+          },
+          {
+            "cmd": "helm test demo -n k8s-from-zero --logs",
+            "note": "run test hook Pods"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero rollout status deployment/demo-child",
+            "note": "confirm child Deployment ready"
+          },
+          {
+            "cmd": "helm uninstall demo -n k8s-from-zero",
+            "note": "cleanup"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use the umbrella chart from the lesson. Install steps need a cluster from part 3; lint and template do not.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Where do subchart values go in the parent chart, and how does the child template see replicaCount?",
+            "a": "Under the dependency name in the parent values.yaml, e.g. child.replicaCount. Inside the child chart that field is .Values.replicaCount.",
+            "lines": 2
+          },
+          {
+            "q": "How do condition and tags differ when both gate the same optional dependency?",
+            "a": "condition reads one boolean path such as cache.enabled. tags require every tag name listed on the dependency to be true in the top-level tags map. Both must pass.",
+            "lines": 3
+          },
+          {
+            "q": "What do hook-weight and hook-delete-policy do?",
+            "a": "hook-weight orders hooks within the same phase; lower runs first. hook-delete-policy tells Helm when to remove hook objects; hook-succeeded deletes after a successful hook run.",
+            "lines": 3
+          },
+          {
+            "q": "How does helm test differ from install hooks?",
+            "a": "Test manifests use helm.sh/hook: test and live under templates/tests. They are not applied on install unless you run helm test, which creates the test Pods and checks exit codes.",
+            "lines": 3
+          },
+          {
+            "q": "What happens when a post-install hook fails but the Deployment is healthy?",
+            "a": "Helm marks the release failed. Workloads from the main chart may still run. Fix the hook and helm upgrade, or helm rollback to a good revision.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run helm template bad . --set child.replicaCount=99. What fails and why?",
+            "a": "Helm rejects values against values.schema.json: child.replicaCount must be less than or equal to 5.",
+            "lines": 2
+          },
+          {
+            "q": "Delete charts/child-0.2.1.tgz and run helm template demo . without re-running helm dependency update. What error appears?",
+            "a": "Helm reports the dependency listed in Chart.yaml is missing from charts/; run helm dependency update to vendor it again.",
+            "lines": 2
+          },
+          {
+            "q": "With cache dependency added, set cache.enabled=true and tags.observability=false. Does the cache ConfigMap render?",
+            "a": "No. The observability tag is false, so Helm skips the tagged dependency even though the condition is true.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the lesson.",
+        "exercises": [
+          {
+            "q": "You add additionalProperties: false at the root of values.schema.json and pass --set typo=true. What happens at helm template time?",
+            "a": "Helm rejects the values because typo is not a declared property.",
+            "lines": 2
+          },
+          {
+            "q": "helm test runs but the release shows deployed. Why might tests still be mandatory in CI?",
+            "a": "Install hooks only run at deploy time; tests prove the release still works when you choose. Failed tests should fail the pipeline before promotion.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

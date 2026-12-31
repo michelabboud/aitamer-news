@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-labelledby="t d">
+<title id="t">Helm hook phases and hook-weight ordering</title>
+<desc id="d">During helm install, hooks annotated with helm.sh/hook run in phases. Lower hook-weight runs first within a phase. The lab uses pre-install weight minus five before the main manifest apply, then post-install weight zero after resources are live. hook-delete-policy hook-succeeded removes hook objects after success. pre-delete and post-delete hooks run on uninstall in the same weight order.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="480" rx="12"/>
+<text class="th" x="24" y="32">Install: hooks run outside the main release, ordered by weight</text>
+<rect class="boxc" x="300" y="56" width="200" height="64" rx="10"/>
+<text class="tc" x="316" y="82">pre-install</text>
+<text class="ts" x="316" y="104">hook-weight: -5 (lab)</text>
+<rect class="boxb" x="300" y="148" width="200" height="64" rx="10"/>
+<text class="tm" x="316" y="174">main manifest</text>
+<text class="ts" x="316" y="196">Deployment, Services, …</text>
+<rect class="boxc" x="300" y="240" width="200" height="64" rx="10"/>
+<text class="tc" x="316" y="266">post-install</text>
+<text class="ts" x="316" y="288">hook-weight: 0 (lab)</text>
+<line class="lnc" x1="400" y1="120" x2="400" y2="148" marker-end="url(#ahc)"/>
+<line class="lnc" x1="400" y1="212" x2="400" y2="240" marker-end="url(#ahc)"/>
+<rect class="box" x="24" y="56" width="250" height="248" rx="10"/>
+<text class="tm" x="40" y="82">annotations</text>
+<text class="ts" x="40" y="108">helm.sh/hook: pre-install</text>
+<text class="ts" x="40" y="130">helm.sh/hook-weight: "-5"</text>
+<text class="ts" x="40" y="152">helm.sh/hook-delete-policy:</text>
+<text class="ts" x="52" y="174">hook-succeeded</text>
+<text class="ts" x="40" y="204">Same pattern for post-install,</text>
+<text class="ts" x="40" y="226">pre-delete, post-delete, …</text>
+<line class="ln" x1="274" y1="88" x2="300" y2="88" marker-end="url(#ah)"/>
+<rect class="boxs" x="536" y="56" width="240" height="248" rx="10"/>
+<text class="tm" x="552" y="82">helm upgrade --install</text>
+<text class="ts" x="552" y="108">Re-renders hooks only when</text>
+<text class="ts" x="552" y="130">the hook manifest changes</text>
+<text class="ts" x="552" y="162">Delete hooks: same weights,</text>
+<text class="ts" x="552" y="184">opposite lifecycle</text>
+<text class="ts" x="552" y="216">Failed hook fails the release</text>
+<text class="ts" x="552" y="238">until the next upgrade</text>
+<rect class="panel" x="24" y="330" width="752" height="130" rx="10"/>
+<text class="ts" x="40" y="356">Within one phase, lower weight runs first. Equal weights: alphabetical resource name.</text>
+<text class="ts" x="40" y="378">helm template lists hooks with the rest of the manifest; helm install runs them at the right time.</text>
+<text class="ts" x="40" y="400">Our rendered order: pre ConfigMap, child Deployment, post ConfigMap (hooks interleaved by phase, not YAML order).</text>
+<text class="tm" x="40" y="432">template output: demo-pre, demo-child Deployment, demo-post</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">Combined GitOps workflow with Helm and Kustomize</title>
+<desc id="d">Git holds a helmfile.yaml that lists releases and values paths. helmfile sync renders charts to manifests or installs with Helm. A Kustomize overlay post-processes the output for cluster labels and patches. CI runs kustomize build and kubectl diff before apply.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 15px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxh { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.8; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxh { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #9aa3b8; }
+  .lnc { stroke: #e8806b; }
+  .ah, .ahc { fill: #9aa3b8; }
+}
+</style>
+<rect class="bg" width="800" height="400"/>
+<text class="th" x="24" y="32">Ship many apps with one repo layout</text>
+<rect class="box" x="40" y="56" width="140" height="72" rx="6"/>
+<text class="t" x="52" y="84">git</text>
+<text class="tm" x="52" y="108">helmfile.yaml</text>
+<rect class="boxh" x="220" y="48" width="160" height="88" rx="6"/>
+<text class="t" x="232" y="76">helmfile</text>
+<text class="tm" x="232" y="100">sync / template</text>
+<rect class="boxb" x="420" y="48" width="160" height="88" rx="6"/>
+<text class="t" x="432" y="76">Helm charts</text>
+<text class="tm" x="432" y="100">values-*.yaml</text>
+<rect class="boxs" x="620" y="48" width="140" height="88" rx="6"/>
+<text class="t" x="632" y="76">Kustomize</text>
+<text class="tm" x="632" y="100">overlay</text>
+<path class="ln" d="M180 92 L220 92"/><polygon class="ah" points="220,92 212,88 212,96"/>
+<path class="ln" d="M380 92 L420 92"/><polygon class="ah" points="420,92 412,88 412,96"/>
+<path class="lnc" d="M580 92 L620 92"/><polygon class="ahc" points="620,92 612,88 612,96"/>
+<rect class="box" x="220" y="200" width="360" height="80" rx="6"/>
+<text class="t" x="232" y="228">CI: kustomize build | kubectl diff -f -</text>
+<text class="tm" x="232" y="252">then kubectl apply -k or argo cd sync</text>
+<rect class="boxs" x="300" y="320" width="200" height="56" rx="6"/>
+<text class="t" x="312" y="352">cluster (kind)</text>
+<text class="ts" x="312" y="368">k8s-from-zero namespace</text>
+<path class="ln" d="M400 280 L400 320"/><polygon class="ah" points="400,320 396,312 404,312"/>
+</svg>

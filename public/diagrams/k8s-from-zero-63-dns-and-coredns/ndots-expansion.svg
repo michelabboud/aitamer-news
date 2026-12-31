@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
+<title id="t">ndots and search list expansion before the real query</title>
+<desc id="d">A Pod in namespace shop asks for api, which has one dot so ndots 5 treats it as relative. The resolver tries api.shop.svc.cluster.local, then api.svc.cluster.local, then api.cluster.local, then api on the public internet. A query for api.prod.svc.cluster.local already has enough dots and skips search suffixes.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .panel { fill: #2a2620; }
+}
+</style>
+<rect class="bg" width="800" height="440"/>
+<text class="th" x="40" y="36">How resolv.conf builds candidate names</text>
+<rect class="panel" x="40" y="56" width="720" height="56" rx="8"/>
+<text class="tm" x="56" y="82">search shop.svc.cluster.local svc.cluster.local cluster.local</text>
+<text class="tm" x="56" y="100">options ndots:5</text>
+<text class="th" x="40" y="150">Short name: api</text>
+<text class="t" x="56" y="178">1. api.shop.svc.cluster.local</text>
+<text class="t" x="56" y="202">2. api.svc.cluster.local</text>
+<text class="t" x="56" y="226">3. api.cluster.local</text>
+<text class="t" x="56" y="250">4. api (absolute if no match)</text>
+<rect class="boxc" x="460" y="162" width="300" height="100" rx="10"/>
+<text class="tc" x="476" y="192">Extra lookups</text>
+<text class="ts" x="476" y="216">Each failed try adds latency and load on CoreDNS.</text>
+<text class="ts" x="476" y="238">Prefer FQDN in perf-sensitive paths or lower dnsConfig.ndots on the Pod.</text>
+<text class="th" x="40" y="310">FQDN: api.other.svc.cluster.local</text>
+<text class="t" x="56" y="338">Three dots → treated as FQDN; search list skipped.</text>
+<text class="ts" x="56" y="366">Trailing dot api.other.svc.cluster.local. also forces FQDN.</text>
+<rect class="box" x="40" y="386" width="720" height="44" rx="8"/>
+<text class="ts" x="56" y="414">dnsPolicy: ClusterFirst (default), ClusterFirstWithHostNet, Default, None with dnsConfig.</text>
+</svg>

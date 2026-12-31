@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">NodeLocal DNSCache on each node</title>
+<desc id="d">Instead of sending every Pod query across the overlay to a remote CoreDNS Pod, NodeLocal DNSCache runs a caching agent on 169.254.20.10 or a link-local address on each node. Pods still use a nameserver from resolv.conf, now pointing at the cache. Cache hits avoid cross-node traffic; misses forward to kube-dns ClusterIP. A metrics sidecar exposes cache stats.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #2a2620; }
+}
+</style>
+<rect class="bg" width="800" height="460"/>
+<text class="th" x="40" y="36">NodeLocal DNSCache (optional add-on)</text>
+<rect class="boxb" x="40" y="70" width="200" height="320" rx="12"/>
+<text class="th" x="56" y="98">node</text>
+<rect class="boxs" x="60" y="120" width="160" height="56" rx="8"/>
+<text class="t" x="76" y="152">workload Pod</text>
+<rect class="boxc" x="60" y="200" width="160" height="80" rx="8"/>
+<text class="t" x="76" y="228">nodelocaldns</text>
+<text class="tm" x="76" y="250">169.254.20.10</text>
+<text class="ts" x="76" y="268">cache + forward</text>
+<path class="lnc" d="M140 176 V196"/>
+<polygon class="ah" points="140,196 136,188 144,188"/>
+<text class="ts" x="150" y="188">hit</text>
+<rect class="boxb" x="320" y="120" width="200" height="72" rx="10"/>
+<text class="t" x="336" y="148">kube-dns Service</text>
+<text class="tm" x="336" y="170">10.96.0.10</text>
+<rect class="boxc" x="580" y="120" width="180" height="72" rx="10"/>
+<text class="t" x="596" y="148">CoreDNS</text>
+<text class="ts" x="596" y="170">authoritative for cluster.local</text>
+<path class="ln" d="M220 236 H310"/>
+<polygon class="ah" points="310,236 302,232 302,240"/>
+<text class="ts" x="230" y="228">miss</text>
+<path class="ln" d="M520 156 H570"/>
+<polygon class="ah" points="570,156 562,152 562,160"/>
+<rect class="panel" x="40" y="410" width="720" height="40" rx="8"/>
+<text class="ts" x="56" y="436">DaemonSet plus hostNetwork or a local listen address; kube-proxy must route the link-local IP. Common on large clusters for DNS latency and CoreDNS load.</text>
+</svg>
