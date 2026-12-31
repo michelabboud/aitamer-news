@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 54: bare metal Kubernetes"
 description: "Add MetalLB for LoadBalancer Services, a kube-vip control plane address, and a storage plan when no cloud CSI is present."
 pubDate: "2027-01-04T22:00:00Z"
+specimen: 1930
 series: k8s-from-zero
 series_order: 54
 section: devops

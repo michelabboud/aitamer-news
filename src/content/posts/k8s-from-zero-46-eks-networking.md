@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 46: EKS networking, VPC CNI and load balancers"
 description: "Follow VPC CNI pod IPs, prefix delegation, security groups for Pods and the AWS Load Balancer Controller on a part 45 EKS cluster."
 pubDate: "2026-12-27T22:00:00Z"
+specimen: 1922
 section: devops
 subsection: kubernetes
 series: k8s-from-zero

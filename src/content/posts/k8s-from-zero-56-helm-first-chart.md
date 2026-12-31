@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 56: your first Helm chart"
 description: "Scaffold a chart with helm create, read Chart.yaml and values.yaml, and render manifests with helm template before install."
 pubDate: "2027-01-06T22:00:00Z"
+specimen: 1932
 series: k8s-from-zero
 series_order: 56
 section: devops

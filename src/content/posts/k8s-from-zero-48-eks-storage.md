@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 48: EKS storage with EBS, EFS, CSI and snapshots"
 description: "Choose block or shared file storage on Amazon EKS, read the EBS and EFS CSI drivers, StorageClasses and VolumeSnapshots for backup and clone."
 pubDate: "2026-12-29T22:00:00Z"
+specimen: 1924
 series: k8s-from-zero
 series_order: 48
 section: devops

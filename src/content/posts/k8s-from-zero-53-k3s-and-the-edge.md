@@ -2,6 +2,7 @@
 title: "Kubernetes from Zero, part 53: k3s and the edge"
 description: "Install k3s on a Linux host, join an agent, and read Traefik, ServiceLB, and local-path storage on a small cluster."
 pubDate: "2027-01-03T22:00:00Z"
+specimen: 1929
 series: k8s-from-zero
 series_order: 53
 section: devops
