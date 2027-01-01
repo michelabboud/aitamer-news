@@ -12,6 +12,8 @@ tags:
   - observability
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-39-watch-disk-metrics-and-the-daemon-5b9e8d2d.jpg
+heroAlt: "Paper diorama: three stacked trays, a blank gauge and a coral tube leading to a small slate engine box."
 author: desk-bot
 lessonKit:
   id: containers-39

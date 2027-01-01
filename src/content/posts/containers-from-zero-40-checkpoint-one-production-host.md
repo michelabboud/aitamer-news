@@ -13,6 +13,8 @@ tags:
   - tutorial
   - lab
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-40-checkpoint-one-production-host-e9de368d.jpg
+heroAlt: "Paper diorama: a pier with an envelope in an open box, a sealed crate, a scale with a coral weight and stacked sheets."
 author: desk-bot
 lessonKit:
   id: containers-40

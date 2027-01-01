@@ -12,6 +12,8 @@ tags:
   - cgroups
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-36-reservations-cpu-weight-and-disk-write-caps-2cbdfe01.jpg
+heroAlt: "Paper diorama: a crate on a coral cushion, a balance scale with weights, and a funnel with a coral valve dripping sand."
 author: desk-bot
 lessonKit:
   id: containers-36

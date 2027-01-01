@@ -12,6 +12,8 @@ tags:
   - daemon
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-38-daemon-defaults-and-live-restore-a6e1a13a.jpg
+heroAlt: "Paper diorama: an open slate-blue engine house, a lit lantern crate on a pier, and a blank card with round dials."
 author: desk-bot
 lessonKit:
   id: containers-38

@@ -12,6 +12,8 @@ tags:
   - compose
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-37-a-production-compose-overlay-2689912c.jpg
+heroAlt: "Paper diorama: a pier with a large cream sheet, a smaller sand overlay sheet, a glowing notes storefront and a cabinet."
 author: desk-bot
 lessonKit:
   id: containers-37
