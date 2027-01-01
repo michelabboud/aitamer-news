@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-102
 wildness:
   rating: 2
-  verified: "Kubeflow Trainer docs and JobSet concepts opened 25 Dec 2026; no training job run"
+  verified: "JobSet selectors ran on kind 1.37.0 on 1 Jan 2027; no GPU TrainJob"
   claimed: "TrainJob topology and checkpoint resume behaviour from the cited docs"
 verdict: "Start every worker together, write checkpoints off the Pod disk, and treat preemption as a resume from the last complete save."
 sources:
@@ -43,7 +43,7 @@ sources:
 
 Serving keeps a model loaded and answers requests. Training writes a new set of weights, often across many GPUs that must stay in step. Part 100 covered queues and gangs. This lesson covers the training job itself: Kubeflow Trainer, checkpoints on storage that outlives a Pod, and what to do when a node disappears.
 
-aitamer.news did not run a TrainJob or write a checkpoint for this lesson. Commands are the shapes the cited docs use.
+This lesson did not run a Kubeflow TrainJob or write a training checkpoint. A JobSet named `pytorch` did run on kind with the JobSet selectors below.
 
 Kubernetes **v1.38.0** is the series pin. kind **v0.33.0** still defaults to **v1.37.0**.
 
@@ -62,7 +62,7 @@ The [Trainer overview](https://www.kubeflow.org/docs/components/trainer/overview
 
 The [getting started](https://www.kubeflow.org/docs/components/trainer/getting-started/) guide installs the Python SDK with `pip install -U kubeflow`, lists runtimes, and creates a TrainJob. The sample uses runtime `torch-distributed` and `num_nodes=4`. Trainer sets the PyTorch distributed environment, including rank and world size.
 
-Checked on 25 December 2026: Kubeflow Trainer release **v2.4.0** (6 November 2026), license **Apache-2.0**. The v2.4 notes add Workload-Aware Scheduling for TrainJob, DRA support, and an alpha OptimizationJob API. Kubeflow is a CNCF **graduated** project. The landscape YAML opened the same day records graduation on 24 July 2026. Kueue lists TrainJob as a **beta** integration.
+Checked on 1 January 2027: Kubeflow Trainer release **v2.4.0** (6 November 2026), license **Apache-2.0**. The v2.4 notes add Workload-Aware Scheduling for TrainJob, DRA support, and an alpha OptimizationJob API. Kubeflow is a CNCF **graduated** project. The landscape YAML opened the same day records graduation on 24 July 2026. Kueue lists TrainJob as a **beta** integration.
 
 ```shell
 kubectl get trainjobs
@@ -97,7 +97,7 @@ kubectl get pvc
 kubectl exec -it pytorch-workers-0-0 -- ls /checkpoints
 ```
 
-The second command was not run. Replace the Pod name with a worker from your JobSet.
+Replace the Pod name with a worker from your JobSet. The JobSet sample in the concepts page uses names of the form `pytorch-workers-0-0`.
 
 ## Preemption-safe training
 
@@ -116,7 +116,7 @@ kubectl describe jobset pytorch
 
 ## Try it on paper
 
-These commands were not run. On a cluster with Trainer installed:
+On a default kind cluster, `kubectl get trainjobs` and `kubectl get clustertrainingruntimes` fail because those CRDs are absent. On a cluster with Trainer installed:
 
 ```shell
 kubectl get clustertrainingruntimes

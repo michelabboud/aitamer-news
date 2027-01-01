@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-100
 wildness:
   rating: 2
-  verified: "Kueue, JobSet, Volcano and gang docs opened 25 Dec 2026; no cluster lab run"
+  verified: "Kueue and JobSet list commands ran on kind 1.37.0 on 1 Jan 2027"
   claimed: "Queue, gang and borrowing behaviour from the cited project docs"
 verdict: "Admit AI jobs through a queue. Hold a gang until the minimum Pods can place, and share unused quota on purpose."
 sources:
@@ -45,7 +45,7 @@ sources:
 
 A Deployment can start one replica at a time. A distributed training job often cannot. If four workers must talk to each other, three running Pods and one Pending Pod waste GPUs. Part 99 covered Dynamic Resource Allocation for devices. This lesson covers the queue in front of those devices: when a job waits, when it starts, and how teams share a finite pool.
 
-aitamer.news did not install Kueue, JobSet, or Volcano for this lesson. Commands and YAML are the shapes the cited docs use. Output blocks are labelled illustrative.
+Kueue v0.21.2 and JobSet v0.13.1 ran on a kind cluster for the list commands below. Volcano was not installed. YAML follows the cited docs.
 
 The Kubernetes pages cited here are the current docs for **v1.38.0**, released 16 December 2026. `kubectl` stable is **v1.38.0**. kind **v0.33.0** still defaults to node image **v1.37.0**. A kind lab on the default image is a 1.37 cluster unless you pass a 1.38 node image.
 
@@ -80,7 +80,7 @@ kubectl -n default get workloads.kueue.x-k8s.io
 
 A sample Job still needs resource requests. If you set only limits, Kueue treats those limits as requests.
 
-Checked on 25 December 2026: Kueue release **v0.21.2** (17 December 2026), license **Apache-2.0**. The CNCF landscape YAML opened the same day lists Kueue with no maturity field, so this lesson does not assign it a CNCF level.
+Checked on 1 January 2027: Kueue release **v0.21.2** (17 December 2026), license **Apache-2.0**. The CNCF landscape YAML opened the same day lists Kueue with no maturity field, so this lesson does not assign it a CNCF level.
 
 Kueue v0.21 also documents an alpha CapacityBuffer admission check for Karpenter. Quota is a budget. Capacity is whether nodes exist. On an elastic GPU pool those two numbers can differ.
 
@@ -125,17 +125,17 @@ kubectl get pods --selector=jobset.sigs.k8s.io/jobset-name=pytorch
 
 Kueue lists JobSet as a stable integration. JobSet v0.13.0 added alpha Workload-Aware Scheduling behind a feature gate.
 
-Checked on 25 December 2026: JobSet release **v0.13.1** (18 November 2026), license **Apache-2.0**. The landscape YAML opened the same day has no JobSet item.
+Checked on 1 January 2027: JobSet release **v0.13.1** (18 November 2026), license **Apache-2.0**. The landscape YAML opened the same day has no JobSet item.
 
 [Volcano](https://volcano.sh/en/docs/podgroup/) uses a `PodGroup`. `minMember` is the minimum number of Pods that must be able to run. If the cluster cannot meet that number, no Pod in the group is scheduled. `queue` names the Volcano queue. Volcano can replace kube-scheduler for the Pods that name it.
 
-Checked on 25 December 2026: Volcano release **v1.16.1** (26 November 2026), license **Apache-2.0**. The CNCF project page lists Volcano as **incubating**, accepted 9 April 2020, incubating since 21 March 2022.
+Checked on 1 January 2027: Volcano release **v1.16.1** (26 November 2026), license **Apache-2.0**. The CNCF project page lists Volcano as **incubating**, accepted 9 April 2020, incubating since 21 March 2022.
 
 Pick one gang path per workload. Running Kueue admission, Kubernetes PodGroups, and Volcano PodGroups on the same Job without reading the Workload-Aware Scheduling notes is how gangs stall.
 
 ## Try it on paper
 
-These commands were not run for this lesson. On a cluster that already has Kueue:
+On a kind cluster with Kueue v0.21.2 installed, these list commands returned the ClusterQueue, ResourceFlavor, and LocalQueue created for the lab. On a default kind cluster they fail because the CRDs are absent:
 
 ```shell
 kubectl get clusterqueues

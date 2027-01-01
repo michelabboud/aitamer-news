@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-101
 wildness:
   rating: 2
-  verified: "KServe, LWS, Gateway Inference and vLLM pages opened 25 Dec 2026; no GPU lab run"
+  verified: "KServe, LWS, Gateway Inference and vLLM pages opened 1 Jan 2027; no GPU lab"
   claimed: "Serving topology and routing behaviour from the cited project docs"
 verdict: "Put a model server behind a pool and a picker. Scale on queue and tokens, and use LeaderWorkerSet when one replica spans nodes."
 sources:
@@ -43,7 +43,7 @@ sources:
 
 Part 100 queued batch jobs until quota and a gang could start. Serving is the other half of the GPU cluster. A request arrives, a model server generates tokens, and the next request should land on a replica that can answer quickly. This lesson maps that path with KServe, vLLM, LeaderWorkerSet, and the Gateway API Inference Extension.
 
-aitamer.news did not deploy a model server or send inference traffic for this lesson. YAML is the shape the cited docs use. No live latency numbers are claimed.
+This lesson did not deploy a model server or send inference traffic. YAML is the shape the cited docs use. No live latency numbers are claimed. A default kind cluster has none of the serving CRDs, so the list commands below fail until those APIs are installed.
 
 The Kubernetes pin for this series remains **v1.38.0**. kind **v0.33.0** still defaults to **v1.37.0**.
 
@@ -68,7 +68,7 @@ The [LLMInferenceService overview](https://kserve.github.io/website/docs/model-s
 
 `InferenceService` can still serve a small LLM on one node. The overview says advanced features such as prefill-decode separation and multi-node orchestration belong on `LLMInferenceService`. Setting `spec.worker` triggers LeaderWorkerSet.
 
-Checked on 25 December 2026: latest stable KServe release **v0.21.0** (25 September 2026). Pre-release **v0.22.0-rc1** appeared on 9 December 2026. License **Apache-2.0**. The [v0.21 notes](https://kserve.github.io/website/blog/kserve-0.21-release) add direct KEDA autoscaling for `LLMInferenceService`, including `idleReplicaCount: 0` for scale to zero, and a Prometheus trigger example on waiting requests.
+Checked on 1 January 2027: latest stable KServe release **v0.21.0** (25 September 2026). Pre-release **v0.22.0-rc1** appeared on 9 December 2026. License **Apache-2.0**. The [v0.21 notes](https://kserve.github.io/website/blog/kserve-0.21-release) add direct KEDA autoscaling for `LLMInferenceService`, including `idleReplicaCount: 0` for scale to zero, and a Prometheus trigger example on waiting requests.
 
 List the generative objects after KServe is installed:
 
@@ -79,11 +79,11 @@ kubectl get inferenceservices
 
 ## vLLM on Kubernetes
 
-vLLM is the model server many of those stacks run. Checked on 25 December 2026: latest release **v0.36.0**, published 25 December 2026, license **Apache-2.0**. The CNCF landscape YAML opened the same day lists vLLM with no maturity field.
+vLLM is the model server many of those stacks run. Checked on 1 January 2027: latest release **v0.36.0**, published 25 December 2026, license **Apache-2.0**. The CNCF landscape YAML opened the same day lists vLLM with no maturity field.
 
 A typical serving Pod runs the OpenAI-compatible server and requests a GPU. The KServe overview example uses image `vllm/vllm-openai` and a limit of `nvidia.com/gpu`. This lesson does not pin that image tag, because the page itself uses `latest`.
 
-vLLM documentation for Kubernetes deployment returned HTTP 429 when opened on 25 December 2026, so this lesson does not quote that page. The serving shape above comes from the KServe LLMInferenceService overview, which names vLLM as the runtime.
+vLLM documentation for Kubernetes deployment returned HTTP 429 when opened on 1 January 2027, so this lesson does not quote that page. The serving shape above comes from the KServe LLMInferenceService overview, which names vLLM as the runtime.
 
 ## LeaderWorkerSet
 
@@ -93,7 +93,7 @@ DisaggregatedSet is the higher-level API for prefill and decode roles. It compos
 
 ![One LeaderWorkerSet replica is a leader Pod plus worker Pods that share fate.](/diagrams/k8s-from-zero-101-serving-llms/multi-node-serving.svg)
 
-Checked on 25 December 2026: LeaderWorkerSet release **v1.1.0** (4 December 2026), license **Apache-2.0**. The landscape YAML lists LeaderWorkerSet with no maturity field. Kueue lists LeaderWorkerSet as a stable integration.
+Checked on 1 January 2027: LeaderWorkerSet release **v1.1.0** (4 December 2026), license **Apache-2.0**. The landscape YAML lists LeaderWorkerSet with no maturity field. Kueue lists LeaderWorkerSet as a stable integration.
 
 ```shell
 kubectl get leaderworkersets
@@ -113,7 +113,7 @@ Request flow from that page:
 
 ![The Gateway selects an InferencePool, asks the Endpoint Picker, then routes the request to the chosen model server.](/diagrams/k8s-from-zero-101-serving-llms/inference-gateway-routing.svg)
 
-Checked on 25 December 2026: latest release **v1.6.2** (17 September 2026), license **Apache-2.0**. The v1.6.0 notes say the full Endpoint Picker moved to the llm-d repository, and this project now ships a lightweight EPP for conformance. llm-d is a CNCF **sandbox** project, accepted 12 March 2026. The landscape YAML has no separate maturity row for the Inference Extension itself.
+Checked on 1 January 2027: latest release **v1.6.2** (17 September 2026), license **Apache-2.0**. The v1.6.0 notes say the full Endpoint Picker moved to the llm-d repository, and this project now ships a lightweight EPP for conformance. llm-d is a CNCF **sandbox** project, accepted 12 March 2026. The landscape YAML has no separate maturity row for the Inference Extension itself.
 
 ```shell
 kubectl get inferencepools
@@ -130,7 +130,7 @@ Scale the replica count, not the tensor-parallel width, unless you also change t
 
 ## Try it on paper
 
-These commands were not run. On a cluster that already serves a model:
+On a default kind cluster, `kubectl get pods -l app.kubernetes.io/name=vllm` returns no Pods, and `kubectl get httproutes` fails because the Gateway API CRDs are absent. On a cluster that already serves a model:
 
 ```shell
 kubectl get pods -l app.kubernetes.io/name=vllm

@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-105
 wildness:
   rating: 2
-  verified: "CKA public page opened 25 Dec 2026; mock tasks written for this lesson"
+  verified: "CKA page and curriculum opened 1 Jan 2027; mock tasks run on kind"
   claimed: "Domain weights and two-hour duration from the Linux Foundation page"
 verdict: "Read the node and the control plane before you rewrite YAML. Original practice tasks, checked with kubectl and the kubelet logs."
 sources:
@@ -39,11 +39,11 @@ sources:
     url: https://aitamer.news/posts/k8s-from-zero-104-ckad-mock-lab/
 ---
 
-Part 104 practised application tasks. The CKA page asks for cluster work: storage, troubleshooting, scheduling, installation, and networking. The Linux Foundation [CKA page](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/), opened on 25 December 2026, describes a two-hour performance exam on Kubernetes **v1.37**.
+Part 104 practised application tasks. The CKA page asks for cluster work: storage, troubleshooting, scheduling, installation, and networking. The Linux Foundation [CKA page](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/), opened on 1 January 2027, describes a two-hour performance exam on Kubernetes **v1.37**. The live CNCF curriculum PDF lists the same five domains and weights.
 
 **All tasks below are 100% original practice exercises written for aitamer.news. They are not real CNCF or Linux Foundation exam questions, and they are not taken from any exam simulator.**
 
-aitamer.news did not sit the CKA exam and did not run these tasks on a live cluster for this lesson.
+These tasks ran on a two-node kind v0.33.0 cluster with Kubernetes v1.37.0. Replace sample node names with names from `kubectl get nodes`. The public curriculum also lists Helm, Kustomize, Ingress, and highly available control planes.
 
 ## What you will learn
 
@@ -84,6 +84,8 @@ kubectl drain node-1 --ignore-daemonsets --delete-emptydir-data
 kubectl uncordon node-1
 ```
 
+On the kind lab cluster those commands succeeded against the worker node after the name was substituted.
+
 A drain evicts Pods. DaemonSets stay if you pass `--ignore-daemonsets`. EmptyDir data is deleted if you pass `--delete-emptydir-data`.
 
 ![Checklist: context, node, backup of the file you edit, then verify.](/diagrams/k8s-from-zero-105-cka-mock-lab/checklist.svg)
@@ -107,7 +109,7 @@ Create a hostPath PersistentVolume `pv-logs` of `1Gi` with reclaim policy `Retai
 
 ### Task 3. Node not Ready
 
-A worker is `NotReady`. Find whether the kubelet is running. Restart it if it is stopped. Record the node name.
+A worker is `NotReady`. Find whether the kubelet is running. Restart it if it is stopped. Record the node name. Substitute a real node name for `node-1`.
 
 ```shell
 kubectl describe node node-1
@@ -150,7 +152,7 @@ Write node CPU and memory usage to `/tmp/top-nodes.txt`.
 kubectl top nodes > /tmp/top-nodes.txt
 ```
 
-`kubectl top` needs Metrics Server.
+`kubectl top` needs Metrics Server. A default kind cluster returns `Metrics API not available`.
 
 ### Task 8. Rolling rollback
 
@@ -194,9 +196,11 @@ Run the upgrade plan command and record the target version the cluster can move 
 kubeadm upgrade plan
 ```
 
+kind nodes are kubeadm clusters. The plan command still needs a healthy cluster and a pause image the node can pull.
+
 ### Task 14. Gateway API
 
-Create Gateway `lab-gw` using an existing GatewayClass, listener HTTP port 80. Create HTTPRoute `lab-route` that sends path `/` to Service `web`.
+Install the Gateway API CRDs first. A default kind cluster has no `gatewayclass` resource. Then create Gateway `lab-gw` using an existing GatewayClass, listener HTTP port 80. Create HTTPRoute `lab-route` that sends path `/` to Service `web`.
 
 ```shell
 kubectl get gatewayclass
@@ -209,7 +213,7 @@ In `cka-lab`, create NetworkPolicy `default-deny` that selects all Pods and deni
 
 ## Solutions
 
-These solutions were not executed for this lesson.
+These solutions ran on kind unless a note says otherwise.
 
 **Task 1.** StorageClass with `provisioner: kubernetes.io/no-provisioner` and `volumeBindingMode: WaitForFirstConsumer`. PVC `storageClassName: fast`.
 
@@ -237,7 +241,7 @@ These solutions were not executed for this lesson.
 
 **Task 13.** `kubeadm upgrade plan` lists versions. Applying an upgrade is a separate, disruptive step.
 
-**Task 14.** Gateway needs a GatewayClass that exists. HTTPRoute `parentRefs` names the Gateway. `backendRefs` names Service `web`.
+**Task 14.** Install Gateway API CRDs and a controller first. Gateway needs a GatewayClass that exists. HTTPRoute `parentRefs` names the Gateway. `backendRefs` names Service `web`.
 
 **Task 15.** Empty `podSelector` selects all Pods. `policyTypes: [Ingress]` with no ingress rules denies ingress. The second policy allows port 80 to `app=web`.
 
@@ -259,7 +263,7 @@ kubectl auth can-i list nodes --as=jane
 ## Recap
 
 - These tasks are original practice. They are not exam items.
-- The public CKA page lists troubleshooting at 30%, a two-hour limit, and Kubernetes v1.37 as of 25 December 2026.
+- The public CKA page lists troubleshooting at 30%, a two-hour limit, and Kubernetes v1.37 as of 1 January 2027.
 - Start with nodes, Pods, and events. Then edit the object that is actually broken.
 - Drain and upgrade only on a cluster you are allowed to change.
 

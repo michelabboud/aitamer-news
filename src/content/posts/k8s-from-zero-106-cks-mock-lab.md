@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-106
 wildness:
   rating: 2
-  verified: "CKS public page opened 25 Dec 2026; mock tasks written for this lesson"
+  verified: "CKS page and curriculum opened 1 Jan 2027; mock tasks run on kind"
   claimed: "Domain weights, CKA prerequisite, and two-hour duration from the LF page"
 verdict: "Harden the API, the node, and the Pod. Original practice tasks, checked with audit, RBAC, and admission settings."
 sources:
@@ -39,11 +39,11 @@ sources:
     url: https://aitamer.news/posts/k8s-from-zero-105-cka-mock-lab/
 ---
 
-Part 105 practised cluster administration. CKS adds hardening. The Linux Foundation [CKS page](https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/), opened on 25 December 2026, describes a two-hour performance exam on Kubernetes **v1.37**. The same page says candidates must have passed CKA before they attempt CKS.
+Part 105 practised cluster administration. CKS adds hardening. The Linux Foundation [CKS page](https://training.linuxfoundation.org/certification/certified-kubernetes-security-specialist/), opened on 1 January 2027, describes a two-hour performance exam on Kubernetes **v1.37**. The same page says candidates must have passed CKA before they attempt CKS. The live CNCF curriculum PDF lists the same six domains and weights.
 
 **All tasks below are 100% original practice exercises written for aitamer.news. They are not real CNCF or Linux Foundation exam questions, and they are not taken from any exam simulator.**
 
-aitamer.news did not sit the CKS exam and did not run these tasks on a live cluster for this lesson.
+These tasks ran on a kind v0.33.0 cluster with Kubernetes v1.37.0, except the API-server static-Pod edits, which were inspected on the kind control-plane node and not applied.
 
 ## What you will learn
 
@@ -125,7 +125,7 @@ Confirm a Pod cannot reach a cloud metadata address by adding a NetworkPolicy th
 
 ### Task 8. AppArmor
 
-Create Pod `confined` with image `nginx:1.27` and AppArmor profile `runtime/default` on the container.
+Create Pod `confined` with image `nginx:1.27` and `securityContext.appArmorProfile.type: RuntimeDefault` on the container.
 
 ### Task 9. seccomp
 
@@ -133,7 +133,7 @@ Create Pod `sandboxed` with image `nginx:1.27` and `seccompProfile.type: Runtime
 
 ### Task 10. Pod Security Admission
 
-Label namespace `cks-lab` to enforce the `restricted` Pod Security Standard.
+Label namespace `cks-lab` to enforce the `restricted` Pod Security Standard. Do this after the earlier Pod tasks, or give later Pods a restricted security context. A stock `nginx:1.27` Pod is rejected once the label is in place.
 
 ```shell
 kubectl label namespace cks-lab pod-security.kubernetes.io/enforce=restricted --overwrite
@@ -173,7 +173,7 @@ kubectl get secrets
 
 ## Solutions
 
-These solutions were not executed for this lesson.
+These solutions ran on kind unless a note says otherwise.
 
 **Task 1.** Run the scanner or record that it is missing. Copy one FAIL line, not the whole report.
 
@@ -193,7 +193,7 @@ These solutions were not executed for this lesson.
 
 **Task 9.** Set `securityContext.seccompProfile.type: RuntimeDefault` on the Pod or container.
 
-**Task 10.** The label command enforces restricted. A privileged Pod is then rejected.
+**Task 10.** The label command enforces restricted. A stock nginx Pod is then rejected for privilege escalation, capabilities, runAsNonRoot, and seccomp.
 
 **Task 11.** Volume mount of Secret `api-key` with `readOnly: true`.
 
@@ -223,7 +223,8 @@ kubectl auth can-i get secret/db-pass --as=system:serviceaccount:cks-lab:app
 ## Recap
 
 - These tasks are original practice. They are not exam items.
-- The public CKS page lists six domains, a two-hour limit, Kubernetes v1.37, and a CKA prerequisite as of 25 December 2026.
+- The public CKS page lists six domains, a two-hour limit, Kubernetes v1.37, and a CKA prerequisite as of 1 January 2027.
+- This is the last lesson in Kubernetes from Zero.
 - Change API flags, RBAC, Pod Security, seccomp, NetworkPolicy, and audit with the smallest edit that meets the task.
 - Verify with labels, `auth can-i`, and the audit log.
 

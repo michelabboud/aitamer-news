@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-103
 wildness:
   rating: 2
-  verified: "RuntimeClass, NetworkPolicy, gVisor, Kata and agent-sandbox pages opened 25 Dec 2026"
+  verified: "RuntimeClass and NetworkPolicy commands ran on kind 1.37.0 on 1 Jan 2027"
   claimed: "Isolation and egress behaviour from the cited project docs; no sandbox lab run"
 verdict: "Give each agent tenant a namespace, a sandbox runtime, default-deny egress, and Secrets that other tenants cannot read."
 sources:
@@ -41,7 +41,7 @@ sources:
 
 An agent Pod often runs code the cluster did not write: a tool call, a generated script, a browser session. That is a different threat from a first-party API Deployment. Part 36 covered namespaces, quotas, and RBAC for tenants. This lesson applies those controls to agent workloads, and adds a sandbox runtime plus egress limits.
 
-aitamer.news did not install gVisor, Kata Containers, or Agent Sandbox for this lesson. Commands are the shapes the cited docs use.
+gVisor, Kata Containers, and Agent Sandbox were not installed for this lesson. `kubectl get runtimeclass` and `kubectl get networkpolicy` ran on a default kind cluster and returned empty lists.
 
 Kubernetes **v1.38.0** is the series pin. The 1.38 release notes mention Dynamic Pods as an alpha feature aimed at agent workloads that add containers to a running Pod. That feature is off unless the cluster enables it. This lesson stays with stable RuntimeClass, NetworkPolicy, and the current sandbox projects.
 
@@ -62,9 +62,9 @@ The [RuntimeClass](https://kubernetes.io/docs/concepts/containers/runtime-class/
 kubectl get runtimeclass
 ```
 
-[gVisor](https://gvisor.dev/docs/) is an application kernel in userspace. Its OCI runtime is `runsc`. The Sentry intercepts application system calls and does not pass them through to the host kernel. Checked on 25 December 2026: gVisor release **20261225.0**, license **Apache-2.0**. The CNCF landscape lists gVisor as **sandbox**, accepted 28 September 2026.
+[gVisor](https://gvisor.dev/docs/) is an application kernel in userspace. Its OCI runtime is `runsc`. The Sentry intercepts application system calls and does not pass them through to the host kernel. Checked on 1 January 2027: gVisor release **20261231.0**, license **Apache-2.0**. The CNCF landscape lists gVisor as **sandbox**, accepted 28 September 2026.
 
-[Kata Containers](https://katacontainers.io/) runs each Pod in a lightweight virtual machine with its own guest kernel. The project is stewarded by the Open Infrastructure Foundation and licensed **Apache-2.0**. Checked on 25 December 2026: Kata Containers **4.5.0** (18 December 2026). The landscape YAML lists Kata Containers with no CNCF maturity field.
+[Kata Containers](https://katacontainers.io/) runs each Pod in a lightweight virtual machine with its own guest kernel. The project is stewarded by the Open Infrastructure Foundation and licensed **Apache-2.0**. Checked on 1 January 2027: Kata Containers **4.5.0** (18 December 2026). The landscape YAML lists Kata Containers with no CNCF maturity field.
 
 gVisor trades some syscall-heavy performance for a smaller host attack surface. Kata uses hardware virtualization and a guest kernel. Pick from the isolation you need and the devices the runtime can pass through. Kata 4.5.0 notes DRA cold-plug support.
 
@@ -72,7 +72,7 @@ gVisor trades some syscall-heavy performance for a smaller host attack surface. 
 
 [Agent Sandbox](https://agent-sandbox.sigs.k8s.io/) manages isolated, stateful, singleton workloads for agent runtimes. The project documents gVisor and Kata as isolation backends. Clients claim a sandbox from a warm pool, run commands, then terminate it.
 
-Checked on 25 December 2026: Agent Sandbox release **v1.0.15** (17 December 2026), license **Apache-2.0**. That release adds PVC retention `Delete` or `Retain`, and optional namespace-scoped controllers. The landscape YAML lists agent-sandbox with no CNCF maturity field.
+Checked on 1 January 2027: Agent Sandbox release **v1.0.15** (17 December 2026), license **Apache-2.0**. That release adds PVC retention `Delete` or `Retain`, and optional namespace-scoped controllers. The landscape YAML lists agent-sandbox with no CNCF maturity field.
 
 ```shell
 kubectl get sandboxes
@@ -123,7 +123,7 @@ Do not mount a cloud admin key into an agent that runs untrusted code. Prefer sh
 
 ## Try it on paper
 
-These commands were not run. On a cluster you administer:
+On a default kind cluster these commands succeed and usually return no RuntimeClass objects:
 
 ```shell
 kubectl get runtimeclass

@@ -56,7 +56,7 @@
 <rect class="boxc" x="510" y="160" width="240" height="70" rx="10"/>
 <text class="t" x="630.0" y="188" text-anchor="middle">Troubleshooting</text>
 <text class="ts" x="630.0" y="208" text-anchor="middle">30 percent</text>
-<text class="ts" x="40" y="280">Linux Foundation pages opened 25 Dec 2026 list a 2 hour performance-based exam on Kubernetes v1.37.</text>
+<text class="ts" x="40" y="280">Linux Foundation pages opened 1 Jan 2027 list a 2 hour performance-based exam on Kubernetes v1.37.</text>
 <text class="ts" x="40" y="304">The tasks in this lesson are original practice exercises, not real CNCF exam questions.</text>
 <text class="ts" x="40" y="328">Troubleshooting is the largest public domain. Practise reading events, logs, and static Pod manifests.</text>
 </svg>

@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-104
 wildness:
   rating: 2
-  verified: "CKAD public page opened 25 Dec 2026; mock tasks written for this lesson"
+  verified: "CKAD page and curriculum opened 1 Jan 2027; mock tasks run on kind"
   claimed: "Domain weights and two-hour duration from the Linux Foundation page"
 verdict: "Treat this as original practice. Work the namespace first, verify every object, and keep eight minutes in reserve."
 sources:
@@ -41,11 +41,11 @@ sources:
     url: https://aitamer.news/posts/k8s-from-zero-103-agents-on-kubernetes/
 ---
 
-Part 103 closed the AI and GPU arc. This lesson starts the certification track with a CKAD-style mock lab. The Linux Foundation [CKAD page](https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/), opened on 25 December 2026, describes a two-hour performance exam on Kubernetes **v1.37**. This series still pins cluster docs at **v1.38.0**. Use the docs version your practice cluster runs.
+Part 103 closed the AI and GPU arc. This lesson starts the certification track with a CKAD-style mock lab. The Linux Foundation [CKAD page](https://training.linuxfoundation.org/certification/certified-kubernetes-application-developer-ckad/), opened on 1 January 2027, describes a two-hour performance exam on Kubernetes **v1.37**. The live CNCF curriculum PDF lists the same five domains and weights. This series still pins cluster docs at **v1.38.0**. Use the docs version your practice cluster runs.
 
 **All fifteen tasks below are 100% original practice exercises written for aitamer.news. They are not real CNCF or Linux Foundation exam questions, and they are not taken from any exam simulator.**
 
-aitamer.news did not sit the CKAD exam and did not run these tasks on a live cluster for this lesson. The solutions are the commands a practice cluster would accept.
+These tasks ran on a kind v0.33.0 cluster with Kubernetes v1.37.0. The public curriculum also lists Helm, Kustomize, CRDs, and API deprecations. Practise those from the curriculum PDF after this lab.
 
 ## What you will learn
 
@@ -158,7 +158,7 @@ kubectl create configmap app-config --from-literal=MODE=lab
 
 ### Task 10. Secret
 
-Create Secret `db-pass` with key `password=labpass`. Mount it as a volume at `/etc/db` in Pod `ledger`.
+Create Secret `db-pass` with key `password=labpass`. Recreate Pod `ledger` with that Secret mounted as a volume at `/etc/db`. A running Pod cannot add a volume.
 
 ```shell
 kubectl create secret generic db-pass --from-literal=password=labpass
@@ -176,7 +176,7 @@ kubectl create rolebinding reader-pods --role=pod-reader --serviceaccount=ckad-l
 
 ### Task 12. Security context
 
-Create Pod `locked` using `nginx:1.27` with `runAsNonRoot: true`, `runAsUser: 101`, and `allowPrivilegeEscalation: false`.
+Create Pod `locked` using `nginxinc/nginx-unprivileged:1.27` with `runAsNonRoot: true`, `runAsUser: 101`, and `allowPrivilegeEscalation: false`. The stock `nginx:1.27` image starts as root and then fails to create `/var/cache/nginx` when forced to UID 101.
 
 ### Task 13. Resource quota awareness
 
@@ -188,7 +188,7 @@ kubectl create quota lab-quota --hard=pods=10,requests.cpu=2
 
 ### Task 14. ClusterIP Service
 
-Expose Deployment `web` as ClusterIP Service `web` on port `80` targeting container port `80`.
+If Service `web` from the canary task is missing, expose Deployment `web` as ClusterIP Service `web` on port `80` targeting container port `80`. If the Service already exists, confirm it selects `app=web`.
 
 ```shell
 kubectl expose deployment web --port=80 --target-port=80 --name=web
@@ -205,7 +205,7 @@ kubectl get ingress
 
 ## Solutions
 
-These solutions assume namespace `ckad-lab`. They were not executed for this lesson.
+These solutions assume namespace `ckad-lab`. They ran on kind unless a note says otherwise.
 
 **Task 1.** Apply a Pod with two containers named `app` and `sync`.
 
@@ -225,17 +225,17 @@ These solutions assume namespace `ckad-lab`. They were not executed for this les
 
 **Task 9.** Patch the Deployment to add `envFrom.configMapRef.name: app-config`, or set `env` from `configMapKeyRef`.
 
-**Task 10.** Mount Secret `db-pass` with `secret.secretName: db-pass` at `/etc/db`.
+**Task 10.** Delete and recreate Pod `ledger` with `secret.secretName: db-pass` mounted at `/etc/db`.
 
 **Task 11.** The three create commands above. Check with `kubectl auth can-i list pods --as=system:serviceaccount:ckad-lab:reader`.
 
-**Task 12.** Put the security fields on the container and `runAsNonRoot` on the Pod or container.
+**Task 12.** Use the unprivileged nginx image. Put the security fields on the container and `runAsNonRoot` on the Pod or container.
 
-**Task 13.** Quota plus `resources.requests.cpu: 50m` on the container. A Pod without requests can be rejected once a quota for requests exists.
+**Task 13.** Quota plus `resources.requests.cpu: 50m` on the container. After a `requests.cpu` quota exists, a new Pod without CPU requests is rejected.
 
-**Task 14.** The expose command creates the Service if the name is free.
+**Task 14.** The expose command creates the Service if the name is free. Task 6 may already have created Service `web`.
 
-**Task 15.** NetworkPolicy `podSelector.matchLabels.app: web`, ingress from `app: frontend`, port 80. Ingress needs an IngressClass your cluster provides.
+**Task 15.** NetworkPolicy `podSelector.matchLabels.app: web`, ingress from `app: frontend`, port 80. The objects apply on kind. A default kind cluster has no Ingress controller. Confirm NetworkPolicy enforcement on the CNI your practice cluster uses.
 
 Verify the set:
 
@@ -253,7 +253,7 @@ kubectl get deploy,po,svc,ing,netpol,cm,secret,sa,role,rolebinding,pvc,cronjob,q
 ## Recap
 
 - These fifteen tasks are original practice. They are not exam items.
-- The public CKAD page lists five domains, a two-hour limit, and Kubernetes v1.37 as of 25 December 2026.
+- The public CKAD page lists five domains, a two-hour limit, and Kubernetes v1.37 as of 1 January 2027.
 - Work in the named namespace, generate YAML, and verify with `kubectl get`.
 - Keep a reserve of minutes for checks.
 

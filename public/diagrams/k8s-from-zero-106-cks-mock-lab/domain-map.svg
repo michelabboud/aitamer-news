@@ -59,7 +59,7 @@
 <rect class="boxc" x="540" y="160" width="210" height="70" rx="10"/>
 <text class="t" x="645.0" y="188" text-anchor="middle">Runtime security</text>
 <text class="ts" x="645.0" y="208" text-anchor="middle">20 percent</text>
-<text class="ts" x="40" y="280">Linux Foundation CKS page opened 25 Dec 2026: 2 hours, Kubernetes v1.37, CKA required first.</text>
+<text class="ts" x="40" y="280">Linux Foundation CKS page opened 1 Jan 2027: 2 hours, Kubernetes v1.37, CKA required first.</text>
 <text class="ts" x="40" y="304">The hardening tasks in this lesson are original practice. They are not real CNCF exam questions.</text>
 <text class="ts" x="40" y="328">Use the public curriculum for scope. Do not use leaked exam content.</text>
 </svg>
