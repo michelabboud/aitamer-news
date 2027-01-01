@@ -9,7 +9,7 @@
     "description": "Add subcharts, lifecycle hooks, helm test and values.schema.json so a chart can depend, wait, and reject bad values.",
     "url": "https://aitamer.news/posts/k8s-from-zero-58-helm-dependencies-hooks-tests/",
     "source": "src/content/posts/k8s-from-zero-58-helm-dependencies-hooks-tests.md",
-    "tested": "Helm 4.3.3 dependency update, lint, template, schema fail and package ran 24 Dec 2026",
+    "tested": "Helm 4.3.3 local lab and helm install ran on kind v0.33.0 on 1 Jan 2027",
     "cluster": "n/a",
     "rule": "A parent chart can pull subcharts, wait on hooks, reject bad values with a schema, and prove a release with helm test."
   },
@@ -32,71 +32,187 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 58.",
+    "intro": "A chart can pull a cache subchart, wait on a pre-install Job, reject replicaCount 0 with a schema, and prove a Service with helm test.",
     "boards": [
       {
         "title": "Chart extras",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Piece",
         "headRole": "Does",
         "headWhere": "Where",
         "rows": [
           {
             "name": "dependencies",
-            "role": "Pull subcharts",
+            "role": "Pull subcharts such as cache 0.1.0 from file://../cache",
             "where": "Chart.yaml"
           },
           {
             "name": "helm.sh/hook",
-            "role": "Lifecycle Job or Pod",
+            "role": "Lifecycle Job or Pod; Job and Pod hooks wait until they succeed",
             "where": "template annotations"
           },
           {
             "name": "helm test",
-            "role": "Run test hooks",
-            "where": "after install"
+            "role": "Run Pods or Jobs annotated helm.sh/hook: test",
+            "where": "after install, once Pods are Ready"
           },
           {
             "name": "values.schema.json",
-            "role": "Reject bad values",
-            "where": "before render"
+            "role": "Reject bad values before render; keep $ref targets inside the chart",
+            "where": "before any YAML is printed"
+          },
+          {
+            "name": "condition: cache.enabled",
+            "role": "Lets a consumer turn the subchart off, including its tests",
+            "where": "parent values cache.enabled"
+          }
+        ]
+      },
+      {
+        "title": "Lab results",
+        "hint": "Helm 4.3.3 on 1 Jan 2027",
+        "headName": "Check",
+        "headRole": "What the lesson recorded",
+        "headWhere": "Command",
+        "rows": [
+          {
+            "name": "dependency update",
+            "role": "Printed Saving 1 charts and wrote web/charts/cache-0.1.0.tgz",
+            "where": "helm dependency update web"
+          },
+          {
+            "name": "lint",
+            "role": "1 chart(s) linted, 0 chart(s) failed; icon is recommended",
+            "where": "helm lint web"
+          },
+          {
+            "name": "template",
+            "role": "Rendered demo-web and demo-cache objects, plus both test Pods",
+            "where": "helm template demo ./web"
+          },
+          {
+            "name": "schema",
+            "role": "at '/replicaCount': minimum: got 0, want 1",
+            "where": "helm template demo ./web --set replicaCount=0"
+          },
+          {
+            "name": "install",
+            "role": "Created demo-web and demo-cache Deployments; both became Ready",
+            "where": "helm install demo ./web"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Local lab",
+      "hint": "Helm 4.3.3; helm version should report v4.3.3",
+      "items": [
+        {
+          "who": "1",
+          "what": "Run helm create cache and helm create web."
+        },
+        {
+          "who": "2",
+          "what": "Add the dependencies block with file://../cache and the cache.enabled value."
+        },
+        {
+          "who": "3",
+          "what": "Run helm dependency update web and confirm web/charts/cache-0.1.0.tgz exists."
+        },
+        {
+          "who": "4",
+          "what": "Write web/values.schema.json with replicaCount minimum 1."
+        },
+        {
+          "who": "5",
+          "what": "Run helm lint web, then helm template demo ./web."
+        },
+        {
+          "who": "6",
+          "what": "Run helm template demo ./web --set replicaCount=0 and confirm the schema error."
+        },
+        {
+          "who": "7",
+          "what": "Add the pre-install Job, render again, and find the hook annotations."
+        },
+        {
+          "who": "8",
+          "what": "Run helm package web and confirm web-0.1.0.tgz appears."
+        }
+      ],
+      "note": "Expected results: lint passes, the template lists both demo-web and demo-cache objects, the schema command exits 1, and the package command writes a .tgz. Optional cluster lab: helm install demo ./web, wait until both Deployments are Ready, helm test demo, then helm uninstall demo. Hook Jobs stay behind unless a delete policy removes them."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Local lab",
         "commands": [
           {
+            "cmd": "helm create cache",
+            "note": "scaffold the cache subchart"
+          },
+          {
+            "cmd": "helm create web",
+            "note": "scaffold the parent chart"
+          },
+          {
             "cmd": "helm dependency update web",
-            "note": "fetch file://../cache into charts/"
+            "note": "wrote web/charts/cache-0.1.0.tgz on Helm 4.3.3"
           },
           {
             "cmd": "helm lint web",
-            "note": "scaffold lint; icon is recommended"
+            "note": "1 chart(s) linted, 0 chart(s) failed; icon is recommended"
+          },
+          {
+            "cmd": "helm template demo ./web",
+            "note": "rendered demo-web and demo-cache objects"
           },
           {
             "cmd": "helm template demo ./web --set replicaCount=0",
-            "note": "schema rejects minimum 1"
+            "note": "schema rejects minimum 1 before YAML is printed"
           },
           {
             "cmd": "helm package web",
             "note": "writes web-0.1.0.tgz"
           }
         ]
+      },
+      {
+        "title": "Optional cluster lab",
+        "commands": [
+          {
+            "cmd": "helm install demo ./web",
+            "note": "created demo-web and demo-cache; both became Ready"
+          },
+          {
+            "cmd": "helm test demo",
+            "note": "wait until both Deployments are Ready first"
+          },
+          {
+            "cmd": "helm uninstall demo",
+            "note": "hook Jobs stay unless a delete policy removes them"
+          },
+          {
+            "cmd": "kubectl get pods",
+            "note": "confirm web and cache Pods are Ready if helm test fails"
+          }
+        ]
       }
     ]
   },
   "homework": {
-    "intro": "Use the lesson commands. Cluster helm test was not run in the writing environment.",
+    "intro": "Helm 4.3.3 ran the local lab on 1 January 2027. helm install demo ./web then created the demo-web and demo-cache Deployments on kind v0.33.0, and both became Ready.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "Where do parent values for a cache subchart live?",
-            "a": "Under the cache key in the parent values, for example cache.replicaCount.",
+            "a": "Under the cache key in the parent values, for example cache.replicaCount. Global values sit under global.",
+            "lines": 2
+          },
+          {
+            "q": "What did helm dependency update web write on 1 January 2027?",
+            "a": "Helm 4.3.3 printed Saving 1 charts and wrote web/charts/cache-0.1.0.tgz.",
             "lines": 2
           },
           {
@@ -106,12 +222,17 @@
           },
           {
             "q": "What did helm template demo ./web --set replicaCount=0 print?",
-            "a": "A schema error: at '/replicaCount': minimum: got 0, want 1.",
+            "a": "A schema error: at '/replicaCount': minimum: got 0, want 1. The failure happens before any YAML is printed.",
             "lines": 3
           },
           {
             "q": "Does helm uninstall remove hook Jobs by itself?",
-            "a": "No. Hook resources are not part of the release unless a delete policy removes them.",
+            "a": "Hook resources are not stored as part of the release. helm uninstall leaves them unless helm.sh/hook-delete-policy removes them.",
+            "lines": 3
+          },
+          {
+            "q": "What did helm install demo ./web create on kind?",
+            "a": "The demo-web and demo-cache Deployments. Both became Ready. Wait until they are Ready before helm test.",
             "lines": 3
           }
         ]

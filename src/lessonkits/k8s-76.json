@@ -32,7 +32,7 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 76.",
+    "intro": "kubeadm leaf certificates last one year. Check residual time, renew on every control plane node, then restart the static Pods.",
     "boards": [
       {
         "title": "PKI",
@@ -62,11 +62,64 @@
             "where": "rotates under /var/lib/kubelet/pki"
           }
         ]
+      },
+      {
+        "title": "Expiry",
+        "hint": "what you see",
+        "headName": "Expired certificate",
+        "headRole": "What you see",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "apiserver",
+            "role": "kubectl and other clients fail TLS to the API",
+            "where": "looks like a connection failure"
+          },
+          {
+            "name": "apiserver-etcd-client",
+            "role": "API server cannot read etcd",
+            "where": "the control plane stalls"
+          },
+          {
+            "name": "admin.conf",
+            "role": "that kubeconfig fails",
+            "where": "other admin certs may still work"
+          },
+          {
+            "name": "kubelet client cert",
+            "role": "node NotReady",
+            "where": "rotation failed"
+          },
+          {
+            "name": "CA",
+            "role": "nothing new can be signed",
+            "where": "existing leaves keep working until they expire"
+          }
+        ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "these commands were not run here",
+      "items": [
+        {
+          "who": "Residual time",
+          "what": "On a kubeadm control plane you administer, run kubeadm certs check-expiration. Run the check on every control plane node. Certificates are local files."
+        },
+        {
+          "who": "openssl",
+          "what": "openssl prints the same dates check-expiration summarises for apiserver.crt."
+        },
+        {
+          "who": "CSRs",
+          "what": "kubectl get csr shows pending kubelet serving requests if serverTLSBootstrap is on. Those CSRs are not auto-approved by the default kubernetes.io/kubelet-serving signer."
+        }
+      ],
+      "note": "aitamer.news did not run kubeadm certs renew on a cluster for this lesson. Command output is labelled illustrative."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Check and renew",
         "commands": [
           {
             "cmd": "sudo kubeadm certs check-expiration",
@@ -75,6 +128,15 @@
           {
             "cmd": "sudo kubeadm certs renew all",
             "note": "run on every control plane node, then restart static Pods"
+          }
+        ]
+      },
+      {
+        "title": "Try it on paper",
+        "commands": [
+          {
+            "cmd": "sudo openssl x509 -in /etc/kubernetes/pki/apiserver.crt -noout -dates",
+            "note": "prints the same dates check-expiration summarises"
           },
           {
             "cmd": "kubectl get csr",
@@ -85,14 +147,14 @@
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No certificate was renewed for this lesson.",
+    "intro": "Answer from the lesson. kubeadm cert and kubelet rotation docs were opened. No certificate was renewed for this lesson.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
-            "q": "How long do kubeadm client certificates last by default?",
-            "a": "One year.",
+            "q": "How long do kubeadm leaf certificates last by default?",
+            "a": "One year (certificateValidityPeriod: 8760h). Default CA lifetime is ten years (caCertificateValidityPeriod: 87600h).",
             "lines": 2
           },
           {
@@ -102,13 +164,23 @@
           },
           {
             "q": "When does the kubelet request a new client certificate?",
-            "a": "At any point between 30 percent and 10 percent of the time remaining.",
+            "a": "At any point between 30 percent and 10 percent of the remaining lifetime. The controller manager auto-approves kubelet client CSRs that meet the criteria.",
             "lines": 2
           },
           {
             "q": "What must you do after kubeadm certs renew all?",
-            "a": "Restart the control plane static Pods. Dynamic reload is not supported for all components and certificates.",
+            "a": "Restart the control plane static Pods. The docs say dynamic certificate reload is not supported for all components and certificates.",
             "lines": 3
+          },
+          {
+            "q": "Which three CAs does kubeadm create by default?",
+            "a": "ca, etcd-ca, and front-proxy-ca. Files live in /etc/kubernetes/pki unless you set another certificate directory.",
+            "lines": 2
+          },
+          {
+            "q": "What do you see if the apiserver-etcd-client certificate expires?",
+            "a": "The API server cannot read etcd, and the control plane stalls.",
+            "lines": 2
           }
         ]
       }

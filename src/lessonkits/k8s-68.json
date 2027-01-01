@@ -4,14 +4,14 @@
   "lesson": {
     "seriesSlug": "k8s-from-zero",
     "number": 68,
-    "title": "Kubernetes from Zero, part 68: dual-stack, egress, and multi‑cluster",
-    "shortTitle": "Dual-stack, egress, multi-cluster",
+    "title": "Kubernetes from Zero, part 68: dual-stack, egress, and multi-cluster",
+    "shortTitle": "dual-stack, egress, and multi-cluster",
     "description": "Configure dual-stack Services, steer egress through a gateway, and discover Services across clusters.",
     "url": "https://aitamer.news/posts/k8s-from-zero-68-dual-stack-egress-multicluster/",
     "source": "src/content/posts/k8s-from-zero-68-dual-stack-egress-multicluster.md",
-    "tested": "Kubernetes dual-stack, Cilium egress gateway, and MCS API pages opened 24 Dec 2026",
+    "tested": "Dual-stack, Cilium egress, MCS pages opened 1 Jan 2027; PreferDualStack fell back",
     "cluster": "n/a",
-    "rule": "Dual-stack Services can hold IPv4 and IPv6 ClusterIPs. An egress gateway SNATs selected Pods. MCS resolves clusterset.local."
+    "rule": "Dual-stack Services can hold IPv4 and IPv6 ClusterIPs. An egress gateway SNATs selected Pods to a stable IP. MCS exports a Service so other clusters can resolve clusterset.local."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -32,33 +32,86 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 68.",
+    "intro": "This lesson covers IPv4 and IPv6 together, a stable egress IP, and Service discovery across clusters.",
     "boards": [
       {
         "title": "Three networking jobs",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Job",
-        "headRole": "Object",
+        "headRole": "What the lesson says",
         "headWhere": "Note",
         "rows": [
           {
-            "name": "Dual-stack",
-            "role": "ipFamilyPolicy",
-            "where": "PreferDualStack falls back"
+            "name": "SingleStack",
+            "role": "One ClusterIP from the first family. This is the Service default.",
+            "where": "ipFamilyPolicy"
           },
           {
-            "name": "Egress",
-            "role": "CiliumEgressGatewayPolicy",
-            "where": "needs kube-proxy replacement"
+            "name": "PreferDualStack",
+            "role": "Both families when the cluster supports them; otherwise fall back.",
+            "where": "on single-stack kind it created one IPv4 ClusterIP"
+          },
+          {
+            "name": "RequireDualStack",
+            "role": "Both families, or the Service create fails.",
+            "where": "failed on the single-stack kind cluster"
+          },
+          {
+            "name": "Egress gateway",
+            "role": "Sends matching traffic through a chosen node and SNATs it to a stable address.",
+            "where": "Cilium needs BPF masquerade and kube-proxy replacement"
           },
           {
             "name": "MCS",
-            "role": "ServiceExport",
-            "where": "clusterset.local"
+            "role": "ServiceExport marks a Service. Consumers resolve svc.ns.svc.clusterset.local.",
+            "where": "an implementation such as Cilium Cluster Mesh is required"
+          }
+        ]
+      },
+      {
+        "title": "Lab results",
+        "hint": "what ran",
+        "headName": "Lab",
+        "headRole": "Result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "PreferDualStack",
+            "role": "On a single-stack kind cluster, PreferDualStack created one IPv4 ClusterIP.",
+            "where": "fallback ran here"
+          },
+          {
+            "name": "RequireDualStack",
+            "role": "RequireDualStack failed on that single-stack cluster.",
+            "where": "dual-stack needs both families"
+          },
+          {
+            "name": "Egress and MCS",
+            "role": "No egress or multi-cluster lab ran here.",
+            "where": "Cilium docs described 1.20.6"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Optional labs",
+      "hint": "dual-stack fallback ran; egress and MCS did not",
+      "items": [
+        {
+          "who": "dual-stack",
+          "what": "Create a PreferDualStack Service and confirm two ClusterIPs. A single-stack kind cluster will fall back to one family."
+        },
+        {
+          "who": "egress",
+          "what": "Apply a CiliumEgressGatewayPolicy and confirm the external access log shows the gateway IP. Needs Cilium with kube-proxy replacement, two nodes, and an external HTTP server."
+        },
+        {
+          "who": "MCS",
+          "what": "Export a Service and curl clusterset.local from the peer cluster. Needs two clusters in one Cluster Mesh."
+        }
+      ],
+      "note": "The PreferDualStack fallback ran on a single-stack kind cluster. The egress and MCS labs did not run here."
+    },
     "commandGroups": [
       {
         "title": "Commands",
@@ -66,25 +119,26 @@
           {
             "cmd": "helm upgrade cilium cilium/cilium --version 1.20.6 --namespace kube-system --reuse-values --set egressGateway.enabled=true --set bpf.masquerade=true --set kubeProxyReplacement=true",
             "note": "enable Cilium egress gateway"
-          },
-          {
-            "cmd": "rebel-base.default.svc.clusterset.local",
-            "note": "MCS name after exporting Service rebel-base"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "No dual-stack, egress, or multi-cluster lab ran here.",
+    "intro": "On a single-stack kind cluster, PreferDualStack created one IPv4 ClusterIP, and RequireDualStack failed. No egress or multi-cluster lab ran here.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
-            "q": "What does PreferDualStack do on a single-stack cluster?",
-            "a": "It falls back to single-stack. RequireDualStack fails the Service create.",
+            "q": "What did PreferDualStack do on the single-stack kind cluster in this lesson?",
+            "a": "It created one IPv4 ClusterIP. PreferDualStack uses both families when the cluster supports them; otherwise it falls back.",
             "lines": 3
+          },
+          {
+            "q": "What happened when RequireDualStack was used on that same cluster?",
+            "a": "RequireDualStack failed. RequireDualStack needs both families, or the Service create fails.",
+            "lines": 2
           },
           {
             "q": "What Cilium features does egress gateway require?",
@@ -93,13 +147,18 @@
           },
           {
             "q": "Which DNS name do MCS consumers use?",
-            "a": "<svc>.<ns>.svc.clusterset.local",
-            "lines": 2
+            "a": "<svc>.<ns>.svc.clusterset.local. From either cluster, rebel-base.default.svc.clusterset.local can reach backends in both clusters.",
+            "lines": 3
           },
           {
             "q": "Does the MCS API ship a reference implementation?",
-            "a": "No. An implementation such as Cilium Cluster Mesh is required.",
-            "lines": 2
+            "a": "The MCS project documents the API. It has no reference implementation of its own. Cilium implements MCS on top of Cluster Mesh.",
+            "lines": 3
+          },
+          {
+            "q": "What happens to matching egress traffic if no node matches the gateway selector?",
+            "a": "Matching traffic is dropped. If egressIP and interface are both omitted, Cilium uses the default-route interface and the first IPv4 and IPv6 addresses on it.",
+            "lines": 3
           }
         ]
       }

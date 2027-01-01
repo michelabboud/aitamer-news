@@ -32,7 +32,7 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 75.",
+    "intro": "Audit the API, watch runtime syscalls with Falco, and confine the process with seccomp, AppArmor, and user namespaces.",
     "boards": [
       {
         "title": "Controls",
@@ -67,26 +67,78 @@
             "where": "hostUsers: false"
           }
         ]
+      },
+      {
+        "title": "Audit levels",
+        "hint": "from the audit page",
+        "headName": "Level",
+        "headRole": "What is recorded",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "None",
+            "role": "nothing",
+            "where": "policy can skip a request"
+          },
+          {
+            "name": "Metadata",
+            "role": "user, timestamp, resource, verb; no bodies",
+            "where": "Secret changes stay at Metadata"
+          },
+          {
+            "name": "Request",
+            "role": "metadata and request body",
+            "where": "bodies enter the log"
+          },
+          {
+            "name": "RequestResponse",
+            "role": "metadata, request body, and response body",
+            "where": "Secret values would be copied"
+          }
+        ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "these commands were not run here",
+      "items": [
+        {
+          "who": "Metrics",
+          "what": "Read API server metrics. The output includes apiserver_audit_event_total and apiserver_audit_error_total when audit is configured."
+        },
+        {
+          "who": "seccomp",
+          "what": "List Pod names and spec.securityContext.seccompProfile.type."
+        },
+        {
+          "who": "Node checks",
+          "what": "On a node you administer, AppArmor status is in /sys/module/apparmor/parameters/enabled. User namespace support depends on the kernel and runtime versions in the lesson."
+        }
+      ],
+      "note": "aitamer.news did not enable audit on a control plane, install Falco, or run a user-namespace Pod for this lesson."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Docs and paper checks",
         "commands": [
-          {
-            "cmd": "kubectl get --raw /metrics",
-            "note": "look for apiserver_audit metrics"
-          },
           {
             "cmd": "kubectl exec -ti userns -- readlink /proc/self/ns/user",
             "note": "docs check for a user namespace Pod"
+          },
+          {
+            "cmd": "kubectl get --raw /metrics",
+            "note": "look for apiserver_audit metrics when audit is configured"
+          },
+          {
+            "cmd": "kubectl get pods -A -o jsonpath='{range .items[*]}{.metadata.name}{\" \"}{.spec.securityContext.seccompProfile.type}{\"\\n\"}{end}'",
+            "note": "these commands were not run here"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Audit, Falco, and user namespaces were not run for this lesson.",
+    "intro": "Answer from the lesson. The cited docs were opened. Audit, Falco, and user namespaces were not run for this lesson.",
     "sections": [
       {
         "title": "Check your understanding",
@@ -98,17 +150,27 @@
           },
           {
             "q": "Why log Secret changes at Metadata?",
-            "a": "Metadata records user, timestamp, resource and verb, and leaves request and response bodies out of the log.",
+            "a": "Metadata records user, timestamp, resource, and verb, and leaves request and response bodies out of the log. RequestResponse on Secrets would copy those values into the audit file.",
             "lines": 3
           },
           {
             "q": "Which field enables a Pod user namespace?",
-            "a": "spec.hostUsers: false. The feature is stable since v1.36.",
+            "a": "spec.hostUsers: false. User namespaces are stable since Kubernetes v1.36. A process that is root inside the container maps to an unprivileged user on the host.",
             "lines": 2
           },
           {
             "q": "Which host namespaces are forbidden with hostUsers: false?",
-            "a": "hostNetwork, hostIPC, and hostPID.",
+            "a": "hostNetwork, hostIPC, and hostPID. NFS volumes cannot be mounted, because the Linux NFS client does not support idmap mounts.",
+            "lines": 2
+          },
+          {
+            "q": "What AppArmor field does the lesson set, and what happens if a Localhost profile is missing?",
+            "a": "Set securityContext.appArmorProfile.type to RuntimeDefault, Localhost, or Unconfined. If the named profile is missing, the kubelet rejects the Pod.",
+            "lines": 3
+          },
+          {
+            "q": "What Falco release was checked on 24 December 2026?",
+            "a": "0.45.2, published 29 October 2026. License Apache-2.0. The CNCF landscape lists Falco as graduated on 29 February 2024.",
             "lines": 2
           }
         ]
