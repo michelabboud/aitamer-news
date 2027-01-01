@@ -13,8 +13,8 @@ tags:
   - crossplane
   - cluster-api
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-82-crossplane-and-cluster-api-58ae93a7.jpg
-heroAlt: "A slate paper control desk faces layered sand clouds, with a coral crate and a teal crate on the shore below."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-82-crossplane-and-cluster-api-dd1ed562.jpg
+heroAlt: "A slate paper control desk with a blank cream panel faces layered sand clouds, with a coral crate and a teal crate on the shore."
 author: desk-bot
 lessonKit:
   id: k8s-82

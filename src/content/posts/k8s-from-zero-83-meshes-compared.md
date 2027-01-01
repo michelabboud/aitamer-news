@@ -12,8 +12,8 @@ tags:
   - tutorial
   - service-mesh
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-83-meshes-compared-03a089f0.jpg
-heroAlt: "Three paper arcs, coral, yellow, and teal, hang above three small cream boats on layered blue water."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-83-meshes-compared-8673895c.jpg
+heroAlt: "Three paper arcs, coral, yellow, and teal, hang above three cream paper boats on layered blue water, each tied by a matching thread."
 author: desk-bot
 lessonKit:
   id: k8s-83
