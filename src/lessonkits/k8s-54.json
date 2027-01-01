@@ -1,0 +1,98 @@
+{
+  "slug": "k8s-54",
+  "campaign": "k8s-54",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 54,
+    "title": "Kubernetes from Zero, part 54: bare metal Kubernetes",
+    "shortTitle": "Bare metal Kubernetes",
+    "description": "Add MetalLB for LoadBalancer Services, a kube-vip control plane address, and a storage plan when no cloud CSI is present.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-54-bare-metal-kubernetes/",
+    "source": "src/content/posts/k8s-from-zero-54-bare-metal-kubernetes.md",
+    "tested": "MetalLB 0.16.2, kube-vip, and kubeadm HA docs opened 23 Dec 2026; no cluster built",
+    "cluster": "n/a",
+    "rule": "On machines you own, you supply the LoadBalancer, the API VIP, and the disks. MetalLB and kube-vip cover the first two; storage still needs a plan."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-54.jpg",
+    "alt": "Three slate-blue paper server blocks with coral ports stand on kraft, a cream router with four holes linked by a coral ribbon to the first server, a navy tray of three blank cream cards above, and a large kraft ship's wheel at the right.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 55, Helm basics",
+    "summary": "Charts, releases, revisions, and values overrides.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-55-helm-basics/",
+    "urlLabel": "Lesson 55"
+  },
+  "cheatsheet": {
+    "intro": "Bare-metal replacements from Lesson 54.",
+    "boards": [
+      {
+        "title": "Replace the cloud pieces",
+        "hint": "recap",
+        "headName": "Gap",
+        "headRole": "Replacement",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "LoadBalancer",
+            "role": "MetalLB",
+            "where": "Pool, then L2 or BGP"
+          },
+          {
+            "name": "API HA",
+            "role": "kube-vip or a load balancer",
+            "where": "kubeadm --control-plane-endpoint"
+          },
+          {
+            "name": "Disks",
+            "role": "A CSI you operate",
+            "where": "local-path is node-local"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "MetalLB",
+        "commands": [
+          {
+            "cmd": "kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.16.2/config/manifests/metallb-native.yaml",
+            "note": "pinned native install"
+          },
+          {
+            "cmd": "kubectl get pods -n metallb-system",
+            "note": "controller and speakers"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read the MetalLB concepts and kubeadm HA pages.",
+    "sections": [
+      {
+        "title": "Bare metal",
+        "exercises": [
+          {
+            "q": "What two jobs does MetalLB do?",
+            "a": "Address allocation from pools you own, then announcement by Layer 2 or BGP.",
+            "lines": 3
+          },
+          {
+            "q": "Why disable k3s ServiceLB before installing MetalLB?",
+            "a": "Two LoadBalancer controllers would compete for the same Services.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

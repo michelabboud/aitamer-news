@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-64",
+  "campaign": "k8s-64",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 64,
+    "title": "Kubernetes from Zero, part 64: NetworkPolicy",
+    "shortTitle": "NetworkPolicy",
+    "description": "Start from default allow, apply default deny, write ingress and egress rules, and test DNS egress with NetworkPolicy.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-64-networkpolicy/",
+    "source": "src/content/posts/k8s-from-zero-64-networkpolicy.md",
+    "tested": "NetworkPolicy and Cilium 1.20.6 policy pages opened 24 Dec 2026; no policy lab ran here",
+    "cluster": "n/a",
+    "rule": "NetworkPolicy is default allow until a policy selects a Pod. Rules are additive. A CNI that does not enforce policy will ignore the object."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-64.jpg",
+    "alt": "Three blue paper cubes send coral arrows toward a grey slatted gate marked with a red cross, while three green cubes receive green arrows on the far side.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next lessons.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 64.",
+    "boards": [
+      {
+        "title": "Policy rules",
+        "hint": "recap",
+        "headName": "Rule",
+        "headRole": "Means",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "No policy",
+            "role": "Default allow",
+            "where": "ingress and egress"
+          },
+          {
+            "name": "podSelector {}",
+            "role": "All Pods in the namespace",
+            "where": "default deny"
+          },
+          {
+            "name": "DNS egress",
+            "role": "UDP/TCP 53 to CoreDNS",
+            "where": "after deny"
+          },
+          {
+            "name": "CNI",
+            "role": "Must enforce",
+            "where": "kindnet does not"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get networkpolicy",
+            "note": "lists objects; does not prove enforcement"
+          },
+          {
+            "cmd": "kubectl get ns --show-labels",
+            "note": "before namespaceSelector rules"
+          },
+          {
+            "cmd": "kubectl delete namespace shop",
+            "note": "optional lab cleanup"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No NetworkPolicy lab ran here. Default kindnet does not enforce policy.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "What is the default when no NetworkPolicy selects a Pod?",
+            "a": "Non-isolated: all ingress and egress are allowed.",
+            "lines": 3
+          },
+          {
+            "q": "Do NetworkPolicies conflict?",
+            "a": "No. They add. Order does not matter.",
+            "lines": 2
+          },
+          {
+            "q": "Why does default-deny egress break DNS?",
+            "a": "Lookups to CoreDNS are blocked until an egress rule allows port 53.",
+            "lines": 3
+          },
+          {
+            "q": "Which default kind plugin does not enforce NetworkPolicy?",
+            "a": "kindnet. Cilium and Calico do enforce it.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

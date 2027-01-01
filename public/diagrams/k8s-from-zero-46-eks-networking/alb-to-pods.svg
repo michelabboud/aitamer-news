@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">AWS Load Balancer Controller wiring an Ingress to Pods</title>
+<desc id="d">You declare an Ingress with ingress class alb. The AWS Load Balancer Controller watches it, calls Elastic Load Balancing to create an Application Load Balancer and target groups, registers Pod IP targets in the VPC, highlighted, and writes status.loadBalancer.ingress with the ALB DNS name. Health checks hit the Pod readiness probes on the registered IPs.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 2; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .ln, .lnc { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="460" rx="12"/>
+<text class="th" x="24" y="32">From Ingress to VPC-routable Pod targets</text>
+<rect class="boxb" x="24" y="56" width="180" height="88" rx="8"/>
+<text class="t" x="40" y="84">Ingress</text>
+<text class="ts" x="40" y="108">class: alb</text>
+<text class="ts" x="40" y="128">/shop → shop-svc</text>
+<rect class="box" x="240" y="48" width="200" height="104" rx="8"/>
+<text class="t" x="256" y="76">AWS LBC</text>
+<text class="ts" x="256" y="100">Deployment in kube-system</text>
+<text class="ts" x="256" y="120">IRSA or Pod Identity</text>
+<rect class="boxb" x="480" y="56" width="280" height="88" rx="8"/>
+<text class="t" x="496" y="84">Application Load Balancer</text>
+<text class="ts" x="496" y="108">internet-facing or internal</text>
+<path class="ln" d="M204 100 L240 100"/><path class="ln" d="M440 100 L480 100"/>
+<rect class="boxc" x="120" y="200" width="560" height="200" rx="10"/>
+<text class="t" x="136" y="228">Target group: IP mode</text>
+<text class="ts" x="136" y="256">Targets = Pod IPs 10.0.53.41, 10.0.54.18 (from VPC CNI)</text>
+<text class="ts" x="136" y="284">Security groups: allow ALB → Pod port</text>
+<text class="ts" x="136" y="312">Controller sets Ingress status:</text>
+<text class="ts" x="156" y="336" font-family="ui-monospace,monospace" font-size="11">k8s-shop-abc123.us-east-1.elb.amazonaws.com</text>
+<rect class="boxs" x="136" y="356" width="200" height="36" rx="6"/>
+<text class="ts" x="148" y="380">readinessProbe → healthy</text>
+<path class="lnc" d="M620 144 L620 200"/>
+<text class="ts" x="632" y="180">registers VPC IPs</text>
+</svg>

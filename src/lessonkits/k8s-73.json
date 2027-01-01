@@ -1,0 +1,126 @@
+{
+  "slug": "k8s-73",
+  "campaign": "k8s-73",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 73,
+    "title": "Kubernetes from Zero, part 73: Supply chain security",
+    "shortTitle": "Supply chain security",
+    "description": "Scan images with Trivy, attach an SBOM, sign the digest with cosign, and verify that signature before a Pod is admitted.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-73-supply-chain-security/",
+    "source": "src/content/posts/k8s-from-zero-73-supply-chain-security.md",
+    "tested": "Trivy, cosign and Kubernetes image docs opened 24 Dec 2026; no scan or sign run",
+    "cluster": "n/a",
+    "rule": "Scan the digest, record an SBOM, sign that digest, and verify the signature at admission."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-73.jpg",
+    "alt": "A cream paper crate with a coral wax disc on the lid sits beside a slate clipboard of blank lines, on torn sand paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 73.",
+    "boards": [
+      {
+        "title": "Pipeline",
+        "hint": "order",
+        "headName": "Step",
+        "headRole": "Tool or check",
+        "headWhere": "Why",
+        "rows": [
+          {
+            "name": "Pin",
+            "role": "image@sha256 digest",
+            "where": "tags can move"
+          },
+          {
+            "name": "Scan",
+            "role": "trivy image",
+            "where": "CVE findings"
+          },
+          {
+            "name": "SBOM",
+            "role": "SPDX or CycloneDX",
+            "where": "package list"
+          },
+          {
+            "name": "Sign",
+            "role": "cosign sign",
+            "where": "who produced the digest"
+          },
+          {
+            "name": "Admit",
+            "role": "verify identity",
+            "where": "cluster refuses unsigned images"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "trivy image --severity HIGH,CRITICAL registry.example.com/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "note": "placeholder digest"
+          },
+          {
+            "cmd": "trivy image --format cyclonedx --output sbom.cdx.json registry.example.com/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "note": "SBOM only unless scanners are set"
+          },
+          {
+            "cmd": "cosign sign registry.example.com/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "note": "sign the digest"
+          },
+          {
+            "cmd": "cosign verify registry.example.com/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --certificate-identity=ci@example.com --certificate-oidc-issuer=https://accounts.example.com",
+            "note": "keyless verify needs identity and issuer"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No image was scanned or signed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Why sign a digest rather than a tag?",
+            "a": "Tags can be moved to point to different images. Digests are hashes of the image content and are immutable.",
+            "lines": 3
+          },
+          {
+            "q": "What does Trivy --format cyclonedx do by default?",
+            "a": "It writes an SBOM and disables security scanning unless scanners are set explicitly.",
+            "lines": 3
+          },
+          {
+            "q": "Which cosign verify flags name a keyless identity?",
+            "a": "--certificate-identity and --certificate-oidc-issuer.",
+            "lines": 2
+          },
+          {
+            "q": "What versions were current on 24 December 2026?",
+            "a": "Trivy v0.77.0 and cosign v3.1.7.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
