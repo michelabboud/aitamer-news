@@ -1,0 +1,127 @@
+{
+  "slug": "k8s-78",
+  "campaign": "k8s-78",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 78,
+    "title": "Kubernetes from Zero, part 78: Ingress and Gateway controllers",
+    "shortTitle": "Ingress and Gateway controllers",
+    "description": "Compare Traefik, NGINX Gateway Fabric, Envoy Gateway, Contour, Emissary, and cloud controllers after ingress-nginx retirement.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-78-ingress-and-gateway-controllers/",
+    "source": "src/content/posts/k8s-from-zero-78-ingress-and-gateway-controllers.md",
+    "tested": "Ingress, Gateway implementations, and project releases opened 24 Dec 2026; no controller installed",
+    "cluster": "n/a",
+    "rule": "Ingress is frozen. Community ingress-nginx is retired. Pick a maintained Ingress controller or a Gateway API implementation."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-78.jpg",
+    "alt": "Three paper boats, slate, cream, and coral, float near a sand shore where a fourth cream boat is tied up with a rope.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 78.",
+    "boards": [
+      {
+        "title": "Controllers",
+        "hint": "24 Dec 2026",
+        "headName": "Name",
+        "headRole": "License and release",
+        "headWhere": "Standing",
+        "rows": [
+          {
+            "name": "Traefik",
+            "role": "MIT, v3.8.3",
+            "where": "Gateway Conformant"
+          },
+          {
+            "name": "NGINX Gateway Fabric",
+            "role": "Apache-2.0, v2.9.2",
+            "where": "Gateway Conformant"
+          },
+          {
+            "name": "Envoy Gateway",
+            "role": "Apache-2.0, v1.10.1",
+            "where": "Gateway Conformant"
+          },
+          {
+            "name": "Contour",
+            "role": "Apache-2.0, v1.34.0",
+            "where": "CNCF incubating"
+          },
+          {
+            "name": "Emissary-Ingress",
+            "role": "Apache-2.0, v4.2.0",
+            "where": "CNCF incubating"
+          },
+          {
+            "name": "ingress-nginx",
+            "role": "Apache-2.0, last controller-v1.15.1",
+            "where": "retired, repo archived"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get pods --all-namespaces --selector app.kubernetes.io/name=ingress-nginx",
+            "note": "selector from the retirement post"
+          },
+          {
+            "cmd": "kubectl get ingressclass",
+            "note": "which Ingress controllers are registered"
+          },
+          {
+            "cmd": "kubectl get gatewayclass",
+            "note": "which Gateway controllers are registered"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No controller was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What does the Kubernetes Ingress page say about Gateway and Ingress?",
+            "a": "The Kubernetes project recommends using Gateway instead of Ingress. The Ingress API has been frozen.",
+            "lines": 3
+          },
+          {
+            "q": "When did community ingress-nginx maintenance end?",
+            "a": "March 2026. After that there are no further releases, bugfixes, or security updates.",
+            "lines": 3
+          },
+          {
+            "q": "Which of Traefik, Contour, and Envoy Gateway were on the Conformant list opened on 24 December 2026?",
+            "a": "Traefik Proxy and Envoy Gateway. Contour was not on that Conformant list.",
+            "lines": 3
+          },
+          {
+            "q": "What does the Gateway API page say about migrating from Ingress?",
+            "a": "Gateway API does not include the Ingress kind, so a one-time conversion is necessary.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

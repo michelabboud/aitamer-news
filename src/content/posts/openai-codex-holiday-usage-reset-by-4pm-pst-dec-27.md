@@ -3,7 +3,7 @@ title: "OpenAI's Tibo says the stuck holiday reset is done and schedules another
 description: "OpenAI Codex lead Thibault Sottiaux said the delayed Dec 26 reset is done and another holiday reset lands by 4:00 PM PST on Dec 27."
 pubDate: "2026-12-27T07:17:00Z"
 specimen: 1898
-updatedDate: "2026-12-29T10:59:00Z"
+updatedDate: "2027-01-01T07:05:00Z"
 section: tools
 subsection: clis
 tags:
@@ -30,6 +30,16 @@ sources:
     url: https://x.com/thsottiaux/status/2137685978311720999
   - title: "Thibault Sottiaux on X: another reset tomorrow (December 29, 2026)"
     url: https://x.com/thsottiaux/status/2137714741552595054
+  - title: "Thibault Sottiaux on X: reset propagated by 6pm PST, last one for a bit (December 30, 2026)"
+    url: https://x.com/thsottiaux/status/2138086935554113935
+  - title: "Thibault Sottiaux on X: When is a good time? (December 30, 2026)"
+    url: https://x.com/thsottiaux/status/2138064766333804799
+  - title: "Thibault Sottiaux on X: another reset already scheduled (December 31, 2026)"
+    url: https://x.com/thsottiaux/status/2138488687654748540
+  - title: "Thibault Sottiaux on X: New Year full usage reset (January 1, 2027)"
+    url: https://x.com/thsottiaux/status/2138805081932001443
+  - title: "Thibault Sottiaux on X: 5pm PST (December 31, 2026)"
+    url: https://x.com/thsottiaux/status/2138759663550452084
 ---
 
 OpenAI Codex and ChatGPT lead Thibault "Tibo" Sottiaux ([@thsottiaux](https://x.com/thsottiaux/status/2136995950824673692)) said the holiday usage reset that had been delayed is now complete, and announced another reset to celebrate the holidays that lands by 4:00 PM PST on December 27 (00:00 UTC December 28, or 02:00 IST December 28).
@@ -55,3 +65,23 @@ If you rely on Codex or ChatGPT for long coding runs, the December 27 reset give
 At 23:03 UTC on December 28 (01:03 IST on December 29), Sottiaux [said on X](https://x.com/thsottiaux/status/2137685978311720999) that OpenAI would ship a reset by 4pm PST, which was 00:00 UTC on December 29 (02:00 IST on December 29). At 00:58 UTC on December 29 (02:58 IST), he [replied to a user](https://x.com/thsottiaux/status/2137714741552595054): "We will reset again tomorrow."
 
 The unofficial Codex Resets tracker reported a reset observed at 00:00 UTC on December 29 (02:00 IST), linked to the December 28 announcement, and listed the next reset as scheduled by 08:00 UTC on December 30 (10:00 IST). These are observations and scheduling details from an unofficial tracker, not confirmation from OpenAI. Sottiaux's reply did not give a time for the next reset, and neither post specified which plans or limits are included.
+
+## Update, 30 December 2026: another reset, described as the last one for a bit
+
+At 01:37 UTC on December 30 (03:37 IST on December 30; 5:37 PM PST on December 29), Sottiaux [posted on X](https://x.com/thsottiaux/status/2138086935554113935): "OK. We're going, will be propagated by 6pm PST. Last one for a bit, make it count and happy holidays to you all." He was quoting his [earlier post](https://x.com/thsottiaux/status/2138064766333804799) from 00:08 UTC (02:08 IST): "When is a good time?"
+
+Taken as the next 6pm PST, that deadline was 02:00 UTC on December 30 (04:00 IST). Sottiaux did not name any subscription plans or specify which limits this reset covers. His phrase "Last one for a bit" indicates a pause in these resets, but he did not give a date for the next one. The unofficial Codex Resets tracker lists this post as its latest regular reset.
+
+## Update, 31 December 2026: another reset was already scheduled
+
+At 04:13 UTC on December 31 (06:13 IST on December 31; 8:13 PM PST on December 30), Sottiaux [posted on X](https://x.com/thsottiaux/status/2138488687654748540): "In the interest of full transparency, at the time of announcing the last reset of the year, I had already scheduled another one. See you tomorrow." The same post also discussed OpenAI's December launches.
+
+Sottiaux did not give a date or time for this reset in that post, and he did not name any subscription plans or specify which limits it covers. The unofficial Codex Resets tracker lists the reset as scheduled for 08:00 UTC on January 1, 2027 (10:00 IST); that time comes from the tracker and is not confirmed by Sottiaux's post.
+
+## Update, 1 January 2027: Sottiaux announces a full New Year usage reset
+
+At 01:10 UTC on January 1, 2027 (03:10 IST on January 1; 5:10 PM PST on December 31), Sottiaux [posted on X](https://x.com/thsottiaux/status/2138805081932001443): "Happy new year to everyone in Europe and Asia. And soon to the rest of the world. Here is to an amazing 2027 ahead of us. Enjoy a full usage reset to start the year in style."
+
+He quoted [his post](https://x.com/thsottiaux/status/2138759663550452084) from 22:10 UTC on December 31 (00:10 IST on January 1), which consisted only of the words "5pm PST". That time was 01:00 UTC on January 1 (03:00 IST), ten minutes before the New Year post.
+
+Sottiaux did not say whether this is the reset he mentioned on December 31. The unofficial Codex Resets tracker, which had listed a scheduled reset for 08:00 UTC on January 1 (10:00 IST), now lists the New Year post as its latest reset and shows no scheduled reset; that is the tracker's status, not an OpenAI statement. Neither new post names subscription plans or specifies which limits the reset covers.
