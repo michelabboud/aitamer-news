@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" role="img" aria-labelledby="t d">
+<title id="t">VPC-native Pod IPs and Dataplane V2</title>
+<desc id="d">VPC-native clusters give Pods alias IP addresses that route inside the VPC. Dataplane V2 uses eBPF and is on by default for new Autopilot clusters. NetworkPolicy is always on with Dataplane V2.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #0078d4; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="820" height="420" rx="12"/>
+
+<text class="th" x="24" y="32">VPC-native networking and Dataplane V2</text>
+<rect class="boxa" x="40" y="70" width="360" height="280" rx="10"/>
+<text class="th" x="220" y="110" text-anchor="middle">VPC-native (default)</text>
+<rect class="box" x="70" y="140" width="300" height="50" rx="8"/>
+<text class="t" x="220" y="170" text-anchor="middle">Node IPs from the subnet</text>
+<rect class="boxb" x="70" y="205" width="300" height="50" rx="8"/>
+<text class="t" x="220" y="235" text-anchor="middle">Pod IPs from alias ranges</text>
+<text class="ts" x="220" y="290" text-anchor="middle">Routable in the VPC, no custom static routes</text>
+<rect class="boxs" x="430" y="70" width="350" height="280" rx="10"/>
+<text class="th" x="605" y="110" text-anchor="middle">Dataplane V2</text>
+<rect class="box" x="460" y="140" width="290" height="50" rx="8"/>
+<text class="t" x="605" y="170" text-anchor="middle">eBPF programs on the node</text>
+<rect class="boxb" x="460" y="205" width="290" height="50" rx="8"/>
+<text class="t" x="605" y="235" text-anchor="middle">anetd DaemonSet in kube-system</text>
+<text class="ts" x="605" y="290" text-anchor="middle">Default on new Autopilot clusters</text>
+<text class="ts" x="605" y="318" text-anchor="middle">Cannot be enabled on an existing cluster</text>
+
+</svg>

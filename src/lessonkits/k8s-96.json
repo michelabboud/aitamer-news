@@ -1,0 +1,148 @@
+{
+  "slug": "k8s-96",
+  "campaign": "k8s-96",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 96,
+    "title": "Kubernetes from Zero, part 96: VMs and Windows on Kubernetes",
+    "shortTitle": "VMs and Windows",
+    "description": "Run virtual machines with KubeVirt, and schedule Windows containers on Windows nodes with their limits.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-96-vms-and-windows-on-kubernetes/",
+    "source": "src/content/posts/k8s-from-zero-96-vms-and-windows-on-kubernetes.md",
+    "tested": "KubeVirt architecture and Windows docs opened 25 Dec 2026; no VM lab run",
+    "cluster": "n/a",
+    "rule": "KubeVirt runs guests in Pods. Windows nodes need OS selectors and a shorter feature list."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-96.jpg",
+    "alt": "A cream paper machine box sits beside a dusty-blue tray, with a coral crate on a sand tray.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 96.",
+    "boards": [
+      {
+        "title": "KubeVirt",
+        "hint": "v1.10.0",
+        "headName": "Object",
+        "headRole": "Role",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "VirtualMachine",
+            "role": "Stable guest, start and stop",
+            "where": "runStrategy"
+          },
+          {
+            "name": "VirtualMachineInstance",
+            "role": "Running guest",
+            "where": "virt-launcher Pod"
+          },
+          {
+            "name": "virt-handler",
+            "role": "Node daemon beside kubelet",
+            "where": "architecture"
+          }
+        ]
+      },
+      {
+        "title": "Windows",
+        "hint": "v1.38",
+        "headName": "Rule",
+        "headRole": "Detail",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "control plane",
+            "role": "Linux only",
+            "where": "Windows intro"
+          },
+          {
+            "name": "Windows Server",
+            "role": "2022 and 2025",
+            "where": "v1.38"
+          },
+          {
+            "name": "kubernetes.io/os",
+            "role": "Schedule Windows Pods",
+            "where": "nodeSelector"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "virtctl start vm-cirros",
+            "note": "start a Manual VirtualMachine"
+          },
+          {
+            "cmd": "virtctl stop vm-cirros",
+            "note": "stop a Manual VirtualMachine"
+          },
+          {
+            "cmd": "kubectl get kubevirt.kubevirt.io/kubevirt -n kubevirt -o=jsonpath=\"{.status.phase}\"",
+            "note": "read KubeVirt phase"
+          },
+          {
+            "cmd": "kubectl get all -n kubevirt",
+            "note": "list KubeVirt components"
+          },
+          {
+            "cmd": "kubectl get virtualmachines",
+            "note": "list VirtualMachines"
+          },
+          {
+            "cmd": "kubectl get nodes -l kubernetes.io/os=windows",
+            "note": "list Windows nodes"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Where does a KubeVirt guest process run?",
+            "a": "Inside a virt-launcher Pod.",
+            "lines": 2
+          },
+          {
+            "q": "Which operating systems can run the Kubernetes control plane?",
+            "a": "Linux only.",
+            "lines": 2
+          },
+          {
+            "q": "Which Windows Server versions does Kubernetes v1.38 support for nodes?",
+            "a": "Windows Server 2022 and Windows Server 2025.",
+            "lines": 2
+          },
+          {
+            "q": "Does the scheduler use spec.os.name to pick a node?",
+            "a": "No. Use nodeSelector kubernetes.io/os, and taints if needed.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
