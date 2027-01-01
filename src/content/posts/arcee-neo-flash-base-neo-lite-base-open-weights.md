@@ -1,7 +1,7 @@
 ---
 title: "Arcee AI releases Neo-Flash-Base and Neo-Lite-Base, two open-weight base models"
 description: "Arcee AI released two Neo base models with 512K context under OpenMDW 1.1. Neo-Flash-Base has 426B parameters and reuses its middle layers."
-pubDate: "2027-01-01T18:59:00Z"
+pubDate: "2027-01-01T19:05:41Z"
 section: models
 subsection: opensource
 tags:
