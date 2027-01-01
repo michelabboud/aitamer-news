@@ -19,8 +19,8 @@ lessonKit:
   id: k8s-90
 wildness:
   rating: 2
-  verified: "Prometheus, kube-state-metrics, node_exporter and Grafana pages opened 25 Dec 2026"
-  claimed: "Scrape and alert YAML follows the cited docs; no metrics stack was installed"
+  verified: "API server /metrics ran on kind; Metrics Server installed 1 Jan 2027"
+  claimed: "Prometheus stack versions from release pages opened 1 Jan 2027"
 verdict: "Scrape metrics, chart the four golden signals, and route alerts to a person who can act."
 sources:
   - title: "Prometheus overview"
@@ -45,9 +45,9 @@ sources:
 
 A cluster that only shows `kubectl get pods` is a snapshot. Metrics are numbers over time: request rate, error rate, latency, and how full a node is. This lesson names the usual Kubernetes metrics path: exporters, Prometheus, Grafana, and Alertmanager.
 
-aitamer.news did not install this stack. Commands and YAML follow the cited docs.
+On 1 January 2027 this lab ran `kubectl get --raw /metrics` on kind and installed Metrics Server. `kubectl top` did not return numbers because the Metrics APIService stayed unavailable after the Metrics Server Pod was Running. Prometheus, Grafana, and the exporters were not installed. Commands and YAML follow the cited docs.
 
-Checked on 25 December 2026: Prometheus **v3.17.0**, license **Apache-2.0**, CNCF Graduated on 9 August 2018. kube-state-metrics **v2.21.0**, Apache-2.0. node_exporter **v1.13.1**, Apache-2.0. Grafana **v13.4.1**, license **AGPL-3.0**. Kubernetes in this series is **v1.38.0**.
+Checked on 1 January 2027: Prometheus **v3.17.0**, license **Apache-2.0**, CNCF Graduated on 9 August 2018. kube-state-metrics **v2.21.0**, Apache-2.0. node_exporter **v1.13.1**, Apache-2.0. Grafana **v13.4.1**, license **AGPL-3.0**. Kubernetes in this series is **v1.38.0**.
 
 ## What you will learn
 
@@ -120,15 +120,15 @@ groups:
 
 An alert that nobody owns is noise. Route `page` to a person on call. Route `ticket` to a queue. Silence a known maintenance window in Alertmanager, not by deleting the rule.
 
-## Try it on paper
-
-These commands were not run here.
+## Try it
 
 ```shell
 kubectl get --raw /metrics
 kubectl top nodes
 kubectl top pods -A
 ```
+
+On 1 January 2027, `kubectl get --raw /metrics` printed API server metric text on kind. `kubectl top nodes` printed `Metrics API not available` until Metrics Server was installed, and it still failed after the Metrics Server Pod was Running.
 
 `kubectl top` needs Metrics Server. Metrics Server is a short-window resource view for the Horizontal Pod Autoscaler. It is not a replacement for Prometheus history.
 

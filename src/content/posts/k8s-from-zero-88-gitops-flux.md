@@ -19,8 +19,8 @@ lessonKit:
   id: k8s-88
 wildness:
   rating: 2
-  verified: "Flux docs, image-update guide and CNCF Flux page opened 25 Dec 2026"
-  claimed: "Flux YAML follows the cited docs; Flux was not installed on a cluster"
+  verified: "Flux v2.10.2 installed; GitRepository and Kustomization applied"
+  claimed: "Sample Git fetch needs working cluster DNS to github.com"
 verdict: "Flux splits GitOps into sources, appliers, and optional image updates written back to Git."
 sources:
   - title: "Flux documentation"
@@ -45,9 +45,9 @@ sources:
 
 Part 87 used Argo CD as one GitOps controller with an Application object. Flux splits the same job across several controllers. A source controller fetches Git. A Kustomize or Helm controller applies the result. Image automation can write a new tag back to Git.
 
-aitamer.news did not install Flux or reconcile a Kustomization. YAML follows the cited docs.
+On 1 January 2027 this lab installed Flux **v2.10.2** from the release `install.yaml` and applied the GitRepository and Kustomization samples. The GitRepository did not become Ready while Pod DNS lookups for `github.com` timed out. YAML follows the cited docs.
 
-Checked on 25 December 2026: Flux **v2.10.2** (10 December 2026), license **Apache-2.0**. The [Flux CNCF page](https://www.cncf.io/projects/flux/) records graduation on 30 November 2022. Kubernetes in this series is **v1.38.0**.
+Checked on 1 January 2027: Flux **v2.10.2** (10 December 2026), license **Apache-2.0**. The [Flux CNCF page](https://www.cncf.io/projects/flux/) records graduation on 30 November 2022. Kubernetes in this series is **v1.38.0**.
 
 ## What you will learn
 
@@ -136,17 +136,16 @@ The [image update guide](https://fluxcd.io/flux/guides/image-update/) describes 
 
 The cluster still pulls desired state from Git. The image controllers write Git. They do not patch the live Deployment as the source of truth.
 
-## Try it on paper
-
-These commands were not run here.
+## Try it
 
 ```shell
+kubectl get fluxcd -A
 kubectl get gitrepository -A
 kubectl get kustomization -A
 kubectl get helmrelease -A
 ```
 
-On a cluster without Flux, kubectl reports that the resource types are missing.
+On a cluster without Flux, kubectl reports that the resource types are missing. After Flux v2.10.2 was installed on 1 January 2027, `kubectl get fluxcd -A` returned an empty list because no Flux objects existed yet, and the GitRepository and Kustomization objects were listed. The sample GitRepository did not become Ready while cluster DNS could not resolve `github.com`.
 
 ## When it goes wrong
 

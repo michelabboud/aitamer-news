@@ -60,6 +60,6 @@
 <rect class="panel" x="40" y="270" width="720" height="110" rx="10"/>
 <text class="t" x="60" y="305">Where findings show up</text>
 <text class="ts" x="60" y="335">Kyverno: PolicyReport. Gatekeeper: constraint status and audit logs.</text>
-<text class="ts" x="60" y="360">Kubewarden: PolicyReport resources from the policy server.</text>
+<text class="ts" x="60" y="360">Kubewarden: traces, metrics, and OpenReports from audit.</text>
 
 </svg>

@@ -19,8 +19,8 @@ lessonKit:
   id: k8s-86
 wildness:
   rating: 2
-  verified: "Kyverno, Gatekeeper, Kubewarden and CNCF pages opened 25 Dec 2026"
-  claimed: "Policy YAML shapes follow the cited docs; no engine was installed"
+  verified: "Engines installed on kind 1 Jan 2027; Kyverno CEL policy reported"
+  claimed: "CNCF dates and release numbers from pages opened 1 Jan 2027"
 verdict: "Pick one policy engine, write rules in its language, report first, then enforce."
 sources:
   - title: "Kyverno introduction"
@@ -39,26 +39,34 @@ sources:
     url: https://www.cncf.io/projects/open-policy-agent-opa/
   - title: "Kubewarden documentation"
     url: https://docs.kubewarden.io/
+  - title: "Kubewarden Admission Controller quick start"
+    url: https://docs.kubewarden.io/admission-controller/latest/en/quick-start.html
   - title: "Kubewarden monitor mode"
     url: https://docs.kubewarden.io/admission-controller/latest/en/reference/monitor-mode.html
+  - title: "Kubewarden audit scanner Policy Reports"
+    url: https://docs.kubewarden.io/admission-controller/latest/en/explanations/audit-scanner/policy-reports.html
+  - title: "Kubewarden safe-labels policy"
+    url: https://artifacthub.io/packages/kubewarden/kubewarden-policy-library/safe-labels
   - title: "Kubewarden CNCF project page"
     url: https://www.cncf.io/projects/kubewarden/
   - title: "Kubewarden controller releases"
     url: https://github.com/kubewarden/kubewarden-controller/releases/latest
+  - title: "Kyverno migrating to CEL policies"
+    url: https://kyverno.io/docs/guides/migration-to-cel/
   - title: "Kubernetes from Zero, part 74: Policy engines"
     url: https://aitamer.news/posts/k8s-from-zero-74-policy-engines/
 ---
 
-Part 74 wrote one replica rule as ValidatingAdmissionPolicy CEL, a Kyverno policy, and a Gatekeeper constraint. This lesson is a field guide to the three admission tools a cluster team is most likely to meet: Kyverno, OPA Gatekeeper, and Kubewarden. The question is which language each tool uses, how it reports findings, and what the public record said on 25 December 2026.
+Part 74 wrote one replica rule as ValidatingAdmissionPolicy CEL, a Kyverno policy, and a Gatekeeper constraint. This lesson is a field guide to the three admission tools a cluster team is most likely to meet: Kyverno, OPA Gatekeeper, and Kubewarden. The question is which language each tool uses, how it reports findings, and what the public record said on 1 January 2027.
 
-aitamer.news did not install these engines or apply the sample objects. YAML is the shape the cited docs use. Confirm field names against the version you install.
+On 1 January 2027 this lab installed Kyverno **v1.20.0**, Gatekeeper **v3.24.0**, and Kubewarden Admission Controller **v1.40.0** on kind **v0.33.0** with node image **v1.37.0** and kubectl **v1.38.0**. The Kyverno ValidatingPolicy below was applied and wrote PolicyReport failures for Pods that lacked a `team` label. Confirm field names against the version you install.
 
 Kubernetes docs cited in this series are for **v1.38.0**. kubectl stable was **v1.38.0**. kind **v0.33.0** still defaults to node image **v1.37.0**.
 
 ## What you will learn
 
 1. Which policy language each of the three tools uses.
-2. The CNCF maturity, license, and latest release checked on 25 December 2026.
+2. The CNCF maturity, license, and latest release checked on 1 January 2027.
 3. How the same required-label rule looks in each tool.
 4. Where each tool records a finding, and why report mode comes before deny.
 
@@ -66,7 +74,7 @@ Kubernetes docs cited in this series are for **v1.38.0**. kubectl stable was **v
 
 ## Three tools, three languages
 
-[Kyverno](https://kyverno.io/docs/introduction/) is a policy engine that started on Kubernetes. Policies are Kubernetes resources. Authors write YAML and CEL. Kyverno can validate, mutate, generate, or clean up resources, and it can verify image metadata.
+[Kyverno](https://kyverno.io/docs/introduction/) is a policy engine that started on Kubernetes. Policies are Kubernetes resources. Authors write YAML and CEL. Kyverno can validate, mutate, generate, or clean up resources, and it can verify image metadata. As of Kyverno v1.19, `ClusterPolicy` is deprecated. The [CEL migration guide](https://kyverno.io/docs/guides/migration-to-cel/) says those legacy types will be removed in v1.20. The v1.20.0 install on 1 January 2027 still registered the `ClusterPolicy` CRD and warned that `ClusterPolicy` is deprecated. New rules belong in `ValidatingPolicy` and the other `policies.kyverno.io` types.
 
 [OPA Gatekeeper](https://open-policy-agent.github.io/gatekeeper/website/docs/audit/) is the Kubernetes admission project built on Open Policy Agent. The rule lives in Rego inside a `ConstraintTemplate`. A `Constraint` supplies the match and the parameters.
 
@@ -74,7 +82,7 @@ Kubernetes docs cited in this series are for **v1.38.0**. kubectl stable was **v
 
 Use the language the reviewers can read. Two engines that both deny the same write produce two error messages and two outage modes.
 
-## Public record on 25 December 2026
+## Public record on 1 January 2027
 
 | Tool | Latest release checked | License | CNCF status |
 |---|---|---|---|
@@ -135,16 +143,20 @@ spec:
 
 `K8sRequiredLabels` is a constraint kind you install from a ConstraintTemplate. `dryrun` records violations and does not reject the write.
 
-Kubewarden points a `ClusterAdmissionPolicy` at a policy module. Start in monitor mode so a failed check is recorded and the write still succeeds:
+Kubewarden points a `ClusterAdmissionPolicy` at a policy module. The [quick start](https://docs.kubewarden.io/admission-controller/latest/en/quick-start.html) uses `policies.kubewarden.io/v1` and requires `spec.mutating`. The older `v1alpha2` API is still served and is marked deprecated. Start in monitor mode so a failed check is recorded and the write still succeeds:
 
 ```yaml
-apiVersion: policies.kubewarden.io/v1alpha2
+apiVersion: policies.kubewarden.io/v1
 kind: ClusterAdmissionPolicy
 metadata:
   name: require-team-label
 spec:
   mode: monitor
-  module: registry://ghcr.io/kubewarden/policies/user-group-psp:v0.1.3
+  mutating: false
+  module: registry://ghcr.io/kubewarden/policies/safe-labels:v1.0.16
+  settings:
+    mandatory_labels:
+      - team
   rules:
     - apiGroups: [""]
       apiVersions: ["v1"]
@@ -152,7 +164,9 @@ spec:
       operations: ["CREATE", "UPDATE"]
 ```
 
-The module URL above is a placeholder for a published policy that checks labels. Pick a module whose settings match the rule, and pin a version tag. The [monitor mode](https://docs.kubewarden.io/admission-controller/latest/en/reference/monitor-mode.html) page says `mode` defaults to `protect` if you omit it. You can move a policy from `monitor` to `protect`. You cannot move it from `protect` back to `monitor` without deleting and recreating it.
+The [safe-labels](https://artifacthub.io/packages/kubewarden/kubewarden-policy-library/safe-labels) policy rejects a resource that lacks a key listed in `mandatory_labels`. Pin a version tag. The [monitor mode](https://docs.kubewarden.io/admission-controller/latest/en/reference/monitor-mode.html) page says `mode` defaults to `protect` if you omit it. You can move a policy from `monitor` to `protect`. You cannot move it from `protect` back to `monitor` without deleting and recreating it.
+
+On 1 January 2027, applying the old sample (`v1alpha2`, module `user-group-psp:v0.1.3`, no `mutating` field) failed with `spec.mutating: Required value`. The v1 object above was accepted.
 
 ## Reporting
 
@@ -162,13 +176,13 @@ The module URL above is a placeholder for a published policy that checks labels.
 
 Gatekeeper [audit](https://open-policy-agent.github.io/gatekeeper/website/docs/audit/) walks existing objects on an interval. Violations appear in the constraint `status`, in audit logs, and in Prometheus metrics such as `gatekeeper_violations`. Constraint status keeps a capped list of violations. The default cap is 20.
 
-Kubewarden records decisions in policy-server traces and metrics. Monitor mode accepts every request and still records what protect mode would have done.
+Kubewarden records admission decisions in policy-server traces and metrics. Monitor mode accepts every request and still records what protect mode would have done. The audit scanner writes scan results as OpenReports `Report` and `ClusterReport` objects by default since Admission Controller 1.33. PolicyReport CRDs are deprecated and are not installed unless you opt in.
 
 Day one: report. List every object that would fail. Fix the workloads, or write a narrow exception. Then switch the same rule to deny, Enforce, or protect.
 
-## Try it on paper
+## Try it
 
-These objects were not applied here.
+On a plain kind cluster the first commands fail because the resource types are missing. After the engines are installed, the same commands list the objects.
 
 ```shell
 kubectl get validatingpolicy
@@ -178,7 +192,7 @@ kubectl get policyreport -A
 kubectl get clusterpolicyreport
 ```
 
-The first three commands list policies if that engine is installed. An empty list, or a missing resource type, means that engine is not on the cluster. The last two commands list Kyverno reports when the reports API is present.
+On 1 January 2027 a plain kind cluster printed `the server doesn't have a resource type` for each of those names. After Kyverno v1.20.0 was installed, `kubectl get validatingpolicy` listed `require-team-label`, and `kubectl get policyreport -A` listed failures for Pods without a `team` label. After Gatekeeper v3.24.0 and the required-labels ConstraintTemplate were installed, `kubectl get constraints` listed `pods-must-have-team` with `dryrun`.
 
 ## When it goes wrong
 
@@ -190,7 +204,7 @@ The first three commands list policies if that engine is installed. An empty lis
 ## Recap
 
 - Kyverno uses YAML and CEL. Gatekeeper uses Rego. Kubewarden runs WebAssembly modules.
-- On 25 December 2026, Kyverno was CNCF Graduated, OPA was Graduated, and Kubewarden was Sandbox.
+- On 1 January 2027, Kyverno was CNCF Graduated, OPA was Graduated, and Kubewarden was Sandbox.
 - Encode one rule, report it, then enforce it.
 - Keep one engine on the admission path for a given rule.
 

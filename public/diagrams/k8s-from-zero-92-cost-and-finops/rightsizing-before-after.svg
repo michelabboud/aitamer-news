@@ -45,13 +45,13 @@
 <rect class="boxc" x="40" y="80" width="340" height="220" rx="10"/>
 <text class="t" x="210" y="120" text-anchor="middle">Before</text>
 <text class="ts" x="70" y="160">request: 2 CPU</text>
-<text class="ts" x="70" y="190">usage: 0.3 CPU</text>
-<text class="ts" x="70" y="220">idle reserved: 1.7 CPU</text>
+<text class="ts" x="70" y="190">usage: 0.2 CPU</text>
+<text class="ts" x="70" y="220">idle reserved: 1.8 CPU</text>
 <text class="ts" x="70" y="260">node looks full</text>
 <rect class="boxs" x="420" y="80" width="340" height="220" rx="10"/>
 <text class="t" x="590" y="120" text-anchor="middle">After</text>
 <text class="ts" x="450" y="160">request: 0.5 CPU</text>
-<text class="ts" x="450" y="190">usage: 0.3 CPU</text>
+<text class="ts" x="450" y="190">usage: 0.2 CPU</text>
 <text class="ts" x="450" y="220">headroom remains</text>
 <text class="ts" x="450" y="260">more Pods can schedule</text>
 <text class="ts" x="40" y="350">Measure usage over a busy window. Leave headroom. Then change the request.</text>

@@ -49,9 +49,9 @@
 <line class="ln" x1="400" y1="105" x2="655" y2="145"/>
 <rect class="boxa" x="30" y="150" width="230" height="190" rx="10"/>
 <text class="t" x="145" y="180" text-anchor="middle">Kyverno</text>
-<text class="tm" x="48" y="215">validate.pattern</text>
-<text class="ts" x="48" y="245">labels.team: "?*"</text>
-<text class="ts" x="48" y="275">failureAction: Audit</text>
+<text class="tm" x="48" y="215">ValidatingPolicy</text>
+<text class="ts" x="48" y="245">CEL: labels.team</text>
+<text class="ts" x="48" y="275">validationActions: Audit</text>
 <rect class="boxb" x="285" y="150" width="230" height="190" rx="10"/>
 <text class="t" x="400" y="180" text-anchor="middle">Gatekeeper</text>
 <text class="tm" x="303" y="215">K8sRequiredLabels</text>
@@ -60,7 +60,7 @@
 <rect class="boxc" x="540" y="150" width="230" height="190" rx="10"/>
 <text class="t" x="655" y="180" text-anchor="middle">Kubewarden</text>
 <text class="tm" x="558" y="215">ClusterAdmissionPolicy</text>
-<text class="ts" x="558" y="245">policy module + settings</text>
+<text class="ts" x="558" y="245">safe-labels + team</text>
 <text class="ts" x="558" y="275">mode: protect after review</text>
 <text class="ts" x="30" y="380">Write the rule once in English. Encode it in the engine the cluster already runs.</text>
 

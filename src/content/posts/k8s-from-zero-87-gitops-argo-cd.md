@@ -19,8 +19,8 @@ lessonKit:
   id: k8s-87
 wildness:
   rating: 2
-  verified: "OpenGitOps, Argo CD docs and CNCF Argo page opened 25 Dec 2026"
-  claimed: "Application YAML follows the cited docs; Argo CD was not installed"
+  verified: "Argo CD v3.6.7 installed on kind; Application YAML applied 1 Jan 2027"
+  claimed: "OpenGitOps principles and CNCF graduation date from pages opened today"
 verdict: "Put desired state in Git. Let Argo CD pull it, show drift, and sync it back."
 sources:
   - title: "OpenGitOps principles"
@@ -39,9 +39,9 @@ sources:
 
 A cluster that is changed with `kubectl edit` drifts from the files in Git. GitOps keeps the desired state in Git and lets a controller pull that state into the cluster. This lesson uses Argo CD as that controller.
 
-aitamer.news did not install Argo CD or sync an Application. YAML and commands follow the cited docs.
+On 1 January 2027 this lab installed Argo CD **v3.6.7** on kind with the commands below, then applied the Application and ApplicationSet samples. The example Git URL is fictional, so the Applications stayed `Unknown` for sync. YAML and commands follow the cited docs.
 
-Checked on 25 December 2026: Argo CD **v3.6.7** (15 December 2026), license **Apache-2.0**. The [Argo CNCF page](https://www.cncf.io/projects/argo/) records graduation on 6 December 2022. Kubernetes in this series is **v1.38.0**.
+Checked on 1 January 2027: Argo CD **v3.6.7** (15 December 2026), license **Apache-2.0**. The [Argo CNCF page](https://www.cncf.io/projects/argo/) records graduation on 6 December 2022. Kubernetes in this series is **v1.38.0**.
 
 ## What you will learn
 
@@ -97,7 +97,7 @@ kubectl create namespace argocd
 kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
 ```
 
-Those two commands were not run for this lesson. The install URL is the v3.6.7 non-HA manifest from the release notes checked on 25 December 2026.
+Those two commands ran on 1 January 2027. The install URL is the v3.6.7 non-HA manifest from the release notes. The large CRDs need `--server-side --force-conflicts`.
 
 ## Sync and drift
 
@@ -164,16 +164,14 @@ spec:
 
 Add a list row, and the controller creates the matching Application. ApplicationSets can target many clusters. Read the security notes on that page before you grant a tenant the right to create them.
 
-## Try it on paper
-
-These commands were not run here.
+## Try it
 
 ```shell
 kubectl get applications -n argocd
 kubectl get applicationsets -n argocd
 ```
 
-If Argo CD is absent, the API types are missing and kubectl reports that. That result is the expected lab outcome on a plain kind cluster.
+On a plain kind cluster those commands fail because the API types are missing. After Argo CD v3.6.7 was installed on 1 January 2027, both commands listed objects. The sample Application `guestbook` showed sync `Unknown` because `https://github.com/example/cluster-config.git` is not a real repository.
 
 ## When it goes wrong
 

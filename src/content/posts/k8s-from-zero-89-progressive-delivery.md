@@ -19,8 +19,8 @@ lessonKit:
   id: k8s-89
 wildness:
   rating: 2
-  verified: "Argo Rollouts and Flagger docs opened 25 Dec 2026"
-  claimed: "Rollout YAML follows the cited docs; no rollout controller was installed"
+  verified: "Argo Rollouts v1.11.0 installed; blue-green and canary YAML applied"
+  claimed: "Flagger release and docs opened 1 Jan 2027; Flagger was not installed"
 verdict: "Move a slice of traffic, measure it, then continue. A failed analysis stops the shift."
 sources:
   - title: "Argo Rollouts concepts"
@@ -43,9 +43,9 @@ sources:
 
 A Deployment rolling update replaces Pods. It does not, by itself, send a measured slice of traffic to the new version and stop if error rate rises. Progressive delivery adds that traffic split and a check. This lesson covers blue/green and canary with Argo Rollouts, and names Flagger as the Flux-family alternative.
 
-aitamer.news did not install Argo Rollouts or Flagger. YAML follows the cited docs.
+On 1 January 2027 this lab installed Argo Rollouts **v1.11.0** with server-side apply, then applied the blue-green Rollout, the canary Rollout, and the AnalysisTemplate. Client-side `kubectl apply` of the Rollouts install manifest failed because the CRD annotations exceeded 262144 bytes. Flagger was not installed. YAML follows the cited docs.
 
-Checked on 25 December 2026: Argo Rollouts **v1.11.0** (9 December 2026), license **Apache-2.0**. Flagger **v1.45.0** (1 September 2026), license **Apache-2.0**. The Flagger CNCF project page returned 404. Kubernetes in this series is **v1.38.0**.
+Checked on 1 January 2027: Argo Rollouts **v1.11.0** (9 December 2026), license **Apache-2.0**. Flagger **v1.45.0** (1 September 2026), license **Apache-2.0**. The Flagger CNCF project page returned 404. Kubernetes in this series is **v1.38.0**.
 
 ## What you will learn
 
@@ -170,9 +170,7 @@ The query above is an example shape. Use the metric names your application actua
 
 Pick one progressive-delivery controller. Two controllers shifting the same Service fight each other.
 
-## Try it on paper
-
-These commands were not run here.
+## Try it
 
 ```shell
 kubectl get rollouts
@@ -180,7 +178,7 @@ kubectl get analysistemplate
 kubectl get canaries --all-namespaces
 ```
 
-On a cluster without those CRDs, kubectl reports that the resource types are missing.
+On a cluster without those CRDs, kubectl reports that the resource types are missing. After Argo Rollouts v1.11.0 was installed on 1 January 2027, `kubectl get rollouts` listed the sample Rollouts and `kubectl get analysistemplate` listed `success-rate`. `kubectl get canaries --all-namespaces` still failed because Flagger was not installed.
 
 ## When it goes wrong
 

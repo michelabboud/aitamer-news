@@ -19,8 +19,8 @@ lessonKit:
   id: k8s-91
 wildness:
   rating: 2
-  verified: "Kubernetes logging, OpenTelemetry Collector and Fluent Bit pages opened 25 Dec 2026"
-  claimed: "Collector YAML follows the cited docs; no log or trace stack was installed"
+  verified: "kubectl logs ran; Collector 0.167.0 validated the sample YAML"
+  claimed: "Fluent Bit v5.2.3 and OpenTelemetry pages opened 1 Jan 2027"
 verdict: "Ship stdout to a node agent, process it in a collector, and follow one request as spans."
 sources:
   - title: "Kubernetes logging architecture"
@@ -45,9 +45,9 @@ sources:
 
 Part 90 covered metrics: numbers over time. Logs are event text. Traces follow one request across services. This lesson names the usual Kubernetes path for both.
 
-aitamer.news did not install a log or trace stack. YAML follows the cited docs.
+On 1 January 2027 this lab ran `kubectl logs` against a `web` Deployment on kind. OpenTelemetry Collector **v0.167.0** validated the sample pipeline. Fluent Bit and Jaeger were not installed. YAML follows the cited docs.
 
-Checked on 25 December 2026: OpenTelemetry Collector **v0.167.0**. The [OpenTelemetry CNCF page](https://www.cncf.io/projects/opentelemetry/) records graduation on 11 May 2026. Fluent Bit **v5.2.2**, license **Apache-2.0**. Jaeger is Apache-2.0 and CNCF Graduated. Kubernetes in this series is **v1.38.0**.
+Checked on 1 January 2027: OpenTelemetry Collector **v0.167.0**. The [OpenTelemetry CNCF page](https://www.cncf.io/projects/opentelemetry/) records graduation on 11 May 2026. Fluent Bit **v5.2.3** (31 December 2026), license **Apache-2.0**. Jaeger is Apache-2.0 and CNCF Graduated. Kubernetes in this series is **v1.38.0**.
 
 ## What you will learn
 
@@ -93,17 +93,19 @@ receivers:
 processors:
   batch: {}
 exporters:
-  otlp:
+  otlp_grpc:
     endpoint: tempo.observability.svc:4317
+    tls:
+      insecure: true
 service:
   pipelines:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [otlp]
+      exporters: [otlp_grpc]
 ```
 
-The exporter endpoint above is a placeholder. Point it at the backend you run. A pipeline that names a receiver or exporter that is not defined fails to start.
+The [configuration](https://opentelemetry.io/docs/collector/configuration/) example uses the `otlp_grpc` exporter. Collector v0.144.0 renamed the old `otlp` exporter to `otlp_grpc` and kept `otlp` as a deprecated alias. The sample above validated with Collector v0.167.0 on 1 January 2027. The exporter endpoint is a placeholder. Point it at the backend you run. A pipeline that names a receiver or exporter that is not defined fails to start.
 
 Applications can send OTLP straight to a Collector. A node agent can also forward logs into the same Collector, so one place owns batching and export.
 
@@ -117,15 +119,15 @@ A trace is the story of one request. Each unit of work is a span: a name, a star
 
 A useful trace carries a trace ID that also appears in logs. Then a slow request in a dashboard can open the matching log lines.
 
-## Try it on paper
-
-These commands were not run here.
+## Try it
 
 ```shell
 kubectl logs deploy/web
 kubectl get daemonset -A
 kubectl get opentelemetrycollector -A
 ```
+
+On 1 January 2027, `kubectl logs deploy/web` printed nginx startup lines from a Deployment created for the lab. `kubectl get daemonset -A` listed `kindnet` and `kube-proxy`. `kubectl get opentelemetrycollector -A` failed because the OpenTelemetry Operator CRD was not installed.
 
 The last command works only if the OpenTelemetry Operator CRD is installed. A DaemonSet list shows whether a node agent is present.
 

@@ -19,8 +19,8 @@ lessonKit:
   id: k8s-92
 wildness:
   rating: 2
-  verified: "Kubernetes resource docs and OpenCost pages opened 25 Dec 2026"
-  claimed: "Request YAML follows the cited docs; no cost tool was installed"
+  verified: "Request Pod applied; kubectl describe nodes ran on kind 1 Jan 2027"
+  claimed: "OpenCost v1.122.0 and install requirements from pages opened today"
 verdict: "Pay for requested capacity, allocate that cost, and pack work onto the nodes you keep."
 sources:
   - title: "Resource management for Pods and containers"
@@ -41,9 +41,9 @@ sources:
 
 A cluster bill is mostly node time. Kubernetes places Pods by their requests, not by the CPU they happen to use this minute. Idle requested capacity is still reserved. This lesson covers rightsizing, cost allocation, bin-packing, and spot nodes.
 
-aitamer.news did not install OpenCost or change a live cluster. YAML follows the cited docs.
+On 1 January 2027 this lab applied the request Pod below and ran `kubectl describe nodes` on kind. OpenCost was not installed. YAML follows the cited docs.
 
-Checked on 25 December 2026: OpenCost **v1.122.0**, license **Apache-2.0**. The [OpenCost CNCF page](https://www.cncf.io/projects/opencost/) lists Incubating, moved 25 October 2024. The [install docs](https://www.opencost.io/docs/installation/install) say OpenCost requires Kubernetes 1.21 or later, officially supports Kubernetes 1.28 as of v1.105, and requires Prometheus. Kubernetes in this series is **v1.38.0**.
+Checked on 1 January 2027: OpenCost **v1.122.0**, license **Apache-2.0**. The [OpenCost CNCF page](https://www.cncf.io/projects/opencost/) lists Incubating, moved 25 October 2024. The [install docs](https://www.opencost.io/docs/installation/install) say OpenCost requires Kubernetes 1.21 or later, officially supports Kubernetes 1.28 as of v1.105, and requires Prometheus. Kubernetes in this series is **v1.38.0**.
 
 ## What you will learn
 
@@ -118,9 +118,7 @@ Spot or preemptible nodes cost less and can disappear with short notice. Run int
 
 A spot node that vanishes is a drain. Pods need to reschedule. Work that stores state on the node disk does not belong on spot.
 
-## Try it on paper
-
-These commands were not run here.
+## Try it
 
 ```shell
 kubectl top pods -A
@@ -128,7 +126,7 @@ kubectl describe nodes
 kubectl get pods -n opencost
 ```
 
-On a cluster without Metrics Server, `kubectl top` fails. On a cluster without OpenCost, the last command finds no pods in that namespace.
+On 1 January 2027, `kubectl describe nodes` printed allocated requests and limits. `kubectl get pods -n opencost` printed `No resources found in opencost namespace.` `kubectl top pods -A` failed with `Metrics API not available`.
 
 ## When it goes wrong
 
