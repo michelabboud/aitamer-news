@@ -1,0 +1,146 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 38. Every fact and command is copied from the lesson post.",
+  "slug": "containers-38",
+  "campaign": "containers-38",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 38,
+    "title": "Containers from Zero, part 38: daemon defaults and live restore",
+    "shortTitle": "Daemon defaults and live restore",
+    "description": "Write /etc/docker/daemon.json with live-restore, a json-file log cap and a localhost metrics address, reload the daemon, and watch a sleeper stay up while dockerd is down.",
+    "url": "https://aitamer.news/posts/containers-from-zero-38-daemon-defaults-and-live-restore/",
+    "source": "src/content/posts/containers-from-zero-38-daemon-defaults-and-live-restore.md",
+    "tested": "Enabled live-restore with SIGHUP and kept a sleeper running across a dockerd stop, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "Host defaults belong in daemon.json. Live restore keeps containers running while the daemon is down, within the limits the docs name."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-38.jpg",
+    "alt": "Temporary kit cover for review. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 39, watch disk, metrics and the daemon",
+    "summary": "Read docker system df and scrape 127.0.0.1:9323/metrics.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Daemon defaults and live restore: the facts and commands from Lesson 38.",
+    "boards": [
+      {
+        "title": "Daemon defaults and live restore",
+        "hint": "from the lab on 1 January 2027",
+        "headName": "Item",
+        "headRole": "Lab result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Before",
+            "role": "LiveRestore=false",
+            "where": "default"
+          },
+          {
+            "name": "After HUP",
+            "role": "LiveRestore=true",
+            "where": "reload was enough on this host"
+          },
+          {
+            "name": "survivor",
+            "role": "still running after dockerd stop",
+            "where": "host pid 10019"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "values differ on your host",
+      "items": [
+        {
+          "who": "Before",
+          "what": "LiveRestore=false"
+        },
+        {
+          "who": "After HUP",
+          "what": "LiveRestore=true"
+        },
+        {
+          "who": "survivor",
+          "what": "still running after dockerd stop"
+        }
+      ],
+      "note": "Safety notes are in the lesson."
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "docker info --format '{{.LiveRestoreEnabled}}'",
+            "note": "true or false"
+          },
+          {
+            "cmd": "sudo kill -HUP \"$(pidof dockerd)\"",
+            "note": "or systemctl reload docker"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use the notes host from Lesson 38. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Where does Linux look for daemon.json by default?",
+            "a": "/etc/docker/daemon.json",
+            "lines": 2
+          },
+          {
+            "q": "What does live restore change?",
+            "a": "Containers can remain running if the daemon becomes unavailable.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "SIGHUP set LiveRestore=true on this host. What if reload is ignored?",
+            "a": "Restart the daemon after writing the file.",
+            "lines": 2
+          },
+          {
+            "q": "Why must log-opts values be strings in daemon.json?",
+            "a": "The json-file driver page says log-opts in daemon.json must be strings.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first.",
+        "exercises": [
+          {
+            "q": "Live restore is on, then you change the bridge IP and restart. What can happen?",
+            "a": "Live restore may fail if daemon-level options changed.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

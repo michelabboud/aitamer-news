@@ -1,0 +1,146 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 37. Every fact and command is copied from the lesson post.",
+  "slug": "containers-37",
+  "campaign": "containers-37",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 37,
+    "title": "Containers from Zero, part 37: a production Compose overlay",
+    "shortTitle": "A production Compose overlay",
+    "description": "Write compose.prod.yaml with pull_policy never on the pinned registry images and restart unless-stopped, merge it with compose.yaml, and start the notes app from both files.",
+    "url": "https://aitamer.news/posts/containers-from-zero-37-a-production-compose-overlay/",
+    "source": "src/content/posts/containers-from-zero-37-a-production-compose-overlay.md",
+    "tested": "Merged compose.prod.yaml and started notes with pull_policy never, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "Keep the base Compose file stable. Put production pull and restart choices in an overlay, and start with both files."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-37.jpg",
+    "alt": "Temporary kit cover for review. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 38, daemon defaults and live restore",
+    "summary": "Write daemon.json, reload live restore, and watch a sleeper stay up while dockerd is down.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "A production Compose overlay: the facts and commands from Lesson 37.",
+    "boards": [
+      {
+        "title": "A production Compose overlay",
+        "hint": "from the lab on 1 January 2027",
+        "headName": "Item",
+        "headRole": "Lab result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "proxy",
+            "role": "pull_policy never, restart unless-stopped",
+            "where": "registry image already local"
+          },
+          {
+            "name": "db",
+            "role": "pull_policy never, restart unless-stopped",
+            "where": "registry image already local"
+          },
+          {
+            "name": "web",
+            "role": "restart unless-stopped",
+            "where": "local build"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "values differ on your host",
+      "items": [
+        {
+          "who": "proxy",
+          "what": "pull_policy never, restart unless-stopped"
+        },
+        {
+          "who": "db",
+          "what": "pull_policy never, restart unless-stopped"
+        },
+        {
+          "who": "web",
+          "what": "restart unless-stopped"
+        }
+      ],
+      "note": "Safety notes are in the lesson."
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "docker compose -f compose.yaml -f compose.prod.yaml config",
+            "note": "merged model"
+          },
+          {
+            "cmd": "docker compose -f compose.yaml -f compose.prod.yaml up -d --wait",
+            "note": "start with both files"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use the notes host from Lesson 37. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does pull_policy never do if the image is missing?",
+            "a": "Compose reports a failure and does not pull.",
+            "lines": 2
+          },
+          {
+            "q": "When does unless-stopped leave a container stopped?",
+            "a": "When you stopped it yourself, even after a daemon restart.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "You start with compose.yaml alone. Is the overlay applied?",
+            "a": "No. Pass both -f files.",
+            "lines": 2
+          },
+          {
+            "q": "Why does the overlay skip pull_policy never on web?",
+            "a": "web is built locally.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first.",
+        "exercises": [
+          {
+            "q": "You also have compose.digests.yaml. Where does it go?",
+            "a": "After the base file, so the digest pins apply.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
