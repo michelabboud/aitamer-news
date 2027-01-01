@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-77",
+  "campaign": "k8s-77",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 77,
+    "title": "Kubernetes from Zero, part 77: cert-manager and ExternalDNS",
+    "shortTitle": "cert-manager and ExternalDNS",
+    "description": "Issue TLS certificates with cert-manager and publish DNS records with ExternalDNS, using versions checked in December 2026.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-77-cert-manager-and-external-dns/",
+    "source": "src/content/posts/k8s-from-zero-77-cert-manager-and-external-dns.md",
+    "tested": "cert-manager and ExternalDNS docs and releases opened 24 Dec 2026; no ACME run",
+    "cluster": "n/a",
+    "rule": "cert-manager writes the TLS Secret. ExternalDNS writes the DNS record. The hostname needs both."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-77.jpg",
+    "alt": "A cream envelope and a coral wax disc sit beside a blank slate signpost, on torn sand and navy paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 77.",
+    "boards": [
+      {
+        "title": "Projects",
+        "hint": "24 Dec 2026",
+        "headName": "Project",
+        "headRole": "Job",
+        "headWhere": "Status",
+        "rows": [
+          {
+            "name": "cert-manager",
+            "role": "Issue and renew TLS Secrets",
+            "where": "CNCF graduated, v1.22.0"
+          },
+          {
+            "name": "ExternalDNS",
+            "role": "Write DNS records",
+            "where": "kubernetes-sigs, v0.24.0"
+          },
+          {
+            "name": "HTTP01",
+            "role": "Prove control over HTTP",
+            "where": "name must resolve"
+          },
+          {
+            "name": "DNS01",
+            "role": "Prove control with a TXT record",
+            "where": "needs DNS credentials"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get clusterissuer,certificate,challenge -A",
+            "note": "issuance status"
+          },
+          {
+            "cmd": "kubectl -n app describe certificate app-tls",
+            "note": "Ready condition and events"
+          },
+          {
+            "cmd": "external-dns --txt-owner-id my-cluster-id --provider google --google-project example-project --source service --once --dry-run",
+            "note": "docs dry-run example"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No public ACME or DNS change was made for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What is cert-manager's CNCF status and latest release checked on 24 December 2026?",
+            "a": "Graduated on 29 September 2024. Latest release v1.22.0.",
+            "lines": 2
+          },
+          {
+            "q": "When does HTTP01 succeed?",
+            "a": "The ACME server must get the computed key from an HTTP URL that uses the requested domain and is routable over the internet.",
+            "lines": 3
+          },
+          {
+            "q": "What does ExternalDNS --policy=upsert-only do?",
+            "a": "It creates and updates records and never deletes them.",
+            "lines": 2
+          },
+          {
+            "q": "Why set --txt-owner-id?",
+            "a": "TXT records mark ownership. Use a unique value that stays stable for the life of the cluster.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
