@@ -168,7 +168,7 @@ kubectl get ingress,gateway,httproute -A
 kubectl -n app describe certificate app-tls
 ```
 
-A Certificate that is not Ready: read the Challenge events. An Ingress with no DNS: read ExternalDNS logs for the source and the provider error.
+A Certificate that is not Ready: read the Challenge events. An Ingress with no DNS: read ExternalDNS logs for the source and the provider error. `kubectl get clusterissuer` fails until cert-manager CRDs are installed. `kubectl get gateway` fails until Gateway API CRDs are installed.
 
 ## When it goes wrong
 

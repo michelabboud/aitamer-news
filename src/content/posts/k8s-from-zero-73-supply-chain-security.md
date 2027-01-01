@@ -154,7 +154,7 @@ These commands were not run here.
 
 ```shell
 trivy image --severity HIGH,CRITICAL alpine:3.21
-cosign verify registry.example.com/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+cosign verify registry.example.com/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --certificate-identity=ci@example.com --certificate-oidc-issuer=https://accounts.example.com
 kubectl get pods -A -o jsonpath='{range .items[*]}{.spec.containers[*].image}{"\n"}{end}'
 ```
 

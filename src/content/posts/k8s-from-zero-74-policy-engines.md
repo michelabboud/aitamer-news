@@ -29,8 +29,12 @@ sources:
     url: https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/
   - title: "Pod Security Standards (Kubernetes)"
     url: https://kubernetes.io/docs/concepts/security/pod-security-standards/
-  - title: "Kyverno validate rules"
-    url: https://kyverno.io/docs/writing-policies/validate/
+  - title: "Kyverno documentation"
+    url: https://kyverno.io/docs/
+  - title: "ValidatingPolicy (Kyverno)"
+    url: https://kyverno.io/docs/policy-types/validating-policy/
+  - title: "Announcing Kyverno 1.20"
+    url: https://kyverno.io/blog/2026/11/12/announcing-kyverno-release-1.20/
   - title: "Kyverno releases"
     url: https://github.com/kyverno/kyverno/releases/latest
   - title: "OPA Gatekeeper documentation"
@@ -51,7 +55,7 @@ Kubernetes docs cited here are for **v1.38.0**. Checked on 24 December 2026: Kyv
 
 1. Where validating admission sits in the request path.
 2. How ValidatingAdmissionPolicy uses CEL inside the API server.
-3. How Kyverno and Gatekeeper express the same replica rule as webhooks.
+3. How Kyverno ValidatingPolicy and Gatekeeper express the same replica rule as webhooks.
 4. Why audit mode comes before deny, and what a webhook outage does.
 
 ![Authentication and RBAC run first. Mutating admission can change the object. Validating admission allows or denies it.](/diagrams/k8s-from-zero-74-policy-engines/admission-policy-placement.svg)
@@ -80,7 +84,7 @@ spec:
       - apiGroups: ["apps"]
         apiVersions: ["v1"]
         operations: ["CREATE", "UPDATE"]
-        resources: ["deployments"]
+        resources: ["deployments", "deployments/scale"]
   validations:
     - expression: "has(object.spec.replicas) && object.spec.replicas <= 5"
       message: "Deployments may have at most 5 replicas"
@@ -97,41 +101,43 @@ spec:
       - apiGroups: ["apps"]
         apiVersions: ["v1"]
         operations: ["CREATE", "UPDATE"]
-        resources: ["deployments"]
+        resources: ["deployments", "deployments/scale"]
 ```
 
 CEL runs in the API server. There is no webhook process to crash. The tradeoff is the CEL language and the data the API server exposes to it. A rule that must call an external registry needs a webhook engine.
+
+`kubectl scale` writes the `deployments/scale` subresource. A match rule that lists only `deployments` does not see that write. Include `deployments/scale` when the replica cap must catch a scale.
 
 ## Kyverno
 
 [Kyverno](https://kyverno.io/docs/) is a Kubernetes policy engine. It can validate, mutate, generate, and clean up resources. Policies are Kubernetes resources.
 
-The CNCF landscape lists Kyverno as **graduated** on 16 March 2026. Latest release checked on 24 December 2026: **v1.20.0** (12 November 2026). License **Apache-2.0**.
+The CNCF landscape lists Kyverno as **graduated** on 16 March 2026. Latest release checked on 24 December 2026: **v1.20.0** (12 November 2026). License **Apache-2.0**. Kyverno 1.20 supports Kubernetes v1.34 to v1.37.
 
-A validate rule for the same replica cap, using a pattern, looks like this. Field names follow Kyverno's policy docs; confirm them against the version you install:
+Kyverno 1.20 no longer executes `ClusterPolicy` or `Policy`. The [1.20 announcement](https://kyverno.io/blog/2026/11/12/announcing-kyverno-release-1.20/) says those legacy types, `CleanupPolicy`, and the legacy `PolicyException` do not run in any controller or in the CLI. Creates of a legacy policy are blocked. A validate rule is a `ValidatingPolicy` in `policies.kyverno.io/v1`.
+
+The same replica cap as a `ValidatingPolicy` looks like this. `Audit` records a violation and admits the object. `Deny` rejects it:
 
 ```yaml
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
 metadata:
   name: replicas-at-most-five
 spec:
-  rules:
-    - name: check-replicas
-      match:
-        any:
-          - resources:
-              kinds:
-                - Deployment
-      validate:
-        failureAction: Audit
-        message: "Deployments may have at most 5 replicas"
-        pattern:
-          spec:
-            replicas: "<=5"
+  validationActions:
+    - Audit
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments", "deployments/scale"]
+  validations:
+    - expression: "object.spec.replicas <= 5"
+      message: "Deployments may have at most 5 replicas"
 ```
 
-The Kyverno validate docs say `spec.validationFailureAction` is deprecated. Use `validate.failureAction`. `Audit` records a violation and admits the object. `Enforce` rejects it. Kyverno can also scan existing resources in the background.
+Kyverno can also scan existing resources in the background. Confirm field names against the version you install.
 
 ## OPA Gatekeeper
 
@@ -163,7 +169,7 @@ spec:
 | Engine | Where it runs | Rule language | Audit setting |
 |---|---|---|---|
 | ValidatingAdmissionPolicy | API server | CEL | `validationActions: ["Audit"]` |
-| Kyverno | webhook | YAML pattern or CEL | `validate.failureAction: Audit` |
+| Kyverno | webhook | CEL in a ValidatingPolicy | `validationActions: [Audit]` |
 | Gatekeeper | webhook | Rego | `enforcementAction: dryrun` |
 
 Use the engine the cluster already operates. Two engines that both deny the same write produce two error messages and two outage modes.
@@ -184,25 +190,27 @@ These objects were not applied here.
 
 ```shell
 kubectl get validatingadmissionpolicy
-kubectl get clusterpolicy
+kubectl get validatingpolicy
 kubectl get constraints
 kubectl get deploy -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,REPLICAS:.spec.replicas
 ```
 
-The last command lists current replica counts. Any Deployment above five is a finding for the audit pass.
+The last command lists current replica counts. Any Deployment above five is a finding for the audit pass. `kubectl get validatingpolicy` fails until Kyverno CRDs are installed. `kubectl get constraints` fails until Gatekeeper has created a Constraint CRD from a ConstraintTemplate.
 
 ## When it goes wrong
 
 - **Policy exists and nothing is denied.** The binding is missing, or the action is still Audit, Warn, or dryrun.
 - **Every Deployment write fails.** The CEL expression is wrong, or the webhook is down with `failurePolicy: Fail`.
 - **Existing Deployments still have 20 replicas.** Admission checks writes. Background audit or a manual scale is what finds old objects.
-- **A Helm upgrade cannot create a Job.** The policy matched a resource you did not intend. Tighten `matchConstraints` or the Kyverno `match` block.
+- **A Helm upgrade cannot create a Job.** The policy matched a resource you did not intend. Tighten `matchConstraints`.
+- **`kubectl scale` raises replicas past the cap.** The policy matched `deployments` and missed `deployments/scale`.
 
 ## Recap
 
 - RBAC is permission. Admission is shape.
 - ValidatingAdmissionPolicy runs CEL in the API server.
-- Kyverno and Gatekeeper run as webhooks and add audit of existing objects.
+- Kyverno 1.20 validates with a ValidatingPolicy. Gatekeeper uses a Constraint.
+- Both webhook engines can audit existing objects.
 - Encode one rule, audit it, then enforce it.
 
 *Command explanations and quoted passages in this lesson come from or adapt the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation, the CNCF, Kyverno, or the Open Policy Agent project.*

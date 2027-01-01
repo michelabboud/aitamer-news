@@ -157,7 +157,7 @@ kubectl get pods --all-namespaces --selector app.kubernetes.io/name=ingress-ngin
 kubectl get ingress -A
 ```
 
-`IngressClass` and `GatewayClass` names tell you which controllers the cluster already has.
+`IngressClass` and `GatewayClass` names tell you which controllers the cluster already has. `kubectl get gatewayclass` fails until Gateway API CRDs are installed. After the CRDs are present, an empty list means no Gateway controller has registered a class.
 
 ## When it goes wrong
 
@@ -200,5 +200,5 @@ items:
       - token: "kubectl get ingressclass"
         text: "List Ingress classes the cluster knows."
       - token: "kubectl get gatewayclass"
-        text: "List Gateway classes. An empty list means Gateway API CRDs or controllers are absent."
+        text: "List Gateway classes. The command fails until Gateway API CRDs exist. An empty list then means no controller has registered a class."
 ```

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
 <title id="t">The same replica rule in three engines</title>
-<desc id="d">One rule, replica count at most five, written as ValidatingAdmissionPolicy CEL, a Kyverno ClusterPolicy, and a Gatekeeper Constraint.</desc>
+<desc id="d">One rule, replica count at most five, written as ValidatingAdmissionPolicy CEL, a Kyverno ValidatingPolicy, and a Gatekeeper Constraint.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
@@ -52,10 +52,10 @@
 <rect class="boxb" x="280" y="70" width="240" height="280" rx="10"/>
 <text class="t" x="400.0" y="215.0" text-anchor="middle"></text>
 <text class="t" x="400" y="100" text-anchor="middle">Kyverno</text>
-<text class="tm" x="295" y="145">validate rule</text>
+<text class="tm" x="295" y="145">ValidatingPolicy</text>
 <text class="ts" x="295" y="175">match Deployments</text>
-<text class="ts" x="295" y="200">pattern or CEL</text>
-<text class="ts" x="295" y="235">Enforce or Audit</text>
+<text class="ts" x="295" y="200">CEL expression</text>
+<text class="ts" x="295" y="235">Deny or Audit</text>
 <text class="ts" x="295" y="265">background scan</text>
 <rect class="boxc" x="530" y="70" width="240" height="280" rx="10"/>
 <text class="t" x="650.0" y="215.0" text-anchor="middle"></text>
