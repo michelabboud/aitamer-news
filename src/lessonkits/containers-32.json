@@ -1,0 +1,141 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 32. Every fact and command is copied from the lesson post.",
+  "slug": "containers-32",
+  "campaign": "containers-32",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 32,
+    "title": "Containers from Zero, part 32: lock Compose images to their digests",
+    "shortTitle": "Lock Compose images to their digests",
+    "description": "Write compose.digests.yaml with docker compose config --lock-image-digests, pin nginx and postgres to the digests this host pulled, and see why a locally built notes image stays unpinned.",
+    "url": "https://aitamer.news/posts/containers-from-zero-32-lock-compose-images-to-their-digests/",
+    "source": "src/content/posts/containers-from-zero-32-lock-compose-images-to-their-digests.md",
+    "tested": "Locked nginx and postgres digests with Compose v5.8.1 on 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "A production Compose file should name the digest it ran. Lock the registry images, keep the tag beside the digest, and treat a local build as a separate case."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-32.jpg",
+    "alt": "Temporary kit cover for review. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 33, verify the signature before Compose starts",
+    "summary": "Verify the notes digest with Cosign, and refuse to start when a second key fails.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Lock Compose images to their digests: the facts and commands from Lesson 32.",
+    "boards": [
+      {
+        "title": "Pins from this lab",
+        "hint": "1 January 2027",
+        "headName": "Service",
+        "headRole": "Pinned image",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "db",
+            "role": "postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5",
+            "where": "registry image"
+          },
+          {
+            "name": "proxy",
+            "role": "nginx:1.30-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce",
+            "where": "registry image"
+          },
+          {
+            "name": "web",
+            "role": "web: {}",
+            "where": "local build, no registry digest"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "keep the tag beside the digest",
+      "items": [
+        {
+          "who": "Lock",
+          "what": "docker compose config --lock-image-digests -o compose.digests.yaml wrote the two registry pins."
+        },
+        {
+          "who": "Merge",
+          "what": "docker compose -f compose.yaml -f compose.digests.yaml config showed the digest image lines."
+        }
+      ],
+      "note": "The latest tag is always pulled even when pull_policy is missing. A digest does not move."
+    },
+    "commandGroups": [
+      {
+        "title": "Lock and start",
+        "commands": [
+          {
+            "cmd": "docker compose config --lock-image-digests -o compose.digests.yaml",
+            "note": "writes the override"
+          },
+          {
+            "cmd": "docker compose -f compose.yaml -f compose.digests.yaml config",
+            "note": "merged model"
+          },
+          {
+            "cmd": "docker compose -f compose.yaml -f compose.digests.yaml up -d --wait",
+            "note": "start with pins"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use the notes project from part 32. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory.",
+        "exercises": [
+          {
+            "q": "What does --lock-image-digests write?",
+            "a": "An override file with image digests.",
+            "lines": 2
+          },
+          {
+            "q": "Why was web left as {} in the lab lock file?",
+            "a": "notes-web was built locally and had no registry digest.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run, then answer.",
+        "exercises": [
+          {
+            "q": "Compare docker image inspect RepoDigests for nginx:1.30-alpine with compose.digests.yaml.",
+            "a": "They should name the same sha256 digest.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Predict first.",
+        "exercises": [
+          {
+            "q": "You start with compose.yaml alone after writing the lock file. Are the pins applied?",
+            "a": "No. Start with both -f files, or the base tags remain.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

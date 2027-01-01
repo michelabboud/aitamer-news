@@ -1,0 +1,137 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 33. Every fact and command is copied from the lesson post.",
+  "slug": "containers-33",
+  "campaign": "containers-33",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 33,
+    "title": "Containers from Zero, part 33: verify the signature before Compose starts",
+    "shortTitle": "Verify the signature before Compose starts",
+    "description": "Push the notes image to the local registry, verify its Cosign signature with the public key, refuse to start when a second key fails, and only then run docker compose up.",
+    "url": "https://aitamer.news/posts/containers-from-zero-33-verify-the-signature-before-compose-starts/",
+    "source": "src/content/posts/containers-from-zero-33-verify-the-signature-before-compose-starts.md",
+    "tested": "Verified notes-web by digest with Cosign v3.1.7 before Compose start, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "A signature is useful at start time. Verify the digest with the public key, and do not run Compose when verify fails."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-33.jpg",
+    "alt": "Temporary kit cover for review. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 34, events, inspect and the exit code",
+    "summary": "Break a throwaway container and read inspect State and docker events.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Verify the signature before Compose starts: the facts and commands from Lesson 33.",
+    "boards": [
+      {
+        "title": "Verify results",
+        "hint": "Cosign v3.1.7",
+        "headName": "Key",
+        "headRole": "Result",
+        "headWhere": "Start?",
+        "rows": [
+          {
+            "name": "cosign.pub",
+            "role": "claims validated, signature matched",
+            "where": "yes"
+          },
+          {
+            "name": "other.pub",
+            "role": "transparency log certificate does not match",
+            "where": "no"
+          }
+        ],
+        "note": "Lab digest sha256:0c3cc9b2e6f0a526a15e5d8ff394a9b72c15b3bc858d5a68834933030a1e4b56. Empty COSIGN_PASSWORD is lab-only."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "verify the digest, not the tag",
+      "items": [
+        {
+          "who": "Push",
+          "what": "127.0.0.1:5000/notes-web:31 digest sha256:0c3cc9b2e6f0a526a15e5d8ff394a9b72c15b3bc858d5a68834933030a1e4b56"
+        },
+        {
+          "who": "Gate",
+          "what": "verify with cosign.pub succeeded; Compose may start. The second key failed."
+        }
+      ],
+      "note": "On this Cosign version a key signature still contacted the public transparency log."
+    },
+    "commandGroups": [
+      {
+        "title": "Sign, verify, gate",
+        "commands": [
+          {
+            "cmd": "cosign verify --key cosign.pub --allow-http-registry --allow-insecure-registry IMAGE@DIGEST",
+            "note": "must succeed"
+          },
+          {
+            "cmd": "cosign verify --key other.pub --allow-http-registry --allow-insecure-registry IMAGE@DIGEST",
+            "note": "must fail"
+          },
+          {
+            "cmd": "docker compose up -d --wait",
+            "note": "only after verify"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use Cosign v3.1.7 and the local registry. Answers are in the answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From memory.",
+        "exercises": [
+          {
+            "q": "What does cosign verify check about the digest?",
+            "a": "That the digest in the signature payload matches the container image.",
+            "lines": 2
+          },
+          {
+            "q": "When may Compose start in this lesson?",
+            "a": "Only after verify with the matching public key succeeds.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run, then answer.",
+        "exercises": [
+          {
+            "q": "Verify with other.pub. What error did the lab see?",
+            "a": "no matching attestations: failed to verify log inclusion: transparency log certificate does not match",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Predict first.",
+        "exercises": [
+          {
+            "q": "The tag notes-web:31 moves to an unsigned image. Should the start script still use the old digest?",
+            "a": "Yes. Verify the digest you mean to run. A tag can move.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
