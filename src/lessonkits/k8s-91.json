@@ -9,7 +9,7 @@
     "description": "Collect container logs with a node agent, run them through OpenTelemetry Collector, and follow a request as trace spans.",
     "url": "https://aitamer.news/posts/k8s-from-zero-91-observability-logs-and-traces/",
     "source": "src/content/posts/k8s-from-zero-91-observability-logs-and-traces.md",
-    "tested": "Kubernetes logging, OpenTelemetry Collector and Fluent Bit pages opened 25 Dec 2026",
+    "tested": "kubectl logs ran; Collector 0.167.0 validated the sample YAML",
     "cluster": "n/a",
     "rule": "Ship stdout to a node agent, process it in a collector, and follow one request as spans."
   },
@@ -32,11 +32,11 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Logs and traces from Lesson 91.",
+    "intro": "Logs are event text. Traces follow one request across services.",
     "boards": [
       {
-        "title": "Collector",
-        "hint": "pipeline",
+        "title": "Collector pipeline",
+        "hint": "configuration",
         "headName": "Section",
         "headRole": "Job",
         "headWhere": "Example",
@@ -44,11 +44,11 @@
           {
             "name": "receivers",
             "role": "How data enters",
-            "where": "OTLP or file log"
+            "where": "OTLP or a file log receiver"
           },
           {
             "name": "processors",
-            "role": "Batch, filter, or add attributes",
+            "role": "Batching, filtering, or adding attributes",
             "where": "batch"
           },
           {
@@ -57,42 +57,94 @@
             "where": "OTLP to a backend"
           }
         ]
+      },
+      {
+        "title": "Log and trace path",
+        "hint": "from the lesson",
+        "headName": "Piece",
+        "headRole": "Job",
+        "headWhere": "Lab note",
+        "rows": [
+          {
+            "name": "kubectl logs",
+            "role": "Reads the node-local stdout and stderr store",
+            "where": "live debug; disappears when logs rotate away"
+          },
+          {
+            "name": "node agent",
+            "role": "Reads container log files and ships them to a backend",
+            "where": "usually a DaemonSet; Fluent Bit is one agent"
+          },
+          {
+            "name": "Collector",
+            "role": "Receives, processes, and exports logs, metrics, and traces",
+            "where": "v0.167.0 validated the sample YAML"
+          },
+          {
+            "name": "span",
+            "role": "One unit of work: a name, a start time, a duration, and a parent",
+            "where": "Jaeger stores and displays spans"
+          }
+        ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kind, 1 January 2027",
+      "items": [
+        {
+          "who": "kubectl logs",
+          "what": "kubectl logs deploy/web printed nginx startup lines from a Deployment created for the lab."
+        },
+        {
+          "who": "DaemonSets",
+          "what": "kubectl get daemonset -A listed kindnet and kube-proxy."
+        },
+        {
+          "who": "Collector CRD",
+          "what": "kubectl get opentelemetrycollector -A failed because the OpenTelemetry Operator CRD was not installed."
+        },
+        {
+          "who": "sample YAML",
+          "what": "The sample pipeline validated with Collector v0.167.0. Fluent Bit and Jaeger were not installed."
+        }
+      ],
+      "note": "Collector v0.144.0 renamed the old otlp exporter to otlp_grpc and kept otlp as a deprecated alias. The exporter endpoint in the sample is a placeholder."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Commands from this lesson",
         "commands": [
           {
             "cmd": "kubectl logs deploy/web",
-            "note": "recent stdout and stderr"
+            "note": "Read recent stdout and stderr from the web Deployment pods."
           },
           {
             "cmd": "kubectl get daemonset -A",
-            "note": "node-level logging agent"
+            "note": "List DaemonSets, including a node-level logging agent."
           },
           {
             "cmd": "kubectl get opentelemetrycollector -A",
-            "note": "Collector custom resources, if the CRD exists"
+            "note": "List OpenTelemetry Collector custom resources, if that CRD exists."
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No log or trace stack was installed for this lesson.",
+    "intro": "On 1 January 2027 the lab ran kubectl logs against a web Deployment on kind. OpenTelemetry Collector v0.167.0 validated the sample pipeline. Fluent Bit and Jaeger were not installed.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
             "q": "Where do container logs start?",
-            "a": "A container writes to stdout and stderr. The runtime stores those streams on the node.",
+            "a": "A container writes to stdout and stderr. The container runtime stores those streams on the node. kubectl logs reads that node-local store.",
             "lines": 3
           },
           {
-            "q": "Why is kubectl logs not long-term storage?",
-            "a": "It reads the node-local store. Logs disappear when the Pod and the node log rotate away.",
+            "q": "Why is kubectl logs for a live debug session?",
+            "a": "It reads the node-local store. It is not a search index, and it disappears when the Pod and the node log rotate away.",
             "lines": 3
           },
           {
@@ -103,6 +155,16 @@
           {
             "q": "What is a span?",
             "a": "One unit of work in a trace: a name, a start time, a duration, and a parent.",
+            "lines": 3
+          },
+          {
+            "q": "What did kubectl logs deploy/web print in the lab?",
+            "a": "nginx startup lines from a Deployment created for the lab.",
+            "lines": 2
+          },
+          {
+            "q": "What did kubectl get daemonset -A and kubectl get opentelemetrycollector -A show?",
+            "a": "DaemonSets listed kindnet and kube-proxy. The Collector list failed because the OpenTelemetry Operator CRD was not installed.",
             "lines": 3
           }
         ]

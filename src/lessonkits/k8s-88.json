@@ -9,7 +9,7 @@
     "description": "Use Flux sources, Kustomizations, and HelmReleases to apply Git to a cluster, then close the loop with image automation.",
     "url": "https://aitamer.news/posts/k8s-from-zero-88-gitops-flux/",
     "source": "src/content/posts/k8s-from-zero-88-gitops-flux.md",
-    "tested": "Flux docs, image-update guide and CNCF Flux page opened 25 Dec 2026; Flux not installed",
+    "tested": "Flux v2.10.2 installed; GitRepository and Kustomization applied",
     "cluster": "n/a",
     "rule": "Flux splits GitOps into sources, appliers, and optional image updates written back to Git."
   },
@@ -32,10 +32,10 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Flux sources and appliers from Lesson 88.",
+    "intro": "Flux splits GitOps across several controllers: a source controller fetches Git, and a Kustomize or Helm controller applies the result.",
     "boards": [
       {
-        "title": "Objects",
+        "title": "Controllers and APIs",
         "hint": "GitOps Toolkit",
         "headName": "Object",
         "headRole": "Job",
@@ -43,76 +43,139 @@
         "rows": [
           {
             "name": "GitRepository",
-            "role": "Fetch a Git revision as an Artifact",
-            "where": "source-controller"
+            "role": "Fetch a Git revision and store it as an Artifact",
+            "where": "source controllers"
           },
           {
             "name": "Kustomization",
-            "role": "Build a path and apply it",
-            "where": "kustomize-controller"
+            "role": "Build a path, apply the objects, and prune if asked",
+            "where": "Kustomize controller"
           },
           {
             "name": "HelmRelease",
-            "role": "Install or upgrade a chart",
-            "where": "helm-controller"
+            "role": "Install or upgrade a chart from a source",
+            "where": "Helm controller"
           },
           {
             "name": "ImagePolicy",
-            "role": "Select a tag from scanned images",
+            "role": "Select a tag with a policy such as semver",
             "where": "image automation"
+          }
+        ]
+      },
+      {
+        "title": "Image update loop",
+        "hint": "from the guide",
+        "headName": "Step",
+        "headRole": "What happens",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "1. Scan",
+            "role": "Scan the registry and fetch tags",
+            "where": "image controllers"
+          },
+          {
+            "name": "2. Select",
+            "role": "Select a tag with a policy such as semver",
+            "where": "ImagePolicy"
+          },
+          {
+            "name": "3. Replace",
+            "role": "Replace the tag in YAML manifests",
+            "where": "Git working copy"
+          },
+          {
+            "name": "4. Commit",
+            "role": "Commit and push to Git",
+            "where": "Git"
+          },
+          {
+            "name": "5. Reconcile",
+            "role": "Reconcile the new commit into the cluster",
+            "where": "Flux"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "no Flux",
+          "what": "On a cluster without Flux, kubectl reports that the resource types are missing."
+        },
+        {
+          "who": "Flux v2.10.2",
+          "what": "After install from the release install.yaml, kubectl get fluxcd -A returned an empty list because no Flux objects existed yet, and the GitRepository and Kustomization objects were listed."
+        },
+        {
+          "who": "GitRepository",
+          "what": "The sample GitRepository did not become Ready while cluster DNS could not resolve github.com."
+        }
+      ],
+      "note": "Checked on 1 January 2027: Flux v2.10.2 (10 December 2026), license Apache-2.0. The Flux CNCF page records graduation on 30 November 2022."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Commands from this lesson",
         "commands": [
           {
             "cmd": "kubectl get fluxcd -A",
-            "note": "Flux resources across the toolkit APIs"
+            "note": "List Flux resources across the GitOps Toolkit APIs."
           },
           {
             "cmd": "kubectl get gitrepository -A",
-            "note": "Git sources and fetch readiness"
+            "note": "List Git sources and whether each fetch is ready."
           },
           {
             "cmd": "kubectl get kustomization -A",
-            "note": "Flux Kustomizations that apply sources"
+            "note": "List Flux Kustomizations that apply those sources."
           },
           {
             "cmd": "kubectl get helmrelease -A",
-            "note": "HelmRelease objects"
+            "note": "List HelmRelease objects managed by the helm-controller."
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Flux was not installed for this lesson.",
+    "intro": "On 1 January 2027 the lab installed Flux v2.10.2 from the release install.yaml and applied the GitRepository and Kustomization samples. The GitRepository did not become Ready while Pod DNS lookups for github.com timed out.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
             "q": "What does a Flux GitRepository produce?",
-            "a": "It fetches a Git revision and stores it as an Artifact.",
-            "lines": 2
-          },
-          {
-            "q": "How is a Flux Kustomization different from a kustomization.yaml file?",
-            "a": "The Flux object names a source, a path, and whether to prune. It is not the Kustomize file itself.",
+            "a": "It fetches a Git revision and stores it as an Artifact. status.artifact.revision records the commit that was fetched.",
             "lines": 3
           },
           {
-            "q": "What does prune true do?",
+            "q": "How is a Flux Kustomization different from a kustomization.yaml file?",
+            "a": "A Flux Kustomization names a source, a path, and whether to prune. The lesson says it is not the same object as a kustomization.yaml file.",
+            "lines": 3
+          },
+          {
+            "q": "What does prune true do on a Kustomization?",
             "a": "It deletes objects that left the current revision.",
             "lines": 2
           },
           {
             "q": "Where does image automation write a new tag?",
-            "a": "It commits the tag to Git. Flux then deploys that commit.",
+            "a": "It commits the tag to Git. Flux then deploys that commit. The image controllers write Git. They do not patch the live Deployment as the source of truth.",
             "lines": 3
+          },
+          {
+            "q": "After Flux v2.10.2 was installed, what did kubectl get fluxcd -A return before any Flux objects existed?",
+            "a": "An empty list, because no Flux objects existed yet.",
+            "lines": 2
+          },
+          {
+            "q": "Why did the sample GitRepository fail to become Ready in the lab?",
+            "a": "Cluster DNS could not resolve github.com. Pod DNS lookups for github.com timed out.",
+            "lines": 2
           }
         ]
       }

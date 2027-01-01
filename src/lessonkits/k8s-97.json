@@ -9,7 +9,7 @@
     "description": "Install Knative Serving and Eventing, scale a Revision to zero, and split traffic across Revisions.",
     "url": "https://aitamer.news/posts/k8s-from-zero-97-serverless-knative/",
     "source": "src/content/posts/k8s-from-zero-97-serverless-knative.md",
-    "tested": "Knative Serving, scale-to-zero, rollout, and Broker docs opened 25 Dec 2026",
+    "tested": "Serving and Eventing YAML applied on kind; list commands ran 1 Jan 2027",
     "cluster": "n/a",
     "rule": "A Knative Service owns Revisions and a Route. Scale to zero is a KPA default with a cold start."
   },
@@ -32,7 +32,7 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 97.",
+    "intro": "Install Knative Serving and Eventing, scale a Revision to zero, and split traffic across Revisions.",
     "boards": [
       {
         "title": "Serving",
@@ -44,7 +44,12 @@
           {
             "name": "Service",
             "role": "Lifecycle of the workload",
-            "where": "serving.knative.dev"
+            "where": "service.serving.knative.dev"
+          },
+          {
+            "name": "Configuration",
+            "role": "Desired state; each change creates a Revision",
+            "where": "Serving overview"
           },
           {
             "name": "Revision",
@@ -53,7 +58,7 @@
           },
           {
             "name": "Route",
-            "role": "Endpoint and traffic split",
+            "role": "Endpoint and fractional traffic",
             "where": "percent or pin"
           }
         ]
@@ -71,21 +76,53 @@
             "where": "scale to zero"
           },
           {
+            "name": "scale-to-zero-pod-retention-period",
+            "role": "Default 0s; global or per Revision",
+            "where": "scale to zero"
+          },
+          {
             "name": "rollout-duration",
-            "role": "Gradual latest shift from 1%",
-            "where": "annotation"
+            "role": "Gradual latest shift, starting at 1%",
+            "where": "serving.knative.dev/rollout-duration"
           },
           {
             "name": "Broker",
-            "role": "Namespace event mesh",
+            "role": "Namespaced event mesh; producers POST CloudEvents",
+            "where": "Eventing knative-v1.24.1"
+          },
+          {
+            "name": "Trigger",
+            "role": "Filter events and deliver them to sinks",
             "where": "Eventing"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kind cluster",
+      "items": [
+        {
+          "who": "Serving",
+          "what": "Serving CRDs, Serving core, and Kourier were applied on kind."
+        },
+        {
+          "who": "Eventing",
+          "what": "Eventing CRDs and Eventing core were applied on kind."
+        },
+        {
+          "who": "lists",
+          "what": "kubectl get ksvc, kubectl get revisions, and kubectl get brokers ran."
+        },
+        {
+          "who": "scale to zero",
+          "what": "No request was sent to a scaled-to-zero Revision."
+        }
+      ]
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Serving and Kourier",
         "commands": [
           {
             "cmd": "kubectl apply -f https://github.com/knative/serving/releases/download/knative-v1.24.2/serving-crds.yaml",
@@ -96,8 +133,16 @@
             "note": "install Serving core"
           },
           {
+            "cmd": "kubectl apply -f https://github.com/knative-extensions/net-kourier/releases/download/knative-v1.24.2/kourier.yaml",
+            "note": "install Kourier as the networking layer"
+          },
+          {
+            "cmd": "kubectl patch configmap/config-network --namespace knative-serving --type merge --patch '{\"data\":{\"ingress-class\":\"kourier.ingress.networking.knative.dev\"}}'",
+            "note": "set Kourier as the ingress class"
+          },
+          {
             "cmd": "kubectl get pods -n knative-serving",
-            "note": "check Serving Pods"
+            "note": "watch the Serving Pods"
           },
           {
             "cmd": "kubectl get ksvc",
@@ -106,30 +151,48 @@
           {
             "cmd": "kubectl get revisions",
             "note": "list Revisions"
+          }
+        ]
+      },
+      {
+        "title": "Eventing",
+        "commands": [
+          {
+            "cmd": "kubectl apply -f https://github.com/knative/eventing/releases/download/knative-v1.24.1/eventing-crds.yaml",
+            "note": "install Eventing CRDs"
+          },
+          {
+            "cmd": "kubectl apply -f https://github.com/knative/eventing/releases/download/knative-v1.24.1/eventing-core.yaml",
+            "note": "install Eventing core"
           },
           {
             "cmd": "kubectl get brokers",
-            "note": "list Eventing Brokers"
+            "note": "list Brokers"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "intro": "Serving CRDs, Serving core, Kourier, Eventing CRDs, and Eventing core were applied on a kind cluster. kubectl get ksvc, kubectl get revisions, and kubectl get brokers ran. No request was sent to a scaled-to-zero Revision.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
             "q": "Name the four primary Knative Serving resources.",
-            "a": "Service, Route, Configuration, and Revision.",
+            "a": "Service, Configuration, Revision, and Route.",
             "lines": 2
           },
           {
             "q": "What is the default of enable-scale-to-zero?",
-            "a": "true, and it applies only with KPA, globally.",
+            "a": "true. It applies only with the Knative Pod Autoscaler, and only globally.",
             "lines": 2
+          },
+          {
+            "q": "What happens when the last replica is gone and a new request arrives?",
+            "a": "The request hits the activator. The autoscaler scales the Revision up. That path is a cold start.",
+            "lines": 3
           },
           {
             "q": "What does serving.knative.dev/rollout-duration change?",
@@ -137,8 +200,13 @@
             "lines": 2
           },
           {
-            "q": "How do producers send events to a Broker?",
-            "a": "By POSTing the CloudEvent to the Broker endpoint.",
+            "q": "Which Serving and Eventing releases did the lesson pin?",
+            "a": "Serving knative-v1.24.2 and Eventing knative-v1.24.1.",
+            "lines": 2
+          },
+          {
+            "q": "Was a request sent to a scaled-to-zero Revision in the lab?",
+            "a": "No. No request was sent to a scaled-to-zero Revision.",
             "lines": 2
           }
         ]

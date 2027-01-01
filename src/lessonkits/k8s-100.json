@@ -9,7 +9,7 @@
     "description": "Queue AI batch jobs with Kueue, JobSet, and Volcano, using fair sharing and gang admission.",
     "url": "https://aitamer.news/posts/k8s-from-zero-100-batch-and-queues/",
     "source": "src/content/posts/k8s-from-zero-100-batch-and-queues.md",
-    "tested": "Kueue, JobSet, Volcano and gang docs opened 25 Dec 2026; no cluster lab run",
+    "tested": "Kueue and JobSet list commands ran on kind 1.37.0 on 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Admit AI jobs through a queue. Hold a gang until the minimum Pods can place, and share unused quota on purpose."
   },
@@ -32,24 +32,24 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 100.",
+    "intro": "Kueue admits Workloads against ClusterQueue quota. kube-scheduler still binds Pods.",
     "boards": [
       {
         "title": "Admission",
-        "hint": "recap",
+        "hint": "from the recap",
         "headName": "Item",
         "headRole": "Role",
         "headWhere": "Where",
         "rows": [
           {
             "name": "LocalQueue",
-            "role": "Namespaced submit target",
+            "role": "Namespaced queue a tenant submits to",
             "where": "Kueue"
           },
           {
             "name": "ClusterQueue",
-            "role": "Quota and fair sharing",
-            "where": "Kueue"
+            "role": "Quota and fair sharing rules",
+            "where": "Kueue, cluster scoped"
           },
           {
             "name": "Workload",
@@ -57,52 +57,95 @@
             "where": "Kueue"
           },
           {
-            "name": "PodGroup",
-            "role": "Gang minCount or minMember",
-            "where": "Kubernetes or Volcano"
+            "name": "ResourceFlavor",
+            "role": "Class of nodes or devices",
+            "where": "Kueue"
+          },
+          {
+            "name": "Gang",
+            "role": "Hold a group until minCount or minMember can place",
+            "where": "Kubernetes PodGroup or Volcano"
+          },
+          {
+            "name": "Cohort",
+            "role": "ClusterQueues borrow unused nominalQuota",
+            "where": "Kueue"
           }
         ]
       },
       {
-        "title": "Commands",
-        "hint": "cheat sheet",
-        "headName": "Task",
-        "headRole": "Command",
-        "headWhere": "Doc",
+        "title": "Lab results",
+        "hint": "kind 1.37.0",
+        "headName": "Check",
+        "headRole": "What the lesson reports",
+        "headWhere": "Note",
         "rows": [
           {
-            "name": "LocalQueues",
-            "role": "kubectl -n default get localqueues",
-            "where": "Kueue"
+            "name": "Kueue list",
+            "role": "v0.21.2 list commands ran on kind",
+            "where": "1 Jan 2027"
           },
           {
-            "name": "Workloads",
-            "role": "kubectl -n default get workloads.kueue.x-k8s.io",
-            "where": "Kueue"
+            "name": "JobSet list",
+            "role": "v0.13.1 list commands ran on kind",
+            "where": "1 Jan 2027"
           },
           {
-            "name": "ClusterQueues",
-            "role": "kubectl get clusterqueues",
-            "where": "Kueue"
+            "name": "Volcano",
+            "role": "Was not installed",
+            "where": "YAML follows cited docs"
+          },
+          {
+            "name": "Default kind",
+            "role": "List commands fail because the CRDs are absent",
+            "where": "kind v0.33.0 defaults to 1.37.0"
+          },
+          {
+            "name": "Gang scheduling",
+            "role": "Beta since v1.37, disabled by default",
+            "where": "Kubernetes 1.38 docs"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "kind cluster with Kueue v0.21.2",
+      "items": [
+        {
+          "who": "List queues",
+          "what": "On a kind cluster with Kueue v0.21.2, kubectl get clusterqueues and kubectl get resourceflavors returned the ClusterQueue, ResourceFlavor, and LocalQueue created for the lab."
+        },
+        {
+          "who": "Default kind",
+          "what": "On a default kind cluster those list commands fail because the CRDs are absent. A default kind cluster has neither Kueue nor GPU quota."
+        },
+        {
+          "who": "Pending Workload",
+          "what": "If a Workload stays pending, describe it and read the Admitted condition. The Kueue Job page shows workload didn't fit when quota is short."
+        },
+        {
+          "who": "JobSet children",
+          "what": "List JobSet children with the jobset.sigs.k8s.io/jobset-name=pytorch selectors for Jobs and Pods."
+        }
+      ],
+      "note": "kind v0.33.0 defaults to Kubernetes 1.37.0, while the gang page cited here is 1.38."
+    },
     "commandGroups": [
       {
-        "title": "Queues",
+        "title": "Kueue lists",
         "commands": [
           {
             "cmd": "kubectl -n default get localqueues",
-            "note": "namespaced queues"
+            "note": "namespaced queues a tenant can submit to"
           },
           {
             "cmd": "kubectl -n default get workloads.kueue.x-k8s.io",
-            "note": "admission state"
+            "note": "Workloads and whether each one is admitted"
           },
           {
             "cmd": "kubectl get clusterqueues",
-            "note": "cluster quota"
+            "note": "cluster quota; fails on default kind without CRDs"
           },
           {
             "cmd": "kubectl get resourceflavors",
@@ -111,39 +154,54 @@
         ]
       },
       {
-        "title": "JobSet",
+        "title": "JobSet children",
         "commands": [
           {
             "cmd": "kubectl get jobs --selector=jobset.sigs.k8s.io/jobset-name=pytorch",
-            "note": "child Jobs"
+            "note": "child Jobs of JobSet pytorch"
           },
           {
             "cmd": "kubectl get pods --selector=jobset.sigs.k8s.io/jobset-name=pytorch",
-            "note": "worker Pods"
+            "note": "worker Pods of JobSet pytorch"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Read the Kueue and gang pages before you change a production queue.",
+    "intro": "Kueue v0.21.2 and JobSet v0.13.1 ran on a kind cluster for the list commands. Volcano was not installed. YAML follows the cited docs.",
     "sections": [
       {
         "title": "Queues and gangs",
         "exercises": [
           {
             "q": "What does Kueue decide, and what does kube-scheduler still do?",
-            "a": "Kueue decides when a Workload waits, is admitted, or is preempted. kube-scheduler still binds Pods to nodes.",
+            "a": "Kueue decides when a job waits, when it is admitted so Pods can be created, and when it is preempted. kube-scheduler still binds Pods.",
             "lines": 3
           },
           {
-            "q": "When does gang scheduling bind Pods?",
-            "a": "Only when the cluster can accommodate the group or the defined minCount. Otherwise none of the Pods bind.",
+            "q": "When does Kubernetes gang scheduling bind Pods?",
+            "a": "Gang scheduling places a group all or nothing. If the cluster cannot accommodate the group, or the defined minCount, none of the Pods bind.",
             "lines": 3
           },
           {
-            "q": "What does a cohort allow?",
-            "a": "ClusterQueues in the same cohort can borrow unused nominal quota from each other, within borrowingLimit and lendingLimit.",
+            "q": "What does a cohort allow, and which limits apply?",
+            "a": "ClusterQueues in the same cohort can borrow unused nominalQuota from each other. borrowingLimit and lendingLimit cap that borrow and lend.",
+            "lines": 3
+          },
+          {
+            "q": "What did the Kueue list commands return on a kind cluster with Kueue v0.21.2, and what happens on a default kind cluster?",
+            "a": "They returned the ClusterQueue, ResourceFlavor, and LocalQueue created for the lab. On a default kind cluster they fail because the CRDs are absent.",
+            "lines": 3
+          },
+          {
+            "q": "Why should you pick one gang path per workload?",
+            "a": "Running Kueue admission, Kubernetes PodGroups, and Volcano PodGroups on the same Job without reading the Workload-Aware Scheduling notes is how gangs stall. The Job page also says not to combine partial admission with Kubernetes gang scheduling.",
+            "lines": 3
+          },
+          {
+            "q": "What happens to a custom scheduler that still lists GangScheduling under plugins.permit.enabled after a 1.38 upgrade?",
+            "a": "Starting in v1.38, the GangScheduling plugin no longer uses the Permit extension point. That custom config fails to start after upgrade.",
             "lines": 3
           }
         ]

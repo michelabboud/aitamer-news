@@ -9,7 +9,7 @@
     "description": "Treat the cluster as an internal platform: golden paths, Backstage templates, and self-service namespaces.",
     "url": "https://aitamer.news/posts/k8s-from-zero-94-platform-engineering/",
     "source": "src/content/posts/k8s-from-zero-94-platform-engineering.md",
-    "tested": "CNCF platforms paper and Backstage template docs opened 25 Dec 2026",
+    "tested": "Namespace commands ran on kind; platforms paper opened 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Give teams a supported path and a bounded namespace. Keep cluster-admin with the platform."
   },
@@ -32,7 +32,7 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 94.",
+    "intro": "Treat the cluster as an internal platform: golden paths, Backstage templates, and self-service namespaces.",
     "boards": [
       {
         "title": "Platform",
@@ -53,21 +53,26 @@
           },
           {
             "name": "self-service APIs",
-            "role": "Request without a ticket queue",
+            "role": "Request a namespace without a ticket queue",
             "where": "platforms paper"
+          },
+          {
+            "name": "golden path",
+            "role": "Supported route from an idea to a running service",
+            "where": "template defaults"
           }
         ]
       },
       {
-        "title": "Backstage",
-        "hint": "25 Dec 2026",
+        "title": "Backstage and namespaces",
+        "hint": "1 Jan 2027",
         "headName": "Item",
         "headRole": "Detail",
         "headWhere": "Checked",
         "rows": [
           {
             "name": "Software Templates",
-            "role": "Skeleton, variables, publish",
+            "role": "Load a skeleton, fill variables, publish the result",
             "where": "/create"
           },
           {
@@ -77,15 +82,42 @@
           },
           {
             "name": "namespace",
-            "role": "Team boundary plus quota and RBAC",
+            "role": "Team boundary plus quota, LimitRange, RoleBinding, and default NetworkPolicy",
             "where": "Kubernetes"
+          },
+          {
+            "name": "cluster-admin",
+            "role": "Stays with the platform identity",
+            "where": "RBAC good practices"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kind cluster",
+      "items": [
+        {
+          "who": "Namespaces",
+          "what": "Namespace list, create, and kubectl auth can-i create namespaces ran on kind."
+        },
+        {
+          "who": "can-i",
+          "what": "On that cluster-admin kubeconfig, can-i create namespaces returned yes."
+        },
+        {
+          "who": "Backstage",
+          "what": "Backstage was not installed. The platforms paper was opened on 1 Jan 2027."
+        },
+        {
+          "who": "Product teams",
+          "what": "Most product teams should get no from can-i create namespaces and request a namespace through the platform."
+        }
+      ]
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Commands from this lesson",
         "commands": [
           {
             "cmd": "kubectl get ns",
@@ -93,7 +125,7 @@
           },
           {
             "cmd": "kubectl create namespace team-a",
-            "note": "create the namespace primitive"
+            "note": "create the namespace primitive; a platform still adds quota, RBAC, and policy"
           },
           {
             "cmd": "kubectl auth can-i create namespaces",
@@ -104,7 +136,7 @@
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "intro": "Namespace list, create, and kubectl auth can-i create namespaces ran on a kind cluster. Backstage was not installed. On that cluster-admin kubeconfig, can-i create namespaces returned yes.",
     "sections": [
       {
         "title": "Check your understanding",
@@ -116,17 +148,27 @@
           },
           {
             "q": "Where do imported Backstage Software Templates appear?",
-            "a": "Under /create.",
+            "a": "Under /create. A local Backstage process serves that path at http://localhost:3000/create.",
             "lines": 2
           },
           {
             "q": "What should a platform add besides the Namespace object?",
-            "a": "ResourceQuota, LimitRange, RoleBinding, and a default NetworkPolicy.",
+            "a": "A ResourceQuota, a LimitRange, a RoleBinding for the team, and a default NetworkPolicy.",
             "lines": 3
           },
           {
-            "q": "Who should usually be allowed to create namespaces?",
-            "a": "The platform identity. Product teams request a namespace through the platform.",
+            "q": "What did kubectl auth can-i create namespaces return on the lesson kubeconfig?",
+            "a": "yes. That kubeconfig was cluster-admin. Most product teams should get no.",
+            "lines": 3
+          },
+          {
+            "q": "Was Backstage installed in the lesson lab?",
+            "a": "No. Backstage was not installed. The current release cited on 1 January 2027 is v1.58.0.",
+            "lines": 2
+          },
+          {
+            "q": "Who should usually create namespaces for product teams?",
+            "a": "The platform identity. Product teams request a namespace through the platform API or template.",
             "lines": 3
           }
         ]

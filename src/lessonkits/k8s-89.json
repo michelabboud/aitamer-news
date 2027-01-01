@@ -9,7 +9,7 @@
     "description": "Shift traffic with blue/green and canary steps, then pause a rollout when an analysis gate fails its metric checks.",
     "url": "https://aitamer.news/posts/k8s-from-zero-89-progressive-delivery/",
     "source": "src/content/posts/k8s-from-zero-89-progressive-delivery.md",
-    "tested": "Argo Rollouts and Flagger docs opened 25 Dec 2026; no rollout controller installed",
+    "tested": "Argo Rollouts v1.11.0 installed; blue-green and canary YAML applied",
     "cluster": "n/a",
     "rule": "Move a slice of traffic, measure it, then continue. A failed analysis stops the shift."
   },
@@ -32,55 +32,79 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Blue/green, canary, and analysis from Lesson 89.",
+    "intro": "Progressive delivery adds a traffic split and a check that a Deployment rolling update does not provide by itself.",
     "boards": [
       {
         "title": "Strategies",
-        "hint": "Rollouts",
+        "hint": "Rollouts and Flagger",
         "headName": "Strategy",
         "headRole": "What moves",
         "headWhere": "Stop condition",
         "rows": [
           {
             "name": "blueGreen",
-            "role": "active and preview Services",
+            "role": "active Service gets live traffic; preview Service gets the new ReplicaSet",
             "where": "promotion"
           },
           {
             "name": "canary",
-            "role": "setWeight and pause steps",
+            "role": "setWeight is the percent sent to the new version; pause waits",
             "where": "analysis or pause"
           },
           {
+            "name": "analysis",
+            "role": "queries a metric provider such as Prometheus",
+            "where": "failed analysis aborts the rollout"
+          },
+          {
             "name": "Flagger Canary",
-            "role": "stepWeight and metric checks",
-            "where": "failed checks threshold"
+            "role": "names the target, analysis interval, step weight, and metric checks",
+            "where": "mesh or ingress traffic shift"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "install",
+          "what": "Argo Rollouts v1.11.0 was installed with server-side apply. Client-side kubectl apply of the Rollouts install manifest failed because the CRD annotations exceeded 262144 bytes."
+        },
+        {
+          "who": "Rollouts",
+          "what": "After install, kubectl get rollouts listed the sample Rollouts and kubectl get analysistemplate listed success-rate."
+        },
+        {
+          "who": "Flagger",
+          "what": "Flagger was not installed. kubectl get canaries --all-namespaces still failed because the CRD was missing."
+        }
+      ],
+      "note": "Checked on 1 January 2027: Argo Rollouts v1.11.0 (9 December 2026), license Apache-2.0. Flagger v1.45.0 (1 September 2026), license Apache-2.0. The Flagger CNCF project page returned 404."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Commands from this lesson",
         "commands": [
           {
             "cmd": "kubectl get rollouts",
-            "note": "Argo Rollout objects"
+            "note": "List Argo Rollout objects and their current strategy status."
           },
           {
             "cmd": "kubectl get analysistemplate",
-            "note": "analysis gates"
+            "note": "List AnalysisTemplate objects used as rollout gates."
           },
           {
             "cmd": "kubectl get canaries --all-namespaces",
-            "note": "Flagger Canary objects"
+            "note": "List Flagger Canary objects in every namespace, if that CRD is installed."
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No rollout controller was installed for this lesson.",
+    "intro": "On 1 January 2027 the lab installed Argo Rollouts v1.11.0 with server-side apply, then applied the blue-green Rollout, the canary Rollout, and the AnalysisTemplate. Flagger was not installed.",
     "sections": [
       {
         "title": "Check your understanding",
@@ -92,17 +116,27 @@
           },
           {
             "q": "What does autoPromotionEnabled false do?",
-            "a": "The new ReplicaSet stays on preview until you promote it.",
-            "lines": 2
+            "a": "The new ReplicaSet stays on preview until you promote it. Promotion moves the active Service selector to the new ReplicaSet. The old ReplicaSet remains for a rollback window.",
+            "lines": 3
           },
           {
-            "q": "What does a canary setWeight step do?",
-            "a": "It sets the percent of traffic sent to the new version.",
-            "lines": 2
+            "q": "What does a canary setWeight step do, and how is weight handled without a traffic router?",
+            "a": "setWeight is the percent sent to the new version. Without a traffic router, weight is approximated by replica counts.",
+            "lines": 3
           },
           {
             "q": "What happens when an analysis step fails?",
-            "a": "The rollout aborts and returns traffic to the stable version.",
+            "a": "A failed analysis aborts the rollout and returns traffic to the stable version.",
+            "lines": 2
+          },
+          {
+            "q": "Why did client-side kubectl apply of the Rollouts install manifest fail?",
+            "a": "The CRD annotations exceeded 262144 bytes. The lab installed Argo Rollouts v1.11.0 with server-side apply.",
+            "lines": 3
+          },
+          {
+            "q": "After Argo Rollouts v1.11.0 was installed, what did the three Try it commands show?",
+            "a": "kubectl get rollouts listed the sample Rollouts. kubectl get analysistemplate listed success-rate. kubectl get canaries --all-namespaces still failed because Flagger was not installed.",
             "lines": 3
           }
         ]

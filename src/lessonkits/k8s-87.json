@@ -9,7 +9,7 @@
     "description": "Keep desired state in Git, let Argo CD pull and reconcile it, read OutOfSync drift, and generate Applications with ApplicationSets.",
     "url": "https://aitamer.news/posts/k8s-from-zero-87-gitops-argo-cd/",
     "source": "src/content/posts/k8s-from-zero-87-gitops-argo-cd.md",
-    "tested": "OpenGitOps, Argo CD docs and CNCF Argo page opened 25 Dec 2026; Argo CD not installed",
+    "tested": "Argo CD v3.6.7 installed on kind; Application YAML applied 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Put desired state in Git. Let Argo CD pull it, show drift, and sync it back."
   },
@@ -32,11 +32,11 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "GitOps and Argo CD from Lesson 87.",
+    "intro": "GitOps keeps the desired state in Git and lets a controller pull that state into the cluster.",
     "boards": [
       {
-        "title": "Principles",
-        "hint": "OpenGitOps v1.0.0",
+        "title": "OpenGitOps v1.0.0",
+        "hint": "four principles",
         "headName": "Principle",
         "headRole": "Meaning",
         "headWhere": "Where it lives",
@@ -47,26 +47,73 @@
             "where": "manifests"
           },
           {
-            "name": "Versioned",
-            "role": "History is kept and immutable",
+            "name": "Versioned and immutable",
+            "role": "Desired state is stored with versioning and a complete history",
             "where": "Git"
           },
           {
-            "name": "Pulled",
-            "role": "Cluster software pulls desired state",
+            "name": "Pulled automatically",
+            "role": "Software in the cluster pulls the desired state from the source",
             "where": "Argo CD"
           },
           {
-            "name": "Reconciled",
-            "role": "Actual state is observed and corrected",
+            "name": "Continuously reconciled",
+            "role": "Software observes actual state and attempts to apply the desired state",
+            "where": "controller"
+          }
+        ]
+      },
+      {
+        "title": "Sync defaults",
+        "hint": "automated sync page",
+        "headName": "Setting",
+        "headRole": "Default",
+        "headWhere": "To change it",
+        "rows": [
+          {
+            "name": "prune",
+            "role": "Automated sync does not delete resources that left Git",
+            "where": "prune: true"
+          },
+          {
+            "name": "selfHeal",
+            "role": "Live edits do not trigger a sync",
+            "where": "selfHeal: true"
+          },
+          {
+            "name": "allowEmpty",
+            "role": "Automated sync with prune still refuses an empty target",
+            "where": "allowEmpty: true"
+          },
+          {
+            "name": "reconciliation",
+            "role": "Default timeout is 120 seconds, with jitter up to 180 seconds",
             "where": "controller"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kind, 1 January 2027",
+      "items": [
+        {
+          "who": "plain kind",
+          "what": "kubectl get applications -n argocd and kubectl get applicationsets -n argocd fail because the API types are missing."
+        },
+        {
+          "who": "install",
+          "what": "kubectl create namespace argocd and the v3.6.7 non-HA install with --server-side --force-conflicts ran. The large CRDs need those flags."
+        },
+        {
+          "who": "guestbook",
+          "what": "After Argo CD v3.6.7 was installed, both list commands listed objects. The sample Application guestbook showed sync Unknown because https://github.com/example/cluster-config.git is not a real repository."
+        }
+      ]
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Commands from this lesson",
         "commands": [
           {
             "cmd": "kubectl create namespace argocd",
@@ -74,22 +121,22 @@
           },
           {
             "cmd": "kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml",
-            "note": "v3.6.7 non-HA install manifest"
+            "note": "v3.6.7 non-HA install manifest; large CRDs need --server-side --force-conflicts"
           },
           {
             "cmd": "kubectl get applications -n argocd",
-            "note": "sync and health columns"
+            "note": "List Argo CD Applications and their sync status."
           },
           {
             "cmd": "kubectl get applicationsets -n argocd",
-            "note": "generators that stamp Applications"
+            "note": "List ApplicationSets that generate those Applications."
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Argo CD was not installed for this lesson.",
+    "intro": "On 1 January 2027 the lab installed Argo CD v3.6.7 on kind, then applied the Application and ApplicationSet samples. The example Git URL is fictional, so the Applications stayed Unknown for sync.",
     "sections": [
       {
         "title": "Check your understanding",
@@ -100,14 +147,24 @@
             "lines": 3
           },
           {
-            "q": "What does OutOfSync mean?",
-            "a": "Live cluster state differs from the Git revision Argo CD is comparing.",
-            "lines": 2
+            "q": "What does an Argo CD Application name?",
+            "a": "A source and a destination. The source can be a plain directory of YAML, a Kustomize overlay, a Helm chart, or Jsonnet.",
+            "lines": 3
+          },
+          {
+            "q": "What does OutOfSync mean, and what does self-heal do?",
+            "a": "An Application whose live state differs from the Git revision is OutOfSync. Self-heal writes Git state back. Live edits do not trigger a sync unless selfHeal is true.",
+            "lines": 3
           },
           {
             "q": "Does automated sync prune by default?",
             "a": "No. Automated sync does not delete resources that left Git unless prune is true.",
-            "lines": 3
+            "lines": 2
+          },
+          {
+            "q": "What did the sample Application guestbook show after Argo CD v3.6.7 was installed?",
+            "a": "Sync Unknown, because https://github.com/example/cluster-config.git is not a real repository.",
+            "lines": 2
           },
           {
             "q": "What does an ApplicationSet generator do?",
