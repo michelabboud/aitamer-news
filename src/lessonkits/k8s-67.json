@@ -5,13 +5,13 @@
     "seriesSlug": "k8s-from-zero",
     "number": 67,
     "title": "Kubernetes from Zero, part 67: service mesh",
-    "shortTitle": "Service mesh",
+    "shortTitle": "service mesh",
     "description": "Learn what a service mesh adds with mTLS, retries, and telemetry, and when sidecar or ambient mode fits.",
     "url": "https://aitamer.news/posts/k8s-from-zero-67-service-mesh/",
     "source": "src/content/posts/k8s-from-zero-67-service-mesh.md",
-    "tested": "Istio 1.32.2 sidecar vs ambient and Linkerd mTLS pages opened 24 Dec 2026; no mesh lab ran",
+    "tested": "Istio 1.32.2 and Linkerd mTLS pages opened 1 Jan 2027; sidecar lab blocked",
     "cluster": "n/a",
-    "rule": "A mesh adds identity, mTLS, retries, and L7 telemetry. Skip a mesh when Services and NetworkPolicy already cover the need."
+    "rule": "A mesh adds identity, mTLS, retries, and L7 telemetry. Sidecar mode injects a proxy per Pod. Ambient mode uses a node ztunnel and optional waypoints. Skip a mesh when Services and NetworkPolicy already cover the need."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -32,38 +32,99 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 67.",
+    "intro": "A service mesh can add workload identity, mutual TLS, retries, timeouts, and Layer 7 telemetry on top of Services and NetworkPolicy.",
     "boards": [
       {
         "title": "Mesh choices",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Mode",
-        "headRole": "Data plane",
+        "headRole": "What the lesson says",
         "headWhere": "Note",
         "rows": [
           {
             "name": "Istio sidecar",
-            "role": "Envoy in each Pod",
-            "where": "restart Pods to inject"
+            "role": "Injects an Envoy proxy into each Pod. Every sidecar can process Layer 4 and Layer 7.",
+            "where": "label a namespace and restart Pods"
           },
           {
             "name": "Istio ambient",
-            "role": "node ztunnel, optional waypoint",
-            "where": "label namespace, no restart"
+            "role": "A per-node ztunnel handles mTLS, L4 authorization, and L4 telemetry. Waypoints add L7.",
+            "where": "label the namespace; Pods do not need a restart"
           },
           {
             "name": "Istio mTLS",
-            "role": "PERMISSIVE or STRICT",
-            "where": "STRICT refuses plaintext"
+            "role": "PERMISSIVE accepts plaintext and mTLS. STRICT refuses plaintext.",
+            "where": "PeerAuthentication"
           },
           {
             "name": "Linkerd",
-            "role": "mTLS on for meshed TCP",
-            "where": "trust anchor default 365 days"
+            "role": "mTLS is on by default for TCP between meshed Pods. Data-plane certificates expire after 24 hours.",
+            "where": "default trust anchor from linkerd install expires after 365 days"
+          },
+          {
+            "name": "Keys",
+            "role": "Sidecar mode keeps keys in the application Pod. Ambient mode keeps keys on the node agent.",
+            "where": "a compromised ambient Pod does not hold mesh keys"
+          },
+          {
+            "name": "Skip a mesh",
+            "role": "Skip when Services, NetworkPolicy, Gateway API, and application retries already cover the need.",
+            "where": "confirm Pod IPs, ClusterIPs, and DNS first"
+          }
+        ]
+      },
+      {
+        "title": "Lab and versions",
+        "hint": "what ran",
+        "headName": "Item",
+        "headRole": "Result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Istio 1.32.2",
+            "role": "Installed on a kind 1.37 cluster.",
+            "where": "supported Kubernetes 1.33 through 1.37"
+          },
+          {
+            "name": "Sidecar injection",
+            "role": "Failed because the API server could not reach the istiod webhook.",
+            "where": "sidecar traffic steps did not finish"
+          },
+          {
+            "name": "Latency figures",
+            "role": "Istio project measurements: sidecar 0.63 ms to 0.88 ms, ambient 0.16 ms to 0.20 ms, waypoint 0.40 ms to 0.50 ms.",
+            "where": "not reproduced here"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Optional mesh lab",
+      "hint": "Istio 1.32.2 or a Linkerd distribution",
+      "items": [
+        {
+          "who": "control plane",
+          "what": "Install the mesh control plane and confirm the control-plane Pods are Ready."
+        },
+        {
+          "who": "sample apps",
+          "what": "Deploy two sample apps. In Istio sidecar mode, inject sidecars. In ambient mode, label the namespace."
+        },
+        {
+          "who": "Service call",
+          "what": "Call one Service from the other. Confirm the request succeeds."
+        },
+        {
+          "who": "Istio STRICT",
+          "what": "In Istio, apply STRICT PeerAuthentication and confirm a non-mesh client fails."
+        },
+        {
+          "who": "Linkerd",
+          "what": "In Linkerd, confirm meshed TCP uses mTLS and that a non-meshed client still depends on your authorization policy."
+        }
+      ],
+      "note": "The control plane installed here. The sidecar traffic steps did not finish."
+    },
     "commandGroups": [
       {
         "title": "Commands",
@@ -77,30 +138,40 @@
     ]
   },
   "homework": {
-    "intro": "No mesh lab ran here. Latency figures are Istio project measurements.",
+    "intro": "Istio 1.32.2 installed on a kind 1.37 cluster. Sidecar injection then failed because the API server could not reach the istiod webhook. Latency figures on the Istio comparison page are Istio project measurements.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "What does a mesh add that Services and NetworkPolicy do not?",
-            "a": "Workload identity, mTLS, retries, timeouts, and L7 telemetry.",
+            "a": "Workload identity, mutual TLS, retries, timeouts, and Layer 7 telemetry. Neither Service nor NetworkPolicy encrypts Pod-to-Pod traffic by default, and neither retries a failed HTTP request.",
             "lines": 3
           },
           {
             "q": "How does ambient mode add L7 features?",
-            "a": "With a waypoint proxy. ztunnel handles L4 only.",
-            "lines": 2
+            "a": "With a waypoint proxy. ztunnel handles mTLS, L4 authorization, and L4 telemetry, and it does not parse HTTP.",
+            "lines": 3
           },
           {
             "q": "What does Istio STRICT PeerAuthentication refuse?",
-            "a": "Plaintext traffic. PERMISSIVE accepts plaintext and mTLS.",
-            "lines": 2
+            "a": "Plaintext. PERMISSIVE accepts plaintext and mTLS. A client without a sidecar then fails to call a STRICT Service.",
+            "lines": 3
+          },
+          {
+            "q": "What happened when Istio 1.32.2 was installed on kind 1.37 in this lesson?",
+            "a": "The control plane installed. Sidecar injection failed because the API server could not reach the istiod webhook. The sidecar traffic steps did not finish.",
+            "lines": 3
           },
           {
             "q": "When should you skip a mesh?",
-            "a": "When Services, NetworkPolicy, and Gateway API already cover the need.",
+            "a": "When Services and DNS, NetworkPolicy, Gateway API, and application retries and timeouts already cover the need.",
             "lines": 2
+          },
+          {
+            "q": "What did the Istio 1.32.2 comparison page list for ambient multi-cluster support?",
+            "a": "Ambient multi-cluster, multi-network, and VM support were not yet implemented. Sidecar mode remains the stable multi-cluster path.",
+            "lines": 3
           }
         ]
       }

@@ -32,35 +32,92 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and facts from Lesson 80.",
+    "intro": "Velero backs up cluster resources and persistent volumes. External Secrets Operator injects outside values into a Kubernetes Secret.",
     "boards": [
       {
-        "title": "Tools",
+        "title": "Projects",
         "hint": "25 Dec 2026",
         "headName": "Name",
-        "headRole": "License and release",
-        "headWhere": "Standing",
+        "headRole": "Copies",
+        "headWhere": "Standing and release",
         "rows": [
           {
             "name": "Velero",
-            "role": "Apache-2.0, v1.19.0 latest",
-            "where": "CNCF Sandbox"
+            "role": "API objects and optional volume snapshots",
+            "where": "CNCF Sandbox, Apache-2.0, v1.19.0 marked latest"
           },
           {
-            "name": "External Secrets",
-            "role": "Apache-2.0, v3.0.0",
-            "where": "CNCF Sandbox"
+            "name": "External Secrets Operator",
+            "role": "External secret values into Kubernetes Secrets",
+            "where": "CNCF Sandbox, Apache-2.0, v3.0.0"
+          },
+          {
+            "name": "Kubernetes docs cited here",
+            "role": "cluster documentation",
+            "where": "v1.38.0"
+          }
+        ]
+      },
+      {
+        "title": "What each copy needs",
+        "hint": "restore and sync stay separate",
+        "headName": "Piece",
+        "headRole": "Fact from the lesson",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Velero backup",
+            "role": "Uploads a tarball of copied Kubernetes objects and can snapshot volumes",
+            "where": "cloud object storage"
+          },
+          {
+            "name": "Velero restore",
+            "role": "Non-destructive by default; existing names are skipped unless --existing-resource-policy is update",
+            "where": "cluster"
+          },
+          {
+            "name": "ExternalSecret",
+            "role": "Maps an outside store onto a Kubernetes Secret",
+            "where": "namespace"
+          },
+          {
+            "name": "SecretStore and ClusterSecretStore",
+            "role": "Point at a provider such as Vault or a cloud secret manager",
+            "where": "namespaced or cluster"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "commands were not run",
+      "items": [
+        {
+          "who": "velero backup get",
+          "what": "List Velero Backup objects the client can see. velero talks to the Velero server."
+        },
+        {
+          "who": "velero restore get",
+          "what": "List Restore objects."
+        },
+        {
+          "who": "kubectl get externalsecret",
+          "what": "List ExternalSecret objects in the current namespace."
+        },
+        {
+          "who": "kubectl get secretstore",
+          "what": "List namespaced SecretStore objects that point at a provider."
+        }
+      ],
+      "note": "This lesson did not install Velero or External Secrets Operator. The paper commands were not run."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Try it on paper",
         "commands": [
           {
             "cmd": "velero backup get",
-            "note": "list Backup objects"
+            "note": "list Velero Backup objects the client can see"
           },
           {
             "cmd": "velero restore get",
@@ -68,40 +125,50 @@
           },
           {
             "cmd": "kubectl get externalsecret",
-            "note": "list ExternalSecret objects"
+            "note": "list ExternalSecret objects in the current namespace"
           },
           {
             "cmd": "kubectl get secretstore",
-            "note": "list SecretStore objects"
+            "note": "list namespaced SecretStore objects that point at a provider"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "intro": "Cited pages were opened on 25 December 2026. Neither tool was installed, and the paper commands were not run.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
-            "q": "Where does Velero store backup tarballs?",
-            "a": "In cloud object storage. Velero treats object storage as the source of truth.",
+            "q": "Where does an on-demand Velero backup upload copied Kubernetes objects?",
+            "a": "To cloud object storage, as a tarball. Velero treats object storage as the source of truth and syncs backup metadata from the bucket.",
             "lines": 3
           },
           {
             "q": "What does External Secrets Operator write?",
-            "a": "A Kubernetes Secret, filled from an external secret store.",
+            "a": "A Kubernetes Secret, filled from an external secret management system. Applications keep reading ordinary Kubernetes Secrets.",
             "lines": 3
           },
           {
-            "q": "When was Velero accepted to CNCF Sandbox?",
-            "a": "11 March 2026.",
+            "q": "When was Velero accepted to CNCF Sandbox, and which release did GitHub mark latest on 25 December 2026?",
+            "a": "Accepted on 11 March 2026 at Sandbox. GitHub marked v1.19.0 as the latest release (published 23 November 2026). A later patch, v1.18.5, was published on 30 November 2026 for the 1.18 line.",
             "lines": 3
           },
           {
-            "q": "Why sync ExternalSecrets after a Velero restore?",
-            "a": "The restore recreates backup-time Secret values. The external store may hold newer values.",
+            "q": "Why reconcile ExternalSecret objects after a Velero restore?",
+            "a": "A restore can recreate Secret objects with the values stored in etcd at backup time. If Vault or a cloud secret manager is the live source of truth, External Secrets Operator still needs to run so Secrets match the external store.",
+            "lines": 3
+          },
+          {
+            "q": "What does a default Velero restore do when a resource already exists?",
+            "a": "A restore is non-destructive by default. Velero skips the existing resource unless --existing-resource-policy is set to update.",
+            "lines": 3
+          },
+          {
+            "q": "Which External Secrets Operator release and Helm chart were checked on 25 December 2026?",
+            "a": "Operator v3.0.0 (18 December 2026). The matching Helm chart release is helm-chart-3.0.0. License Apache-2.0. CNCF Sandbox, accepted 26 July 2022.",
             "lines": 3
           }
         ]

@@ -32,54 +32,73 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and facts from Lesson 81.",
+    "intro": "A cluster UI is a client of the Kubernetes API, and every view and edit still goes through RBAC.",
     "boards": [
       {
         "title": "UIs",
         "hint": "25 Dec 2026",
         "headName": "Name",
-        "headRole": "License and release",
-        "headWhere": "Standing",
+        "headRole": "Runs and access",
+        "headWhere": "Status",
         "rows": [
           {
             "name": "Headlamp",
-            "role": "Apache-2.0, v0.47.0",
-            "where": "CNCF Sandbox"
+            "role": "desktop or in-cluster; kubeconfig or ServiceAccount",
+            "where": "maintained, CNCF Sandbox, Apache-2.0, v0.47.0"
           },
           {
             "name": "Lens",
-            "role": "subscription",
-            "where": "desktop IDE"
+            "role": "desktop; Lens ID and kubeconfig",
+            "where": "subscription product, Personal tier with a revenue cap"
           },
           {
             "name": "k9s",
-            "role": "Apache-2.0, v0.60.0",
-            "where": "terminal UI"
+            "role": "terminal on a laptop; kubeconfig",
+            "where": "maintained, Apache-2.0, v0.60.0"
           },
           {
             "name": "Rancher",
-            "role": "Apache-2.0, v2.16.0",
-            "where": "management server"
+            "role": "management server; Rancher login, then cluster credentials",
+            "where": "maintained, Apache-2.0, v2.16.0"
           },
           {
-            "name": "Dashboard",
-            "role": "Apache-2.0, 7.14.0 last",
-            "where": "archived"
+            "name": "Kubernetes Dashboard",
+            "role": "in-cluster; ServiceAccount token",
+            "where": "archived, last release 7.14.0"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "commands were not run",
+      "items": [
+        {
+          "who": "kubectl cluster-info",
+          "what": "Print the API server address for the current context. Together with current-context, this shows which cluster a laptop UI would open."
+        },
+        {
+          "who": "kubectl config current-context",
+          "what": "Print the kubeconfig context a laptop UI will use."
+        },
+        {
+          "who": "k9s version",
+          "what": "Print the installed terminal UI version."
+        }
+      ],
+      "note": "This lesson did not install these UIs. The paper commands were not run."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Try it on paper",
         "commands": [
           {
             "cmd": "kubectl cluster-info",
-            "note": "API server for this context"
+            "note": "API server address for the current context"
           },
           {
             "cmd": "kubectl config current-context",
-            "note": "kubeconfig context a laptop UI uses"
+            "note": "kubeconfig context a laptop UI will use"
           },
           {
             "cmd": "k9s version",
@@ -90,29 +109,39 @@
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "intro": "Cited pages were opened on 25 December 2026. These UIs were not installed, and the paper commands were not run.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
-            "q": "Where can Headlamp run?",
-            "a": "In-cluster through a browser, or as a desktop application that reads kubeconfig.",
+            "q": "Where can Headlamp run, and how does each mode authenticate?",
+            "a": "In-cluster through a browser, using a ServiceAccount and RBAC, or as a desktop application that reads the user's kubeconfig.",
             "lines": 3
           },
           {
             "q": "What happened to Kubernetes Dashboard?",
-            "a": "The repository is archived and no longer maintained. The README points to Headlamp.",
+            "a": "The repository kubernetes/dashboard redirects to kubernetes-retired/dashboard, which was archived on 25 December 2026. The README says the project is no longer maintained and points readers to Headlamp. Last release: kubernetes-dashboard-7.14.0 (30 October 2025).",
             "lines": 3
           },
           {
             "q": "When does Lens require a paid subscription?",
-            "a": "Organizations with over $10 million in annual revenue or funding, except evaluation for up to 30 days.",
+            "a": "Use of Lens K8S IDE by organizations with over $10 million in annual revenue or funding requires a paid subscription, except for evaluation for up to 30 days. Personal is free for eligible users.",
             "lines": 3
           },
           {
             "q": "Does a UI replace RBAC?",
-            "a": "No. Every view and edit still goes through the Kubernetes API as some user or ServiceAccount.",
+            "a": "A UI never replaces RBAC. Every view and edit still goes through the Kubernetes API as some user or ServiceAccount.",
+            "lines": 2
+          },
+          {
+            "q": "What do kubectl cluster-info and kubectl config current-context show for a laptop UI?",
+            "a": "They show which cluster a laptop UI would open: the current kubeconfig context and the API server address for that context.",
+            "lines": 3
+          },
+          {
+            "q": "Which Headlamp, k9s, and Rancher releases were checked on 25 December 2026?",
+            "a": "Headlamp v0.47.0 (21 December 2026). k9s v0.60.0 (6 December 2026). Rancher v2.16.0 (30 November 2026).",
             "lines": 3
           }
         ]

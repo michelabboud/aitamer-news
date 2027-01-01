@@ -9,9 +9,9 @@
     "description": "Apply least privilege RBAC, aggregated ClusterRoles, and audit bind, escalate, and impersonate paths.",
     "url": "https://aitamer.news/posts/k8s-from-zero-71-rbac-deep-dive/",
     "source": "src/content/posts/k8s-from-zero-71-rbac-deep-dive.md",
-    "tested": "RBAC, RBAC good practices, and kubectl auth can-i pages opened 24 Dec 2026; no audit lab ran",
+    "tested": "RBAC, RBAC good practices, and kubectl auth can-i pages opened 1 Jan 2027; can-i lab ran on kind 1.37",
     "cluster": "n/a",
-    "rule": "Grant the smallest Role that works. Treat bind, escalate, and impersonate as admin verbs. Prove a grant with kubectl auth can-i."
+    "rule": "Grant the smallest Role that works, prefer RoleBindings, and treat bind, escalate, and impersonate as admin verbs. Prove a grant with kubectl auth can-i. Review bindings on a schedule."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -32,68 +32,133 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 71.",
+    "intro": "Least privilege RBAC, aggregated ClusterRoles, escalation paths, and checks with kubectl auth can-i.",
     "boards": [
       {
         "title": "RBAC",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Practice",
-        "headRole": "Means",
+        "headRole": "What the lesson says",
         "headWhere": "Note",
         "rows": [
           {
             "name": "Least privilege",
-            "role": "RoleBinding in one namespace",
-            "where": "avoid wildcards"
+            "role": "Prefer RoleBindings over ClusterRoleBindings. Avoid wildcards, especially * on resources.",
+            "where": "keep cluster-admin for break-glass use"
+          },
+          {
+            "name": "system:masters",
+            "role": "That group bypasses RBAC and cannot be revoked by deleting bindings.",
+            "where": "do not add users to it"
           },
           {
             "name": "Aggregation",
-            "role": "aggregationRule labels",
-            "where": "controller overwrites rules"
+            "role": "A controller fills a ClusterRole with an aggregationRule. The control plane overwrites any rules you write on the aggregate.",
+            "where": "admin, edit, and view are aggregates"
           },
           {
             "name": "Escalation",
-            "role": "bind, escalate, impersonate",
-            "where": "admin verbs"
+            "role": "bind, escalate, and impersonate bypass normal checks.",
+            "where": "listing Secrets and creating Pods are also risks"
           },
           {
             "name": "Proof",
-            "role": "kubectl auth can-i",
-            "where": "YAML is only a claim"
+            "role": "A yes from can-i is the proof. A Role YAML is only a claim.",
+            "where": "kubectl auth can-i"
+          },
+          {
+            "name": "edit vs view",
+            "role": "Default edit can read Secrets and run Pods as any ServiceAccount in the namespace. Default view cannot read Secrets.",
+            "where": "treat edit as a privileged namespace role"
+          }
+        ]
+      },
+      {
+        "title": "Lab results",
+        "hint": "what ran",
+        "headName": "Check",
+        "headRole": "Expected",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "can-i lab",
+            "role": "The can-i lab ran on kind v1.37.0.",
+            "where": "needs permission to create Roles"
+          },
+          {
+            "name": "list pods",
+            "role": "kubectl auth can-i list pods --as=system:serviceaccount:shop:reader -n shop expects yes.",
+            "where": "after pod-reader Role and RoleBinding"
+          },
+          {
+            "name": "list secrets",
+            "role": "kubectl auth can-i list secrets --as=system:serviceaccount:shop:reader -n shop expects no.",
+            "where": "pod-reader grants get, list, watch on pods"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Optional RBAC lab",
+      "hint": "ran on kind here",
+      "items": [
+        {
+          "who": "shop",
+          "what": "Create namespace shop and ServiceAccount reader."
+        },
+        {
+          "who": "pod-reader",
+          "what": "Create the pod-reader Role and a RoleBinding."
+        },
+        {
+          "who": "list pods",
+          "what": "Run kubectl auth can-i list pods --as=system:serviceaccount:shop:reader -n shop and expect yes."
+        },
+        {
+          "who": "list secrets",
+          "what": "Run kubectl auth can-i list secrets --as=system:serviceaccount:shop:reader -n shop and expect no."
+        },
+        {
+          "who": "cleanup",
+          "what": "Delete the namespace when you finish."
+        }
+      ],
+      "note": "This lab needs a cluster and permission to create Roles. It ran on kind here. A live cluster review of escalation paths was not performed here."
+    },
     "commandGroups": [
       {
         "title": "Commands",
         "commands": [
           {
             "cmd": "kubectl auth can-i list pods --as=system:serviceaccount:shop:reader -n shop",
-            "note": "impersonation needs permission"
+            "note": "impersonation needs permission; lab expects yes"
           },
           {
             "cmd": "kubectl auth can-i --list --namespace=shop",
-            "note": "list allowed actions"
+            "note": "list allowed actions in that namespace"
+          },
+          {
+            "cmd": "kubectl auth can-i list secrets --as=system:serviceaccount:shop:reader -n shop",
+            "note": "lab expects no"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "No RBAC audit ran on a live cluster here.",
+    "intro": "The can-i lab ran on kind v1.37.0. Escalation paths follow kubernetes.io lists; a live cluster review was not performed here.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "Why prefer a RoleBinding over a ClusterRoleBinding?",
-            "a": "A RoleBinding grants rights in one namespace. Least privilege starts there.",
-            "lines": 2
+            "a": "A RoleBinding grants a Role or a ClusterRole inside one namespace. The good-practices page asks to prefer RoleBindings over ClusterRoleBindings.",
+            "lines": 3
           },
           {
             "q": "What happens if you hand-edit rules on an aggregated ClusterRole?",
-            "a": "The controller overwrites them. Change the labeled ClusterRoles instead.",
+            "a": "The control plane overwrites any rules you write on the aggregate object. Add permissions on the selected ClusterRoles.",
             "lines": 3
           },
           {
@@ -102,8 +167,18 @@
             "lines": 2
           },
           {
+            "q": "What did the lab expect from can-i list pods and can-i list secrets for system:serviceaccount:shop:reader?",
+            "a": "list pods expects yes. list secrets expects no. The can-i lab ran on kind v1.37.0.",
+            "lines": 3
+          },
+          {
             "q": "How do you prove a ServiceAccount can list Pods?",
-            "a": "kubectl auth can-i list pods --as=system:serviceaccount:shop:reader -n shop",
+            "a": "kubectl auth can-i list pods --as=system:serviceaccount:shop:reader -n shop. A yes from can-i is the proof.",
+            "lines": 2
+          },
+          {
+            "q": "Why is listing Secrets an escalation risk?",
+            "a": "list or watch on Secrets is a risk because list responses include Secret contents.",
             "lines": 2
           }
         ]

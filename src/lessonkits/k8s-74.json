@@ -32,7 +32,7 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 74.",
+    "intro": "Write one replica cap as ValidatingAdmissionPolicy CEL, a Kyverno ValidatingPolicy, and a Gatekeeper constraint, then audit before deny.",
     "boards": [
       {
         "title": "Engines",
@@ -44,28 +44,89 @@
           {
             "name": "ValidatingAdmissionPolicy",
             "role": "API server, CEL",
-            "where": "validationActions Audit"
+            "where": "validationActions: [\"Audit\"]"
           },
           {
             "name": "Kyverno",
-            "role": "webhook, YAML or CEL",
-            "where": "validate.failureAction Audit"
+            "role": "webhook, CEL in a ValidatingPolicy",
+            "where": "validationActions: [Audit]"
           },
           {
             "name": "Gatekeeper",
             "role": "webhook, Rego",
-            "where": "enforcementAction dryrun"
+            "where": "enforcementAction: dryrun"
+          }
+        ]
+      },
+      {
+        "title": "Match and versions",
+        "hint": "checked 24 Dec 2026",
+        "headName": "Item",
+        "headRole": "Value",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "VAP resources",
+            "role": "deployments and deployments/scale",
+            "where": "kubectl scale writes the scale subresource"
+          },
+          {
+            "name": "Kyverno resources",
+            "role": "deployments and deployments/scale",
+            "where": "policies.kyverno.io/v1 ValidatingPolicy"
+          },
+          {
+            "name": "Kyverno",
+            "role": "v1.20.0, CNCF graduated",
+            "where": "12 November 2026; validate rules use ValidatingPolicy"
+          },
+          {
+            "name": "Gatekeeper",
+            "role": "v3.24.0, Apache-2.0",
+            "where": "9 December 2026"
+          },
+          {
+            "name": "Kubernetes docs",
+            "role": "v1.38.0",
+            "where": "VAP stable since v1.30"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "these objects were not applied here",
+      "items": [
+        {
+          "who": "List policies",
+          "what": "List ValidatingAdmissionPolicy objects, Kyverno ValidatingPolicy objects, and Gatekeeper constraints."
+        },
+        {
+          "who": "List replicas",
+          "what": "List current replica counts. Any Deployment above five is a finding for the audit pass."
+        },
+        {
+          "who": "CRDs",
+          "what": "kubectl get validatingpolicy fails until Kyverno CRDs are installed. kubectl get constraints fails until Gatekeeper has created a Constraint CRD from a ConstraintTemplate."
+        }
+      ],
+      "note": "aitamer.news did not install a policy engine or apply these objects for this lesson."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Try it on paper",
         "commands": [
           {
             "cmd": "kubectl get validatingadmissionpolicy",
             "note": "built-in CEL policies"
+          },
+          {
+            "cmd": "kubectl get validatingpolicy",
+            "note": "fails until Kyverno CRDs are installed"
+          },
+          {
+            "cmd": "kubectl get constraints",
+            "note": "fails until Gatekeeper has created a Constraint CRD"
           },
           {
             "cmd": "kubectl get deploy -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,REPLICAS:.spec.replicas",
@@ -76,29 +137,39 @@
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No policy was applied for this lesson.",
+    "intro": "Answer from the lesson. Policy docs were opened. These objects were not applied here.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
             "q": "Since which Kubernetes version is ValidatingAdmissionPolicy stable?",
-            "a": "Stable since Kubernetes v1.30.",
+            "a": "Stable since Kubernetes v1.30. It is an in-process alternative to validating admission webhooks. Rules are written in CEL.",
             "lines": 2
           },
           {
             "q": "Which two objects does a ValidatingAdmissionPolicy need before it has an effect?",
-            "a": "A ValidatingAdmissionPolicy and a ValidatingAdmissionPolicyBinding.",
+            "a": "A ValidatingAdmissionPolicy and a ValidatingAdmissionPolicyBinding. The binding sets the action: Deny, Warn, or Audit.",
             "lines": 2
           },
           {
-            "q": "Which Kyverno field replaced spec.validationFailureAction?",
-            "a": "validate.failureAction, with Audit or Enforce.",
+            "q": "Which Kyverno 1.20 kind and API group encode a validate rule?",
+            "a": "A ValidatingPolicy in policies.kyverno.io/v1. validationActions Audit records a violation and admits the object. Deny rejects it.",
+            "lines": 3
+          },
+          {
+            "q": "Why must VAP and Kyverno match deployments/scale as well as deployments?",
+            "a": "kubectl scale writes the deployments/scale subresource. A match rule that lists only deployments does not see that write.",
             "lines": 3
           },
           {
             "q": "What does Gatekeeper enforcementAction dryrun do?",
-            "a": "The constraint is not enforced. Violations appear in the constraint status.",
+            "a": "dryrun is Gatekeeper's audit mode: the constraint is not enforced, and violations appear in the constraint status. deny rejects the write.",
+            "lines": 3
+          },
+          {
+            "q": "What happens if a webhook is down and failurePolicy is Fail?",
+            "a": "Matching writes stop. If failurePolicy is Ignore, matching writes skip the policy. Exclude the policy controller's own namespace from a deny rule that would block its recovery.",
             "lines": 3
           }
         ]

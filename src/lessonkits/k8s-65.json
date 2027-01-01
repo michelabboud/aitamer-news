@@ -9,9 +9,9 @@
     "description": "See how Cilium uses eBPF for the datapath, kube-proxy replacement, Hubble flows, and L7 policy.",
     "url": "https://aitamer.news/posts/k8s-from-zero-65-cilium-and-ebpf/",
     "source": "src/content/posts/k8s-from-zero-65-cilium-and-ebpf.md",
-    "tested": "Cilium 1.20.6, Hubble, kube-proxy replacement pages opened 24 Dec 2026; no lab ran here",
+    "tested": "Cilium 1.20.6 pages opened 1 Jan 2027; Helm install and replacement checks ran",
     "cluster": "n/a",
-    "rule": "Cilium attaches eBPF programs at XDP, TC, and sockets. kube-proxy replacement needs kubeProxyReplacement=true and the API server address."
+    "rule": "Cilium attaches eBPF programs at XDP, TC, and sockets. kube-proxy replacement needs kubeProxyReplacement=true and the API server address. Hubble turns datapath events into flows."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -32,60 +32,146 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 65.",
+    "intro": "Cilium uses eBPF for networking, load balancing, policy, and visibility, and Hubble turns datapath events into flows.",
     "boards": [
       {
         "title": "Cilium datapath",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Piece",
-        "headRole": "Means",
-        "headWhere": "Note",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
         "rows": [
           {
             "name": "eBPF hooks",
-            "role": "XDP, TC, sockets",
-            "where": "identity on packets"
+            "role": "XDP on the NIC, TC on the interface, socket hooks such as connect()",
+            "where": "packet path"
+          },
+          {
+            "name": "Security identity",
+            "role": "Pods that share policy-relevant labels share an identity; a Pod IP change does not rewrite the rule",
+            "where": "packets carry the identity"
           },
           {
             "name": "kube-proxy replacement",
-            "role": "kubeProxyReplacement=true",
-            "where": "needs API server address if kube-proxy skipped"
+            "role": "Full replacement uses kubeProxyReplacement=true; Helm defaults that value to false",
+            "where": "needs API server host and port if kube-proxy was skipped"
           },
           {
             "name": "Hubble",
-            "role": "flows and drop verdicts",
-            "where": "Relay joins every node"
+            "role": "Records source, destination, verdict, and the Layer 4 tuple; Relay joins every node",
+            "where": "local Hubble sees one node"
           },
           {
-            "name": "L7 policy",
-            "role": "HTTP method and path",
-            "where": "CiliumNetworkPolicy"
+            "name": "CiliumNetworkPolicy",
+            "role": "Can match HTTP method, path, headers, gRPC, DNS names, and cluster-wide scope",
+            "where": "Kubernetes NetworkPolicy stays at L3 and L4"
+          },
+          {
+            "name": "Compatibility",
+            "role": "Cilium 1.20.6 listed Kubernetes 1.33 through 1.36 as e2e tested on 1 January 2027",
+            "where": "1.38 and 1.37 were outside that table"
+          }
+        ]
+      },
+      {
+        "title": "Lab results",
+        "hint": "what ran",
+        "headName": "Check",
+        "headRole": "Result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Helm install",
+            "role": "A kind cluster with Cilium 1.20.6 accepted the Helm install",
+            "where": "kindnet does not load these eBPF programs"
+          },
+          {
+            "name": "kube-proxy replacement",
+            "role": "The cluster reported kube-proxy replacement as enabled",
+            "where": "cilium-dbg status"
+          },
+          {
+            "name": "Hubble flows",
+            "role": "Hubble flow and L7 drop checks did not finish on that lab kernel",
+            "where": "a timeout with no Hubble data is not a correct deny"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Optional Cilium lab",
+      "hint": "needs Cilium 1.20.6 and the Hubble CLI",
+      "items": [
+        {
+          "who": "Cilium",
+          "what": "Confirm Cilium Pods are Ready and cilium status is OK."
+        },
+        {
+          "who": "Hubble Relay",
+          "what": "Enable Hubble Relay if it is not already running."
+        },
+        {
+          "who": "shop",
+          "what": "Deploy two Pods in shop and generate traffic."
+        },
+        {
+          "who": "hubble observe",
+          "what": "Run hubble observe and confirm the flow."
+        },
+        {
+          "who": "deny policy",
+          "what": "Apply a Layer 3 or Layer 4 deny policy, generate traffic again, and confirm a DROPPED verdict. An HTTP deny can return 403 instead."
+        }
+      ],
+      "note": "The Helm install and kube-proxy replacement checks ran here. The Hubble flow steps did not finish on this lab kernel. Use a dedicated lab cluster."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Install and replacement",
         "commands": [
           {
             "cmd": "helm install cilium cilium/cilium --version 1.20.6 --namespace kube-system --set kubeProxyReplacement=true --set k8sServiceHost=${API_SERVER_IP} --set k8sServicePort=${API_SERVER_PORT}",
-            "note": "full replacement when kube-proxy was skipped"
+            "note": "full replacement; set host and port when kube-proxy was skipped"
           },
           {
+            "cmd": "cilium-dbg status",
+            "note": "should show kube-proxy replacement as enabled"
+          },
+          {
+            "cmd": "iptables-save | grep KUBE-SVC",
+            "note": "should print no kube-proxy Service rules after replacement"
+          },
+          {
+            "cmd": "cilium status",
+            "note": "lab check that Cilium is OK"
+          }
+        ]
+      },
+      {
+        "title": "Hubble",
+        "commands": [
+          {
             "cmd": "helm upgrade cilium cilium/cilium --version 1.20.6 --namespace kube-system --reuse-values --set hubble.relay.enabled=true",
-            "note": "enable Hubble Relay"
+            "note": "enable Hubble Relay; Relay needs TCP 4244 open between nodes"
           },
           {
             "cmd": "hubble observe -P",
             "note": "list flows through a port-forward"
+          },
+          {
+            "cmd": "hubble observe --from-pod shop/frontend --to-pod shop/api -P",
+            "note": "filter flows from frontend to api"
+          },
+          {
+            "cmd": "hubble observe",
+            "note": "lab step to confirm the flow"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "No Cilium lab ran here. kindnet does not load these eBPF programs.",
+    "intro": "A kind cluster with Cilium 1.20.6 accepted the Helm install and reported kube-proxy replacement as enabled. Hubble flow and L7 drop checks did not finish on that lab kernel. kindnet does not load these eBPF programs.",
     "sections": [
       {
         "title": "Practice",
@@ -96,19 +182,29 @@
             "lines": 3
           },
           {
-            "q": "What Helm value enables full kube-proxy replacement?",
-            "a": "kubeProxyReplacement=true. If kube-proxy was skipped, also set k8sServiceHost and k8sServicePort.",
+            "q": "What Helm value enables full kube-proxy replacement, and when do you also set the API server host and port?",
+            "a": "kubeProxyReplacement=true. If kube-proxy was skipped at cluster create time, also set k8sServiceHost and k8sServicePort.",
             "lines": 3
           },
           {
-            "q": "What does a Hubble DROPPED verdict prove?",
-            "a": "That policy refused the flow. Listing a policy object does not prove a drop.",
+            "q": "What did the kind lab report after the Cilium 1.20.6 Helm install?",
+            "a": "The Helm install was accepted and kube-proxy replacement was reported as enabled. Hubble flow and L7 drop checks did not finish on that lab kernel.",
             "lines": 3
           },
           {
-            "q": "Which Kubernetes versions did Cilium 1.20.6 list as e2e tested on 24 December 2026?",
-            "a": "1.33 through 1.36. A 1.38 install was unverified against that table.",
+            "q": "What does a Hubble DROPPED verdict name, and how can a Layer 7 HTTP denial differ?",
+            "a": "A DROPPED verdict names the policy that refused a Layer 3 or Layer 4 packet. Layer 7 HTTP denials can return HTTP 403 instead of a packet drop.",
+            "lines": 3
+          },
+          {
+            "q": "Which Kubernetes versions did Cilium 1.20.6 list as e2e tested on 1 January 2027?",
+            "a": "1.33 through 1.36. Kubernetes 1.38 and 1.37 were outside that table.",
             "lines": 2
+          },
+          {
+            "q": "Why is listing a CiliumNetworkPolicy object not proof that a drop ran?",
+            "a": "A CNI must enforce policy. Hubble is the proof. A timeout with no Hubble data is not the same as a correct deny.",
+            "lines": 3
           }
         ]
       }

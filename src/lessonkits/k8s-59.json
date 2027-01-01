@@ -9,7 +9,7 @@
     "description": "Package a chart, publish it to an OCI registry or chart repo, and verify provenance before install.",
     "url": "https://aitamer.news/posts/k8s-from-zero-59-helm-publishing/",
     "source": "src/content/posts/k8s-from-zero-59-helm-publishing.md",
-    "tested": "Helm 4.3.3 helm package wrote web-0.1.0.tgz on 24 Dec 2026",
+    "tested": "Helm 4.3.3 packaged charts and pushed web to a local OCI registry on 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Package with the Chart.yaml version, publish to OCI or an index.yaml repo, and verify a provenance file before you trust the archive."
   },
@@ -32,87 +32,187 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 59.",
+    "intro": "helm package names the archive from Chart.yaml name and version; publish to OCI or an index.yaml repo, and verify a provenance file before you trust the archive.",
     "boards": [
       {
         "title": "Publish targets",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Target",
         "headRole": "Serves",
         "headWhere": "Command",
         "rows": [
           {
             "name": "helm package",
-            "role": "name-version.tgz",
-            "where": "Chart.yaml version"
+            "role": "Writes name-version.tgz from Chart.yaml",
+            "where": "web 0.1.0 becomes web-0.1.0.tgz"
           },
           {
             "name": "chart repo",
-            "role": "index.yaml + tgz",
-            "where": "helm repo add"
+            "role": "HTTP server for index.yaml and packaged charts",
+            "where": "helm repo add, then helm repo update"
           },
           {
             "name": "OCI registry",
-            "role": "chart:version tag",
-            "where": "helm push"
+            "role": "Chart name and version tag come from the archive",
+            "where": "helm push to an oci:// URL without the chart name"
           },
           {
             "name": "provenance",
-            "role": ".prov digest + signature",
-            "where": "helm verify"
+            "role": "Chart.yaml, archive SHA-256 digest, and PGP signature",
+            "where": "helm verify or helm install --verify"
+          },
+          {
+            "name": "plain HTTP",
+            "role": "Local registry needs --plain-http on push and pull",
+            "where": "localhost:5000"
+          }
+        ]
+      },
+      {
+        "title": "Helm 4.3.3 publish notes",
+        "hint": "security release",
+        "headName": "Change",
+        "headRole": "What it means",
+        "headWhere": "When",
+        "rows": [
+          {
+            "name": "registry passwords",
+            "role": "--username and --password go only to the registry host named on the command",
+            "where": "after Helm 4.3.3"
+          },
+          {
+            "name": "dependency verify",
+            "role": "helm dependency build --verify now requires a provenance file",
+            "where": "earlier builds accepted a missing .prov"
+          },
+          {
+            "name": "content cache",
+            "role": "Helm 4 content-cache poisoning was fixed on the v4 line",
+            "where": "clear the cache after upgrade if you fetched untrusted charts"
+          },
+          {
+            "name": "Helm 3 fixes",
+            "role": "Security fixes only until 10 February 2027",
+            "where": "this series uses Helm 4.3.3"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Local lab",
+      "hint": "Helm 4.3.3",
+      "items": [
+        {
+          "who": "1",
+          "what": "Start from the web chart in part 58, or run helm create web."
+        },
+        {
+          "who": "2",
+          "what": "Confirm version: 0.1.0 in Chart.yaml."
+        },
+        {
+          "who": "3",
+          "what": "Run helm package web and check that web-0.1.0.tgz exists."
+        },
+        {
+          "who": "4",
+          "what": "Change version to 0.1.1, package again, and confirm the new file name."
+        },
+        {
+          "who": "5",
+          "what": "Optional: helm repo index . --url https://example.com/charts in a directory that holds the archives, then read index.yaml."
+        }
+      ],
+      "note": "Expected results: each package command writes one .tgz whose name matches the chart name and version. Optional publish lab uses a registry you control. helm registry login and helm package --sign did not run in this lesson."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Package and inspect",
         "commands": [
           {
             "cmd": "helm package web",
-            "note": "archive name must match Chart.yaml"
+            "note": "Helm 4.3.3 wrote web-0.1.0.tgz"
           },
           {
+            "cmd": "helm show chart web-0.1.0.tgz",
+            "note": "print Chart.yaml from the archive"
+          },
+          {
+            "cmd": "helm template smoke web-0.1.0.tgz",
+            "note": "render the packaged chart"
+          },
+          {
+            "cmd": "helm repo index . --url https://example.com/charts",
+            "note": "optional local lab step; then read index.yaml"
+          }
+        ]
+      },
+      {
+        "title": "OCI and provenance",
+        "commands": [
+          {
             "cmd": "helm push web-0.1.0.tgz oci://localhost:5000/helm-charts",
-            "note": "no chart name or tag on the URL"
+            "note": "oci URL has no chart name or tag; local HTTP needs --plain-http"
           },
           {
             "cmd": "helm pull oci://localhost:5000/helm-charts/web --version 0.1.0",
             "note": "pull includes the chart name"
           },
           {
+            "cmd": "helm install myrelease oci://localhost:5000/helm-charts/web --version 0.1.0",
+            "note": "pin --version or a digest"
+          },
+          {
+            "cmd": "helm package --sign --key 'Jane Doe' --keyring path/to/keyring.secret web",
+            "note": "writes the .tgz and .prov; signing did not run here"
+          },
+          {
             "cmd": "helm verify web-0.1.0.tgz",
             "note": "needs the .prov file and the public key"
+          },
+          {
+            "cmd": "helm install --verify myrelease web-0.1.0.tgz",
+            "note": "a failed --verify install stops before render"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Package locally. Registry login and signing were not run in the writing environment.",
+    "intro": "Helm 4.3.3 packaged web-0.1.0.tgz on 1 January 2027, then pushed web-0.1.1.tgz to a local registry at localhost:5000 and pulled it back. No helm registry login or helm package --sign ran: the local registry needed no login, and no signing key was present.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "What file name does helm package write for chart web version 0.1.0?",
-            "a": "web-0.1.0.tgz",
+            "a": "web-0.1.0.tgz. Helm 4.3.3 printed Successfully packaged chart and saved it to that archive.",
             "lines": 2
           },
           {
             "q": "Why must helm push omit the chart name from the OCI URL?",
-            "a": "Helm takes the name from the chart and the tag from the chart version.",
+            "a": "Helm takes the name from the chart and the tag from the chart version. The docs use oci://localhost:5000/helm-charts.",
             "lines": 3
           },
           {
             "q": "What does helm verify check?",
-            "a": "The provenance file: Chart.yaml, the archive digest, and the PGP signature.",
+            "a": "The provenance file: Chart.yaml, the archive SHA-256 digest, and the PGP signature. A missing .prov file is a failure.",
             "lines": 3
           },
           {
             "q": "Until when does Helm 3 receive security fixes?",
-            "a": "10 February 2027.",
+            "a": "10 February 2027. New work in this series uses Helm 4.3.3.",
             "lines": 2
+          },
+          {
+            "q": "What extra flag did Helm 4.3.3 need against localhost:5000?",
+            "a": "--plain-http on helm push and helm pull. Without that flag Helm tried HTTPS and failed.",
+            "lines": 2
+          },
+          {
+            "q": "What did helm dependency build --verify change in Helm 4.3.3?",
+            "a": "It now requires a provenance file. Earlier builds accepted a dependency with no .prov.",
+            "lines": 3
           }
         ]
       }
