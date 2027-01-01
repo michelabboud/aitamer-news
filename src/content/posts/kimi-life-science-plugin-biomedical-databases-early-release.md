@@ -2,6 +2,7 @@
 title: "Moonshot launches early Kimi Life Science Plugin for researchers"
 description: "Kimi's early Life Science Plugin bundles 20 research skills and connects to more than 10 biomedical databases in Kimi Work and on Kimi.ai."
 pubDate: "2026-12-30T20:07:00Z"
+specimen: 1936
 section: tools
 subsection: agents
 tags:

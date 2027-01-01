@@ -2,6 +2,7 @@
 title: "ByteDance opens invite-only preview of SeedWorld 1.0 world model"
 description: "ByteDance's SeedWorld 1.0 Preview generates interactive worlds with synchronized sound. Access is limited to invited partners and a waitlist."
 pubDate: "2026-12-30T19:37:00Z"
+specimen: 1935
 section: models
 subsection: movie-gen
 tags:
