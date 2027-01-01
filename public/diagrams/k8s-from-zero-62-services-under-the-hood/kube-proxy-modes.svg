@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" role="img" aria-labelledby="t d">
+<title id="t">kube-proxy modes on Linux</title>
+<desc id="d">Linux kube-proxy can program iptables, IPVS, or nftables. The virtual-ips page says the default in Kubernetes 1.38 is iptables, with a later default change to nftables.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #0078d4; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" width="820" height="420"/>
+<rect class="boxa" x="40" y="90" width="230" height="140" rx="8"/>
+<text class="th" x="155.0" y="112" text-anchor="middle">iptables</text>
+<text class="ts" x="155.0" y="218" text-anchor="middle">rules per Service and endpoint</text>
+<rect class="boxb" x="295" y="90" width="230" height="140" rx="8"/>
+<text class="th" x="410.0" y="112" text-anchor="middle">IPVS</text>
+<text class="ts" x="410.0" y="218" text-anchor="middle">kernel virtual server</text>
+<rect class="boxs" x="550" y="90" width="230" height="140" rx="8"/>
+<text class="th" x="665.0" y="112" text-anchor="middle">nftables</text>
+<text class="ts" x="665.0" y="218" text-anchor="middle">newer netfilter API</text>
+<rect class="box" x="80" y="270" width="660" height="100" rx="8"/>
+<text class="th" x="410.0" y="292" text-anchor="middle">Set the mode explicitly</text>
+<text class="ts" x="410.0" y="358" text-anchor="middle">so an upgrade does not change the data plane by surprise</text>
+</svg>
