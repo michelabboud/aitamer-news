@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="t d">
+<title id="t">Ingress controllers and Gateway controllers after ingress-nginx</title>
+<desc id="d">The Ingress API is still part of Kubernetes. The ingress-nginx controller was retired on 24 March 2026 and its GitHub repository is archived. Gateway API is the newer interface, with GatewayClass, Gateway, and HTTPRoute. Traefik implements both. NGINX Gateway Fabric and Envoy Gateway implement Gateway API. Contour implements Ingress, its HTTPProxy, and Gateway API, on Envoy. Emissary-ingress is an Envoy-based gateway and remains a CNCF incubating project. Cloud controllers attach to a provider load balancer.</desc>
+
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="520" rx="12"/>
+<text class="th" x="24" y="32">The API stayed. One controller was retired.</text>
+<rect class="box" x="20" y="56" width="370" height="150" rx="10"/>
+<text class="tm" x="34" y="80">Ingress API, still present</text>
+<text class="ts" x="34" y="98">you still need a controller</text>
+<text class="ts" x="34" y="116">ingress-nginx: retired</text>
+<text class="ts" x="34" y="134">24 March 2026, repo archived</text>
+<text class="ts" x="34" y="152">no further security fixes</text>
+<text class="ts" x="34" y="170">existing installs keep running</text>
+<text class="ts" x="34" y="188">not a drop-in to replace</text>
+<rect class="boxc" x="410" y="56" width="370" height="150" rx="10"/>
+<text class="tc" x="424" y="80">Gateway API</text>
+<text class="ts" x="424" y="98">GatewayClass, Gateway</text>
+<text class="ts" x="424" y="116">HTTPRoute, and others</text>
+<text class="ts" x="424" y="134">role split from lesson 19</text>
+<text class="ts" x="424" y="152">several controllers</text>
+<text class="ts" x="424" y="170">also not a silent swap</text>
+<text class="ts" x="424" y="188">routes are a new kind</text>
+<rect class="boxb" x="20" y="226" width="180" height="140" rx="10"/>
+<text class="tm" x="34" y="250">Traefik</text>
+<text class="ts" x="34" y="268">Ingress and</text>
+<text class="ts" x="34" y="286">Gateway API</text>
+<text class="ts" x="34" y="304">MIT licence</text>
+<text class="ts" x="34" y="322">Traefik Labs</text>
+<rect class="boxn" x="212" y="226" width="180" height="140" rx="10"/>
+<text class="tm" x="226" y="250">NGINX Gateway</text>
+<text class="ts" x="226" y="268">Fabric</text>
+<text class="ts" x="226" y="286">Gateway API</text>
+<text class="ts" x="226" y="304">Apache-2.0</text>
+<text class="ts" x="226" y="322">F5 NGINX</text>
+<rect class="boxs" x="404" y="226" width="180" height="140" rx="10"/>
+<text class="tm" x="418" y="250">Envoy Gateway</text>
+<text class="ts" x="418" y="268">Gateway API</text>
+<text class="ts" x="418" y="286">Apache-2.0</text>
+<text class="ts" x="418" y="304">Envoy data plane</text>
+<text class="ts" x="418" y="322">quickstart helm</text>
+<rect class="box" x="596" y="226" width="180" height="140" rx="10"/>
+<text class="tm" x="610" y="250">Contour</text>
+<text class="ts" x="610" y="268">Envoy, HTTPProxy</text>
+<text class="ts" x="610" y="286">CNCF incubating</text>
+<text class="ts" x="610" y="304">since 7 July 2020</text>
+<text class="ts" x="610" y="322">Apache-2.0</text>
+<rect class="panel" x="20" y="384" width="756" height="110" rx="10"/>
+<text class="ts" x="34" y="408">Emissary-ingress: Envoy, Apache-2.0, CNCF incubating since 13 April 2021.</text>
+<text class="ts" x="34" y="426">Cloud: the provider's own controller publishes a load balancer address.</text>
+<text class="ts" x="34" y="444">kind: install a controller and port-forward. There is no public address.</text>
+
+</svg>

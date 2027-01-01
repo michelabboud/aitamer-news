@@ -1,0 +1,119 @@
+{
+  "$comment": "Lesson-kit content for lesson 77. Facts are copied from the lesson post.",
+  "slug": "k8s-77",
+  "campaign": "k8s-77",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 77,
+    "title": "Kubernetes from Zero, part 77: cert-manager and ExternalDNS, as they are",
+    "shortTitle": "cert-manager and ExternalDNS",
+    "description": "What cert-manager and ExternalDNS do, which issuer works on kind, and the licence and governance pages behind each project.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-77-cert-manager-and-external-dns/",
+    "source": "src/content/posts/k8s-from-zero-77-cert-manager-and-external-dns.md",
+    "tested": "Docs checked 1 Dec 2026 against the cited pages. No live cluster run.",
+    "cluster": "kind, with the caveats in the lesson",
+    "rule": "cert-manager writes a TLS Secret. ExternalDNS writes records at a DNS provider. On kind, a self-signed issuer can finish. A public challenge and a public zone cannot."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-77.jpg",
+    "alt": "A cream envelope and a coral wax disc sit beside a blank slate signpost, on torn sand and navy paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Lesson 78, ingress and Gateway controllers after ingress-nginx",
+    "summary": "The retired ingress-nginx controller and the other controllers' own pages.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "cert-manager and ExternalDNS.",
+    "boards": [
+      {
+        "title": "The two controllers",
+        "hint": "from the lesson",
+        "headName": "Name",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "cert-manager",
+            "role": "Renews a TLS cert into a Secret, or can keep the key on the node.",
+            "where": "CNCF graduated 29 Sep 2024"
+          },
+          {
+            "name": "HTTP-01",
+            "role": "Serves a key at an HTTP URL the ACME server must reach.",
+            "where": "kind has no public address"
+          },
+          {
+            "name": "DNS-01",
+            "role": "Writes a TXT record, then the ACME server looks it up.",
+            "where": "needs a DNS account"
+          },
+          {
+            "name": "ExternalDNS",
+            "role": "Updates a provider. It is not a DNS server.",
+            "where": "Apache-2.0, kubernetes-sigs"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What to remember",
+      "hint": "from the lesson",
+      "items": [
+        {
+          "who": "owner",
+          "what": "Set --txt-owner-id once per cluster and do not share it."
+        },
+        {
+          "who": "policy",
+          "what": "upsert-only never deletes. sync deletes records this owner created."
+        },
+        {
+          "who": "together",
+          "what": "Both can watch one Ingress. They do not call each other."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "DNS dry run",
+        "commands": [
+          {
+            "cmd": "kubectl annotate service nginx external-dns.kubernetes.io/hostname=nginx.example.org.",
+            "note": "the docs' example annotation"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers are in the lesson. Several steps cannot finish on a default kind cluster. The lesson says which ones.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "What can finish on kind, and what cannot?",
+            "a": "A private or self-signed issuer can write a Secret. Public HTTP-01 and a real DNS zone cannot, because kind is not on the internet.",
+            "lines": 3
+          },
+          {
+            "q": "What is ExternalDNS not?",
+            "a": "It is not a DNS server. Cluster DNS still answers in-cluster names. ExternalDNS only calls a provider API.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

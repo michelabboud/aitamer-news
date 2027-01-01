@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" role="img" aria-labelledby="t d">
+<title id="t">What an SBOM lists for one image</title>
+<desc id="d">An SBOM is a list of components in an image or a filesystem. Trivy can write SPDX or CycloneDX. Each component has a name, a version, and often a license and a hash. Packages point at the packages they depend on. CycloneDX output from trivy image does not include vulnerabilities unless you set scanners to vuln. The SBOM describes contents. It is not a signature.</desc>
+
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="460" rx="12"/>
+<text class="th" x="24" y="32">A bill of materials, not a verdict</text>
+<rect class="boxc" x="24" y="64" width="240" height="150" rx="10"/>
+<text class="tc" x="38" y="88">one component</text>
+<text class="ts" x="38" y="106">name: musl</text>
+<text class="ts" x="38" y="124">version: 1.2.x</text>
+<text class="ts" x="38" y="142">license, when known</text>
+<text class="ts" x="38" y="160">hash of the package</text>
+<text class="ts" x="38" y="178">purl, if present</text>
+<line class="ln" x1="264" y1="140" x2="310" y2="140" marker-end="url(#ah)"/>
+<rect class="boxb" x="310" y="64" width="230" height="150" rx="10"/>
+<text class="tm" x="324" y="88">relationships</text>
+<text class="ts" x="324" y="106">image contains OS</text>
+<text class="ts" x="324" y="124">OS contains package</text>
+<text class="ts" x="324" y="142">package depends on</text>
+<text class="ts" x="324" y="160">another package</text>
+<text class="ts" x="324" y="178">SPDX or CycloneDX</text>
+<line class="lnb" x1="540" y1="140" x2="570" y2="140" marker-end="url(#ahb)"/>
+<rect class="boxn" x="570" y="64" width="206" height="150" rx="10"/>
+<text class="tm" x="584" y="88">not included</text>
+<text class="ts" x="584" y="106">unless you ask</text>
+<text class="ts" x="584" y="124">vuln findings</text>
+<text class="ts" x="584" y="142">a signature</text>
+<text class="ts" x="584" y="160">who built it</text>
+<text class="ts" x="584" y="178">the cluster policy</text>
+<rect class="panel" x="24" y="250" width="752" height="170" rx="10"/>
+<text class="tm" x="38" y="274">Two formats Trivy writes</text>
+<text class="ts" x="38" y="292">trivy image --format spdx-json writes SPDX JSON.</text>
+<text class="ts" x="38" y="310">trivy image --format cyclonedx writes CycloneDX.</text>
+<text class="ts" x="38" y="328">The docs say cyclonedx format disables security scanning</text>
+<text class="ts" x="38" y="346">until you pass --scanners vuln.</text>
+<text class="ts" x="38" y="364">Keep the SBOM next to the digest you scanned.</text>
+
+</svg>

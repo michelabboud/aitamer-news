@@ -1,0 +1,119 @@
+{
+  "$comment": "Lesson-kit content for lesson 74. Facts are copied from the lesson post.",
+  "slug": "k8s-74",
+  "campaign": "k8s-74",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 74,
+    "title": "Kubernetes from Zero, part 74: one rule in ValidatingAdmissionPolicy, Kyverno, and Gatekeeper",
+    "shortTitle": "One rule in three policy engines",
+    "description": "CEL admission policies in the API server, Kyverno, and OPA Gatekeeper, on the same image-tag rule, in audit and in enforce.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-74-policy-engines/",
+    "source": "src/content/posts/k8s-from-zero-74-policy-engines.md",
+    "tested": "Docs checked 1 Dec 2026 against the cited pages. No live cluster run.",
+    "cluster": "kind, with the caveats in the lesson",
+    "rule": "ValidatingAdmissionPolicy is CEL inside the API server. Kyverno and Gatekeeper are webhooks. Audit records a miss. Enforce refuses the object."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-74.jpg",
+    "alt": "Three paper gatehouses, slate, coral, and sand, stand over a navy path, and a cream card is held in the coral arch.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Lesson 75, audit logs, Falco, and kernel controls",
+    "summary": "API audit, Falco, seccomp, AppArmor, and user namespaces.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "One rule in three policy engines.",
+    "boards": [
+      {
+        "title": "The same rule",
+        "hint": "from the lesson",
+        "headName": "Name",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "VAP",
+            "role": "CEL in kube-apiserver. Stable since v1.30.",
+            "where": "validationActions Deny, Warn, Audit"
+          },
+          {
+            "name": "Kyverno",
+            "role": "failureAction Enforce or Audit. The old field is deprecated.",
+            "where": "PolicyReport when Auditing"
+          },
+          {
+            "name": "Gatekeeper",
+            "role": "ConstraintTemplate plus Constraint. OPA evaluates Rego.",
+            "where": "deny, or a reporting action"
+          },
+          {
+            "name": "failurePolicy",
+            "role": "Fail or Ignore when the policy machinery breaks.",
+            "where": "not the same as Audit"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What to remember",
+      "hint": "from the lesson",
+      "items": [
+        {
+          "who": "pair",
+          "what": "Deny and Warn together are refused on a ValidatingAdmissionPolicyBinding."
+        },
+        {
+          "who": "scope",
+          "what": "The sample CEL checks containers only. Add init and ephemeral containers if you mean all of them."
+        },
+        {
+          "who": "kind",
+          "what": "The CEL policy needs no extra install. The webhooks do."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Policy",
+        "commands": [
+          {
+            "cmd": "kubectl apply -f disallow-latest-tag.yaml",
+            "note": "policy plus binding, from the lesson"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers are in the lesson. Several steps cannot finish on a default kind cluster. The lesson says which ones.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "What does validationActions Audit do, compared with Deny?",
+            "a": "Audit records the failure and stores the object. Deny rejects the request so etcd does not store it.",
+            "lines": 3
+          },
+          {
+            "q": "What is failurePolicy for?",
+            "a": "Misconfiguration or a CEL error, or a webhook that is down. Fail rejects. Ignore skips the policy. It is not audit mode.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

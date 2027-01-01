@@ -1,0 +1,168 @@
+{
+  "$comment": "Lesson-kit content for lesson 72. Facts are copied from the lesson post.",
+  "slug": "k8s-72",
+  "campaign": "k8s-72",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 72,
+    "title": "Kubernetes from Zero, part 72: encryption at rest and three ways to keep a secret out of git",
+    "shortTitle": "Encryption at rest and three ways to keep a secret out of git",
+    "description": "How a Secret is stored in etcd, what KMS v2 changes, and how External Secrets, Sealed Secrets, and the Secrets Store CSI driver differ.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-72-secrets-management/",
+    "source": "src/content/posts/k8s-from-zero-72-secrets-management.md",
+    "tested": "Docs checked 1 Dec 2026 against the cited pages. No live cluster run.",
+    "cluster": "kind, with the caveats in the lesson",
+    "rule": "A Secret is still base64 in the API. Encryption at rest changes etcd. The three operators change where the value is born, and only one of them can skip the Secret object."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-72.jpg",
+    "alt": "A slate paper strongbox with a coral wax seal holds a cream envelope in its slot, on torn navy and sand paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Lesson 73, scan an image, write an SBOM, and verify a signature",
+    "summary": "Image digests, Trivy SBOMs, cosign, and admission verification.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Encryption at rest and three ways to keep a secret out of git.",
+    "boards": [
+      {
+        "title": "Providers",
+        "hint": "from the lesson",
+        "headName": "Name",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "identity",
+            "role": "No encryption. The default when the flag is absent.",
+            "where": "first means plaintext writes"
+          },
+          {
+            "name": "aescbc",
+            "role": "AES-CBC. The docs call it weak. The key sits on the node.",
+            "where": "prefix k8s:enc:aescbc:v1:"
+          },
+          {
+            "name": "kms v2",
+            "role": "Envelope encryption. Stable since v1.29. KEK stays in the KMS.",
+            "where": "prefix k8s:enc:kms:v2:"
+          },
+          {
+            "name": "KMS v1",
+            "role": "Deprecated since v1.28 and disabled by default since v1.29.",
+            "where": "do not enable for a new cluster"
+          }
+        ]
+      },
+      {
+        "title": "Operators",
+        "hint": "from the lesson",
+        "headName": "Name",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "External Secrets",
+            "role": "Copies a remote value into a Secret on a refresh interval.",
+            "where": "needs real credentials"
+          },
+          {
+            "name": "Sealed Secrets",
+            "role": "Ciphertext in git. Only that cluster's controller unseals it.",
+            "where": "default scope is strict"
+          },
+          {
+            "name": "CSI store",
+            "role": "Mounts provider objects as files. A Secret is optional.",
+            "where": "driver is privileged"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What to remember",
+      "hint": "from the lesson",
+      "items": [
+        {
+          "who": "kind",
+          "what": "A default kind API server does not set --encryption-provider-config, and it has no KMS socket."
+        },
+        {
+          "who": "rewrite",
+          "what": "Keep identity at the end until kubectl replace has rewritten every Secret."
+        },
+        {
+          "who": "seal",
+          "what": "Sealed Secrets can run on kind. The other two need a real backend."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "etcd",
+        "commands": [
+          {
+            "cmd": "kubectl get secrets --all-namespaces -o json | kubectl replace -f -",
+            "note": "rewrite so the first provider encrypts"
+          }
+        ]
+      },
+      {
+        "title": "seal and mount",
+        "commands": [
+          {
+            "cmd": "kubeseal --cert mycert.pem < secret.yaml > sealed-secret.json",
+            "note": "commit the sealed file, not the Secret"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers are in the lesson. Several steps cannot finish on a default kind cluster. The lesson says which ones.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Which provider encrypts a write, and what is identity for?",
+            "a": "The first provider encrypts writes. identity stores plaintext. Leave it last until old Secrets are rewritten, then remove it.",
+            "lines": 3
+          },
+          {
+            "q": "What does a SealedSecret strict scope bind?",
+            "a": "The name and the namespace. Changing either makes decryption fail. cluster-wide is the scope that allows any name and namespace.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Explain",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Why is kubectl get secret still base64 after encryption at rest?",
+            "a": "Encryption changes the bytes in etcd. The API decrypts on read. kubectl shows the Secret, which is base64.",
+            "lines": 3
+          },
+          {
+            "q": "Why can kind not demonstrate KMS v2?",
+            "a": "KMS v2 needs a gRPC plugin on a Unix socket on the same host as the API server, and a remote key. kind ships neither.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

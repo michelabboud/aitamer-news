@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" role="img" aria-labelledby="t d">
+<title id="t">What an expired leaf breaks, and what it does not</title>
+<desc id="d">An expired API server certificate breaks TLS to the API. kubectl cannot talk to the cluster, and controllers cannot either. An expired kubelet client certificate makes that node fail authentication, which shows up as the node not staying Ready. An expired etcd client certificate stops the API server talking to etcd. The CA certificates last about ten years, so a one-year leaf expires while the CA is still valid. Renew the leaf. Replacing the CA is a different, wider change. kind stores these files inside the control-plane container.</desc>
+
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3424; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="470" rx="12"/>
+<text class="th" x="24" y="32">The leaf expires. The CA usually has years left.</text>
+<rect class="boxc" x="20" y="64" width="240" height="160" rx="10"/>
+<text class="tc" x="34" y="88">apiserver leaf</text>
+<text class="ts" x="34" y="106">clients fail TLS</text>
+<text class="ts" x="34" y="124">kubectl times out</text>
+<text class="ts" x="34" y="142">or shows x509</text>
+<text class="ts" x="34" y="160">renew, then restart</text>
+<text class="ts" x="34" y="178">the static Pod</text>
+<text class="ts" x="34" y="196">admin.conf too</text>
+<rect class="boxn" x="280" y="64" width="240" height="160" rx="10"/>
+<text class="tm" x="294" y="88">kubelet client</text>
+<text class="ts" x="294" y="106">node auth fails</text>
+<text class="ts" x="294" y="124">NotReady follows</text>
+<text class="ts" x="294" y="142">rotation should</text>
+<text class="ts" x="294" y="160">have renewed it</text>
+<text class="ts" x="294" y="178">check CSR list</text>
+<text class="ts" x="294" y="196">if it stuck Pending</text>
+<rect class="boxb" x="540" y="64" width="236" height="160" rx="10"/>
+<text class="tm" x="554" y="88">etcd client leaf</text>
+<text class="ts" x="554" y="106">API cannot reach</text>
+<text class="ts" x="554" y="124">etcd</text>
+<text class="ts" x="554" y="142">API logs the dial</text>
+<text class="ts" x="554" y="160">renew etcd client</text>
+<text class="ts" x="554" y="178">on every control</text>
+<text class="ts" x="554" y="196">plane node</text>
+<rect class="panel" x="20" y="250" width="756" height="180" rx="10"/>
+<text class="tm" x="34" y="274">A safe order</text>
+<text class="ts" x="34" y="292">kubeadm certs check-expiration, on each control-plane node.</text>
+<text class="ts" x="34" y="310">Renew leaves while the CA key is still on disk.</text>
+<text class="ts" x="34" y="328">If the CA key was removed, kubeadm is in external CA mode</text>
+<text class="ts" x="34" y="346">and will not renew. You renew elsewhere.</text>
+<text class="ts" x="34" y="364">Copy the new admin.conf into the kubeconfig you actually use.</text>
+<text class="ts" x="34" y="382">kind: docker exec into the control-plane container to see the files.</text>
+
+</svg>
