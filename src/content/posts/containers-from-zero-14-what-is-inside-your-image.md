@@ -20,7 +20,7 @@ lessonKit:
   id: containers-14
 wildness:
   rating: 1
-  verified: "Built an SPDX SBOM with BuildKit and scanned notes-web with Trivy, 23 Dec 2026"
+  verified: "Built an SPDX SBOM with BuildKit and scanned notes-web with Trivy, 1 Jan 2027"
   claimed: "SBOM flags and scanner choice are quoted from Docker docs and the Trivy project page"
 verdict: "List what the image contains, scan that image, then rebuild from a newer base."
 sources:
@@ -54,7 +54,7 @@ sources:
 - **Optional lab:** about 20 minutes, plus the first Trivy database download.
 - **Optional advanced step:** about 5 minutes.
 
-You need the notes project from part 13 and Buildx. Engine 29.1.3, Compose 2.40.3, Buildx 0.30.1, 23 December 2026. Scan results change as advisory databases change; the lesson records what this run printed.
+You need the notes project from part 13 and Buildx. Engine 29.10.2, Compose v5.8.1, Buildx 0.39.1, 1 January 2027. Scan results change as advisory databases change; the lesson records what this run printed.
 
 ## What you will build
 
@@ -86,7 +86,7 @@ A scan is a snapshot. New advisories appear after you ship. Re-scan after a rebu
 
 ## Optional lab: SBOM, then scan
 
-This lab is optional. Commands ran on 23 December 2026.
+This lab is optional. Commands ran on 1 January 2027.
 
 > **Safety: the scan reads the image and the Docker socket.** Mounting `/var/run/docker.sock` lets Trivy see local images. Do that only on a machine you control. The lab does not publish a new port. Trivy downloads its database on first run.
 
@@ -96,7 +96,7 @@ This lab is optional. Commands ran on 23 December 2026.
 cd ~/notes
 docker buildx build --sbom=true --output type=local,dest=/tmp/notes-sbom .
 ls /tmp/notes-sbom/sbom.spdx.json
-python3 -c "import json; d=json.load(open('/tmp/notes-sbom/sbom.spdx.json')); print(len(d['packages']))"
+python3 -c "import json; d=json.load(open('/tmp/notes-sbom/sbom.spdx.json')); print(len(d['predicate']['packages']))"
 ```
 
 ```text
@@ -104,7 +104,7 @@ python3 -c "import json; d=json.load(open('/tmp/notes-sbom/sbom.spdx.json')); pr
 127
 ```
 
-The SPDX file listed packages such as `apt` `3.0.4` and `bash` `5.2.37-2+b10`. Your count will differ.
+The SPDX file listed packages such as `apt` `3.0.4` and `bash` `5.2.37-2+b10`. Your count will differ. Current Buildx writes an in-toto statement, so the SPDX package list is under `predicate`.
 
 **2. Scan with Trivy.**
 
@@ -112,7 +112,7 @@ The SPDX file listed packages such as `apt` `3.0.4` and `bash` `5.2.37-2+b10`. Y
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL notes-web:latest
 ```
 
-This run reported HIGH findings on OS packages, including several `util-linux` CVEs, and `setuptools` `CVE-2025-47273` HIGH, installed `70.3.0`, fixed version `78.1.1`. Treat those IDs as what one scan printed on 23 December 2026. Run the scan yourself and read your own table.
+This run reported 66 HIGH OS findings and no CRITICAL findings, including `util-linux` `CVE-2026-76642`, and `setuptools` `CVE-2025-47273` HIGH, installed `70.3.0`, fixed version `78.1.1`. Treat those IDs as what one scan printed on 1 January 2027. Run the scan yourself and read your own table.
 
 **3. Rebuild, do not patch.**
 
@@ -174,7 +174,7 @@ items:
         text: "Build and write the SBOM next to the exported files."
       - token: "ls /tmp/notes-sbom/sbom.spdx.json"
         text: "Confirm the SPDX file is there."
-      - token: "python3 -c \"import json; d=json.load(open('/tmp/notes-sbom/sbom.spdx.json')); print(len(d['packages']))\""
+      - token: "python3 -c \"import json; d=json.load(open('/tmp/notes-sbom/sbom.spdx.json')); print(len(d['predicate']['packages']))\""
         text: "Count the packages the SBOM listed."
 ```
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 390" role="img" aria-labelledby="t d">
 <title id="t">A tag can move; a digest names one image</title>
-<desc id="d">Tag 11 first pointed at digest sha256:c96009be... After docker tag of the build stage and a second push, tag 11 pointed at sha256:d53c61fe.... Pulling by digest still fetches the first image.</desc>
+<desc id="d">Tag 11 first pointed at digest sha256:950e056a... After docker tag of the build stage and a second push, tag 11 pointed at sha256:063aa555.... Pulling by digest still fetches the first image.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
@@ -51,15 +51,15 @@
 <rect class="box" x="40" y="70" width="340" height="140" rx="10"/>
 <text class="th" x="60" y="100">First push</text>
 <text class="tm" x="60" y="130">notes-web:11</text>
-<text class="ts" x="60" y="155">digest c96009be53e7...</text>
+<text class="ts" x="60" y="155">digest 950e056a53e7...</text>
 <text class="ts" x="60" y="180">the runtime image</text>
 <rect class="boxc" x="420" y="70" width="340" height="140" rx="10"/>
 <text class="th" x="440" y="100">Second push, same tag</text>
 <text class="tm" x="440" y="130">notes-web:11</text>
-<text class="ts" x="440" y="155">digest d53c61fe49e4...</text>
+<text class="ts" x="440" y="155">digest 063aa55549e4...</text>
 <text class="ts" x="440" y="180">now the build stage</text>
 <rect class="boxs" x="40" y="240" width="720" height="120" rx="10"/>
-<text class="tb" x="400" y="280" text-anchor="middle">Rollback: pull 127.0.0.1:5000/notes-web@sha256:c96009be...</text>
+<text class="tb" x="400" y="280" text-anchor="middle">Rollback: pull 127.0.0.1:5000/notes-web@sha256:950e056a...</text>
 <text class="ts" x="400" y="310" text-anchor="middle">The digest still names the first image. The tag does not.</text>
 <text class="ts" x="400" y="335" text-anchor="middle">imagetools inspect prints the digest the registry currently serves.</text>
 

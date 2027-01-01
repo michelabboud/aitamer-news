@@ -20,7 +20,7 @@ lessonKit:
   id: containers-16
 wildness:
   rating: 1
-  verified: "Set json-file max-size 1m max-file 3 on notes web and read compose logs, 23 Dec 2026"
+  verified: "Set json-file max-size 1m max-file 3 on notes web and read compose logs, 1 Jan 2027"
   claimed: "Driver defaults are quoted from the json-file and local logging driver pages"
 verdict: "Give each service a log driver with a size cap, and write request lines to stdout so docker logs can see them."
 sources:
@@ -56,7 +56,7 @@ sources:
 - **Optional lab:** about 15 minutes.
 - **Optional advanced step:** about 4 minutes.
 
-You need the notes project from part 15. Engine 29.1.3, Compose 2.40.3, 23 December 2026.
+You need the notes project from part 15. Engine 29.10.2, Compose v5.8.1, 1 January 2027.
 
 ## What you will build
 
@@ -84,7 +84,7 @@ The [view logs page](https://docs.docker.com/engine/logging/) says `docker logs`
 
 ## Optional lab: rotate, then filter
 
-This lab is optional. Commands ran on 23 December 2026.
+This lab is optional. Commands ran on 1 January 2027.
 
 > **Safety: this lab recreates the web container.** The notes volume stays. A 1m cap is small enough to see rotation on a busy service; this lab's traffic will not fill it. To undo, remove the `logging` block and recreate `web`.
 

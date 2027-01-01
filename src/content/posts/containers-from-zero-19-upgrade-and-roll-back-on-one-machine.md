@@ -20,7 +20,7 @@ lessonKit:
   id: containers-19
 wildness:
   rating: 1
-  verified: "Mounted a Compose secret, rebuilt web, rolled back by tag, 23 Dec 2026"
+  verified: "Mounted a Compose secret, rebuilt web, rolled back by tag, 1 Jan 2027"
   claimed: "Minor versus major PostgreSQL upgrades are quoted from the PostgreSQL 18 documentation"
 verdict: "Backup first, start the new image, smoke-test, and keep the previous image tagged so you can retag it to roll back."
 sources:
@@ -56,7 +56,7 @@ sources:
 - **Optional lab:** about 20 minutes.
 - **Optional advanced step:** about 5 minutes.
 
-You need the notes project from part 18, with the proxy in front. Engine 29.1.3, Compose 2.40.3, PostgreSQL 18.7 in this lab, 23 December 2026.
+You need the notes project from part 18, with the proxy in front. Engine 29.10.2, Compose v5.8.1, PostgreSQL 18.7 in this lab, 1 January 2027.
 
 ## What you will build
 
@@ -82,7 +82,7 @@ The [PostgreSQL 18 upgrade page](https://www.postgresql.org/docs/18/upgrading.ht
 
 ## Optional lab: secret, upgrade, smoke test
 
-This lab is optional. Commands ran on 23 December 2026.
+This lab is optional. Commands ran on 1 January 2027.
 
 > **Safety: this lab writes a password file next to Compose and recreates `db`.** The existing volume keeps the old password inside PostgreSQL. `POSTGRES_PASSWORD_FILE` matters on first init. Do not commit `db_password.txt`. To undo, restore `POSTGRES_PASSWORD` in Compose and delete the secret file.
 

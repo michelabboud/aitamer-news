@@ -20,7 +20,7 @@ lessonKit:
   id: containers-12
 wildness:
   rating: 1
-  verified: "Pushed notes-web to registry:3, overwrote tag 11, pinned postgres by digest, 23 Dec 2026"
+  verified: "Pushed notes-web to registry:3, overwrote tag 11, pinned postgres by digest, 1 Jan 2027"
   claimed: "Registry run instructions are quoted from the official registry image page"
 verdict: "A tag is a movable name. A digest names one image. Keep the digest when you need to roll back."
 sources:
@@ -54,7 +54,7 @@ sources:
 - **Optional lab:** about 20 minutes.
 - **Optional advanced step:** about 5 minutes.
 
-You need the `notes` project from part 11, with the multi-stage image already built. This lab publishes `127.0.0.1:5000` for the registry and keeps the notes app on `127.0.0.1:8080`. Versions: Docker Engine 29.1.3, Compose 2.40.3, Buildx 0.30.1, 23 December 2026.
+You need the `notes` project from part 11, with the multi-stage image already built. This lab publishes `127.0.0.1:5000` for the registry and keeps the notes app on `127.0.0.1:8080`. Versions: Docker Engine 29.10.2, Compose v5.8.1, Buildx 0.39.1, 1 January 2027.
 
 ## What you will build
 
@@ -74,7 +74,7 @@ Compose can push too. The [compose push reference](https://docs.docker.com/refer
 
 ## Optional lab: push, overwrite, pin
 
-This lab is optional. Every command ran on 23 December 2026 with Engine 29.1.3, Compose 2.40.3 and Buildx 0.30.1.
+This lab is optional. Every command ran on 1 January 2027 with Engine 29.10.2, Compose v5.8.1 and Buildx 0.39.1.
 
 > **Safety: this lab publishes port 5000 on 127.0.0.1 and can overwrite a local tag.** It starts a registry container named `registry`. It does not delete the notes volume. If port 5000 is busy, the registry fails to start. The registry has no TLS and no login; do not publish it on `0.0.0.0`. To undo, `docker rm -f registry` and leave the notes app running.
 
@@ -90,9 +90,9 @@ docker buildx imagetools inspect 127.0.0.1:5000/notes-web:11
 
 ```text
 {}
-11: digest: sha256:c96009be53e7e6d1d7c208c2ada7426a13b1915f0f8d765e5ceca4c471c90a2b size: 856
+11: digest: sha256:950e056a04b32e063bf555ad674bed329f19a0ca3d50e69c78e5e2f2ee439edb size: 856
 Name:      127.0.0.1:5000/notes-web:11
-Digest:    sha256:c96009be53e7e6d1d7c208c2ada7426a13b1915f0f8d765e5ceca4c471c90a2b
+Digest:    sha256:950e056a04b32e063bf555ad674bed329f19a0ca3d50e69c78e5e2f2ee439edb
 ```
 
 `{}` is the registry answering the version check. Write down the digest. Yours will differ.
@@ -103,17 +103,17 @@ Digest:    sha256:c96009be53e7e6d1d7c208c2ada7426a13b1915f0f8d765e5ceca4c471c90a
 docker tag notes-web:build 127.0.0.1:5000/notes-web:11
 docker push 127.0.0.1:5000/notes-web:11
 docker buildx imagetools inspect 127.0.0.1:5000/notes-web:11
-docker pull 127.0.0.1:5000/notes-web@sha256:c96009be53e7e6d1d7c208c2ada7426a13b1915f0f8d765e5ceca4c471c90a2b
+docker pull 127.0.0.1:5000/notes-web@sha256:950e056a04b32e063bf555ad674bed329f19a0ca3d50e69c78e5e2f2ee439edb
 ```
 
 ```text
-11: digest: sha256:d53c61fe49e432af968c3add9f6b533bb551b7d9c7357487056ba0e18ec3b44e size: 2054
-Digest:    sha256:d53c61fe49e432af968c3add9f6b533bb551b7d9c7357487056ba0e18ec3b44e
+11: digest: sha256:063aa555030090e57b014e993aa0ac1c73dd6517c8911b0d7e9d10c853cfbe81 size: 856
+Digest:    sha256:063aa555030090e57b014e993aa0ac1c73dd6517c8911b0d7e9d10c853cfbe81
 ```
 
 Tag `11` now names the build stage from part 11. The first digest still names the runtime image. Use your own digests from step 1.
 
-![Tag 11 first pointed at digest sha256:c96009be.... After docker tag of the build stage and a second push, tag 11 pointed at sha256:d53c61fe.... Pulling by digest still fetches the first image.](/diagrams/containers-from-zero-12-tags-digests-and-a-registry-of-your-own/tag-versus-digest.svg)
+![Tag 11 first pointed at digest sha256:950e056a.... After docker tag of the build stage and a second push, tag 11 pointed at sha256:063aa555.... Pulling by digest still fetches the first image.](/diagrams/containers-from-zero-12-tags-digests-and-a-registry-of-your-own/tag-versus-digest.svg)
 
 **3. Pin PostgreSQL by digest.**
 
@@ -133,7 +133,7 @@ In `compose.yaml`, replace `image: postgres:18-alpine` with that digest form, us
 
 Then `docker compose up -d --wait`. The running database does not change until you recreate `db`. The pin matters the next time Compose pulls.
 
-![compose.yaml image field uses postgres@sha256:8b91ad9fee48... which was the digest of postgres:18-alpine on 23 December 2026. A tag can move when Docker Hub publishes a new 18-alpine. The digest cannot.](/diagrams/containers-from-zero-12-tags-digests-and-a-registry-of-your-own/pin-postgres.svg)
+![compose.yaml image field uses postgres@sha256:8b91ad9fee48... which was the digest of postgres:18-alpine on 1 January 2027. A tag can move when Docker Hub publishes a new 18-alpine. The digest cannot.](/diagrams/containers-from-zero-12-tags-digests-and-a-registry-of-your-own/pin-postgres.svg)
 
 ## Optional advanced: Compose build and push
 
@@ -210,7 +210,7 @@ items:
         text: "The tag now names a different digest."
       - token: "docker buildx imagetools inspect 127.0.0.1:5000/notes-web:11"
         text: "Confirm the tag moved."
-      - token: "docker pull 127.0.0.1:5000/notes-web@sha256:c96009be53e7e6d1d7c208c2ada7426a13b1915f0f8d765e5ceca4c471c90a2b"
+      - token: "docker pull 127.0.0.1:5000/notes-web@sha256:950e056a04b32e063bf555ad674bed329f19a0ca3d50e69c78e5e2f2ee439edb"
         text: "Fetch the first image by digest. Substitute your digest."
 ```
 

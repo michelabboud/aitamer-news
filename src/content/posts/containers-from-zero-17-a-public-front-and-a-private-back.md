@@ -20,7 +20,7 @@ lessonKit:
   id: containers-17
 wildness:
   rating: 1
-  verified: "Ran nginx as the only published port; db stayed on an internal network, 23 Dec 2026"
+  verified: "Ran nginx as the only published port; db stayed on an internal network, 1 Jan 2027"
   claimed: "internal networks and proxy_pass are quoted from Docker and nginx documentation"
 verdict: "Publish only the proxy. Keep the database on an internal network that the proxy does not join."
 sources:
@@ -52,7 +52,7 @@ Until now `web` published `127.0.0.1:8080`. [Part 5](https://aitamer.news/posts/
 - **Optional lab:** about 20 minutes.
 - **Optional advanced step:** about 4 minutes.
 
-You need the notes project from part 16. Engine 29.1.3, Compose 2.40.3, nginx image `nginx:1.30-alpine`, 23 December 2026. Port 8080 moves from `web` to `proxy`.
+You need the notes project from part 16. Engine 29.10.2, Compose v5.8.1, nginx image `nginx:1.30-alpine`, 1 January 2027. Port 8080 moves from `web` to `proxy`.
 
 ## What you will build
 
@@ -68,7 +68,7 @@ nginx [`proxy_pass`](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#p
 
 ## Optional lab: proxy, then prove isolation
 
-This lab is optional. Commands ran on 23 December 2026.
+This lab is optional. Commands ran on 1 January 2027.
 
 > **Safety: this lab publishes 8080 on 127.0.0.1 through nginx and recreates all three services.** The notes volume stays. If 8080 is still published by an old `web` container, Compose recreates it unpublished. To undo, restore the previous `compose.yaml` and run `docker compose up -d --wait`.
 
@@ -143,14 +143,14 @@ docker network inspect notes_back --format 'back Internal={{.Internal}}'
 db ('172.19.0.2', 5432)
 proxy ('172.20.0.3', 80)
 172.20.0.2        web  web
-198.18.128.8      db  db
+198.18.128.9      db  db
 proxy-cannot-reach-db
 back Internal=true
 ```
 
-From `web`, `db` is a container address. From `proxy`, `getent hosts db` returned `198.18.128.8`, a public address, because `db` is not on the front network. The wget then failed. The proof is the failed connection plus `Internal=true`, not the public DNS answer alone.
+From `web`, `db` is a container address. From `proxy`, `getent hosts db` returned `198.18.128.9`, a public address, because `db` is not on the front network. The wget then failed. The proof is the failed connection plus `Internal=true`, not the public DNS answer alone.
 
-![getent hosts web on the proxy returned 172.20.0.2. getent hosts db returned 198.18.128.8, a public address, because db is not on notes_front. wget to db:5432 failed. web resolved db to 172.19.0.2.](/diagrams/containers-from-zero-17-a-public-front-and-a-private-back/db-unreachable.svg)
+![getent hosts web on the proxy returned 172.20.0.2. getent hosts db returned 198.18.128.9, a public address, because db is not on notes_front. wget to db:5432 failed. web resolved db to 172.19.0.2.](/diagrams/containers-from-zero-17-a-public-front-and-a-private-back/db-unreachable.svg)
 
 ![ss -lnt listed 127.0.0.1:8080. 5432 and 8000 were not listening on the host. getent hosts and Python getaddrinfo both ask the container DNS. Compose registers the service name on each network the service joins.](/diagrams/containers-from-zero-17-a-public-front-and-a-private-back/ss-and-getent.svg)
 

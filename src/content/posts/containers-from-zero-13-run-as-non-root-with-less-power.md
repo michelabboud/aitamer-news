@@ -20,7 +20,7 @@ lessonKit:
   id: containers-13
 wildness:
   rating: 1
-  verified: "Ran notes web as 10001 with read_only, cap_drop ALL, no-new-privileges, 23 Dec 2026"
+  verified: "Ran notes web as 10001 with read_only, cap_drop ALL, no-new-privileges, 1 Jan 2027"
   claimed: "Capability defaults are quoted from the Docker Engine security page"
 verdict: "Give the process a non-root user, drop capabilities, and make the root filesystem read-only."
 sources:
@@ -50,7 +50,7 @@ Until now the notes web process ran as root inside the container. Root in a cont
 - **Optional lab:** about 20 minutes.
 - **Optional advanced step:** about 4 minutes.
 
-You need the notes project from part 12, still serving the restored notes. Engine 29.1.3, Compose 2.40.3, 23 December 2026.
+You need the notes project from part 12, still serving the restored notes. Engine 29.10.2, Compose v5.8.1, 1 January 2027.
 
 ## What you will build
 
@@ -70,7 +70,7 @@ The [container specification](https://docs.docker.com/reference/compose-file/con
 
 ## Optional lab: drop power, then read status
 
-This lab is optional. Commands ran on 23 December 2026 with Engine 29.1.3 and Compose 2.40.3.
+This lab is optional. Commands ran on 1 January 2027 with Engine 29.10.2 and Compose v5.8.1.
 
 > **Safety: this lab recreates the web container and publishes 8080 on 127.0.0.1.** The database volume stays. A read-only root will make writes under `/app` fail; that is the point of one check. To undo, restore the previous Dockerfile and Compose service and run `docker compose up -d --build --wait`.
 

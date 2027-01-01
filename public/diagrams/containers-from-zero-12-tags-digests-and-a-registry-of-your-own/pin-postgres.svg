@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 390" role="img" aria-labelledby="t d">
 <title id="t">Pin postgres:18-alpine by digest so a later pull cannot silently change it</title>
-<desc id="d">compose.yaml image field uses postgres@sha256:8b91ad9fee48... which was the digest of postgres:18-alpine on 23 December 2026. A tag can move when Docker Hub publishes a new 18-alpine. The digest cannot.</desc>
+<desc id="d">compose.yaml image field uses postgres@sha256:8b91ad9fee48... which was the digest of postgres:18-alpine on 1 January 2027. A tag can move when Docker Hub publishes a new 18-alpine. The digest cannot.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }

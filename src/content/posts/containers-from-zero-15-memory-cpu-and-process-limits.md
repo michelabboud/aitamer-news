@@ -19,7 +19,7 @@ lessonKit:
   id: containers-15
 wildness:
   rating: 1
-  verified: "Set 64m, 0.50 CPU and 64 PIDs on notes web; OOM demo exited 137, 23 Dec 2026"
+  verified: "Set 64m, 0.50 CPU and 64 PIDs on notes web; OOM demo exited 137, 1 Jan 2027"
   claimed: "Memory and CPU flag meanings are quoted from the Docker resource constraints page"
 verdict: "A memory limit kills the container; a CPU limit throttles it. Read both in stats and in the cgroup files."
 sources:
@@ -49,7 +49,7 @@ By default a container can use as much memory and CPU as the host will give it. 
 - **Optional lab:** about 15 minutes.
 - **Optional advanced step:** about 4 minutes.
 
-You need the notes project from part 14. Engine 29.1.3, Compose 2.40.3, 23 December 2026. This host uses cgroup v2.
+You need the notes project from part 14. Engine 29.10.2, Compose v5.8.1, 1 January 2027. This host uses cgroup v2.
 
 ## What you will build
 
@@ -67,7 +67,7 @@ CPU and memory fail differently. A CPU cap throttles: the process still runs, mo
 
 ## Optional lab: set the caps, then cause an OOM
 
-This lab is optional. Commands ran on 23 December 2026.
+This lab is optional. Commands ran on 1 January 2027.
 
 > **Safety: the OOM step starts a throwaway container that is killed on purpose.** It does not touch the notes volume. `mem_limit: 64m` is enough for this small Python app on the lab machine; if `web` is OOM-killed, raise the limit. To undo, remove the three limit fields and recreate `web`.
 

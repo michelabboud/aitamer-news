@@ -21,7 +21,7 @@ lessonKit:
   id: containers-20
 wildness:
   rating: 1
-  verified: "Planted and fixed five notes-app faults on Engine 29.1.3, 23 Dec 2026"
+  verified: "Planted and fixed five notes-app faults on Engine 29.10.2, 1 Jan 2027"
   claimed: "The Kubernetes mapping names objects taught in Kubernetes from Zero; this lesson does not start a cluster"
 verdict: "Fix one fault at a time from ps, logs and compose config, then read the Compose file as a map onto Kubernetes objects."
 sources:
@@ -35,7 +35,7 @@ sources:
     url: https://aitamer.news/posts/containers-from-zero-19-upgrade-and-roll-back-on-one-machine/
   - title: "Containers from Zero, part 9: when something fails"
     url: https://aitamer.news/posts/containers-from-zero-09-when-something-fails/
-  - title: "Kubernetes from Zero, part 1: what Kubernetes is"
+  - title: "Kubernetes from Zero, part 1: what Kubernetes is and why it exists"
     url: https://aitamer.news/posts/k8s-from-zero-01-what-kubernetes-is/
   - title: "Kubernetes from Zero, part 7: Deployments and ReplicaSets"
     url: https://aitamer.news/posts/k8s-from-zero-07-deployments-and-replicasets/
@@ -47,6 +47,8 @@ sources:
     url: https://aitamer.news/posts/k8s-from-zero-10-probes-and-graceful-shutdown/
   - title: "Kubernetes from Zero, part 11: requests, limits and QoS classes"
     url: https://aitamer.news/posts/k8s-from-zero-11-requests-limits-and-qos/
+  - title: "Kubernetes from Zero, part 13: Volumes, PersistentVolumes, claims and StorageClasses"
+    url: https://aitamer.news/posts/k8s-from-zero-13-volumes-pv-pvc-storageclass/
   - title: "Kubernetes from Zero, part 15: DaemonSets, Jobs and CronJobs"
     url: https://aitamer.news/posts/k8s-from-zero-15-daemonsets-jobs-cronjobs/
   - title: "Kubernetes from Zero, part 19: Ingress and Gateway API basics"
@@ -65,7 +67,7 @@ sources:
 - **Optional lab:** about 35 minutes.
 - **Optional advanced step:** about 5 minutes.
 
-You need the working project from part 19 and a fresh backup. Engine 29.1.3, Compose 2.40.3, 23 December 2026. The five faults below are the ones this checkpoint uses. Plant them one at a time.
+You need the working project from part 19 and a fresh backup. Engine 29.10.2, Compose v5.8.1, 1 January 2027. The five faults below are the ones this checkpoint uses. Plant them one at a time.
 
 ## What you will build
 
@@ -79,7 +81,7 @@ A repaired notes app after five faults, and a mapping table from Compose to Kube
 
 ## Optional lab: five faults
 
-This lab is optional. Every command ran on 23 December 2026 with Engine 29.1.3 and Compose 2.40.3.
+This lab is optional. Every command ran on 1 January 2027 with Engine 29.10.2 and Compose v5.8.1.
 
 > **Safety: this lab breaks the notes app on purpose, one fault at a time.** Take `docker compose exec -T db pg_dump -U notes notes > backup/checkpoint.sql` first. Fault 3 can OOM-kill `web`. Fault 4 can expose the database on the front network. Do not run `docker system prune`. To undo, restore the part 19 files and `docker compose up -d --wait`.
 
@@ -123,7 +125,7 @@ docker compose up -d --wait
 docker compose exec proxy getent hosts db
 ```
 
-In this run, `getent hosts db` from `proxy` printed `172.20.0.4`. With `db` only on `back`, the same lookup printed `198.18.128.8`, a public address, because Compose DNS on `front` does not know `db`. Fix: leave `db` only on `back` and recreate.
+In this run, `getent hosts db` from `proxy` printed `172.20.0.4`. With `db` only on `back`, the same lookup printed `198.18.128.9`, a public address, because Compose DNS on `front` does not know `db`. Fix: leave `db` only on `back` and recreate.
 
 **Fault 5, parts 12 and 19.** Keep the good image under `notes-web:good`, retag the part 11 build-stage image as `notes-web:latest`, then recreate `web` with `--no-build`.
 

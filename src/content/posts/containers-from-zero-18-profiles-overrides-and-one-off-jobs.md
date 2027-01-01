@@ -19,7 +19,7 @@ lessonKit:
   id: containers-18
 wildness:
   rating: 1
-  verified: "Merged compose.override.yaml, ran a profiled backup job, 23 Dec 2026"
+  verified: "Merged compose.override.yaml, ran a profiled backup job, 1 Jan 2027"
   claimed: "Merge and profile rules are quoted from the Docker Compose documentation"
 verdict: "Keep the base file stable. Put local changes in an override, and run backup as a one-off job."
 sources:
@@ -53,7 +53,7 @@ sources:
 - **Optional lab:** about 15 minutes.
 - **Optional advanced step:** about 4 minutes.
 
-You need the three-service notes project from part 17. Engine 29.1.3, Compose 2.40.3, 23 December 2026.
+You need the three-service notes project from part 17. Engine 29.10.2, Compose v5.8.1, 1 January 2027.
 
 ## What you will build
 
@@ -71,7 +71,7 @@ The [merge guide](https://docs.docker.com/compose/how-tos/multiple-compose-files
 
 ## Optional lab: override, profile, backup
 
-This lab is optional. Commands ran on 23 December 2026.
+This lab is optional. Commands ran on 1 January 2027.
 
 > **Safety: the override recreates `web` and changes the page title.** The backup job writes `./backup/notes.sql` and does not delete the volume. To undo, delete `compose.override.yaml` and the `backup` folder, remove the `backup` service, and run `docker compose up -d --wait`.
 

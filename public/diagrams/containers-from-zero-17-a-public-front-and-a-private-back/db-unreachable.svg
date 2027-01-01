@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
 <title id="t">From the proxy, db does not resolve to the database container</title>
-<desc id="d">getent hosts web on the proxy returned 172.20.0.2. getent hosts db returned 198.18.128.8, a public address, because db is not on notes_front. wget to db:5432 failed. web resolved db to 172.19.0.2.</desc>
+<desc id="d">getent hosts web on the proxy returned 172.20.0.2. getent hosts db returned 198.18.128.9, a public address, because db is not on notes_front. wget to db:5432 failed. web resolved db to 172.19.0.2.</desc>
 <style>
 .bg { fill: #f7f3ea; }
 .t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
@@ -56,7 +56,7 @@
 <rect class="boxc" x="420" y="70" width="340" height="160" rx="10"/>
 <text class="th" x="440" y="105">From proxy</text>
 <text class="tm" x="440" y="140">web - 172.20.0.2</text>
-<text class="tm" x="440" y="170">db - 198.18.128.8</text>
+<text class="tm" x="440" y="170">db - 198.18.128.9</text>
 <text class="ts" x="440" y="200">not the container; wget fails</text>
 <rect class="boxn" x="40" y="260" width="720" height="110" rx="10"/>
 <text class="ts" x="400" y="305" text-anchor="middle">A name that is not on this network can still resolve on the public DNS.</text>
