@@ -1,0 +1,108 @@
+{
+  "slug": "k8s-68",
+  "campaign": "k8s-68",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 68,
+    "title": "Kubernetes from Zero, part 68: dual-stack, egress, and multi\u2011cluster",
+    "shortTitle": "Dual-stack, egress, multi-cluster",
+    "description": "Configure dual-stack Services, steer egress through a gateway, and discover Services across clusters.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-68-dual-stack-egress-multicluster/",
+    "source": "src/content/posts/k8s-from-zero-68-dual-stack-egress-multicluster.md",
+    "tested": "Kubernetes dual-stack, Cilium egress gateway, and MCS API pages opened 24 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Dual-stack Services can hold IPv4 and IPv6 ClusterIPs. An egress gateway SNATs selected Pods. MCS resolves clusterset.local."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-68.jpg",
+    "alt": "Two arched paper bridges over layered navy water: a teal span with cream cubes and a sand span leading to a rust-red hut with a dark slot, with dark paper rocks below.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 69, security threat model",
+    "summary": "The 4Cs, attack surface, CIS Benchmark, and kube-bench.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-69-security-threat-model/",
+    "urlLabel": "Lesson 69"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 68.",
+    "boards": [
+      {
+        "title": "Three networking jobs",
+        "hint": "recap",
+        "headName": "Job",
+        "headRole": "Object",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Dual-stack",
+            "role": "ipFamilyPolicy",
+            "where": "PreferDualStack falls back"
+          },
+          {
+            "name": "Egress",
+            "role": "CiliumEgressGatewayPolicy",
+            "where": "needs kube-proxy replacement"
+          },
+          {
+            "name": "MCS",
+            "role": "ServiceExport",
+            "where": "clusterset.local"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "helm upgrade cilium cilium/cilium --version 1.20.6 --namespace kube-system --reuse-values --set egressGateway.enabled=true --set bpf.masquerade=true --set kubeProxyReplacement=true",
+            "note": "enable Cilium egress gateway"
+          },
+          {
+            "cmd": "rebel-base.default.svc.clusterset.local",
+            "note": "MCS name after exporting Service rebel-base"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No dual-stack, egress, or multi-cluster lab ran here.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "What does PreferDualStack do on a single-stack cluster?",
+            "a": "It falls back to single-stack. RequireDualStack fails the Service create.",
+            "lines": 3
+          },
+          {
+            "q": "What Cilium features does egress gateway require?",
+            "a": "BPF masquerade and kube-proxy replacement.",
+            "lines": 2
+          },
+          {
+            "q": "Which DNS name do MCS consumers use?",
+            "a": "<svc>.<ns>.svc.clusterset.local",
+            "lines": 2
+          },
+          {
+            "q": "Does the MCS API ship a reference implementation?",
+            "a": "No. An implementation such as Cilium Cluster Mesh is required.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

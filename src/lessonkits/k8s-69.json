@@ -1,0 +1,113 @@
+{
+  "slug": "k8s-69",
+  "campaign": "k8s-69",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 69,
+    "title": "Kubernetes from Zero, part 69: security threat model",
+    "shortTitle": "Security threat model",
+    "description": "Map the 4Cs threat model, cluster attack surface, CIS Kubernetes Benchmark, and kube-bench reports.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-69-security-threat-model/",
+    "source": "src/content/posts/k8s-from-zero-69-security-threat-model.md",
+    "tested": "kubernetes.io security, CIS Kubernetes Benchmark 2.1.0, and kube-bench README opened 24 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Secure cloud, cluster, container, and code as nested layers. kube-bench prints findings. A FAIL is a finding, not a fix."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-69.jpg",
+    "alt": "Stacked cream paper layers showing clouds, hexagons, an oval tray and code brackets, beside a rust padlock, a coral magnifying glass and two slate shields.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 70, securityContext and Pod Security",
+    "summary": "securityContext fields, PSS levels, and admission labels.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-70-securitycontext-and-pod-security/",
+    "urlLabel": "Lesson 70"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 69.",
+    "boards": [
+      {
+        "title": "Threat model",
+        "hint": "recap",
+        "headName": "Layer",
+        "headRole": "Examples",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Cloud",
+            "role": "nodes, IAM, metadata",
+            "where": "outer layer"
+          },
+          {
+            "name": "Cluster",
+            "role": "API, etcd, RBAC",
+            "where": "audit logs"
+          },
+          {
+            "name": "Container",
+            "role": "image, securityContext",
+            "where": "runtime"
+          },
+          {
+            "name": "Code",
+            "role": "app, deps, secrets",
+            "where": "inner layer"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl apply -f job.yaml",
+            "note": "run kube-bench as a Job"
+          },
+          {
+            "cmd": "kubectl logs -l job-name=kube-bench",
+            "note": "read PASS, FAIL, WARN, INFO"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No kube-bench Job ran here.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "What are the 4Cs?",
+            "a": "Cloud, cluster, container, and code, as nested layers.",
+            "lines": 2
+          },
+          {
+            "q": "Why is etcd write access dangerous?",
+            "a": "It is equivalent to cluster root.",
+            "lines": 2
+          },
+          {
+            "q": "Which CIS Kubernetes Benchmark version was listed on 24 December 2026?",
+            "a": "2.1.0. Managed clusters should use the provider benchmark.",
+            "lines": 2
+          },
+          {
+            "q": "What does a kube-bench FAIL mean?",
+            "a": "A finding. It is not an automatic fix.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

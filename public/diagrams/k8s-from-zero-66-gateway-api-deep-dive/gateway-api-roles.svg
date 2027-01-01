@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">Gateway API roles and resources</title>
+<desc id="d">Infrastructure owns GatewayClass, cluster operators own Gateway, and application developers own HTTPRoute and GRPCRoute.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #3d6f9e; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; marker-end: url(#ahb); }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; marker-end: url(#ahc); }
+.ah { fill: #6b7385; }
+.ahb { fill: #5b85b8; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahb { fill: #8fb3d9; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="400" rx="12"/>
+
+<text class="th" x="24" y="32">Who writes which Gateway API object</text>
+<rect class="boxa" x="40" y="80" width="220" height="120" rx="10"/>
+<text class="t" x="150" y="124" text-anchor="middle">GatewayClass</text>
+<text class="ts" x="150" y="148" text-anchor="middle">infrastructure</text>
+<text class="ts" x="150" y="170" text-anchor="middle">controller type</text>
+<line class="ln" x1="260" y1="140" x2="300" y2="140"/>
+<rect class="boxb" x="300" y="80" width="220" height="120" rx="10"/>
+<text class="t" x="410" y="124" text-anchor="middle">Gateway</text>
+<text class="ts" x="410" y="148" text-anchor="middle">cluster operator</text>
+<text class="ts" x="410" y="170" text-anchor="middle">listeners and TLS</text>
+<line class="ln" x1="520" y1="140" x2="560" y2="140"/>
+<rect class="boxs" x="560" y="80" width="200" height="120" rx="10"/>
+<text class="t" x="660" y="124" text-anchor="middle">HTTPRoute</text>
+<text class="ts" x="660" y="148" text-anchor="middle">app developer</text>
+<text class="ts" x="660" y="170" text-anchor="middle">or GRPCRoute</text>
+<rect class="panel" x="40" y="230" width="720" height="130" rx="10"/>
+<text class="t" x="60" y="266">Write access in the simple model: operators do not create GatewayClass.</text>
+<text class="ts" x="60" y="296">Developers attach Routes. They do not own the shared listener.</text>
+<text class="ts" x="60" y="326">Part 19 introduced this split. This lesson uses the full objects.</text>
+
+</svg>

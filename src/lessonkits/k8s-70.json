@@ -1,0 +1,109 @@
+{
+  "slug": "k8s-70",
+  "campaign": "k8s-70",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 70,
+    "title": "Kubernetes from Zero, part 70: securityContext and Pod Security",
+    "shortTitle": "securityContext and Pod Security",
+    "description": "Set securityContext fields and apply Pod Security Standards with enforce, warn, and audit labels.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-70-securitycontext-and-pod-security/",
+    "source": "src/content/posts/k8s-from-zero-70-securitycontext-and-pod-security.md",
+    "tested": "Pod Security Standards, Admission, and securityContext pages for v1.38 opened 24 Dec 2026",
+    "cluster": "n/a",
+    "rule": "securityContext sets runtime privileges. PSS has Privileged, Baseline, and Restricted. enforce rejects Pods only."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-70.jpg",
+    "alt": "Nested cream paper shields with a rust padlock at the centre and a teal ribbon on the right, on a sand paper field with torn scraps.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 71, RBAC deep dive",
+    "summary": "Least privilege, aggregated ClusterRoles, and escalation paths.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-71-rbac-deep-dive/",
+    "urlLabel": "Lesson 71"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 70.",
+    "boards": [
+      {
+        "title": "Pod Security",
+        "hint": "recap",
+        "headName": "Control",
+        "headRole": "Restricted needs",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "runAsNonRoot",
+            "role": "true",
+            "where": "image must match"
+          },
+          {
+            "name": "capabilities",
+            "role": "drop ALL",
+            "where": "NET_BIND_SERVICE may return"
+          },
+          {
+            "name": "seccomp",
+            "role": "RuntimeDefault or Localhost",
+            "where": "must be explicit"
+          },
+          {
+            "name": "enforce",
+            "role": "reject Pods",
+            "where": "warn and audit check templates"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl label namespace shop pod-security.kubernetes.io/enforce=baseline pod-security.kubernetes.io/warn=restricted pod-security.kubernetes.io/audit=restricted pod-security.kubernetes.io/enforce-version=v1.38",
+            "note": "set PSA modes and pin the version"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No restricted-namespace lab ran here.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "Which securityContext fields does Restricted require?",
+            "a": "runAsNonRoot, allowPrivilegeEscalation false, drop ALL, and an explicit seccomp profile.",
+            "lines": 3
+          },
+          {
+            "q": "Does Restricted require readOnlyRootFilesystem?",
+            "a": "No. It is extra hardening. Restricted still limits volume types.",
+            "lines": 2
+          },
+          {
+            "q": "What does enforce do that warn does not?",
+            "a": "enforce rejects the Pod. warn returns a warning and allows the Pod.",
+            "lines": 2
+          },
+          {
+            "q": "Why pin pod-security.kubernetes.io/enforce-version?",
+            "a": "So a cluster upgrade does not silently change the checks.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
