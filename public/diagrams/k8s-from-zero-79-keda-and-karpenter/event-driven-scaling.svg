@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" role="img" aria-labelledby="t d">
+<title id="t">KEDA event-driven scaling</title>
+<desc id="d">An event source feeds KEDA, KEDA manages an HPA, and the HPA changes replica count.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #3d6f9c; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.ah { fill: #6b7385; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="260" rx="12"/>
+<text class="th" x="24" y="32">Event source to replica count</text>
+<rect class="boxb" x="40" y="80" width="160" height="70" rx="10"/>
+<text class="t" x="120.0" y="108" text-anchor="middle">Event source</text>
+<text class="ts" x="120.0" y="128" text-anchor="middle">queue depth</text>
+<line class="ln" x1="200" y1="115" x2="250" y2="115"/>
+<rect class="boxa" x="250" y="80" width="160" height="70" rx="10"/>
+<text class="t" x="330.0" y="108" text-anchor="middle">KEDA</text>
+<text class="ts" x="330.0" y="128" text-anchor="middle">ScaledObject</text>
+<line class="ln" x1="410" y1="115" x2="460" y2="115"/>
+<rect class="boxs" x="460" y="80" width="140" height="70" rx="10"/>
+<text class="t" x="530.0" y="108" text-anchor="middle">HPA</text>
+<text class="ts" x="530.0" y="128" text-anchor="middle">metrics</text>
+<line class="ln" x1="600" y1="115" x2="650" y2="115"/>
+<rect class="boxc" x="650" y="80" width="110" height="70" rx="10"/>
+<text class="t" x="705.0" y="108" text-anchor="middle">Pods</text>
+<text class="ts" x="705.0" y="128" text-anchor="middle">replicas</text>
+<text class="ts" x="40" y="200">keda-operator owns 0 to 1. The HPA owns 1 to N.</text>
+<text class="ts" x="40" y="224">CPU and memory triggers cannot scale to zero.</text>
+</svg>
