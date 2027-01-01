@@ -9,9 +9,9 @@
     "description": "Use GatewayClass, Gateway, HTTPRoute, and GRPCRoute for TLS, traffic splitting, and cross-namespace routes.",
     "url": "https://aitamer.news/posts/k8s-from-zero-66-gateway-api-deep-dive/",
     "source": "src/content/posts/k8s-from-zero-66-gateway-api-deep-dive.md",
-    "tested": "Gateway API v1.7.1 getting started, TLS, gRPC, and security pages opened 24 Dec 2026",
+    "tested": "Gateway API v1.7.1 getting started, TLS, gRPC, and security pages opened 1 Jan 2027",
     "cluster": "n/a",
-    "rule": "A Route attaches only when parentRefs and allowedRoutes agree. Weights are proportions. Cross-namespace refs need a handshake."
+    "rule": "GatewayClass, Gateway, and Route split roles. A Route attaches only when parentRefs and allowedRoutes agree. Weights are proportions. Cross-namespace refs need a handshake."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -32,49 +32,119 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 66.",
+    "intro": "GatewayClass names a controller type, Gateway asks for a place where traffic can enter, and Routes map that traffic to Services.",
     "boards": [
       {
         "title": "Gateway API",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Object",
-        "headRole": "Owner",
+        "headRole": "What the lesson says",
         "headWhere": "Note",
         "rows": [
           {
             "name": "GatewayClass",
-            "role": "infrastructure",
-            "where": "controller type"
+            "role": "Names a controller type. Infrastructure providers can write GatewayClass, Gateway, and Route.",
+            "where": "a controller must implement the class"
           },
           {
             "name": "Gateway",
-            "role": "cluster operator",
-            "where": "listeners and TLS"
+            "role": "Asks for listeners where traffic can enter. Cluster operators can write Gateway and Route.",
+            "where": "at most 64 listeners"
           },
           {
             "name": "HTTPRoute / GRPCRoute",
-            "role": "app developer",
-            "where": "parentRefs must match"
+            "role": "Application developers write Routes. parentRefs and allowedRoutes must agree.",
+            "where": "Same, All, or Selector"
+          },
+          {
+            "name": "TLS Terminate",
+            "role": "An HTTPS listener serves a certificate from a Secret and then speaks HTTP to backends.",
+            "where": "lives on the Gateway listener"
+          },
+          {
+            "name": "Weights",
+            "role": "Weights are proportions. The sum of weights on one rule is the denominator. A missing weight defaults to 1.",
+            "where": "HTTPRoute backendRefs"
           },
           {
             "name": "ReferenceGrant",
-            "role": "target namespace",
-            "where": "cross-namespace Secret or Service"
+            "role": "Lives in the target namespace for cross-namespace Secrets and Services.",
+            "where": "prefer kubernetes.io/metadata.name for namespace selectors"
+          }
+        ]
+      },
+      {
+        "title": "Lab and translator",
+        "hint": "what ran",
+        "headName": "Item",
+        "headRole": "Result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Standard CRDs",
+            "role": "The standard CRDs installed on kind.",
+            "where": "Gateway API v1.7.1"
+          },
+          {
+            "name": "Controller",
+            "role": "No Gateway controller ran here, so objects stayed unprogrammed.",
+            "where": "kubectl get gateway can list objects whose status never becomes programmed"
+          },
+          {
+            "name": "ingress2gateway",
+            "role": "v1.2.0 prints Gateway and HTTPRoute YAML and warns about fields it could not translate.",
+            "where": "review the output before you apply it"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Optional Gateway lab",
+      "hint": "needs CRDs and a controller",
+      "items": [
+        {
+          "who": "CRDs and controller",
+          "what": "Install the standard CRDs and a controller that supports HTTPRoute weights."
+        },
+        {
+          "who": "Gateway",
+          "what": "Create a Gateway with an HTTP listener that allows Routes from the same namespace."
+        },
+        {
+          "who": "HTTPRoute",
+          "what": "Attach an HTTPRoute to two backends with weights 90 and 10."
+        },
+        {
+          "who": "traffic",
+          "what": "Send requests and count which backend answered. The split is proportional, so a small sample can miss the 10 percent path."
+        },
+        {
+          "who": "attachment",
+          "what": "Move the HTTPRoute to another namespace without changing allowedRoutes. Confirm the Route stays detached."
+        }
+      ],
+      "note": "The standard CRDs installed here. No controller ran, so the lab traffic steps did not run."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Gateway API",
         "commands": [
           {
             "cmd": "kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.1/standard-install.yaml",
             "note": "standard channel CRDs; a controller is still required"
           },
           {
-            "cmd": "go install github.com/kubernetes-sigs/ingress2gateway@v1.0.0",
-            "note": "install the translator"
+            "cmd": "kubectl get gateway",
+            "note": "can list objects whose status never becomes programmed without a controller"
+          }
+        ]
+      },
+      {
+        "title": "ingress2gateway",
+        "commands": [
+          {
+            "cmd": "go install github.com/kubernetes-sigs/ingress2gateway@v1.2.0",
+            "note": "install v1.2.0; the README install line still showed v1.0.0"
           },
           {
             "cmd": "ingress2gateway print --providers=ingress-nginx",
@@ -85,30 +155,40 @@
     ]
   },
   "homework": {
-    "intro": "No Gateway controller ran here. CRDs alone route nothing.",
+    "intro": "The standard CRDs installed on kind. No Gateway controller ran here, so objects stayed unprogrammed and the lab traffic steps did not run.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "Who writes Routes in the simple three-tier model?",
-            "a": "Application developers. Operators write Gateways. Infrastructure writes GatewayClass.",
+            "a": "Application developers write Routes. Cluster operators can write Gateway and Route. Infrastructure providers can write GatewayClass, Gateway, and Route.",
             "lines": 3
           },
           {
             "q": "What must agree before an HTTPRoute attaches?",
-            "a": "The Route parentRefs and the Gateway listener allowedRoutes.",
-            "lines": 2
+            "a": "The Route parentRefs and the Gateway listener allowedRoutes. A Route in a namespace the listener does not allow stays detached.",
+            "lines": 3
           },
           {
             "q": "If one rule has weight 90 and weight 10, what share does the first backend get?",
-            "a": "90/100, or 90 percent. Weights are proportions.",
+            "a": "90/100. Weights are proportions. The sum of weights on one rule is the denominator.",
             "lines": 2
           },
           {
             "q": "What object allows an HTTPRoute to use a Service in another namespace?",
-            "a": "A ReferenceGrant in the target namespace.",
+            "a": "A ReferenceGrant in the target namespace, from HTTPRoute to Service.",
             "lines": 2
+          },
+          {
+            "q": "What happened after the standard CRDs installed on kind in this lesson?",
+            "a": "No Gateway controller ran, so objects stayed unprogrammed. Installing CRDs alone stores objects and routes nothing.",
+            "lines": 3
+          },
+          {
+            "q": "Which ingress2gateway version does the lesson install, and what did a print of a Prefix Ingress produce?",
+            "a": "v1.2.0. A print of a Prefix Ingress produced an HTTP listener on port 80 and an HTTPRoute with PathPrefix. Review the output before you apply it.",
+            "lines": 3
           }
         ]
       }

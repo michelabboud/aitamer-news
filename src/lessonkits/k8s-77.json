@@ -32,7 +32,7 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 77.",
+    "intro": "cert-manager writes the TLS Secret. ExternalDNS writes the DNS record. The hostname needs both.",
     "boards": [
       {
         "title": "Projects",
@@ -62,52 +62,132 @@
             "where": "needs DNS credentials"
           }
         ]
-      }
-    ],
-    "commandGroups": [
+      },
       {
-        "title": "Commands",
-        "commands": [
+        "title": "ExternalDNS flags",
+        "hint": "how dangerous a mistake is",
+        "headName": "Flag",
+        "headRole": "What it does",
+        "headWhere": "Note",
+        "rows": [
           {
-            "cmd": "kubectl get clusterissuer,certificate,challenge -A",
-            "note": "issuance status"
+            "name": "--txt-owner-id",
+            "role": "TXT records mark ownership",
+            "where": "unique and stable for the life of the cluster"
           },
           {
-            "cmd": "kubectl -n app describe certificate app-tls",
-            "note": "Ready condition and events"
+            "name": "--policy=upsert-only",
+            "role": "creates and updates records",
+            "where": "never deletes them"
+          },
+          {
+            "name": "--policy=sync",
+            "role": "can also delete records this owner created",
+            "where": "two clusters that share a txt-owner-id can delete each other's records"
+          },
+          {
+            "name": "--dry-run",
+            "role": "print planned DNS changes",
+            "where": "start here"
+          },
+          {
+            "name": "--domain-filter",
+            "role": "limit zones",
+            "where": "example.com in the lesson command"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "Order of operations for HTTP01",
+      "hint": "from the lesson",
+      "items": [
+        {
+          "who": "Route",
+          "what": "Create the Ingress or Gateway route for app.example.com."
+        },
+        {
+          "who": "DNS",
+          "what": "ExternalDNS writes the A or CNAME record. Wait until the name resolves to the cluster."
+        },
+        {
+          "who": "Certificate",
+          "what": "cert-manager solves HTTP01 and writes Secret app-tls."
+        },
+        {
+          "who": "TLS",
+          "what": "The Ingress or Gateway serves TLS with that Secret. spec.tls.secretName, or the Gateway listener certificate reference, must match Certificate.spec.secretName."
+        }
+      ],
+      "note": "DNS01 skips the wait for public HTTP, and still needs the DNS provider credentials. aitamer.news did not request a public ACME certificate or write a DNS record for this lesson."
+    },
+    "commandGroups": [
+      {
+        "title": "ExternalDNS dry runs",
+        "commands": [
+          {
+            "cmd": "external-dns --source=ingress --provider=aws --policy=upsert-only --txt-owner-id=cluster-a --domain-filter=example.com --dry-run",
+            "note": "provider flag is an example; start with --dry-run"
           },
           {
             "cmd": "external-dns --txt-owner-id my-cluster-id --provider google --google-project example-project --source service --once --dry-run",
-            "note": "docs dry-run example"
+            "note": "README local dry run against Services"
+          }
+        ]
+      },
+      {
+        "title": "Try it on paper",
+        "commands": [
+          {
+            "cmd": "kubectl get clusterissuer,certificate,challenge -A",
+            "note": "issuance status; clusterissuer fails until cert-manager CRDs are installed"
+          },
+          {
+            "cmd": "kubectl get ingress,gateway,httproute -A",
+            "note": "kubectl get gateway fails until Gateway API CRDs are installed"
+          },
+          {
+            "cmd": "kubectl -n app describe certificate app-tls",
+            "note": "Ready condition and events; these commands were not run here"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No public ACME or DNS change was made for this lesson.",
+    "intro": "Answer from the lesson. cert-manager and ExternalDNS docs and releases were opened. No public ACME certificate or DNS record was written for this lesson.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
             "q": "What is cert-manager's CNCF status and latest release checked on 24 December 2026?",
-            "a": "Graduated on 29 September 2024. Latest release v1.22.0.",
+            "a": "Graduated on 29 September 2024. Latest release v1.22.0, published 17 December 2026. License Apache-2.0.",
             "lines": 2
           },
           {
             "q": "When does HTTP01 succeed?",
-            "a": "The ACME server must get the computed key from an HTTP URL that uses the requested domain and is routable over the internet.",
+            "a": "The ACME server must get the computed key from an HTTP URL that uses the requested domain and is routable over the internet. The name must already resolve to the cluster.",
             "lines": 3
           },
           {
             "q": "What does ExternalDNS --policy=upsert-only do?",
-            "a": "It creates and updates records and never deletes them.",
+            "a": "It creates and updates records and never deletes them. sync can also delete records this owner created.",
             "lines": 2
           },
           {
             "q": "Why set --txt-owner-id?",
-            "a": "TXT records mark ownership. Use a unique value that stays stable for the life of the cluster.",
+            "a": "TXT records mark ownership. Use a unique value that stays stable for the life of the cluster. Two clusters that share a txt-owner-id can delete each other's records under sync.",
+            "lines": 3
+          },
+          {
+            "q": "Why start ACME with the Let's Encrypt staging issuer?",
+            "a": "Staging has higher rate limits and issues certificates that browsers do not trust. Switch to production after the flow works.",
+            "lines": 2
+          },
+          {
+            "q": "What ExternalDNS release was checked on 24 December 2026, and what CNCF maturity did the lesson assign?",
+            "a": "v0.24.0, published 23 October 2026. License Apache-2.0. The landscape YAML had no ExternalDNS item, so the lesson does not assign a CNCF maturity level.",
             "lines": 3
           }
         ]

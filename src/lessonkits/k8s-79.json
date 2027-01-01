@@ -32,86 +32,143 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and facts from Lesson 79.",
+    "intro": "KEDA scales workloads from events. Karpenter adds and removes nodes.",
     "boards": [
       {
         "title": "Scalers",
         "hint": "25 Dec 2026",
         "headName": "Name",
-        "headRole": "License and release",
-        "headWhere": "Standing",
+        "headRole": "What it scales",
+        "headWhere": "Standing and release",
         "rows": [
           {
             "name": "KEDA",
-            "role": "Apache-2.0, v2.21.2",
-            "where": "CNCF graduated"
+            "role": "Pods and Jobs",
+            "where": "CNCF graduated, Apache-2.0, v2.21.2"
           },
           {
             "name": "Karpenter",
-            "role": "Apache-2.0, v1.16.0",
-            "where": "SIG Autoscaling"
+            "role": "Nodes",
+            "where": "SIG Autoscaling, Apache-2.0, v1.16.0"
           },
           {
-            "name": "HPA",
-            "role": "built in",
-            "where": "Kubernetes v1.38.0"
+            "name": "Horizontal Pod Autoscaler",
+            "role": "Pods",
+            "where": "built in, Kubernetes v1.38.0"
           },
           {
             "name": "Cluster Autoscaler",
-            "role": "node groups",
+            "role": "Nodes in groups",
             "where": "SIG Autoscaling"
+          }
+        ]
+      },
+      {
+        "title": "KEDA components",
+        "hint": "works with the HPA",
+        "headName": "Component",
+        "headRole": "Does",
+        "headWhere": "When",
+        "rows": [
+          {
+            "name": "keda-operator",
+            "role": "Watches ScaledObjects",
+            "where": "scale from zero to one and from one to zero"
+          },
+          {
+            "name": "keda-metrics-apiserver",
+            "role": "Exposes external metrics to the HPA",
+            "where": "replica counts above one"
+          },
+          {
+            "name": "keda-admission-webhooks",
+            "role": "Validate KEDA resources",
+            "where": "at apply time"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "commands were not run",
+      "items": [
+        {
+          "who": "kubectl get hpa",
+          "what": "Reports that no resources were found when no HorizontalPodAutoscaler exists."
+        },
+        {
+          "who": "kubectl get scaledobject",
+          "what": "Fails with a resource-type error when KEDA CRDs are absent. ScaledObject belongs to KEDA."
+        },
+        {
+          "who": "kubectl get nodepool",
+          "what": "Fails with a resource-type error when Karpenter CRDs are absent. NodePool belongs to Karpenter."
+        },
+        {
+          "who": "kubectl get nodeclaim",
+          "what": "Fails with a resource-type error when Karpenter CRDs are absent. NodeClaim belongs to Karpenter."
+        }
+      ],
+      "note": "This lesson did not install KEDA or Karpenter. The paper commands were not run."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Try it on paper",
         "commands": [
           {
             "cmd": "kubectl get hpa",
-            "note": "replica autoscalers"
+            "note": "reports that no resources were found when no HorizontalPodAutoscaler exists"
           },
           {
             "cmd": "kubectl get scaledobject",
-            "note": "KEDA ScaledObjects"
+            "note": "KEDA ScaledObjects; a resource-type error means KEDA CRDs are absent"
           },
           {
             "cmd": "kubectl get nodepool",
-            "note": "Karpenter NodePools"
+            "note": "Karpenter NodePools; a resource-type error means Karpenter CRDs are absent"
           },
           {
             "cmd": "kubectl get nodeclaim",
-            "note": "Karpenter NodeClaims"
+            "note": "Karpenter NodeClaims; a resource-type error means Karpenter CRDs are absent"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "intro": "Cited pages were opened on 25 December 2026. KEDA and Karpenter were not installed, and the paper commands were not run.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
-            "q": "What does KEDA add to the Horizontal Pod Autoscaler?",
-            "a": "Event metrics. KEDA works alongside the HPA and does not replace it.",
+            "q": "What does KEDA add beside the Horizontal Pod Autoscaler?",
+            "a": "KEDA works alongside the Horizontal Pod Autoscaler and feeds it event metrics. It does not replace the HPA.",
             "lines": 3
           },
           {
-            "q": "Why can CPU or memory triggers not scale to zero?",
-            "a": "Without running Pods there are no CPU or memory metrics to scale back up.",
-            "lines": 3
+            "q": "Why is scale to zero unsupported with CPU or memory triggers?",
+            "a": "Idle Pods leave no CPU or memory signal to scale back up.",
+            "lines": 2
           },
           {
             "q": "What does Karpenter watch for?",
-            "a": "Pods the scheduler marked unschedulable.",
+            "a": "Pods the scheduler marked unschedulable. It evaluates their constraints, provisions matching nodes, and disrupts nodes that are no longer needed.",
             "lines": 3
           },
           {
-            "q": "Is Karpenter a CNCF graduated project?",
-            "a": "No. It is a Kubernetes SIG Autoscaling project listed on the CNCF landscape with no maturity field.",
+            "q": "What standing did Karpenter have on 25 December 2026?",
+            "a": "Karpenter is a Kubernetes SIG Autoscaling project. The CNCF landscape lists it as a catalog item with no CNCF maturity field.",
+            "lines": 3
+          },
+          {
+            "q": "What happens if you run kubectl get scaledobject when KEDA CRDs are absent?",
+            "a": "The command fails with a resource-type error. ScaledObject belongs to KEDA.",
+            "lines": 2
+          },
+          {
+            "q": "Which KEDA and Karpenter releases were checked on 25 December 2026?",
+            "a": "KEDA v2.21.2 (16 December 2026). Karpenter core v1.16.0 (24 December 2026) in kubernetes-sigs/karpenter. The AWS provider release checked the same day was also v1.16.0.",
             "lines": 3
           }
         ]

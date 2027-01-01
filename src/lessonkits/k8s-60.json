@@ -9,7 +9,7 @@
     "description": "Compare Helm packaging with Kustomize overlays, then use helmfile when many releases must stay in git.",
     "url": "https://aitamer.news/posts/k8s-from-zero-60-helm-vs-kustomize/",
     "source": "src/content/posts/k8s-from-zero-60-helm-vs-kustomize.md",
-    "tested": "kubectl kustomize v5.8.1 rendered a lab overlay on 24 Dec 2026",
+    "tested": "kubectl kustomize v5.8.1 and helmfile 1.10.0 template ran on 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Helm packages and records releases. Kustomize patches plain YAML. helmfile keeps many Helm releases in one git spec."
   },
@@ -32,87 +32,183 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 60.",
+    "intro": "Helm renders templates from values and records a release. Kustomize starts from plain YAML and applies overlays. helmfile keeps many Helm releases in one declarative file.",
     "boards": [
       {
         "title": "Choose a tool",
-        "hint": "recap",
+        "hint": "from the lesson table",
         "headName": "Need",
         "headRole": "Tool",
         "headWhere": "Why",
         "rows": [
           {
-            "name": "Named release and rollback",
+            "name": "Versioned package, rollback, hooks",
             "role": "Helm",
-            "where": "chart package"
+            "where": "named release and chart archive"
           },
           {
-            "name": "Patch YAML you own",
+            "name": "Patch YAML you already have",
             "role": "Kustomize",
             "where": "base and overlay"
           },
           {
-            "name": "Patch a rendered chart",
+            "name": "Patch a rendered chart without a fork",
             "role": "Helm post-renderer",
-            "where": "same renderer every upgrade"
+            "where": "same renderer on every upgrade"
           },
           {
-            "name": "Many Helm releases in git",
+            "name": "Many Helm releases in one git spec",
             "role": "helmfile",
             "where": "helmfile.yaml"
           }
         ]
+      },
+      {
+        "title": "Lab results",
+        "hint": "1 Jan 2027",
+        "headName": "Check",
+        "headRole": "What the lesson recorded",
+        "headWhere": "Tool",
+        "rows": [
+          {
+            "name": "Kustomize version",
+            "role": "kubectl v1.37.2 reported Kustomize v5.8.1",
+            "where": "kubectl"
+          },
+          {
+            "name": "overlay render",
+            "role": "Deployment lab-web, replicas 2, label env: lab on object, selector, and Pod template",
+            "where": "kubectl kustomize overlays/lab"
+          },
+          {
+            "name": "apply",
+            "role": "Created Deployment lab-web; both replicas became Ready",
+            "where": "kubectl apply -k overlays/lab"
+          },
+          {
+            "name": "commonLabels",
+            "role": "Warning: commonLabels is deprecated. Please use labels instead.",
+            "where": "kubectl kustomize"
+          },
+          {
+            "name": "helmfile template",
+            "role": "helmfile v1.10.0 rendered the local web chart, including cache subchart objects",
+            "where": "helmfile template"
+          }
+        ]
       }
     ],
+    "steps": {
+      "title": "Local lab",
+      "hint": "Kustomize v5.8.1",
+      "items": [
+        {
+          "who": "1",
+          "what": "Create the base and overlays/lab files. Put a one-replica web Deployment in base/deployment.yaml with label app: web."
+        },
+        {
+          "who": "2",
+          "what": "Run kubectl kustomize overlays/lab."
+        },
+        {
+          "who": "3",
+          "what": "Confirm the Deployment name is lab-web, replicas is 2, and env: lab appears on the selector."
+        },
+        {
+          "who": "4",
+          "what": "Change the overlay replica count to 3, render again, and confirm the new count."
+        },
+        {
+          "who": "5",
+          "what": "Run helm template demo ./web from part 58 if that chart is still on disk, and compare the templated names with the Kustomize names."
+        }
+      ],
+      "note": "Kustomize prints YAML only and does not contact a cluster. Optional cluster lab: kubectl apply -k overlays/lab, kubectl get deploy lab-web, kubectl delete -k overlays/lab. helmfile diff and helmfile apply were not executed."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Kustomize lab",
         "commands": [
           {
             "cmd": "kubectl kustomize overlays/lab",
-            "note": "prints lab-web with replicas 2"
+            "note": "printed lab-web with replicas 2 and env: lab"
           },
           {
             "cmd": "kubectl apply -k overlays/lab",
-            "note": "needs a cluster"
+            "note": "created lab-web; both replicas became Ready"
           },
           {
+            "cmd": "kubectl get deploy lab-web",
+            "note": "optional cluster lab check"
+          },
+          {
+            "cmd": "kubectl delete -k overlays/lab",
+            "note": "removes the optional lab objects"
+          },
+          {
+            "cmd": "helm template demo ./web",
+            "note": "compare templated names with the Kustomize names"
+          }
+        ]
+      },
+      {
+        "title": "Helm post-render and helmfile",
+        "commands": [
+          {
             "cmd": "helm template myrelease ./web --post-renderer ./kustomize-wrapper.sh",
-            "note": "patch rendered manifests"
+            "note": "patch rendered manifests; Helm 4 sends hooks and templates together by default"
+          },
+          {
+            "cmd": "helmfile template",
+            "note": "helmfile v1.10.0 rendered the local web chart, including cache objects"
           },
           {
             "cmd": "helmfile diff",
-            "note": "preview; helmfile was not installed here"
+            "note": "preview; this command was not executed in the lesson"
+          },
+          {
+            "cmd": "helmfile apply",
+            "note": "install or upgrade what changed; this command was not executed"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Render the Kustomize overlay. helmfile commands come from the docs and were not executed here.",
+    "intro": "kubectl kustomize v5.8.1 rendered the lab overlay on 1 January 2027, and kubectl apply -k created Deployment lab-web with two Ready replicas. helmfile v1.10.0 ran helmfile template against the local web chart. helmfile diff and helmfile apply were not executed.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "What did kubectl kustomize overlays/lab name the Deployment?",
-            "a": "lab-web, with replicas 2 and label env: lab.",
+            "a": "lab-web, with replicas 2 and label env: lab on the object, the selector, and the Pod template.",
             "lines": 3
           },
           {
-            "q": "Why is commonLabels discouraged in this lesson?",
-            "a": "kubectl kustomize warned that commonLabels is deprecated and to use labels instead.",
+            "q": "Why does this lesson prefer labels over commonLabels?",
+            "a": "kubectl kustomize printed Warning: 'commonLabels' is deprecated. Please use 'labels' instead. The lab overlay already uses labels.",
             "lines": 3
           },
           {
             "q": "What does Helm 4 send to a post-renderer by default?",
-            "a": "Hooks and templates together, the combined strategy.",
+            "a": "Hooks and templates together, the combined strategy. Use nohooks when a Kustomize patch targets a resource that exists only in templates.",
             "lines": 3
           },
           {
             "q": "What must already be installed for helmfile?",
-            "a": "Helm, because helmfile delegates to helm.",
+            "a": "Helm, because the helmfile binary calls helm. Use helmfile v1.10.0 or a later Helm 4 compatible release.",
             "lines": 2
+          },
+          {
+            "q": "What did helmfile template include when it rendered the local web chart?",
+            "a": "The cache subchart objects. helmfile v1.10.0 ran that render on 1 January 2027.",
+            "lines": 2
+          },
+          {
+            "q": "A patch metadata.name must match which name in the Kustomize lab?",
+            "a": "The base name web. namePrefix runs after resources are loaded, so a patch for lab-web will not find the object.",
+            "lines": 3
           }
         ]
       }

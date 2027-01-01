@@ -32,7 +32,7 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 78.",
+    "intro": "Ingress is frozen. Community ingress-nginx is retired. Pick a maintained Ingress controller or a Gateway API implementation.",
     "boards": [
       {
         "title": "Controllers",
@@ -59,12 +59,12 @@
           {
             "name": "Contour",
             "role": "Apache-2.0, v1.34.0",
-            "where": "CNCF incubating"
+            "where": "CNCF incubating; not on Conformant list"
           },
           {
             "name": "Emissary-Ingress",
             "role": "Apache-2.0, v4.2.0",
-            "where": "CNCF incubating"
+            "where": "CNCF incubating; not on Conformant list"
           },
           {
             "name": "ingress-nginx",
@@ -72,11 +72,64 @@
             "where": "retired, repo archived"
           }
         ]
+      },
+      {
+        "title": "Migration",
+        "hint": "from ingress-nginx",
+        "headName": "Step",
+        "headRole": "Do this",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Find",
+            "role": "every ingress-nginx Pod and Ingress that uses its class",
+            "where": "selector from the retirement post"
+          },
+          {
+            "name": "Annotations",
+            "role": "list them",
+            "where": "snippets and custom NGINX directives rarely translate"
+          },
+          {
+            "name": "Choose",
+            "role": "maintained Ingress controller or Conformant Gateway",
+            "where": "Gateway API does not include the Ingress kind"
+          },
+          {
+            "name": "Side by side",
+            "role": "run the new controller on a test hostname",
+            "where": "then move DNS"
+          },
+          {
+            "name": "Remove",
+            "role": "remove ingress-nginx after DNS cutover",
+            "where": "running it still serves traffic and receives no upstream security fixes"
+          }
+        ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "these commands were not run here",
+      "items": [
+        {
+          "who": "Classes",
+          "what": "IngressClass and GatewayClass names tell you which controllers the cluster already has."
+        },
+        {
+          "who": "ingress-nginx",
+          "what": "Find ingress-nginx Pods with the selector from the retirement post."
+        },
+        {
+          "who": "Gateway CRDs",
+          "what": "kubectl get gatewayclass fails until Gateway API CRDs are installed. After the CRDs are present, an empty list means no Gateway controller has registered a class."
+        }
+      ],
+      "note": "aitamer.news did not install a controller for this lesson. The comparison uses pages opened 24 December 2026."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Find controllers",
         "commands": [
           {
             "cmd": "kubectl get pods --all-namespaces --selector app.kubernetes.io/name=ingress-nginx",
@@ -88,14 +141,18 @@
           },
           {
             "cmd": "kubectl get gatewayclass",
-            "note": "which Gateway controllers are registered"
+            "note": "fails until Gateway API CRDs are installed"
+          },
+          {
+            "cmd": "kubectl get ingress -A",
+            "note": "these commands were not run here"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No controller was installed for this lesson.",
+    "intro": "Answer from the lesson. Ingress, Gateway implementations, and project releases were opened. No controller was installed for this lesson.",
     "sections": [
       {
         "title": "Check your understanding",
@@ -107,7 +164,7 @@
           },
           {
             "q": "When did community ingress-nginx maintenance end?",
-            "a": "March 2026. After that there are no further releases, bugfixes, or security updates.",
+            "a": "March 2026. After that there are no further releases, bugfixes, or updates for newly discovered vulnerabilities. Existing deployments keep running.",
             "lines": 3
           },
           {
@@ -117,8 +174,18 @@
           },
           {
             "q": "What does the Gateway API page say about migrating from Ingress?",
-            "a": "Gateway API does not include the Ingress kind, so a one-time conversion is necessary.",
+            "a": "Gateway API does not include the Ingress kind, so a one-time conversion from Ingress resources is necessary. Review every route and every annotation.",
             "lines": 3
+          },
+          {
+            "q": "Is F5 NGINX Ingress Controller a continuation of retired community ingress-nginx?",
+            "a": "F5 NGINX Ingress Controller is a separate product. This lesson does not treat it as a continuation of the retired community project.",
+            "lines": 2
+          },
+          {
+            "q": "What last ingress-nginx release was checked on 24 December 2026?",
+            "a": "controller-v1.15.1, published 19 March 2026. The repository kubernetes/ingress-nginx was archived. Last push 23 March 2026. License Apache-2.0.",
+            "lines": 2
           }
         ]
       }

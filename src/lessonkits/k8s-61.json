@@ -9,8 +9,8 @@
     "description": "See why every Pod gets its own IP, what a CNI plugin configures, and how overlay and routed data planes differ.",
     "url": "https://aitamer.news/posts/k8s-from-zero-61-pod-network-model-and-cni/",
     "source": "src/content/posts/k8s-from-zero-61-pod-network-model-and-cni.md",
-    "tested": "Networking, CNI and Gateway API pages opened 24 Dec 2026; no kind cluster ran here",
-    "cluster": "n/a",
+    "tested": "kind v0.33.0 cluster inspected with kubectl v1.37.2 on 1 Jan 2027",
+    "cluster": "netlab",
     "rule": "Each Pod gets a cluster-wide IP. A CNI plugin wires that IP on the node. Overlay and routed data planes both have to honour the same model."
   },
   "series": {
@@ -32,82 +32,169 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 61.",
+    "intro": "Each Pod gets its own unique cluster-wide IP. Containers in a Pod share one network namespace. A CNI plugin wires that IP on the node.",
     "boards": [
       {
         "title": "Network model",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Piece",
         "headRole": "Does",
         "headWhere": "Note",
         "rows": [
           {
             "name": "Pod IP",
-            "role": "One cluster-wide address",
-            "where": "CNI assigns it"
+            "role": "One unique cluster-wide address; ports belong to that IP",
+            "where": "CNI assigns it from the Pod CIDR"
+          },
+          {
+            "name": "Pod namespace",
+            "role": "Containers in a Pod share localhost",
+            "where": "no Service needed inside the Pod"
           },
           {
             "name": "CNI plugin",
-            "role": "Wire the sandbox",
-            "where": "runtime calls it"
+            "role": "Creates a veth pair, assigns an IP, and installs routes",
+            "where": "runtime reads /etc/cni/net.d"
           },
           {
             "name": "Routed",
-            "role": "Pod CIDR on the fabric",
-            "where": "strict planning"
+            "role": "Packet headers keep Pod IPs; fabric or node routes know each Pod CIDR",
+            "where": "strict address planning"
           },
           {
             "name": "Overlay",
-            "role": "Tunnel between nodes",
+            "role": "Nodes wrap Pod packets in a tunnel, often VXLAN",
             "where": "underlay sees node IPs"
+          },
+          {
+            "name": "kindnet",
+            "role": "kind default plugin; implements the Pod network model",
+            "where": "does not enforce NetworkPolicy"
+          }
+        ]
+      },
+      {
+        "title": "Three address ranges",
+        "hint": "must not overlap",
+        "headName": "Range",
+        "headRole": "Who allocates it",
+        "headWhere": "Example from the lesson",
+        "rows": [
+          {
+            "name": "Node IPs",
+            "role": "kubelet or cloud controller",
+            "where": "LAN, VPC, or kind Docker network"
+          },
+          {
+            "name": "Pod CIDR",
+            "role": "network plugin",
+            "where": "10.244.0.0/16 on many kubeadm and kind clusters"
+          },
+          {
+            "name": "Service CIDR",
+            "role": "API server",
+            "where": "10.96.0.0/12"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Optional kind lab",
+      "hint": "cluster netlab; kind v0.33.0 and kubectl v1.37.2",
+      "items": [
+        {
+          "who": "1",
+          "what": "Run kind create cluster --name netlab."
+        },
+        {
+          "who": "2",
+          "what": "Run kubectl get nodes -o wide and read INTERNAL-IP."
+        },
+        {
+          "who": "3",
+          "what": "Run kubectl -n kube-system get pods, then kubectl get pods -A -o wide and read Pod IPs."
+        },
+        {
+          "who": "4",
+          "what": "Run docker exec netlab-control-plane ls /etc/cni/net.d to see the CNI config."
+        },
+        {
+          "who": "5",
+          "what": "Run kind delete cluster --name netlab when you finish."
+        }
+      ],
+      "note": "CoreDNS and the local-path provisioner should have Pod IPs from the cluster Pod CIDR. On a default kind cluster, kube-proxy and kindnet run as DaemonSets or node agents. If Pods stay ContainerCreating, read kubectl describe pod and look for CNI errors."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Optional kind lab",
         "commands": [
           {
+            "cmd": "kind create cluster --name netlab",
+            "note": "starts the inspection cluster"
+          },
+          {
+            "cmd": "kubectl get nodes -o wide",
+            "note": "read INTERNAL-IP on the nodes"
+          },
+          {
+            "cmd": "kubectl -n kube-system get pods",
+            "note": "kube-system agents on kind"
+          },
+          {
             "cmd": "kubectl get pods -A -o wide",
-            "note": "read Pod IPs"
+            "note": "read Pod IPs from the cluster Pod CIDR"
           },
           {
             "cmd": "docker exec netlab-control-plane ls /etc/cni/net.d",
-            "note": "CNI config on a kind node"
+            "note": "CNI config on the kind node"
           },
           {
             "cmd": "kind delete cluster --name netlab",
             "note": "remove the optional lab cluster"
+          },
+          {
+            "cmd": "kubectl describe pod",
+            "note": "look for CNI errors if a Pod stays ContainerCreating"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "The writing environment had no Docker, so the kind lab was not run here.",
+    "intro": "A kind v0.33.0 cluster was inspected with kubectl v1.37.2 on 1 January 2027. The optional lab names that cluster netlab and lists the inspection commands.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "How do containers in one Pod reach each other?",
-            "a": "They share a network namespace and use localhost.",
+            "a": "They share one network namespace and reach each other on localhost.",
             "lines": 2
           },
           {
             "q": "Who loads CNI plugins after Kubernetes 1.24?",
-            "a": "The container runtime. kubelet CNI flags were removed.",
+            "a": "The container runtime. kubelet cni-bin-dir and network-plugin flags were removed.",
             "lines": 3
           },
           {
-            "q": "What does kindnet not enforce?",
-            "a": "NetworkPolicy.",
+            "q": "What does kindnet skip?",
+            "a": "kindnet implements the Pod network model. It does not enforce NetworkPolicy.",
             "lines": 2
           },
           {
-            "q": "Which Kubernetes versions did Cilium 1.20.6 list on 24 Dec 2026?",
-            "a": "1.33 through 1.36. A 1.37 install is unverified in this lesson.",
+            "q": "Which Kubernetes versions did Cilium 1.20.6 list on 1 January 2027?",
+            "a": "1.33 through 1.36. A Cilium install on the series pin of 1.37.0 is outside that tested list.",
+            "lines": 3
+          },
+          {
+            "q": "What three ranges must not overlap?",
+            "a": "Pod IPs from the network plugin, Service IPs from the API server, and Node IPs from the kubelet or cloud controller.",
+            "lines": 3
+          },
+          {
+            "q": "What should you read on nodes and Pods in the kind lab?",
+            "a": "INTERNAL-IP on the nodes and IP on the Pods. CoreDNS and the local-path provisioner should have Pod IPs from the cluster Pod CIDR.",
             "lines": 3
           }
         ]
