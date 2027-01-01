@@ -230,7 +230,7 @@ That snippet compiled and ran on CPU on 1 January 2027 and printed a `Tensor[[2,
 
 The [homepage](https://ort.pyke.io/) still says the docs are for 2.0.0-rc.14. Prefer [docs.rs for rc.15](https://docs.rs/ort/2.0.0-rc.15/ort/) and the crates.io record.
 
-Default features on rc.15 are `std`, `ndarray`, `tracing`, `download-binaries`, `tls-native`, `copy-dylibs` and `api-31`. [`MINOR_VERSION`](https://docs.rs/ort/2.0.0-rc.15/ort/constant.MINOR_VERSION.html) is the ONNX Runtime API version, 31. Execution-provider features include `cuda`, `tensorrt`, `coreml`, `directml`, `rocm`, `webgpu` and `openvino`. The default `tls-native` feature needs OpenSSL development headers on Linux.
+Default features on rc.15 are `std`, `ndarray`, `tracing`, `download-binaries`, `tls-native`, `copy-dylibs` and `api-31`. [`MINOR_VERSION`](https://docs.rs/ort/2.0.0-rc.15/ort/constant.MINOR_VERSION.html) is the ONNX Runtime API version, 31. Execution-provider features include `cuda`, `tensorrt`, `coreml`, `directml`, `rocm`, `webgpu` and `openvino`. The default `tls-native` feature needs OpenSSL development headers on Linux. Without those headers, install `libssl-dev` or `openssl-devel`, or set `default-features = false` and enable `tls-rustls` with the other defaults the build still needs: `std`, `ndarray`, `tracing`, `download-binaries`, `copy-dylibs` and `api-31`.
 
 The rc.15 docs create an environment, then a session. [`Session::run`](https://docs.rs/ort/2.0.0-rc.15/ort/session/struct.Session.html) takes `&mut self` because some ONNX Runtime internals are not thread safe. For concurrent inference, the docs recommend one session per thread, or batching. `run_async` takes owned inputs.
 
@@ -246,7 +246,7 @@ fn main() -> ort::Result<()> {
 }
 ```
 
-A CPU build of rc.15 compiled on 1 January 2027. Pointed at the upsample ONNX file from the ort repository, the session returned one output. Match the `ndarray` crate version that ort itself resolved; a second ndarray version in the same binary will not type-check against `from_array_view`.
+A CPU build of rc.15 compiled on 1 January 2027. Pointed at the upsample ONNX file from the ort repository, the session returned one output. Pin `ndarray = "=0.17.2"`, the version ort itself resolved; a second ndarray version in the same binary will not type-check against `from_array_view`.
 
 Use ort when the model is already an ONNX graph: vision, audio, embeddings, classical ML exports. It is the wrong first crate for a GGUF chat model.
 
@@ -293,7 +293,7 @@ toktrie_hf_tokenizers = "=1.4.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
-Pointed at [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct), that binary loaded on CPU and returned a chat reply. The 0.8.1 crate README says the default feature set builds with pure Rust. The 0.9.5 docs list `cuda` plus `flash-attn` and `cudnn` for NVIDIA, and `metal` for Apple silicon. `ModelBuilder::build()` is expensive; call it once. `Model` methods take `&self`. Streaming uses `stream_chat_request`.
+Pointed at [HuggingFaceTB/SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct), that binary loaded on CPU and returned a chat reply. The 0.8.1 crate README says the default feature set builds with pure Rust. Both the 0.8.1 crate and the 0.9.5 docs list `cuda`, `flash-attn`, `cudnn` and `metal`. `ModelBuilder::build()` is expensive; call it once. `Model` methods take `&self`. Streaming uses `stream_chat_request`.
 
 Vendor CUDA token-per-second tables on the README are omitted here.
 
@@ -376,7 +376,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 That example compiled on 1 January 2027. Running it without `OPENAI_API_KEY` failed at `from_env`, as the docs describe. [`Agent::prompt`](https://docs.rs/rig/0.48.0/rig/agent/struct.Agent.html) returns a runner. Awaiting it folds the loop to a response whose `output()` is the accepted assistant text. `stream()` yields provider deltas, tool events and the final response. `OpenAI` also exposes `chat()` and `responses()`. For a local server, set the client's base URL to that server; [`OpenAIConfig::from_env`](https://docs.rs/rig/0.48.0/rig/providers/openai/struct.OpenAIConfig.html) reads `OPENAI_API_KEY` and optional `OPENAI_BASE_URL`.
 
-Rig is pre-1.0. The README says releases break APIs. Read the changelog for the version you pin. Companion features include `rmcp`, `candle` and `fastembed`. A 1 January 2027 resolve of Rig 0.48.0 together with `ort = "=2.0.0-rc.15"` failed. Cargo reported that [`fastembed`](https://crates.io/crates/fastembed) requires `ort` 2.0.0-rc.9. The Rig 0.48.0 `rig-fastembed` crate depends on `fastembed` `^4.5`, and the resolve selected `fastembed` 4.9.1, which pins `ort` to `=2.0.0-rc.9`. [`fastembed` 9.0.0](https://crates.io/crates/fastembed) was published on 1 January 2027 and lists an optional `ort` pin of `=2.0.0-rc.15`, but Rig 0.48.0 did not select that line. Keep Rig and a pinned ort rc.15 in separate crates until a fresh resolve succeeds.
+Rig is pre-1.0. The README says releases break APIs. Read the changelog for the version you pin. Companion features include `rmcp`, `candle` and `fastembed`. A 1 January 2027 resolve of Rig 0.48.0 together with `ort = "=2.0.0-rc.15"` failed. Cargo reported that [`fastembed`](https://crates.io/crates/fastembed) requires `ort` 2.0.0-rc.9. Even with default features, Cargo resolves optional dependency `rig-fastembed` 0.48.0, which requires `fastembed` `^4.5` (up to 4.9.1 on crates.io), and every release in that range pins `ort` to `=2.0.0-rc.9`. [`fastembed` 9.0.0](https://crates.io/crates/fastembed) was published on 1 January 2027 and lists an optional `ort` pin of `=2.0.0-rc.15`, but Rig 0.48.0 did not select that line. Keep Rig and a pinned ort rc.15 in separate crates until a fresh resolve succeeds.
 
 ### rmcp
 
@@ -412,7 +412,7 @@ async fn main() -> anyhow::Result<()> {
 }
 ```
 
-That server compiled on 1 January 2027 with the `transport-io` feature. Started with stdin closed, it exited with `connection closed: initialize request`, which is the expected stdio handshake failure. Enable `transport-io` for server stdio, or the streamable HTTP features, when the defaults do not cover your transport. Check the 3.17.1 feature table before you copy an older blog's feature list.
+That server compiled on 1 January 2027 with the `transport-io` feature. The snippet also needs `serde` with the `derive` feature for `serde::Deserialize`. Started with stdin closed, it exited with `connection closed: initialize request`, which is the expected stdio handshake failure. Enable `transport-io` for server stdio, or the streamable HTTP features, when the defaults do not cover your transport. Check the 3.17.1 feature table before you copy an older blog's feature list.
 
 ### Structured output and streaming
 
@@ -479,9 +479,11 @@ anyhow = "1"
 burn = { version = "=0.22.1", features = ["wgpu"] }
 candle-core = "=0.11.1"
 llama-cpp-2 = "=0.1.161"
+ndarray = "=0.17.2"
 ort = "=2.0.0-rc.15"
 rmcp = { version = "=3.17.1", features = ["transport-io"] }
 schemars = "=1.2.3"
+serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
