@@ -9,7 +9,7 @@
     "description": "Compare Traefik, NGINX Gateway Fabric, Envoy Gateway, Contour, Emissary, and cloud controllers after ingress-nginx retirement.",
     "url": "https://aitamer.news/posts/k8s-from-zero-78-ingress-and-gateway-controllers/",
     "source": "src/content/posts/k8s-from-zero-78-ingress-and-gateway-controllers.md",
-    "tested": "Ingress, Gateway implementations, and project releases opened 24 Dec 2026; no controller installed",
+    "tested": "CRD-missing checks ran on kind v1.37.0; no controller installed",
     "cluster": "n/a",
     "rule": "Ingress is frozen. Community ingress-nginx is retired. Pick a maintained Ingress controller or a Gateway API implementation."
   },
@@ -110,7 +110,7 @@
     ],
     "steps": {
       "title": "Try it on paper",
-      "hint": "these commands were not run here",
+      "hint": "CRD-missing checks ran on kind v1.37.0",
       "items": [
         {
           "who": "Classes",
@@ -125,7 +125,7 @@
           "what": "kubectl get gatewayclass fails until Gateway API CRDs are installed. After the CRDs are present, an empty list means no Gateway controller has registered a class."
         }
       ],
-      "note": "aitamer.news did not install a controller for this lesson. The comparison uses pages opened 24 December 2026."
+      "note": "On default kind, ingressclass and ingress lists were empty, and gatewayclass failed until Gateway API CRDs existed. No controller was installed."
     },
     "commandGroups": [
       {
@@ -145,14 +145,14 @@
           },
           {
             "cmd": "kubectl get ingress -A",
-            "note": "these commands were not run here"
+            "note": "ran on default kind; no Ingress objects"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Ingress, Gateway implementations, and project releases were opened. No controller was installed for this lesson.",
+    "intro": "Answer from the lesson. On default kind, the CRD-missing checks ran. No Ingress or Gateway controller was installed.",
     "sections": [
       {
         "title": "Check your understanding",

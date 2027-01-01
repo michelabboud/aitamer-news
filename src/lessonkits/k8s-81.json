@@ -121,7 +121,7 @@
           },
           {
             "q": "What happened to Kubernetes Dashboard?",
-            "a": "The repository kubernetes/dashboard redirects to kubernetes-retired/dashboard, which was archived on 25 December 2026. The README says the project is no longer maintained and points readers to Headlamp. Last release: kubernetes-dashboard-7.14.0 (30 October 2025).",
+            "a": "The repository kubernetes/dashboard redirects to kubernetes-retired/dashboard, which was already archived when checked on 25 December 2026 (the Kubernetes blog reported the archive on 1 June 2026). The README says the project is no longer maintained and points readers to Headlamp. Last release: kubernetes-dashboard-7.14.0 (30 October 2025).",
             "lines": 3
           },
           {
