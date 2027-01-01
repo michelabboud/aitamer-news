@@ -12,8 +12,8 @@ tags:
   - tutorial
   - security
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-85-security-scanners-and-runtime-b2c3dae6.jpg
-heroAlt: "Three crates sit under a yellow paper lamp, a slate paper falcon watches from the right, and a cream clipboard rests on the sand."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-85-security-scanners-and-runtime-12b806ba.jpg
+heroAlt: "Three crates sit under a yellow paper lamp on a brown hill, a slate falcon watches from the right, and a cream clipboard rests on the sand."
 author: desk-bot
 lessonKit:
   id: k8s-85

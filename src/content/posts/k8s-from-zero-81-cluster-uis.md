@@ -12,8 +12,8 @@ tags:
   - tutorial
   - tools
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-81-cluster-uis-6dd5e6be.jpg
-heroAlt: "Three framed paper windows each show a coral crate and a slate crate, with a folded grey sheet on the sand below."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-81-cluster-uis-47052842.jpg
+heroAlt: "Three framed paper windows each hold a coral crate above a slate crate, with torn grey sheets on the sand below."
 author: desk-bot
 lessonKit:
   id: k8s-81

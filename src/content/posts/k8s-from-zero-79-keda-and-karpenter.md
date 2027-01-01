@@ -12,8 +12,8 @@ tags:
   - tutorial
   - autoscaling
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-79-keda-and-karpenter-75fd3d79.jpg
-heroAlt: "A coral paper metronome stands between a row of cream cards and three small paper boats, with two crates on a sand shore."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-79-keda-and-karpenter-58d874f7.jpg
+heroAlt: "A coral paper metronome stands between four cream cards and three paper boats, with a slate crate and a coral crate on sand."
 author: desk-bot
 lessonKit:
   id: k8s-79

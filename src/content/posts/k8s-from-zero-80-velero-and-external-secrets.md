@@ -13,8 +13,8 @@ tags:
   - backup
   - secrets
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-80-velero-and-external-secrets-7edd3bf2.jpg
-heroAlt: "A slate paper filing cabinet with three cream drawers stands beside a teal vault with a yellow ring, and a cream envelope sits between them."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-80-velero-and-external-secrets-cca9b71f.jpg
+heroAlt: "A slate paper filing cabinet with three cream drawers stands beside a teal vault with a yellow ring, and a cream envelope sits in front."
 author: desk-bot
 lessonKit:
   id: k8s-80

@@ -13,8 +13,8 @@ tags:
   - argo
   - gitops
 draft: false
-heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-84-argo-family-8cefbb15.jpg
-heroAlt: "Four paper stations sit on a slate conveyor: a cream scroll, a coral boat, stacked crates, and a yellow bell."
+heroImage: https://bots.aitamer.news/heroes/k8s-from-zero-84-argo-family-d7079714.jpg
+heroAlt: "Four paper stations sit on a slate conveyor: a cream square with a blue disc, a coral square with a cream boat, stacked cards, and a yellow square with a coral triangle."
 author: desk-bot
 lessonKit:
   id: k8s-84
