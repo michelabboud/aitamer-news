@@ -32,31 +32,89 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and facts from Lesson 82.",
+    "intro": "Crossplane is a control-plane framework for platform APIs. Cluster API manages the lifecycle of Kubernetes clusters.",
     "boards": [
       {
         "title": "Projects",
         "hint": "25 Dec 2026",
         "headName": "Name",
-        "headRole": "License and release",
-        "headWhere": "Standing",
+        "headRole": "Main job",
+        "headWhere": "Standing and release",
         "rows": [
           {
             "name": "Crossplane",
-            "role": "Apache-2.0, v2.5.0",
-            "where": "CNCF graduated"
+            "role": "Cloud and platform APIs as Kubernetes objects",
+            "where": "CNCF graduated, Apache-2.0, v2.5.0"
           },
           {
             "name": "Cluster API",
-            "role": "Apache-2.0, v1.15.1",
-            "where": "SIG Cluster Lifecycle"
+            "role": "Kubernetes cluster lifecycle",
+            "where": "SIG Cluster Lifecycle, Apache-2.0, v1.15.1"
+          },
+          {
+            "name": "Kubernetes",
+            "role": "docs cited for the cluster",
+            "where": "v1.38.0"
+          }
+        ]
+      },
+      {
+        "title": "Objects",
+        "hint": "from the cited docs",
+        "headName": "Object",
+        "headRole": "Stands for",
+        "headWhere": "Project",
+        "rows": [
+          {
+            "name": "managed resource",
+            "role": "one external thing, such as a database instance",
+            "where": "Crossplane"
+          },
+          {
+            "name": "Composition",
+            "role": "the managed resources and other objects a composite resource should create",
+            "where": "Crossplane"
+          },
+          {
+            "name": "management cluster",
+            "role": "the Kubernetes cluster where Cluster API and its providers run",
+            "where": "Cluster API"
+          },
+          {
+            "name": "Cluster",
+            "role": "a workload cluster",
+            "where": "Cluster API"
+          },
+          {
+            "name": "Machine",
+            "role": "infrastructure that hosts a Node; immutable except labels, annotations, and status",
+            "where": "Cluster API"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "commands were not run",
+      "items": [
+        {
+          "who": "kubectl get compositions",
+          "what": "List Crossplane Composition objects."
+        },
+        {
+          "who": "kubectl get clusters.cluster.x-k8s.io",
+          "what": "List Cluster API Cluster objects on the management cluster."
+        },
+        {
+          "who": "kubectl get machines",
+          "what": "List Machine objects that represent nodes' infrastructure."
+        }
+      ],
+      "note": "This lesson did not install Crossplane or Cluster API. The paper commands were not run."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Try it on paper",
         "commands": [
           {
             "cmd": "kubectl get compositions",
@@ -64,41 +122,51 @@
           },
           {
             "cmd": "kubectl get clusters.cluster.x-k8s.io",
-            "note": "Cluster API Cluster objects"
+            "note": "Cluster API Cluster objects on the management cluster"
           },
           {
             "cmd": "kubectl get machines",
-            "note": "Cluster API Machine objects"
+            "note": "Machine objects that represent nodes' infrastructure"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "intro": "Cited pages were opened on 25 December 2026. Neither control plane was installed, and the paper commands were not run.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
             "q": "What is a Crossplane managed resource?",
-            "a": "A Kubernetes object that stands for one external thing, reconciled by a provider.",
+            "a": "A Kubernetes object that stands for one external thing, such as a database instance. Crossplane controllers call the provider API until the external thing matches the spec.",
             "lines": 3
           },
           {
             "q": "What does a Composition do?",
-            "a": "It names the resources a composite resource should create.",
+            "a": "Composition builds custom APIs by composing Kubernetes resources. A Composition names the managed resources and other objects that a composite resource should create.",
             "lines": 3
           },
           {
             "q": "What is a Cluster API management cluster?",
-            "a": "The cluster where Cluster API and its providers run.",
+            "a": "The Kubernetes cluster where Cluster API and its providers run. A Cluster custom resource represents a workload cluster.",
             "lines": 3
           },
           {
-            "q": "Are Cluster API Machines updated in place by default?",
-            "a": "No. Machines are immutable and are replaced, except for labels, annotations, and status.",
+            "q": "How are Cluster API Machines updated by default?",
+            "a": "Machines are immutable: once created, they are replaced rather than edited, except for labels, annotations, and status. From Cluster API v1.12, extensions can allow in-place updates in defined cases.",
             "lines": 3
+          },
+          {
+            "q": "What standing and release did Crossplane have on 25 December 2026?",
+            "a": "CNCF graduated on 28 October 2025. Latest release checked: v2.5.0 (24 November 2026). License Apache-2.0. The docs for the current release are labelled Crossplane v2.5.",
+            "lines": 3
+          },
+          {
+            "q": "What does kubectl get clusters.cluster.x-k8s.io list?",
+            "a": "Cluster API Cluster objects on the management cluster.",
+            "lines": 2
           }
         ]
       }

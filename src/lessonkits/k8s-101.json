@@ -9,7 +9,7 @@
     "description": "Serve LLMs with KServe, vLLM, LeaderWorkerSet, and Gateway API inference routing.",
     "url": "https://aitamer.news/posts/k8s-from-zero-101-serving-llms/",
     "source": "src/content/posts/k8s-from-zero-101-serving-llms.md",
-    "tested": "KServe, LWS, Gateway Inference and vLLM pages opened 25 Dec 2026; no GPU lab run",
+    "tested": "KServe, LWS, Gateway Inference and vLLM pages opened 1 Jan 2027; no GPU lab",
     "cluster": "n/a",
     "rule": "Put a model server behind a pool and a picker. Scale on queue and tokens, and use LeaderWorkerSet when one replica spans nodes."
   },
@@ -32,11 +32,11 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 101.",
+    "intro": "Use LLMInferenceService for generative serving. Keep InferenceService for predictive models.",
     "boards": [
       {
-        "title": "Serving",
-        "hint": "recap",
+        "title": "Serving path",
+        "hint": "from the recap",
         "headName": "Item",
         "headRole": "Role",
         "headWhere": "Where",
@@ -47,58 +47,101 @@
             "where": "KServe"
           },
           {
+            "name": "InferenceService",
+            "role": "Predictive models; can still serve a small LLM on one node",
+            "where": "KServe"
+          },
+          {
+            "name": "vLLM",
+            "role": "OpenAI-compatible model server inside a Pod",
+            "where": "image vllm/vllm-openai"
+          },
+          {
             "name": "LeaderWorkerSet",
-            "role": "One replica, many Pods",
+            "role": "One replica is a leader Pod plus N worker Pods",
             "where": "LWS"
           },
           {
             "name": "InferencePool",
-            "role": "Picker chooses a Pod",
-            "where": "Gateway Inference"
+            "role": "Gateway asks the Endpoint Picker which Pod should take the request",
+            "where": "Gateway API Inference Extension"
           },
           {
-            "name": "vLLM",
-            "role": "Model server",
-            "where": "Apache-2.0"
+            "name": "Autoscaling",
+            "role": "Token throughput, queue depth, and GPU utilization",
+            "where": "KServe"
           }
         ]
       },
       {
-        "title": "Commands",
-        "hint": "cheat sheet",
-        "headName": "Task",
-        "headRole": "Command",
-        "headWhere": "Doc",
+        "title": "Versions checked 1 Jan 2027",
+        "hint": "from the lesson",
+        "headName": "Project",
+        "headRole": "Release",
+        "headWhere": "Note",
         "rows": [
           {
-            "name": "LLM services",
-            "role": "kubectl get llminferenceservices",
-            "where": "KServe"
+            "name": "KServe",
+            "role": "v0.21.0 stable; v0.22.0-rc1 pre-release",
+            "where": "CNCF incubating"
           },
           {
-            "name": "Pools",
-            "role": "kubectl get inferencepools",
-            "where": "Gateway"
+            "name": "vLLM",
+            "role": "v0.36.0, published 25 December 2026",
+            "where": "Apache-2.0"
           },
           {
-            "name": "LWS",
-            "role": "kubectl get leaderworkersets",
-            "where": "LWS"
+            "name": "LeaderWorkerSet",
+            "role": "v1.1.0",
+            "where": "Apache-2.0"
+          },
+          {
+            "name": "Inference Extension",
+            "role": "v1.6.2",
+            "where": "full Endpoint Picker moved to llm-d"
+          },
+          {
+            "name": "This lesson",
+            "role": "Did not deploy a model server or send inference traffic",
+            "where": "no live latency numbers"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "default kind has none of the serving CRDs",
+      "items": [
+        {
+          "who": "Default kind",
+          "what": "kubectl get pods -l app.kubernetes.io/name=vllm returns no Pods, and kubectl get httproutes fails because the Gateway API CRDs are absent."
+        },
+        {
+          "who": "Serving cluster",
+          "what": "On a cluster that already serves a model, list vLLM Pods and HTTPRoutes, then watch Ready replicas and the Gateway parent."
+        },
+        {
+          "who": "InferencePool",
+          "what": "A Ready Pod that is missing from the InferencePool selector never receives picked traffic."
+        },
+        {
+          "who": "List CRDs",
+          "what": "After the APIs are installed, list llminferenceservices, inferenceservices, leaderworkersets, inferencepools, and gateways."
+        }
+      ],
+      "note": "A default kind cluster has none of the serving CRDs, so the list commands fail until those APIs are installed."
+    },
     "commandGroups": [
       {
         "title": "KServe and LWS",
         "commands": [
           {
             "cmd": "kubectl get llminferenceservices",
-            "note": "generative objects"
+            "note": "generative serving objects"
           },
           {
             "cmd": "kubectl get inferenceservices",
-            "note": "predictive objects"
+            "note": "predictive serving objects"
           },
           {
             "cmd": "kubectl get leaderworkersets",
@@ -107,48 +150,63 @@
         ]
       },
       {
-        "title": "Gateway",
+        "title": "Gateway and model servers",
         "commands": [
           {
             "cmd": "kubectl get inferencepools",
-            "note": "inference backends"
+            "note": "pools the Gateway can send traffic to"
           },
           {
             "cmd": "kubectl get gateways",
             "note": "Gateway API parents"
           },
           {
-            "cmd": "kubectl get httproutes",
-            "note": "HTTP routes"
+            "cmd": "kubectl get pods -l app.kubernetes.io/name=vllm",
+            "note": "returns no Pods on default kind"
           },
           {
-            "cmd": "kubectl get pods -l app.kubernetes.io/name=vllm",
-            "note": "model server Pods"
+            "cmd": "kubectl get httproutes",
+            "note": "fails on default kind without Gateway API CRDs"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Read the KServe LLMInferenceService overview before you change a serving stack.",
+    "intro": "This lesson opened the KServe, LeaderWorkerSet, Gateway Inference, and vLLM pages on 1 Jan 2027. It did not deploy a model server or send inference traffic.",
     "sections": [
       {
         "title": "Serving path",
         "exercises": [
           {
-            "q": "Which KServe CRD is for generative models?",
-            "a": "LLMInferenceService. InferenceService remains the predictive CRD.",
+            "q": "Which KServe CRD is for generative models, and which stays for predictive models?",
+            "a": "LLMInferenceService is for generative models. InferenceService remains for predictive models, and can still serve a small LLM on one node.",
             "lines": 3
           },
           {
-            "q": "What does the Endpoint Picker do?",
-            "a": "It reads model-server metrics and tells the Gateway which endpoint should take the request.",
+            "q": "What does the Endpoint Picker do after the Gateway selects an InferencePool?",
+            "a": "The Endpoint Picker reads model-server metrics and tells the Gateway which endpoint to use. The Gateway then routes the request.",
             "lines": 3
           },
           {
             "q": "When do you need LeaderWorkerSet?",
-            "a": "When one replica is a leader Pod plus worker Pods that must share fate, such as multi-node tensor parallel serving.",
+            "a": "When one replica is a leader Pod plus worker Pods that share fate, such as multi-node tensor parallel serving. Setting spec.worker on LLMInferenceService triggers LeaderWorkerSet.",
             "lines": 3
+          },
+          {
+            "q": "What did this lesson claim about live latency, and what happens to the list commands on a default kind cluster?",
+            "a": "No live latency numbers are claimed. A default kind cluster has none of the serving CRDs, so the list commands fail until those APIs are installed.",
+            "lines": 3
+          },
+          {
+            "q": "Why is CPU utilization a weak signal for an LLM server?",
+            "a": "A replica can sit at modest CPU while its request queue grows and time-to-first-token climbs. KServe documents autoscaling on token throughput, queue depth, and GPU utilization.",
+            "lines": 3
+          },
+          {
+            "q": "What happens if KEDA and WVA are both configured on KServe v0.21?",
+            "a": "spec.scaling.keda and spec.scaling.wva are mutually exclusive in the v0.21 notes.",
+            "lines": 2
           }
         ]
       }

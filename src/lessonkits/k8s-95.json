@@ -9,7 +9,7 @@
     "description": "Run more than one cluster with a fleet pattern, GitOps fan-out, and a failover plan that includes data.",
     "url": "https://aitamer.news/posts/k8s-from-zero-95-multi-cluster/",
     "source": "src/content/posts/k8s-from-zero-95-multi-cluster.md",
-    "tested": "ApplicationSet, Fleet, and Submariner docs opened 25 Dec 2026",
+    "tested": "kubeconfig contexts ran; Argo CD 3.6.7 CRDs applied 1 Jan 2027",
     "cluster": "n/a",
     "rule": "A second cluster is a second control plane. Fan out GitOps, and plan failover with data."
   },
@@ -32,7 +32,7 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 95.",
+    "intro": "Run more than one cluster with a fleet pattern, GitOps fan-out, and a failover plan that includes data.",
     "boards": [
       {
         "title": "Fleet",
@@ -53,14 +53,14 @@
           },
           {
             "name": "mesh",
-            "role": "Cross-cluster Pod traffic",
-            "where": "needs a network project"
+            "role": "Cross-cluster Pod and Service traffic",
+            "where": "separate from GitOps fan-out"
           }
         ]
       },
       {
         "title": "Tools",
-        "hint": "25 Dec 2026",
+        "hint": "1 Jan 2027",
         "headName": "Project",
         "headRole": "Role",
         "headWhere": "Checked",
@@ -68,7 +68,7 @@
           {
             "name": "Argo CD",
             "role": "ApplicationSet fan-out",
-            "where": "v3.6.7, graduated"
+            "where": "v3.6.7, graduated, Apache-2.0"
           },
           {
             "name": "Fleet",
@@ -78,22 +78,57 @@
           {
             "name": "Submariner",
             "role": "Cross-cluster Pods and Services",
-            "where": "sandbox"
+            "where": "CNCF sandbox"
+          },
+          {
+            "name": "failover",
+            "role": "Health check, traffic shift, and a data plan",
+            "where": "practised runbook"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kind cluster",
+      "items": [
+        {
+          "who": "kubeconfig",
+          "what": "kubectl config get-contexts ran on a kind cluster. Each context points at one cluster API."
+        },
+        {
+          "who": "Argo CD",
+          "what": "Argo CD v3.6.7 CRDs were applied with server-side apply."
+        },
+        {
+          "who": "lists",
+          "what": "kubectl get applications and kubectl get applicationsets listed empty results."
+        },
+        {
+          "who": "unrun",
+          "what": "No spoke cluster, Fleet, or Submariner install ran."
+        }
+      ]
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Commands from this lesson",
         "commands": [
           {
             "cmd": "kubectl config get-contexts",
-            "note": "list kubeconfig contexts"
+            "note": "list kubeconfig contexts; each context names one cluster API"
+          },
+          {
+            "cmd": "kubectl create namespace argocd",
+            "note": "namespace for Argo CD"
+          },
+          {
+            "cmd": "kubectl apply --server-side -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml",
+            "note": "ApplicationSet CRD is too large for a client-side apply"
           },
           {
             "cmd": "kubectl get applications -n argocd",
-            "note": "list Argo CD Applications"
+            "note": "list Applications in the Argo CD namespace"
           },
           {
             "cmd": "kubectl get applicationsets -n argocd",
@@ -104,14 +139,14 @@
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "intro": "kubectl config get-contexts ran on a kind cluster. Argo CD v3.6.7 CRDs were applied with server-side apply, and kubectl get applications and kubectl get applicationsets listed empty results. No spoke cluster, Fleet, or Submariner install ran.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
             "q": "What does a second cluster isolate that zone spread cannot?",
-            "a": "Control-plane failure: API server, etcd, and cluster-wide webhooks.",
+            "a": "Control-plane failure: API server, etcd, a bad CRD, or a cluster-wide admission webhook.",
             "lines": 3
           },
           {
@@ -120,14 +155,24 @@
             "lines": 2
           },
           {
+            "q": "Why did the lesson apply the Argo CD install manifest with server-side apply?",
+            "a": "The ApplicationSet CRD is too large for a client-side apply.",
+            "lines": 2
+          },
+          {
+            "q": "What did kubectl get applications and kubectl get applicationsets list after the CRDs were applied?",
+            "a": "Empty results.",
+            "lines": 2
+          },
+          {
             "q": "What does Fleet do with YAML, Helm, and Kustomize sources?",
-            "a": "It turns them into Helm charts and uses Helm as the deploy engine.",
+            "a": "It turns those sources into Helm charts and uses Helm as the deploy engine.",
             "lines": 3
           },
           {
             "q": "Why is GitOps alone not enough for failover?",
-            "a": "It can recreate workloads. It cannot invent unreplicated data.",
-            "lines": 2
+            "a": "GitOps can recreate Deployments on a second cluster. It cannot invent unreplicated data.",
+            "lines": 3
           }
         ]
       }

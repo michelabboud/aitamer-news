@@ -9,7 +9,7 @@
     "description": "Isolate AI agent workloads with sandboxed runtimes, egress controls, Secrets, and per-tenant namespaces.",
     "url": "https://aitamer.news/posts/k8s-from-zero-103-agents-on-kubernetes/",
     "source": "src/content/posts/k8s-from-zero-103-agents-on-kubernetes.md",
-    "tested": "RuntimeClass, NetworkPolicy, gVisor, Kata and agent-sandbox pages opened 25 Dec 2026",
+    "tested": "RuntimeClass and NetworkPolicy commands ran on kind 1.37.0 on 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Give each agent tenant a namespace, a sandbox runtime, default-deny egress, and Secrets that other tenants cannot read."
   },
@@ -32,73 +32,116 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 103.",
+    "intro": "RuntimeClass selects gVisor, Kata, or another handler per Pod. A sandbox runtime does not replace tenant controls.",
     "boards": [
       {
         "title": "Isolation",
-        "hint": "recap",
+        "hint": "from the recap",
         "headName": "Item",
         "headRole": "Role",
         "headWhere": "Where",
         "rows": [
           {
             "name": "RuntimeClass",
-            "role": "Selects gVisor or Kata",
-            "where": "stable since v1.20"
+            "role": "Selects the container runtime; stable since v1.20",
+            "where": "spec.runtimeClassName"
+          },
+          {
+            "name": "gVisor",
+            "role": "Userspace kernel; OCI runtime runsc",
+            "where": "release 20261231.0"
+          },
+          {
+            "name": "Kata Containers",
+            "role": "Lightweight VM with its own guest kernel",
+            "where": "4.5.0"
           },
           {
             "name": "Agent Sandbox",
-            "role": "Sandbox and warm pools",
+            "role": "Sandbox, SandboxClaim, and warm pools",
             "where": "v1.0.15"
           },
           {
             "name": "NetworkPolicy",
-            "role": "Default-deny egress",
+            "role": "Default-deny egress, then allow DNS and needed destinations",
             "where": "CNI must enforce"
           },
           {
-            "name": "Namespace",
-            "role": "Tenant boundary",
-            "where": "RBAC and quota"
+            "name": "Tenant",
+            "role": "Namespace, ServiceAccount, quota, NetworkPolicy, Secrets",
+            "where": "RBAC stays in that namespace"
           }
         ]
       },
       {
-        "title": "Commands",
-        "hint": "cheat sheet",
-        "headName": "Task",
-        "headRole": "Command",
-        "headWhere": "Doc",
+        "title": "Lab results",
+        "hint": "kind 1.37.0",
+        "headName": "Check",
+        "headRole": "What the lesson reports",
+        "headWhere": "Note",
         "rows": [
           {
-            "name": "Runtimes",
-            "role": "kubectl get runtimeclass",
-            "where": "RuntimeClass"
+            "name": "RuntimeClass list",
+            "role": "Ran on a default kind cluster and returned an empty list",
+            "where": "1 Jan 2027"
           },
           {
-            "name": "Policies",
-            "role": "kubectl get networkpolicy",
-            "where": "egress"
+            "name": "NetworkPolicy list",
+            "role": "Ran on a default kind cluster and returned an empty list",
+            "where": "1 Jan 2027"
           },
           {
-            "name": "Sandboxes",
-            "role": "kubectl get sandboxes",
-            "where": "Agent Sandbox"
+            "name": "gVisor",
+            "role": "Was not installed for this lesson",
+            "where": "docs only"
+          },
+          {
+            "name": "Kata Containers",
+            "role": "Was not installed for this lesson",
+            "where": "docs only"
+          },
+          {
+            "name": "Agent Sandbox",
+            "role": "Was not installed for this lesson",
+            "where": "no sandbox lab run"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "default kind cluster",
+      "items": [
+        {
+          "who": "RuntimeClass",
+          "what": "kubectl get runtimeclass succeeds on a default kind cluster and usually returns no RuntimeClass objects."
+        },
+        {
+          "who": "Namespaces",
+          "what": "kubectl get ns lists namespaces. Confirm the sandbox RuntimeClass exists on the nodes that will run agents."
+        },
+        {
+          "who": "Missing handler",
+          "what": "A class without matching node handlers leaves Pods Failed."
+        },
+        {
+          "who": "NetworkPolicy",
+          "what": "kubectl get networkpolicy and kubectl describe networkpolicy agent-egress show whether egress is denied and DNS is allowed."
+        }
+      ],
+      "note": "gVisor, Kata Containers, and Agent Sandbox were not installed for this lesson."
+    },
     "commandGroups": [
       {
-        "title": "Sandbox",
+        "title": "Sandbox and namespaces",
         "commands": [
           {
             "cmd": "kubectl get runtimeclass",
-            "note": "available handlers"
+            "note": "handlers; empty on default kind in this lesson"
           },
           {
             "cmd": "kubectl get sandboxes",
-            "note": "agent sessions"
+            "note": "Agent Sandbox sessions; CRDs absent until installed"
           },
           {
             "cmd": "kubectl get sandboxwarmpools",
@@ -115,11 +158,11 @@
         "commands": [
           {
             "cmd": "kubectl get networkpolicy",
-            "note": "namespace policies"
+            "note": "empty list on default kind in this lesson"
           },
           {
             "cmd": "kubectl describe networkpolicy agent-egress",
-            "note": "allowed destinations"
+            "note": "allowed destinations after default-deny"
           },
           {
             "cmd": "kubectl get sa,rolebinding,resourcequota,secret",
@@ -134,7 +177,7 @@
     ]
   },
   "homework": {
-    "intro": "Read the RuntimeClass and NetworkPolicy pages before you isolate an agent namespace.",
+    "intro": "kubectl get runtimeclass and kubectl get networkpolicy ran on a default kind cluster and returned empty lists. gVisor, Kata Containers, and Agent Sandbox were not installed.",
     "sections": [
       {
         "title": "Agent isolation",
@@ -142,17 +185,32 @@
           {
             "q": "What happens if runtimeClassName names a class the node cannot run?",
             "a": "The Pod enters Failed.",
-            "lines": 3
+            "lines": 2
           },
           {
             "q": "Why allow DNS when you default-deny egress?",
-            "a": "If DNS is blocked, every name lookup fails and the agent looks broken.",
+            "a": "If DNS is blocked, every name lookup fails and the agent looks broken. Allow DNS in the same change that denies other egress.",
             "lines": 3
           },
           {
             "q": "Does a sandbox runtime replace tenant RBAC?",
-            "a": "No. Isolation still fails if RBAC lets another tenant read the Secret.",
+            "a": "A sandbox runtime does not replace those controls. Isolation still fails if RBAC lets tenant B read tenant A Secrets.",
             "lines": 3
+          },
+          {
+            "q": "What did kubectl get runtimeclass and kubectl get networkpolicy return on the default kind cluster in this lesson?",
+            "a": "Both commands ran and returned empty lists.",
+            "lines": 2
+          },
+          {
+            "q": "What should each tenant have?",
+            "a": "A namespace, a ServiceAccount with RoleBindings only in that namespace, a ResourceQuota and LimitRange, NetworkPolicies for ingress and egress, and Secrets mounted only into that tenant's Pods.",
+            "lines": 3
+          },
+          {
+            "q": "What does a warm pool do, and what does it leave in place?",
+            "a": "A warm pool cuts start latency. It does not replace NetworkPolicy or a sandbox runtime.",
+            "lines": 2
           }
         ]
       }

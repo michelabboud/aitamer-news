@@ -9,7 +9,7 @@
     "description": "Advertise GPUs with a device plugin, request nvidia.com/gpu, and compare MIG with time-slicing.",
     "url": "https://aitamer.news/posts/k8s-from-zero-98-gpus-on-kubernetes/",
     "source": "src/content/posts/k8s-from-zero-98-gpus-on-kubernetes.md",
-    "tested": "GPU scheduling, device plugin, GPU Operator, MIG and time-slicing docs opened 25 Dec 2026",
+    "tested": "GPU limit rules dry-ran on kind; Operator chart v26.7.3 pulled 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Request GPUs in limits, install a vendor plugin, and pick MIG or time-slicing on purpose."
   },
@@ -32,7 +32,7 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 98.",
+    "intro": "Advertise GPUs with a device plugin, request nvidia.com/gpu, and compare MIG with time-slicing.",
     "boards": [
       {
         "title": "Request",
@@ -43,18 +43,23 @@
         "rows": [
           {
             "name": "limits",
-            "role": "GPUs belong here",
+            "role": "GPUs belong here; a limit without a request is copied",
             "where": "Schedule GPUs"
           },
           {
             "name": "requests",
-            "role": "Must equal limits if both set",
+            "role": "Must equal limits if both set; a request without a limit is invalid",
             "where": "Schedule GPUs"
           },
           {
             "name": "nvidia.com/gpu",
             "role": "NVIDIA extended resource",
-            "where": "device plugin"
+            "where": "device plugin v0.20.2"
+          },
+          {
+            "name": "device plugin",
+            "role": "Registers with the kubelet, lists healthy devices, serves Allocate",
+            "where": "DaemonSet"
           }
         ]
       },
@@ -67,25 +72,52 @@
         "rows": [
           {
             "name": "MIG single",
-            "role": "Memory and fault isolation",
+            "role": "Memory and fault isolation; every GPU on the node uses the same profile",
             "where": "nvidia.com/gpu"
           },
           {
             "name": "MIG mixed",
-            "role": "Profile resources",
+            "role": "Profile resources; full GPUs stay nvidia.com/gpu when MIG is off",
             "where": "nvidia.com/mig-1g.10gb"
           },
           {
             "name": "time-slicing",
-            "role": "No memory or fault isolation",
-            "where": "replicas"
+            "role": "No memory or fault isolation between replicas",
+            "where": "replicas of one GPU"
+          },
+          {
+            "name": "GPU Operator",
+            "role": "Driver, toolkit, device plugin, GPU Feature Discovery, DCGM exporter, MIG Manager",
+            "where": "chart v26.7.3"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kind cluster",
+      "items": [
+        {
+          "who": "limits",
+          "what": "A Pod that requests nvidia.com/gpu only under limits passed server dry-run on kind."
+        },
+        {
+          "who": "request without limit",
+          "what": "A request without a limit was rejected."
+        },
+        {
+          "who": "GPU Operator",
+          "what": "The GPU Operator chart v26.7.3 Helm dry-run completed."
+        },
+        {
+          "who": "no GPU",
+          "what": "This lab host has no GPU, so no GPU Pod was scheduled and the Operator was not installed for real."
+        }
+      ]
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Commands from this lesson",
         "commands": [
           {
             "cmd": "kubectl create ns gpu-operator",
@@ -93,48 +125,58 @@
           },
           {
             "cmd": "kubectl label --overwrite ns gpu-operator pod-security.kubernetes.io/enforce=privileged",
-            "note": "allow privileged GPU Pods"
+            "note": "label the namespace for privileged Pods"
           },
           {
             "cmd": "helm install --wait gpu-operator -n gpu-operator --create-namespace oci://nvcr.io/nvidia/cloud-native-charts/gpu-operator --version=v26.7.3",
-            "note": "install pinned GPU Operator"
+            "note": "install the pinned GPU Operator chart"
           },
           {
             "cmd": "kubectl get pods -n gpu-operator",
-            "note": "check GPU Operator Pods"
+            "note": "watch the operator Pods"
           },
           {
             "cmd": "kubectl label nodes <node-name> nvidia.com/mig.config=all-1g.10gb --overwrite",
-            "note": "apply a MIG profile label"
+            "note": "apply a MIG profile label after the strategy is set"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "intro": "A Pod that requests nvidia.com/gpu only under limits passed server dry-run on kind. A request without a limit was rejected. The GPU Operator chart v26.7.3 Helm dry-run completed. This lab host has no GPU, so no GPU Pod was scheduled and the Operator was not installed for real.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
             "q": "Where must a GPU resource appear in a container spec?",
-            "a": "In limits. A request without a limit is invalid.",
+            "a": "In limits. You may set a GPU limit without a request. You cannot set a GPU request without a limit.",
+            "lines": 3
+          },
+          {
+            "q": "What happened when the lesson dry-ran a GPU request without a limit?",
+            "a": "The request was rejected.",
             "lines": 2
           },
           {
             "q": "What does the device plugin advertise after it registers with the kubelet?",
-            "a": "Healthy devices, which the kubelet reports on the node as an extended resource.",
+            "a": "Healthy devices. The kubelet advertises the resource on the node.",
             "lines": 3
           },
           {
             "q": "How does MIG differ from time-slicing?",
-            "a": "MIG isolates memory and faults. Time-slicing shares a GPU without that isolation.",
+            "a": "MIG partitions a supported GPU with memory and fault isolation. Time-slicing shares one GPU by replicas without that isolation.",
             "lines": 3
           },
           {
             "q": "Which GPU Operator chart version does the lesson pin?",
             "a": "v26.7.3.",
+            "lines": 2
+          },
+          {
+            "q": "Was a GPU Pod scheduled in the lesson lab?",
+            "a": "No. This lab host has no GPU, so no GPU Pod was scheduled and the Operator was not installed for real.",
             "lines": 2
           }
         ]

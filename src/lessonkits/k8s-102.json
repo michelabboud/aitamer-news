@@ -9,7 +9,7 @@
     "description": "Run distributed training with Kubeflow Trainer, save checkpoints, and resume after preemption.",
     "url": "https://aitamer.news/posts/k8s-from-zero-102-training-on-kubernetes/",
     "source": "src/content/posts/k8s-from-zero-102-training-on-kubernetes.md",
-    "tested": "Kubeflow Trainer docs and JobSet concepts opened 25 Dec 2026; no training job run",
+    "tested": "JobSet selectors ran on kind 1.37.0 on 1 Jan 2027; no GPU TrainJob",
     "cluster": "n/a",
     "rule": "Start every worker together, write checkpoints off the Pod disk, and treat preemption as a resume from the last complete save."
   },
@@ -32,123 +32,185 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 102.",
+    "intro": "Kubeflow Trainer v2 uses TrainJob and JobSet for distributed runs.",
     "boards": [
       {
         "title": "Training",
-        "hint": "recap",
+        "hint": "from the recap",
         "headName": "Item",
         "headRole": "Role",
         "headWhere": "Where",
         "rows": [
           {
             "name": "TrainJob",
-            "role": "Kubeflow training run",
-            "where": "Trainer v2"
+            "role": "Kubeflow training run; sample uses torch-distributed and num_nodes=4",
+            "where": "Trainer v2.4.0"
           },
           {
             "name": "JobSet",
-            "role": "Grouped Jobs and DNS",
+            "role": "Grouped Jobs, Indexed completion, stable DNS",
             "where": "jobset.x-k8s.io"
           },
           {
             "name": "Checkpoint",
-            "role": "PVC or object storage",
-            "where": "survives the Pod"
+            "role": "PVC or object storage that survives the Pod",
+            "where": "write temp name, then rename"
           },
           {
-            "name": "Preemption",
-            "role": "Suspend, then resume",
-            "where": "Kueue plus trainer"
+            "name": "emptyDir",
+            "role": "Dies with the Pod; not a resume source after preemption",
+            "where": "avoid for checkpoints"
+          },
+          {
+            "name": "Kueue suspend",
+            "role": "Stops Pods and releases quota; resume starts the Job again",
+            "where": "training code must load the last checkpoint"
+          },
+          {
+            "name": "maxRestarts",
+            "role": "Counts JobSet failures and recreates child Jobs",
+            "where": "does not replace checkpoints"
           }
         ]
       },
       {
-        "title": "Commands",
-        "hint": "cheat sheet",
-        "headName": "Task",
-        "headRole": "Command",
-        "headWhere": "Doc",
+        "title": "Lab results",
+        "hint": "kind 1.37.0",
+        "headName": "Check",
+        "headRole": "What the lesson reports",
+        "headWhere": "Note",
         "rows": [
           {
-            "name": "TrainJobs",
-            "role": "kubectl get trainjobs",
-            "where": "Trainer"
+            "name": "JobSet pytorch",
+            "role": "Ran on kind with the JobSet selectors",
+            "where": "1 Jan 2027"
           },
           {
-            "name": "PVCs",
-            "role": "kubectl get pvc",
-            "where": "checkpoints"
+            "name": "TrainJob",
+            "role": "Did not run a Kubeflow TrainJob",
+            "where": "no GPU training"
           },
           {
-            "name": "Runtimes",
-            "role": "kubectl get clustertrainingruntimes",
-            "where": "Trainer"
+            "name": "Checkpoint",
+            "role": "Did not write a training checkpoint",
+            "where": "storage rules from the lesson"
+          },
+          {
+            "name": "Default kind",
+            "role": "kubectl get trainjobs and clustertrainingruntimes fail",
+            "where": "Trainer CRDs absent"
+          },
+          {
+            "name": "Trainer release",
+            "role": "Kubeflow Trainer v2.4.0, 6 November 2026",
+            "where": "checked 1 January 2027"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "JobSet pytorch on kind",
+      "items": [
+        {
+          "who": "JobSet selectors",
+          "what": "A JobSet named pytorch ran on kind. List child Jobs with kubectl get jobs --selector=jobset.sigs.k8s.io/jobset-name=pytorch."
+        },
+        {
+          "who": "Default kind",
+          "what": "On a default kind cluster, kubectl get trainjobs and kubectl get clustertrainingruntimes fail because those CRDs are absent."
+        },
+        {
+          "who": "Trainer cluster",
+          "what": "On a cluster with Trainer installed, list clustertrainingruntimes and jobs. Confirm the runtime exists before you submit a TrainJob."
+        },
+        {
+          "who": "Missing runtime",
+          "what": "A missing runtime leaves the TrainJob pending with an event, and no running worker."
+        },
+        {
+          "who": "Checkpoint files",
+          "what": "Replace pytorch-workers-0-0 with a worker from your JobSet, then list /checkpoints."
+        }
+      ],
+      "note": "This lesson did not run a Kubeflow TrainJob or write a training checkpoint."
+    },
     "commandGroups": [
       {
-        "title": "Trainer",
+        "title": "Trainer and JobSet",
         "commands": [
           {
             "cmd": "kubectl get trainjobs",
-            "note": "training runs"
+            "note": "fails on default kind without Trainer CRDs"
           },
           {
-            "cmd": "kubectl get clustertrainingruntimes",
-            "note": "available runtimes"
+            "cmd": "kubectl get jobs --selector=jobset.sigs.k8s.io/jobset-name=pytorch",
+            "note": "JobSet selector from the concepts page"
           },
           {
             "cmd": "kubectl describe jobset pytorch",
             "note": "grouped Job status"
+          },
+          {
+            "cmd": "kubectl get clustertrainingruntimes",
+            "note": "confirm the runtime exists before a TrainJob"
+          },
+          {
+            "cmd": "kubectl get jobs",
+            "note": "Jobs in the namespace"
           }
         ]
       },
       {
-        "title": "Storage and workers",
+        "title": "Checkpoints",
         "commands": [
           {
-            "cmd": "kubectl get jobs --selector=jobset.sigs.k8s.io/jobset-name=pytorch",
-            "note": "child Jobs"
-          },
-          {
             "cmd": "kubectl get pvc",
-            "note": "checkpoint volumes"
+            "note": "claims that can hold checkpoints past a Pod restart"
           },
           {
             "cmd": "kubectl exec -it pytorch-workers-0-0 -- ls /checkpoints",
-            "note": "list saved files"
-          },
-          {
-            "cmd": "kubectl get jobs",
-            "note": "all Jobs in the namespace"
+            "note": "replace the Pod name with a worker from your JobSet"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Read the Kubeflow Trainer overview before you submit a distributed run.",
+    "intro": "A JobSet named pytorch ran on kind with the JobSet selectors. This lesson did not run a Kubeflow TrainJob or write a training checkpoint.",
     "sections": [
       {
         "title": "Checkpoints and preemption",
         "exercises": [
           {
-            "q": "Where should checkpoints live?",
-            "a": "On a PersistentVolumeClaim or object storage that survives the Pod and the node.",
+            "q": "Where should checkpoints live if a Pod can be preempted?",
+            "a": "On a PersistentVolumeClaim mounted into every worker, or into rank 0 if the framework gathers there, or on object storage if the training code uploads the checkpoint.",
             "lines": 3
           },
           {
             "q": "What must training code do after Kueue suspends a Job?",
-            "a": "Resume from the last complete checkpoint. Starting from step zero throws the run away.",
+            "a": "Load the last complete checkpoint when the Job resumes. If it always starts from step zero, preemption throws the run away.",
             "lines": 3
           },
           {
             "q": "Why write a checkpoint to a temporary name first?",
-            "a": "A crash during write then leaves the previous complete file in place.",
+            "a": "A crash during write then leaves the previous complete file in place. On resume, point the training command at the latest complete checkpoint directory.",
             "lines": 3
+          },
+          {
+            "q": "What ran on kind in this lesson, and what did not run?",
+            "a": "A JobSet named pytorch ran with the JobSet selectors. This lesson did not run a Kubeflow TrainJob or write a training checkpoint.",
+            "lines": 3
+          },
+          {
+            "q": "Why is emptyDir a poor checkpoint volume?",
+            "a": "An emptyDir volume dies with the Pod. A node-local disk dies with the node. Neither is a resume source after preemption.",
+            "lines": 3
+          },
+          {
+            "q": "What happens on a default kind cluster when you list TrainJobs?",
+            "a": "kubectl get trainjobs and kubectl get clustertrainingruntimes fail because those CRDs are absent.",
+            "lines": 2
           }
         ]
       }
