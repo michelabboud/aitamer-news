@@ -83,16 +83,18 @@ ls -l /usr/bin/newuidmap /usr/bin/dockerd-rootless-setuptool.sh
 
 On this host the user ID was 1000, and both subordinate files listed `ubuntu:100000:65536`.
 
-**2. Install the rootless context.** The system daemon stays up, so the install needs `--force`. This host also lacked a working `modprobe` for the setup tool's iptables check, so the install used `--skip-iptables`. On a normal Ubuntu install with systemd, `dockerd-rootless-setuptool.sh install --force` is the documented form.
+**2. Install the rootless context.** The system daemon stays up, so the install needs `--force`. On a normal Ubuntu install with systemd, `dockerd-rootless-setuptool.sh install --force` is the documented form. This lab host could not load `nf_tables`, so the setup tool's iptables check failed. The tool itself says that check can be disabled with `--skip-iptables`. This lab then ran:
 
 ```bash rail=install
 dockerd-rootless-setuptool.sh install --force
 ```
 
-Without systemd, the tool prints that `dockerd-rootless.sh` must be started by hand. The [troubleshooting page](https://docs.docker.com/engine/security/rootless/troubleshoot/) says that when `XDG_RUNTIME_DIR` is unset, you create a directory and export it. This lab used:
+If that command stops at the iptables check, run `dockerd-rootless-setuptool.sh install --force --skip-iptables`.
+
+Without systemd, the tool prints that `dockerd-rootless.sh` must be started by hand, and it prints the `XDG_RUNTIME_DIR` to export. On this host the tool printed `/home/ubuntu/.docker/run`. The [troubleshooting page](https://docs.docker.com/engine/security/rootless/troubleshoot/) uses `$HOME/.docker/xrd` as the example directory when `XDG_RUNTIME_DIR` is unset. This lab exported the directory the tool printed:
 
 ```bash
-export XDG_RUNTIME_DIR="$HOME/.docker/xrd"
+export XDG_RUNTIME_DIR="$HOME/.docker/run"
 mkdir -p "$XDG_RUNTIME_DIR"
 dockerd-rootless.sh
 ```
@@ -109,7 +111,7 @@ docker info
 ```text
 NAME         DESCRIPTION                               DOCKER ENDPOINT
 default      Current DOCKER_HOST based configuration   unix:///var/run/docker.sock
-rootless *   Rootless mode                             unix:///home/ubuntu/.docker/xrd/docker.sock
+rootless *   Rootless mode                             unix:///home/ubuntu/.docker/run/docker.sock
 ```
 
 `docker info` showed `Context: rootless`, `Docker Root Dir: /home/ubuntu/.local/share/docker`, and security options including `rootless`. It also printed `WARNING: Running in rootless-mode without cgroups. Systemd is required to enable cgroups in rootless-mode.`
@@ -163,7 +165,9 @@ Run `docker context show` and `docker info --format '{{json .SecurityOptions}}'`
 
 ## When it goes wrong
 
-**`could not get XDG_RUNTIME_DIR`.** Export a directory you own, as the troubleshooting page shows, and start `dockerd-rootless.sh` again.
+**The setup tool stops at an iptables or `modprobe` check.** The tool prints `--skip-iptables`. Use that flag with `--force` on this kind of host, then start the daemon by hand.
+
+**`could not get XDG_RUNTIME_DIR`.** Export the directory the setup tool printed, or a directory you own as the troubleshooting page shows, and start `dockerd-rootless.sh` again. The `rootless` context must point at that daemon's socket.
 
 **`rootlesskit` fails with `fork/exec /proc/self/exe: operation not permitted`.** Unprivileged user namespaces are blocked. Ubuntu 24.04 can require the AppArmor profile that the `docker-ce-rootless-extras` package installs.
 

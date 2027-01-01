@@ -54,7 +54,7 @@ You need the notes project, Buildx, and port 5000 free on `127.0.0.1`. This lab 
 
 ## What you will build
 
-A `registry:3` container on `127.0.0.1:5000`. The tag `127.0.0.1:5000/notes-web:21`, whose index digest on this run was `sha256:fc70900b17aa9891ea298832dbdca401caa702afd62b9f57246680bc07a0deb5`. `imagetools inspect` shows a `linux/amd64` manifest and an attestation manifest. The SBOM lists `psycopg@3.3.9`.
+A `registry:3` container on `127.0.0.1:5000`. The tag `127.0.0.1:5000/notes-web:21`, whose index digest on this run was `sha256:ad32ef8172736c768ca948d77597d358811fb018b84e1b85baeee1bf7e7645e8`. `imagetools inspect` shows a `linux/amd64` manifest and an attestation manifest. The SBOM lists `psycopg@3.3.9`.
 
 ## Provenance describes the build
 

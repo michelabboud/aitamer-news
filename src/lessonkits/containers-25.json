@@ -79,7 +79,7 @@
         "rows": [
           {
             "name": "notes-web:21 digest",
-            "role": "sha256:fc70900b…",
+            "role": "sha256:ad32ef81…",
             "where": "default builder push"
           },
           {

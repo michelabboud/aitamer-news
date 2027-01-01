@@ -110,18 +110,18 @@ printf '%s\n' 'FROM alpine:3.24' 'RUN uname -m > /arch' > Dockerfile
 docker buildx build --platform linux/amd64,linux/arm64 -t notes-arch:multi .
 ```
 
-On this host the default builder failed at the arm64 `RUN` with `exec format error`. The next part's container builder can finish that build, because BuildKit ships emulators for the build itself. Running the result still needs host emulation.
+On this host the default builder failed at the arm64 `RUN` with `exec format error`. After host emulation was registered, the same default builder finished the multi-platform build and `--load` imported the index. The next part's container builder can also finish that build, because BuildKit ships emulators for the build itself. Running the result still needs host emulation.
 
 **4. Register arm64 emulation, then build and run.**
 
 ```bash rail=run
 docker run --privileged --rm tonistiigi/binfmt --install arm64
-docker buildx build --builder arc3builder --platform linux/amd64,linux/arm64 -t notes-arch:multi --load .
+docker buildx build --platform linux/amd64,linux/arm64 -t notes-arch:multi --load .
 docker run --rm --platform linux/amd64 notes-arch:multi cat /arch
 docker run --rm --platform linux/arm64 notes-arch:multi cat /arch
 ```
 
-If you have not created `arc3builder` yet, the load command can wait until part 24, or you can create that builder now with `docker buildx create --name arc3builder --driver docker-container --bootstrap`. After emulation was registered, the two runs printed `x86_64` and `aarch64`.
+The binfmt container printed `installing: arm64 OK`. After that, the two runs printed `x86_64` and `aarch64`. If the install reports OK and `uname -m` still prints `exec format error`, check that `/proc/sys/fs/binfmt_misc` is mounted and lists `qemu-aarch64`.
 
 `--load` imported the index into this Engine's containerd store. `docker image ls notes-arch` showed `notes-arch:multi`.
 
@@ -137,7 +137,7 @@ Run `docker run --rm --platform linux/arm64 alpine:3.24 uname -m`. After this la
 
 ## When it goes wrong
 
-**`exec format error` during build or run.** The host cannot execute that architecture. Register the emulator, or build only the host platform.
+**`exec format error` during build or run.** The host cannot execute that architecture. Register the emulator, or build only the host platform. If `tonistiigi/binfmt` reports OK and the error remains, mount `binfmt_misc` and confirm `qemu-aarch64` is listed.
 
 **`docker buildx imagetools inspect notes-arch:multi` tries to pull from a registry.** A local tag with no registry host is not a registry name. Push first, as part 12 did, or inspect the remote name.
 
@@ -180,8 +180,8 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "docker buildx build --platform linux/amd64,linux/arm64 -t notes-arch:multi ."
-        text: "Ask for both architectures in one build."
+      - token: "docker buildx build --platform linux/amd64,linux/arm64 -t notes-arch:multi --load ."
+        text: "Ask for both architectures in one build and import the index."
 ```
 
 ```rail

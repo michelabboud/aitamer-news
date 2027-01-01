@@ -151,8 +151,8 @@
             "note": "both variants"
           },
           {
-            "cmd": "docker buildx create --name arc3builder --driver docker-container --bootstrap",
-            "note": "if part 24 is not done yet"
+            "cmd": "docker buildx build --platform linux/amd64,linux/arm64 -t notes-arch:multi --load .",
+            "note": "after arm64 emulation is registered"
           }
         ]
       },
