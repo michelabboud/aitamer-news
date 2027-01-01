@@ -20,7 +20,7 @@ lessonKit:
   id: containers-11
 wildness:
   rating: 1
-  verified: "Built the multi-stage notes image, restored the backup, Engine 29.1.3, 23 Dec 2026"
+  verified: "Built the multi-stage notes image, restored the backup, Engine 29.10.2, 1 Jan 2027"
   claimed: "psycopg install options are quoted from the psycopg installation guide"
 verdict: "Compile in one stage, copy the result into a slim runtime, and leave the compiler behind."
 sources:
@@ -58,7 +58,7 @@ sources:
 - **Optional lab:** about 25 minutes, most of it the compile.
 - **Optional advanced step:** about 5 minutes.
 
-You need `~/notes-backup.sql` from part 10, `curl`, and a working Docker install. This arc's labs ran on 23 December 2026 with Docker Engine 29.1.3 and Docker Compose 2.40.3. Earlier parts recorded Engine 29.10.1 and Compose v5.8.1. The commands are the same `docker` and `docker compose` forms. Image sizes and digests on your machine will differ. The series still writes `docker` without `sudo`.
+You need `~/notes-backup.sql` from part 10, `curl`, and a working Docker install. This arc's labs ran on 1 January 2027 with Docker Engine 29.10.2 and Docker Compose v5.8.1. Earlier parts recorded Engine 29.10.1 and Compose v5.8.1. The commands are the same `docker` and `docker compose` forms. Image sizes and digests on your machine will differ. The series still writes `docker` without `sudo`.
 
 ## What you will build
 
@@ -76,7 +76,7 @@ A [multi-stage build](https://docs.docker.com/build/building/multi-stage/) uses 
 
 ## Optional lab: restore, then rebuild
 
-This lab is optional. Every command ran on 23 December 2026 with Docker Engine 29.1.3 and Compose 2.40.3; your sizes, IDs and times will differ.
+This lab is optional. Every command ran on 1 January 2027 with Docker Engine 29.10.2 and Compose v5.8.1; your sizes, IDs and times will differ.
 
 > **Safety: this lab publishes port 8080 on 127.0.0.1 and recreates the notes project.** It creates the network `notes_default`, the volume `notes_db-data`, the image `notes-web`, and the containers `notes-web-1` and `notes-db-1`. It reads `~/notes-backup.sql` and does not delete that file. If port 8080 is busy, `web` fails to start. The password in `.env` is for this lab only. Other containers, networks and volumes stay untouched. To undo, run `docker compose down -v` in `~/notes`. The backup file stays in your home folder.
 
@@ -301,13 +301,13 @@ docker image ls notes-web
 
 ```text
 IMAGE              ID             DISK USAGE   CONTENT SIZE
-notes-web:latest   c96009be53e7        198MB         48.3MB
-notes-web:build    d53c61fe49e4        610MB          154MB
+notes-web:latest   950e056a04b3        198MB         48.3MB
+notes-web:build    063aa5550300        610MB          154MB
 ```
 
 On this machine the part 7 single-stage image had been 213MB. The runtime image was 198MB. The build stage, kept with `--target build`, was 610MB: that is the compiler, the headers and the build cache of `pip`. The runtime image is the one Compose runs.
 
-![Three bars. notes-web from the part 7 single-stage Dockerfile: 213MB. The multi-stage runtime image: 198MB. The build stage kept with --target build: 610MB. Sizes are docker image ls DISK USAGE on 23 December 2026.](/diagrams/containers-from-zero-11-a-smaller-image-with-a-multi-stage-build/sizes-compared.svg)
+![Three bars. notes-web from the part 7 single-stage Dockerfile: 213MB. The multi-stage runtime image: 198MB. The build stage kept with --target build: 610MB. Sizes are docker image ls DISK USAGE on 1 January 2027.](/diagrams/containers-from-zero-11-a-smaller-image-with-a-multi-stage-build/sizes-compared.svg)
 
 ## Optional advanced: Compose can stop at a stage
 
@@ -322,7 +322,7 @@ On this machine the part 7 single-stage image had been 213MB. The runtime image 
 
 ## Five-minute check
 
-Run `docker compose exec web id` and `docker compose exec web command -v gcc`. You should see `uid=0(root)` for now, and no `gcc`. Part 13 changes the user.
+Run `docker compose exec web id` and `docker compose exec web sh -c 'command -v gcc || echo no-gcc'`. You should see `uid=0(root)` for now, and `no-gcc`. Part 13 changes the user.
 
 ## When it goes wrong
 
