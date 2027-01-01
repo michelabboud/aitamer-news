@@ -9,7 +9,7 @@
     "description": "Start from default allow, apply default deny, write ingress and egress rules, and test DNS egress with NetworkPolicy.",
     "url": "https://aitamer.news/posts/k8s-from-zero-64-networkpolicy/",
     "source": "src/content/posts/k8s-from-zero-64-networkpolicy.md",
-    "tested": "NetworkPolicy and Cilium 1.20.6 policy pages opened 24 Dec 2026; no policy lab ran here",
+    "tested": "kindnet stored default-deny and still allowed Pod IP curl on 1 Jan 2027",
     "cluster": "n/a",
     "rule": "NetworkPolicy is default allow until a policy selects a Pod. Rules are additive. A CNI that does not enforce policy will ignore the object."
   },
@@ -32,83 +32,203 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 64.",
+    "intro": "By default a Pod is non-isolated for ingress and for egress. A selecting policy isolates that direction. Rules add. The CNI must enforce the object.",
     "boards": [
       {
         "title": "Policy rules",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Rule",
         "headRole": "Means",
         "headWhere": "Note",
         "rows": [
           {
             "name": "No policy",
-            "role": "Default allow",
-            "where": "ingress and egress"
+            "role": "Default allow for ingress and egress",
+            "where": "Pod is non-isolated"
           },
           {
             "name": "podSelector {}",
-            "role": "All Pods in the namespace",
-            "where": "default deny"
+            "role": "Selects every Pod in the namespace",
+            "where": "default-deny"
           },
           {
             "name": "DNS egress",
-            "role": "UDP/TCP 53 to CoreDNS",
-            "where": "after deny"
+            "role": "UDP and TCP 53 to CoreDNS Pods labelled k8s-app: kube-dns",
+            "where": "after default-deny egress"
+          },
+          {
+            "name": "Peers",
+            "role": "podSelector, namespaceSelector, both in one item, or ipBlock",
+            "where": "ingress.from and egress.to"
           },
           {
             "name": "CNI",
-            "role": "Must enforce",
-            "where": "kindnet does not"
+            "role": "Must enforce policy",
+            "where": "kindnet stores the object; Cilium and Calico enforce it"
+          }
+        ]
+      },
+      {
+        "title": "kindnet result",
+        "hint": "1 Jan 2027",
+        "headName": "Check",
+        "headRole": "What the lesson recorded",
+        "headWhere": "Cluster",
+        "rows": [
+          {
+            "name": "default-deny",
+            "role": "The object was stored",
+            "where": "default kind cluster"
+          },
+          {
+            "name": "Pod IP curl",
+            "role": "Still returned HTTP 200 after default-deny",
+            "where": "database Pod IP"
+          },
+          {
+            "name": "kindnet",
+            "role": "Does not enforce NetworkPolicy",
+            "where": "kind default plugin"
+          },
+          {
+            "name": "Cilium 1.20.6",
+            "role": "Compatibility page listed Kubernetes 1.33 through 1.36",
+            "where": "series pin is 1.37.0"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Optional policy lab",
+      "hint": "needs a CNI that enforces NetworkPolicy",
+      "items": [
+        {
+          "who": "1",
+          "what": "Run kubectl create namespace shop, then create frontend and db Deployments with nginx:1.27."
+        },
+        {
+          "who": "2",
+          "what": "Patch role: frontend and role: db onto the Pod templates, then wait for both rollouts."
+        },
+        {
+          "who": "3",
+          "what": "Run a curl Pod: kubectl -n shop run curlpol --image=curlimages/curl:8.11.1 --restart=Never --command -- sleep 300, then wait until it is Ready."
+        },
+        {
+          "who": "4",
+          "what": "Apply default-deny, then curl the database Pod IP from curlpol. On a policy-capable CNI the connection should fail."
+        },
+        {
+          "who": "5",
+          "what": "Apply allow-dns and the database ingress rule, then test again. Delete the shop namespace when you finish."
+        }
+      ],
+      "note": "On default kindnet the curl can still succeed after default-deny, because kindnet stores the object and does not enforce it. If traffic still flows after default-deny, switch to a policy-capable CNI before you trust the result."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Optional policy lab",
         "commands": [
           {
-            "cmd": "kubectl get networkpolicy",
-            "note": "lists objects; does not prove enforcement"
+            "cmd": "kubectl create namespace shop",
+            "note": "dedicated lab namespace"
           },
+          {
+            "cmd": "kubectl -n shop create deployment frontend --image=nginx:1.27",
+            "note": "labels Pods app=frontend until the role patch"
+          },
+          {
+            "cmd": "kubectl -n shop create deployment db --image=nginx:1.27",
+            "note": "labels Pods app=db until the role patch"
+          },
+          {
+            "cmd": "kubectl -n shop patch deployment frontend --type=strategic -p '{\"spec\":{\"template\":{\"metadata\":{\"labels\":{\"role\":\"frontend\"}}}}}'",
+            "note": "policies select role, so write it on the Pod template"
+          },
+          {
+            "cmd": "kubectl -n shop patch deployment db --type=strategic -p '{\"spec\":{\"template\":{\"metadata\":{\"labels\":{\"role\":\"db\"}}}}}'",
+            "note": "role label on the db Pod template"
+          },
+          {
+            "cmd": "kubectl -n shop rollout status deployment/frontend",
+            "note": "wait until frontend is ready"
+          },
+          {
+            "cmd": "kubectl -n shop rollout status deployment/db",
+            "note": "wait until db is ready"
+          },
+          {
+            "cmd": "kubectl -n shop run curlpol --image=curlimages/curl:8.11.1 --restart=Never --command -- sleep 300",
+            "note": "nginx image has no wget"
+          },
+          {
+            "cmd": "kubectl -n shop wait --for=condition=Ready pod/curlpol --timeout=60s",
+            "note": "wait until curlpol is Ready"
+          },
+          {
+            "cmd": "kubectl delete namespace shop",
+            "note": "lab cleanup"
+          }
+        ]
+      },
+      {
+        "title": "Check policy objects",
+        "commands": [
           {
             "cmd": "kubectl get ns --show-labels",
             "note": "before namespaceSelector rules"
           },
           {
-            "cmd": "kubectl delete namespace shop",
-            "note": "optional lab cleanup"
+            "cmd": "kubectl get networkpolicy",
+            "note": "lists objects; a connection test proves enforcement"
+          },
+          {
+            "cmd": "kubectl describe networkpolicy",
+            "note": "shows the selector"
+          },
+          {
+            "cmd": "kubectl get pods --show-labels",
+            "note": "compare with the policy selector"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "No NetworkPolicy lab ran here. Default kindnet does not enforce policy.",
+    "intro": "On a default kind cluster on 1 January 2027, default-deny was stored and a curl to the database Pod IP still returned HTTP 200. kindnet stores the object and does not enforce NetworkPolicy. The optional policy lab needs a CNI that enforces policy, such as Cilium or Calico.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "What is the default when no NetworkPolicy selects a Pod?",
-            "a": "Non-isolated: all ingress and egress are allowed.",
+            "a": "The Pod is non-isolated for ingress and for egress. All inbound and outbound connections are allowed.",
             "lines": 3
           },
           {
             "q": "Do NetworkPolicies conflict?",
-            "a": "No. They add. Order does not matter.",
-            "lines": 2
-          },
-          {
-            "q": "Why does default-deny egress break DNS?",
-            "a": "Lookups to CoreDNS are blocked until an egress rule allows port 53.",
+            "a": "Policies add. Order does not matter. For Pod A to Pod B, A's egress policy and B's ingress policy must both allow the connection.",
             "lines": 3
           },
           {
-            "q": "Which default kind plugin does not enforce NetworkPolicy?",
-            "a": "kindnet. Cilium and Calico do enforce it.",
+            "q": "Why does default-deny egress break DNS?",
+            "a": "Lookups to CoreDNS are blocked until an egress rule allows UDP and TCP 53 to CoreDNS Pods.",
+            "lines": 3
+          },
+          {
+            "q": "Which default kind plugin skips NetworkPolicy enforcement?",
+            "a": "kindnet. Calico and Cilium enforce Kubernetes NetworkPolicy.",
             "lines": 2
+          },
+          {
+            "q": "What happened on default kind after default-deny was stored?",
+            "a": "A curl to the database Pod IP still returned HTTP 200. kindnet stored the object and changed nothing.",
+            "lines": 3
+          },
+          {
+            "q": "Why does the lab patch role onto the Pod template?",
+            "a": "kubectl create deployment labels Pods app=frontend and app=db. The policies select role. A label applied only to live Pods disappears when the Deployment replaces them.",
+            "lines": 3
           }
         ]
       }

@@ -9,7 +9,7 @@
     "description": "Read resolv.conf search domains and ndots, debug CoreDNS lookups, and see how NodeLocal DNSCache shortens the path.",
     "url": "https://aitamer.news/posts/k8s-from-zero-63-dns-and-coredns/",
     "source": "src/content/posts/k8s-from-zero-63-dns-and-coredns.md",
-    "tested": "DNS, CoreDNS debug and NodeLocal DNSCache pages opened 24 Dec 2026; no nslookup ran here",
+    "tested": "Pod resolv.conf and CoreDNS pod lookup ran on kind v1.37.0 on 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Pods search their namespace first. CoreDNS answers through the kube-dns Service. NodeLocal DNSCache can keep that lookup on the node."
   },
@@ -32,42 +32,111 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 63.",
+    "intro": "kubelet writes nameserver, search domains, and ndots:5. CoreDNS answers cluster names through the kube-dns Service. NodeLocal DNSCache can keep that lookup on the node.",
     "boards": [
       {
         "title": "DNS path",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Piece",
         "headRole": "Does",
         "headWhere": "Note",
         "rows": [
           {
             "name": "resolv.conf",
-            "role": "nameserver, search, ndots:5",
+            "role": "nameserver, search list, and ndots:5",
             "where": "kubelet writes it"
           },
           {
-            "name": "kube-dns Service",
-            "role": "Cluster DNS IP",
-            "where": "CoreDNS Pods"
+            "name": "search list",
+            "role": "Starts with the Pod namespace",
+            "where": "short names stay in that namespace"
           },
           {
-            "name": "search list",
-            "role": "namespace first",
-            "where": "short names"
+            "name": "kube-dns Service",
+            "role": "Cluster DNS IP; CoreDNS Pods keep k8s-app=kube-dns",
+            "where": "compatibility with original kube-dns"
+          },
+          {
+            "name": "dnsPolicy",
+            "role": "ClusterFirst when unset; ClusterFirstWithHostNet for host-network Pods",
+            "where": "Linux kind lab"
           },
           {
             "name": "NodeLocal DNSCache",
-            "role": "node cache",
-            "where": "not default on kind"
+            "role": "DaemonSet cache on the node; misses for cluster names go to CoreDNS",
+            "where": "kind does not enable it by default"
+          }
+        ]
+      },
+      {
+        "title": "Lab results",
+        "hint": "kind v1.37.0, 1 Jan 2027",
+        "headName": "Check",
+        "headRole": "What the lesson recorded",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "nameserver",
+            "role": "10.96.0.10",
+            "where": "Pod resolv.conf"
+          },
+          {
+            "name": "search",
+            "role": "search list for default",
+            "where": "Pod resolv.conf"
+          },
+          {
+            "name": "ndots",
+            "role": "ndots:5",
+            "where": "Pod resolv.conf"
+          },
+          {
+            "name": "CoreDNS lookup",
+            "role": "kubernetes.default.svc.cluster.local resolved to 10.96.0.1",
+            "where": "query sent to a CoreDNS Pod IP"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Optional debug lab",
+      "hint": "cluster with CoreDNS",
+      "items": [
+        {
+          "who": "1",
+          "what": "Run kubectl apply -f https://k8s.io/examples/admin/dns/dnsutils.yaml."
+        },
+        {
+          "who": "2",
+          "what": "Run kubectl wait --for=condition=Ready pod/dnsutils --timeout=60s."
+        },
+        {
+          "who": "3",
+          "what": "Run kubectl exec dnsutils -- cat /etc/resolv.conf and confirm nameserver, search, and ndots."
+        },
+        {
+          "who": "4",
+          "what": "Run kubectl exec dnsutils -- nslookup kubernetes.default and kubectl exec dnsutils -- nslookup kube-dns.kube-system."
+        },
+        {
+          "who": "5",
+          "what": "Run kubectl get pods -n kube-system -l k8s-app=kube-dns, then kubectl delete pod dnsutils."
+        }
+      ],
+      "note": "Expected results: resolv.conf shows a cluster nameserver and ndots:5. kubernetes.default resolves. kube-dns.kube-system resolves to the DNS Service IP. Skip the Corefile log plugin unless you are ready to revert it."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Optional debug lab",
         "commands": [
+          {
+            "cmd": "kubectl apply -f https://k8s.io/examples/admin/dns/dnsutils.yaml",
+            "note": "creates the dnsutils Pod in default"
+          },
+          {
+            "cmd": "kubectl wait --for=condition=Ready pod/dnsutils --timeout=60s",
+            "note": "wait until dnsutils is Ready"
+          },
           {
             "cmd": "kubectl exec dnsutils -- cat /etc/resolv.conf",
             "note": "nameserver, search, ndots"
@@ -77,37 +146,76 @@
             "note": "cluster DNS check"
           },
           {
+            "cmd": "kubectl exec dnsutils -- nslookup kube-dns.kube-system",
+            "note": "DNS Service in kube-system"
+          },
+          {
             "cmd": "kubectl get pods -n kube-system -l k8s-app=kube-dns",
             "note": "CoreDNS Pods"
+          },
+          {
+            "cmd": "kubectl delete pod dnsutils",
+            "note": "lab cleanup"
+          }
+        ]
+      },
+      {
+        "title": "Debug sequence",
+        "commands": [
+          {
+            "cmd": "kubectl logs -n kube-system -l k8s-app=kube-dns",
+            "note": "look for CoreDNS errors"
+          },
+          {
+            "cmd": "kubectl get svc -n kube-system kube-dns",
+            "note": "ClusterIP and port 53"
+          },
+          {
+            "cmd": "kubectl get endpointslice -n kube-system -l kubernetes.io/service-name=kube-dns",
+            "note": "confirm endpoints"
+          },
+          {
+            "cmd": "kubectl get configmap coredns -n kube-system -o yaml",
+            "note": "read the Corefile before you edit it"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "No cluster DNS lookup ran in the writing environment.",
+    "intro": "On a kind cluster on 1 January 2027, a Pod resolv.conf listed nameserver 10.96.0.10, the search list for default, and ndots:5. A query sent straight to a CoreDNS Pod IP resolved kubernetes.default.svc.cluster.local to 10.96.0.1.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "A Pod in test looks up data. Where does that query search?",
-            "a": "The test namespace. Use data.prod for a Service in prod.",
+            "a": "The test namespace. The query data.prod or data.prod.svc.cluster.local finds a Service in prod.",
             "lines": 3
           },
           {
             "q": "What is the cluster DNS Service named?",
-            "a": "kube-dns, for compatibility. CoreDNS Pods keep k8s-app=kube-dns.",
+            "a": "kube-dns, for compatibility. CoreDNS Pods keep the label k8s-app=kube-dns.",
             "lines": 3
           },
           {
             "q": "What is the default dnsPolicy when unset?",
-            "a": "ClusterFirst.",
+            "a": "ClusterFirst. ClusterFirstWithHostNet is required for host-network Pods that still want cluster DNS.",
             "lines": 2
           },
           {
             "q": "Does kind enable NodeLocal DNSCache by default?",
-            "a": "No.",
+            "a": "No. Treat it as a production cluster option.",
+            "lines": 2
+          },
+          {
+            "q": "What did the kind Pod resolv.conf list on 1 January 2027?",
+            "a": "nameserver 10.96.0.10, the search list for default, and ndots:5.",
+            "lines": 2
+          },
+          {
+            "q": "What did a query to a CoreDNS Pod IP resolve?",
+            "a": "kubernetes.default.svc.cluster.local to 10.96.0.1.",
             "lines": 2
           }
         ]

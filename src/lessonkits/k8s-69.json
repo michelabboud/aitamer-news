@@ -5,13 +5,13 @@
     "seriesSlug": "k8s-from-zero",
     "number": 69,
     "title": "Kubernetes from Zero, part 69: security threat model",
-    "shortTitle": "Security threat model",
+    "shortTitle": "security threat model",
     "description": "Map the 4Cs threat model, cluster attack surface, CIS Kubernetes Benchmark, and kube-bench reports.",
     "url": "https://aitamer.news/posts/k8s-from-zero-69-security-threat-model/",
     "source": "src/content/posts/k8s-from-zero-69-security-threat-model.md",
-    "tested": "kubernetes.io security, CIS Kubernetes Benchmark 2.1.0, and kube-bench README opened 24 Dec 2026",
+    "tested": "CIS Kubernetes 2.1.0 and kube-bench 0.17.0 opened 1 Jan 2027; Job ran on kind",
     "cluster": "n/a",
-    "rule": "Secure cloud, cluster, container, and code as nested layers. kube-bench prints findings. A FAIL is a finding, not a fix."
+    "rule": "Secure the cloud, the cluster, the container, and the code as nested layers. CIS Benchmark 2.1.0 lists checks. kube-bench runs those checks and prints findings. A FAIL is a finding, not a fix."
   },
   "series": {
     "title": "Kubernetes from Zero",
@@ -32,42 +32,107 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 69.",
+    "intro": "The 4Cs map cloud, cluster, container, and code as nested layers, and kube-bench turns CIS checks into a findings report.",
     "boards": [
       {
         "title": "Threat model",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Layer",
         "headRole": "Examples",
         "headWhere": "Note",
         "rows": [
           {
             "name": "Cloud",
-            "role": "nodes, IAM, metadata",
+            "role": "nodes, networks, IAM, disks, and instance metadata",
             "where": "outer layer"
           },
           {
             "name": "Cluster",
-            "role": "API, etcd, RBAC",
+            "role": "API server, etcd, kubelets, admission, and RBAC",
             "where": "audit logs"
           },
           {
             "name": "Container",
-            "role": "image, securityContext",
+            "role": "image, runtime, securityContext, and Linux security modules",
             "where": "runtime"
           },
           {
             "name": "Code",
-            "role": "app, deps, secrets",
+            "role": "application logic, dependencies, and secrets the app handles",
             "where": "inner layer"
+          },
+          {
+            "name": "etcd",
+            "role": "write access is equivalent to cluster root",
+            "where": "restrict etcd to the API servers and use mutual TLS"
+          },
+          {
+            "name": "kube-bench",
+            "role": "runs CIS checks and prints PASS, FAIL, WARN, or INFO",
+            "where": "v0.17.0 shipped cis-2.0 and did not ship cis-2.1"
+          }
+        ]
+      },
+      {
+        "title": "Lab results",
+        "hint": "what ran",
+        "headName": "Check",
+        "headRole": "Result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "CIS listing",
+            "role": "On 1 January 2027 CIS listed Kubernetes Benchmark 2.1.0",
+            "where": "managed clusters should use the provider benchmark"
+          },
+          {
+            "name": "Job on kind",
+            "role": "kube-bench v0.17.0 ran as a Job on kind v1.37.0",
+            "where": "the Job reads host files"
+          },
+          {
+            "name": "Log heading",
+            "role": "On kind 1.37 the v0.17.0 Job log started with 1 Control Plane Security Configuration",
+            "where": "the README sample still showed Master Node Security Configuration"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Optional kube-bench lab",
+      "hint": "v0.17.0 Job ran on kind here",
+      "items": [
+        {
+          "who": "Job",
+          "what": "Apply the kube-bench Job that matches your cluster type."
+        },
+        {
+          "who": "Pod",
+          "what": "Wait for the Pod to complete."
+        },
+        {
+          "who": "logs",
+          "what": "Read the logs and list every FAIL."
+        },
+        {
+          "who": "owner",
+          "what": "For each FAIL, name the owner: cloud, cluster, container, or code."
+        },
+        {
+          "who": "cleanup",
+          "what": "Delete the Job when you finish."
+        }
+      ],
+      "note": "The v0.17.0 Job ran on kind here. The Job reads host files, so treat it as a privileged diagnostic."
+    },
     "commandGroups": [
       {
         "title": "Commands",
         "commands": [
+          {
+            "cmd": "curl -fsSL -o job.yaml https://raw.githubusercontent.com/aquasecurity/kube-bench/v0.17.0/job.yaml",
+            "note": "download the Job manifest that matches the release"
+          },
           {
             "cmd": "kubectl apply -f job.yaml",
             "note": "run kube-bench as a Job"
@@ -81,29 +146,39 @@
     ]
   },
   "homework": {
-    "intro": "No kube-bench Job ran here.",
+    "intro": "kube-bench v0.17.0 ran as a Job on kind v1.37.0. On kind 1.37 the Job log started with 1 Control Plane Security Configuration.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "What are the 4Cs?",
-            "a": "Cloud, cluster, container, and code, as nested layers.",
-            "lines": 2
+            "a": "Cloud, cluster, container, and code, as nested layers. A weak outer layer undermines inner controls.",
+            "lines": 3
           },
           {
             "q": "Why is etcd write access dangerous?",
-            "a": "It is equivalent to cluster root.",
+            "a": "Write access is equivalent to cluster root. Restrict etcd to the API servers and use mutual TLS.",
             "lines": 2
           },
           {
-            "q": "Which CIS Kubernetes Benchmark version was listed on 24 December 2026?",
-            "a": "2.1.0. Managed clusters should use the provider benchmark.",
+            "q": "Which CIS Kubernetes Benchmark version was listed on 1 January 2027?",
+            "a": "2.1.0. Managed clusters should use the provider benchmark that matches the product.",
             "lines": 2
+          },
+          {
+            "q": "What did kube-bench v0.17.0 ship for CIS configs, and what did the Job print on kind 1.37?",
+            "a": "v0.17.0 shipped a cis-2.0 config and did not ship cis-2.1. The Job log started with 1 Control Plane Security Configuration.",
+            "lines": 3
           },
           {
             "q": "What does a kube-bench FAIL mean?",
-            "a": "A finding. It is not an automatic fix.",
+            "a": "A FAIL is a finding. Match the benchmark and kube-bench versions to the cluster, then decide which findings you will remediate.",
+            "lines": 3
+          },
+          {
+            "q": "What happens to audit logging if --audit-policy-file is omitted?",
+            "a": "No events are logged. Levels are None, Metadata, Request, and RequestResponse.",
             "lines": 2
           }
         ]

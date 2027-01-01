@@ -9,7 +9,7 @@
     "description": "Follow ClusterIP traffic through kube-proxy modes, EndpointSlices, and externalTrafficPolicy Local versus Cluster.",
     "url": "https://aitamer.news/posts/k8s-from-zero-62-services-under-the-hood/",
     "source": "src/content/posts/k8s-from-zero-62-services-under-the-hood.md",
-    "tested": "Service, virtual-IP and Gateway API pages opened 24 Dec 2026; no packet capture ran here",
+    "tested": "EndpointSlice listed web Pod IPs; Pod IP curl returned 200 on 1 Jan 2027",
     "cluster": "n/a",
     "rule": "A ClusterIP is a virtual IP. EndpointSlices list the backends. kube-proxy, or a CNI replacement, rewrites packets to a ready Pod."
   },
@@ -32,83 +32,192 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and rules from Lesson 62.",
+    "intro": "A ClusterIP is a virtual IP. EndpointSlices list the backends. kube-proxy, or a CNI replacement, rewrites packets to a ready Pod.",
     "boards": [
       {
         "title": "Service path",
-        "hint": "recap",
+        "hint": "from the lesson",
         "headName": "Piece",
         "headRole": "Does",
         "headWhere": "Note",
         "rows": [
           {
             "name": "ClusterIP",
-            "role": "Virtual IP",
-            "where": "no userspace listener"
+            "role": "Virtual IP from the Service CIDR; nothing listens as a userspace process",
+            "where": "kube-proxy captures clusterIP and port"
           },
           {
             "name": "EndpointSlice",
-            "role": "Ready backends",
-            "where": "kube-proxy watches"
+            "role": "Lists endpoint addresses, ports, and readiness",
+            "where": "kube-proxy watches the slices"
           },
           {
             "name": "kube-proxy",
-            "role": "Program the node",
-            "where": "iptables, IPVS, nftables"
+            "role": "Programs iptables, IPVS, or nftables on Linux",
+            "where": "Windows nodes use kernelspace"
+          },
+          {
+            "name": "externalTrafficPolicy",
+            "role": "Cluster may send to another node; Local stays on the receiving node",
+            "where": "NodePort and LoadBalancer"
           },
           {
             "name": "Gateway API",
-            "role": "North-south HTTP",
+            "role": "North-south HTTP: GatewayClass, Gateway, HTTPRoute",
             "where": "routes to a Service"
+          },
+          {
+            "name": "headless Service",
+            "role": "clusterIP: None; DNS returns Pod IPs",
+            "where": "no kube-proxy DNAT"
+          }
+        ]
+      },
+      {
+        "title": "kube-proxy modes",
+        "hint": "virtual-ips page, 1 Jan 2027",
+        "headName": "Mode",
+        "headRole": "What it programs",
+        "headWhere": "Status in the lesson",
+        "rows": [
+          {
+            "name": "iptables",
+            "role": "iptables rules that DNAT ClusterIP traffic to a backend",
+            "where": "default in Kubernetes 1.38"
+          },
+          {
+            "name": "ipvs",
+            "role": "IPVS virtual servers in the kernel",
+            "where": "deprecated; disabled by default from v1.40; removed in v1.43"
+          },
+          {
+            "name": "nftables",
+            "role": "nftables rules",
+            "where": "a future version will change the default to nftables"
+          },
+          {
+            "name": "CNI replacement",
+            "role": "Must implement Service virtual IPs if kube-proxy is removed",
+            "where": "Cilium can replace kube-proxy with eBPF"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Optional kind lab",
+      "hint": "current namespace",
+      "items": [
+        {
+          "who": "1",
+          "what": "Run kubectl create deployment web --image=nginx:1.27 --replicas=2."
+        },
+        {
+          "who": "2",
+          "what": "Run kubectl expose deployment web --port=80."
+        },
+        {
+          "who": "3",
+          "what": "Run kubectl get svc web and kubectl get endpointslice -l kubernetes.io/service-name=web."
+        },
+        {
+          "who": "4",
+          "what": "Run kubectl -n kube-system get pods -l k8s-app=kube-proxy and kubectl -n kube-system get configmap kube-proxy -o yaml."
+        },
+        {
+          "who": "5",
+          "what": "Clean up with kubectl delete service web and kubectl delete deployment web."
+        }
+      ],
+      "note": "On a kind cluster on 1 January 2027, a web Service got a ClusterIP and an EndpointSlice listed both Ready Pod IPs. A curl to one Pod IP returned HTTP 200. Slice addresses should match the web Pod IPs."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Optional kind lab",
         "commands": [
           {
-            "cmd": "kubectl get endpointslice -l kubernetes.io/service-name=web",
-            "note": "ready backends"
-          },
-          {
-            "cmd": "kubectl -n kube-system get configmap kube-proxy -o yaml",
-            "note": "configured mode when set"
+            "cmd": "kubectl create deployment web --image=nginx:1.27 --replicas=2",
+            "note": "two web replicas"
           },
           {
             "cmd": "kubectl expose deployment web --port=80",
-            "note": "optional lab Service"
+            "note": "creates the web Service"
+          },
+          {
+            "cmd": "kubectl get svc web",
+            "note": "read the ClusterIP"
+          },
+          {
+            "cmd": "kubectl get endpointslice -l kubernetes.io/service-name=web",
+            "note": "listed both Ready Pod IPs"
+          },
+          {
+            "cmd": "kubectl -n kube-system get pods -l k8s-app=kube-proxy",
+            "note": "kube-proxy Pods"
+          },
+          {
+            "cmd": "kubectl -n kube-system get configmap kube-proxy -o yaml",
+            "note": "configured mode when the cluster sets one"
+          },
+          {
+            "cmd": "kubectl delete service web",
+            "note": "lab cleanup"
+          },
+          {
+            "cmd": "kubectl delete deployment web",
+            "note": "lab cleanup"
+          }
+        ]
+      },
+      {
+        "title": "Read YAML",
+        "commands": [
+          {
+            "cmd": "kubectl get svc web -o yaml",
+            "note": "clusterIP, ports, selector, and externalTrafficPolicy when set"
+          },
+          {
+            "cmd": "kubectl get endpointslice -l kubernetes.io/service-name=web -o yaml",
+            "note": "addresses, ports, and ready"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "No cluster ran in the writing environment. Commands are from the lesson.",
+    "intro": "On a kind cluster on 1 January 2027, a web Service got a ClusterIP and an EndpointSlice listed both Ready Pod IPs. A curl to one Pod IP returned HTTP 200.",
     "sections": [
       {
         "title": "Practice",
         "exercises": [
           {
             "q": "What object lists ready Service backends?",
-            "a": "EndpointSlice.",
-            "lines": 2
+            "a": "EndpointSlice. kube-proxy watches those slices. An empty ready list means selectors, readiness probes, or labels are wrong.",
+            "lines": 3
           },
           {
             "q": "Which Linux kube-proxy modes does the virtual-ips page list?",
-            "a": "iptables, ipvs, and nftables.",
+            "a": "iptables, ipvs, and nftables. In Kubernetes 1.38 the default mode is iptables.",
             "lines": 2
           },
           {
             "q": "What does externalTrafficPolicy Local do?",
-            "a": "Sends traffic only to Pods on the receiving node and can preserve client IP.",
+            "a": "Sends traffic only to Pods on the node that received it. The client IP can be preserved. Nodes with no local backend drop the traffic.",
             "lines": 3
           },
           {
             "q": "What sits above a Service for north-south HTTP?",
-            "a": "Gateway API: GatewayClass, Gateway, and HTTPRoute.",
+            "a": "Gateway API: a GatewayClass names the controller, a Gateway is the entry point, and an HTTPRoute sends matching requests to a Service.",
             "lines": 3
+          },
+          {
+            "q": "What did the kind cluster show for the web Service?",
+            "a": "The Service got a ClusterIP and an EndpointSlice listed both Ready Pod IPs. A curl to one Pod IP returned HTTP 200.",
+            "lines": 3
+          },
+          {
+            "q": "What is the status of kube-proxy ipvs mode?",
+            "a": "Deprecated, disabled by default from Kubernetes v1.40, and removed in v1.43.",
+            "lines": 2
           }
         ]
       }

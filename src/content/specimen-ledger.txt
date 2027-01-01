@@ -1951,3 +1951,8 @@
 1948 bua-dive-rust-desktop-agent-live-voice-steering
 1949 vllm-omni-torchtpu-cloud-tpu-image-video-generation
 1950 grok-bot-merchant-portal-signed-shopping-requests
+1951 grok-5-beta-grok-build-staged-rollout-pricing-limits
+1952 milvus-docker-latest-images-malicious-december-2026
+1953 unsloth-creative-studio-local-image-video-audio-beta
+1954 apodex-flash-1-0-scientific-discovery-model-api
+1955 malicious-mcp-packages-pypi-npm-december-2026
