@@ -26,10 +26,10 @@
   "share": "Free to share with credit: © aitamer.news",
   "next": {
     "label": "Next in the series",
-    "title": "Continue the series",
-    "summary": "See the series page for the next arc.",
-    "url": "https://aitamer.news/series/k8s-from-zero/",
-    "urlLabel": "Series page"
+    "title": "Next: Lesson 44, AKS scaling and cost",
+    "summary": "HPA and KEDA, Cluster Autoscaler versus NAP, Spot pools, and cost analysis.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-44-aks-scaling-and-cost/",
+    "urlLabel": "Lesson 44"
   },
   "cheatsheet": {
     "intro": "Upgrades from Lesson 43.",

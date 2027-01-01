@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">EBS block storage versus EFS shared file storage on EKS</title>
+<desc id="d">Amazon EBS backs a single Availability Zone volume attached to one node at a time; the EBS CSI driver maps a PersistentVolumeClaim to one gp3 volume suitable for databases and ReadWriteOnce workloads. Amazon EFS is a regional NFS file system; the EFS CSI driver lets many Pods on many nodes mount the same claim with ReadWriteMany when the StorageClass allows it.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .ln { stroke: #aab2c2; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">EBS (block) vs EFS (shared files)</text>
+<rect class="boxb" x="24" y="56" width="360" height="330" rx="10"/>
+<text class="t" x="40" y="88">Amazon EBS + EBS CSI</text>
+<text class="ts" x="40" y="116">One volume per AZ</text>
+<text class="ts" x="40" y="138">ReadWriteOnce typical</text>
+<text class="ts" x="40" y="160">gp3/io2/io1 volume types</text>
+<text class="ts" x="40" y="182">Snapshots to S3-backed AMI chain</text>
+<text class="ts" x="40" y="220">Pod on Node A</text>
+<rect class="boxn" x="56" y="232" width="120" height="48" rx="6"/>
+<text class="ts" x="72" y="262">PVC data</text>
+<text class="ln" x="176" y="256" d="M176,256 L220,256"/>
+<rect class="boxs" x="220" y="232" width="140" height="48" rx="6"/>
+<text class="ts" x="236" y="254">EBS volume</text>
+<text class="ts" x="236" y="272">single attachment</text>
+<rect class="boxs" x="40" y="310" width="320" height="56" rx="6"/>
+<text class="ts" x="56" y="334">StorageClass: ebs.csi.aws.com</text>
+<text class="ts" x="56" y="354">provisioner creates PV per claim</text>
+<rect class="boxb" x="416" y="56" width="360" height="330" rx="10"/>
+<text class="t" x="432" y="88">Amazon EFS + EFS CSI</text>
+<text class="ts" x="432" y="116">Regional NFS endpoint</text>
+<text class="ts" x="432" y="138">ReadWriteMany when allowed</text>
+<text class="ts" x="432" y="160">Elastic throughput and IA tiers</text>
+<text class="ts" x="432" y="182">Access points per workload</text>
+<text class="ts" x="432" y="220">Pods on Node A and Node B</text>
+<rect class="boxn" x="448" y="232" width="100" height="40" rx="6"/>
+<text class="ts" x="464" y="258">writer</text>
+<rect class="boxn" x="448" y="280" width="100" height="40" rx="6"/>
+<text class="ts" x="464" y="306">reader</text>
+<text class="ln" x="548" y="252" d="M548,252 L600,252"/>
+<text class="ln" x="548" y="300" d="M548,300 L600,252"/>
+<rect class="boxs" x="600" y="220" width="150" height="72" rx="6"/>
+<text class="ts" x="616" y="248">EFS file system</text>
+<text class="ts" x="616" y="268">one mount target</text>
+<text class="ts" x="616" y="288">per subnet/AZ</text>
+<rect class="boxs" x="432" y="310" width="320" height="56" rx="6"/>
+<text class="ts" x="448" y="334">StorageClass: efs.csi.aws.com</text>
+<text class="ts" x="448" y="354">dynamic access point per PVC</text>
+</svg>
