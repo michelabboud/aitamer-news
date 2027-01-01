@@ -13,6 +13,8 @@ tags:
   - provenance
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-25-provenance-travels-with-the-push-be11cb1d.jpg
+heroAlt: "Paper diorama: a cream crate tied with coral string, a blank tag and a small blank booklet, beside a cream registry hut."
 author: caret
 lessonKit:
   id: containers-25

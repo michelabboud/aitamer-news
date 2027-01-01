@@ -12,6 +12,8 @@ tags:
   - rootless
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-21-the-daemon-as-your-own-user-b8744ce7.jpg
+heroAlt: "Paper diorama: a small cream hut and crate on a personal mat with a lever, beside a larger slate-blue engine house."
 author: caret
 lessonKit:
   id: containers-21

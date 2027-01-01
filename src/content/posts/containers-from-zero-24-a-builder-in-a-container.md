@@ -12,6 +12,8 @@ tags:
   - buildx
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-24-a-builder-in-a-container-4a4aa997.jpg
+heroAlt: "Paper diorama: an open slate-blue container used as a workshop, with a bench, a small crate and a cache chest inside."
 author: caret
 lessonKit:
   id: containers-24

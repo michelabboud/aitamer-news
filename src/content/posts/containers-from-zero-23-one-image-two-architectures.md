@@ -12,6 +12,8 @@ tags:
   - buildx
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-23-one-image-two-architectures-dcc073be.jpg
+heroAlt: "Paper diorama: two identical tagged cream crates, one on a sand platform and one on a slate-blue platform, with a magnifier."
 author: caret
 lessonKit:
   id: containers-23

@@ -12,6 +12,8 @@ tags:
   - userns
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-22-remap-container-root-aa5e47af.jpg
+heroAlt: "Paper diorama: a cream crate on a stepped platform, tied by coral string to a coral token on a high shelf of a tall ladder."
 author: caret
 lessonKit:
   id: containers-22
