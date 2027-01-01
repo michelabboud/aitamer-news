@@ -3,6 +3,7 @@ title: "Sand.ai's MAGI-2 makes 30-second 1080p clips with sound, launching on Hi
 description: "Sand.ai says MAGI-2 makes 30-second 1080p clips with sound from up to 20 references. It runs on Higgsfield now; open weights are promised, not out."
 pubDate: "2026-11-25T17:07:00Z"
 specimen: 1537
+updatedDate: "2026-12-29T19:00:00Z"
 section: models
 subsection: movie-gen
 tags:
@@ -25,6 +26,8 @@ sources:
     url: https://sand.ai/blog/magi-2/
   - title: "Higgsfield: Announcing MAGI-2"
     url: https://higgsfield.ai/announcing-magi-2
+  - title: "Higgsfield AI on X: Introducing MAGI-2 Pro (December 29, 2026)"
+    url: https://x.com/higgsfield_ai/status/2137721918732337594
 ---
 
 Sand.ai has [launched MAGI-2](https://sand.ai/blog/magi-2/), the full version of the video model it previewed in August. The company says it generates up to **30 seconds of 1080p, 25 fps video with native audio** in one pass, and it is available now on [Higgsfield](https://higgsfield.ai/announcing-magi-2), which calls itself the exclusive host.
@@ -44,3 +47,9 @@ Sand.ai says it "will follow up soon with open-source releases and a detailed te
 ## Why this matters
 
 If you make video today, MAGI-2 is one more paid option to test against Seedance 2.5, which [we compared with Wan 3.0](/posts/ai-movie-models-seedance-2-5-vs-wan-3/), and the 30-second single-take length with sound is the feature to check first. If you are waiting for open weights, read the licence before planning around it: [Pika's H3 Flex weights shipped with a licence that excludes the US and EU](/posts/pika-h3-flex-open-weights-video-model-license-excludes-us-eu/). Until Sand.ai publishes weights and a technical report, the arena numbers are vendor claims.
+
+## Update, 29 December 2026: Higgsfield announces MAGI-2 Pro
+
+On December 29, [Higgsfield announced MAGI-2 Pro on X](https://x.com/higgsfield_ai/status/2137721918732337594). It is a post-trained version of MAGI-2 built on what Higgsfield describes as the same 482B-parameter architecture. Higgsfield says its multi-stage post-training combines continual learning, targeted fine-tuning and distillation.
+
+According to Higgsfield, MAGI-2 Pro produces more natural acting, richer texture detail and greater color depth than the base MAGI-2, and distillation means it needs fewer inference steps. These are Higgsfield's own descriptions of the model. The company says open weights are coming soon; the announcement gives no release date or license for the Pro weights. The original article above uses Sand.ai's figure of 480B parameters for MAGI-2.

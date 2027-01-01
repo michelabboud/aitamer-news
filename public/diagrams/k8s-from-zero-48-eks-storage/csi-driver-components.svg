@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="t d">
+<title id="t">CSI driver components on an EKS worker node</title>
+<desc id="d">The sidecar containers run with the CSI controller Deployment: external-provisioner watches PersistentVolumeClaims, external-attacher binds volumes to nodes, external-snapshotter handles VolumeSnapshot objects, and the driver controller talks to the cloud API. On each node the node-driver-registrar registers the socket with kubelet, and the EBS or EFS driver pod mounts volumes into Pod namespaces.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="800" height="440" rx="12"/>
+<text class="th" x="24" y="32">CSI on EKS: controller plane and node plane</text>
+<rect class="boxb" x="24" y="52" width="752" height="120" rx="10"/>
+<text class="t" x="40" y="80">kube-system: CSI controller Deployment</text>
+<text class="ts" x="40" y="104">external-provisioner watches PVCs, creates PVs</text>
+<text class="ts" x="40" y="124">external-attacher binds VolumeAttachment to node</text>
+<text class="ts" x="400" y="104">external-snapshotter owns VolumeSnapshotContent</text>
+<text class="ts" x="400" y="124">ebs-plugin or efs-plugin calls EC2/EFS APIs</text>
+<rect class="box" x="24" y="200" width="360" height="210" rx="10"/>
+<text class="t" x="40" y="228">Worker node</text>
+<rect class="boxs" x="48" y="248" width="140" height="52" rx="6"/>
+<text class="ts" x="64" y="278">kubelet</text>
+<rect class="boxc" x="216" y="248" width="150" height="52" rx="6"/>
+<text class="ts" x="232" y="270">csi-node pod</text>
+<text class="ts" x="232" y="288">driver registrar</text>
+<text class="ln" x="188" y="274" d="M188,274 L216,274"/>
+<rect class="boxs" x="48" y="320" width="318" height="68" rx="6"/>
+<text class="ts" x="64" y="348">Application Pod volumeMount</text>
+<text class="ts" x="64" y="368">publish path under /var/lib/kubelet/...</text>
+<rect class="boxb" x="416" y="200" width="360" height="210" rx="10"/>
+<text class="t" x="432" y="228">API objects</text>
+<text class="ts" x="432" y="256">PersistentVolumeClaim</text>
+<text class="ts" x="432" y="278">PersistentVolume</text>
+<text class="ts" x="432" y="300">StorageClass (provisioner name)</text>
+<text class="ts" x="432" y="322">VolumeSnapshot / VolumeSnapshotContent</text>
+<text class="ts" x="432" y="356">VolumeAttachment (attach to node)</text>
+<text class="lnc" x="384" y="274" d="M384,274 L416,290"/>
+</svg>
