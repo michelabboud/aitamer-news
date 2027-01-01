@@ -137,7 +137,7 @@
       "How to run a small web app with a database, read health checks, restart policies and logs when it fails, and clean up.",
       "How to shrink an image, pin it by digest, run it as non-root with limits and rotated logs, and put a reverse proxy in front of a private database.",
       "How to upgrade and roll back on one machine, then map the Compose app onto Kubernetes from Zero.",
-      "How to run a rootless daemon, remap container IDs, build for two architectures, attach provenance and an SBOM, sign a digest, and read the same image with Podman and runc."
+      "Run a rootless daemon, remap container IDs, build for two architectures, attach provenance and an SBOM, sign a digest, and inspect with Podman and runc."
     ],
     "lessonTime": "about 15 minutes of reading, plus an optional lab",
     "unit": "lesson",
