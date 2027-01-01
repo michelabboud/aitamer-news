@@ -1,0 +1,258 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 28. Every fact and command is copied from the lesson post.",
+  "slug": "containers-28",
+  "campaign": "containers-28",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 28,
+    "title": "Containers from Zero, part 28: Windows images need Windows",
+    "shortTitle": "Windows images need Windows",
+    "description": "Inspect a Windows Nano Server image from a Linux host, pull it, and read the run failure. A container shares the host kernel, so a Windows image needs a Windows host.",
+    "url": "https://aitamer.news/posts/containers-from-zero-28-windows-images-need-windows/",
+    "source": "src/content/posts/containers-from-zero-28-windows-images-need-windows.md",
+    "tested": "Inspected and pulled nanoserver:ltsc2022 on Linux Engine 29.10.2, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "You can inspect a Windows image from Linux. Running it needs a Windows kernel, which this Linux host does not have."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-28.jpg",
+    "alt": "Temporary cover for this review draft. The lesson hero is still to be made.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Containers from Zero, part 29: a bundle and runc",
+    "summary": "The next lesson in this review draft.",
+    "url": "https://aitamer.news/posts/containers-from-zero-29-a-bundle-and-runc/",
+    "urlLabel": "Containers from Zero, part 29: a bundle and runc"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 28, with the results this lab recorded.",
+    "boards": [
+      {
+        "title": "Windows images need Windows",
+        "hint": "from the lesson cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Read the remote index",
+            "role": "`docker buildx imagetools inspect mcr.microsoft.com/windows/nanoserver:ltsc2022`",
+            "where": "platform windows/amd64"
+          },
+          {
+            "name": "Pull on Linux",
+            "role": "`docker pull` that name",
+            "where": "stores layers; does not make them runnable"
+          },
+          {
+            "name": "See the stored OS",
+            "role": "`docker image inspect --format '{{.Os}}'`",
+            "where": "windows"
+          },
+          {
+            "name": "Try to run",
+            "role": "`docker run --rm IMAGE cmd /c echo hi`",
+            "where": "fails on this Linux host"
+          },
+          {
+            "name": "Host kernel",
+            "role": "`uname -s`",
+            "where": "Linux here"
+          }
+        ],
+        "note": "IDs, digests and sizes differ on your machine. The checks named in the lesson should still hold."
+      },
+      {
+        "title": "Linux host result",
+        "hint": "Engine 29.10.2",
+        "headName": "Step",
+        "headRole": "Result",
+        "headWhere": "Host",
+        "rows": [
+          {
+            "name": "imagetools inspect",
+            "role": "windows/amd64",
+            "where": "remote index"
+          },
+          {
+            "name": "index digest",
+            "role": "sha256:c977d401…",
+            "where": "this run"
+          },
+          {
+            "name": "docker pull",
+            "role": "succeeded",
+            "where": "Linux"
+          },
+          {
+            "name": "image inspect Os",
+            "role": "windows",
+            "where": "stored image"
+          },
+          {
+            "name": "docker run",
+            "role": "failed",
+            "where": "Linux kernel"
+          }
+        ],
+        "note": "Recorded on 1 January 2027. Your output will use your own IDs and digests."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "Inspect",
+          "what": "The Nano Server index listed windows/amd64 and OS version 10.0.20348.6019."
+        },
+        {
+          "who": "Pull",
+          "what": "docker pull stored the image on the Linux host."
+        },
+        {
+          "who": "OS",
+          "what": "docker image inspect printed windows. uname -s printed Linux."
+        },
+        {
+          "who": "Run",
+          "what": "docker run warned that the platform did not match, then failed: unable to find user ContainerUser."
+        }
+      ],
+      "note": "Review draft. The lesson hero is still to be made."
+    },
+    "commandGroups": [
+      {
+        "title": "Read",
+        "commands": [
+          {
+            "cmd": "docker buildx imagetools inspect mcr.microsoft.com/windows/nanoserver:ltsc2022",
+            "note": "platform windows/amd64"
+          },
+          {
+            "cmd": "uname -s",
+            "note": "Linux on this lab"
+          }
+        ]
+      },
+      {
+        "title": "Store",
+        "commands": [
+          {
+            "cmd": "docker pull mcr.microsoft.com/windows/nanoserver:ltsc2022",
+            "note": "stores layers on Linux"
+          },
+          {
+            "cmd": "docker image inspect --format '{{.Os}}'",
+            "note": "windows"
+          }
+        ]
+      },
+      {
+        "title": "Try",
+        "commands": [
+          {
+            "cmd": "docker run --rm mcr.microsoft.com/windows/nanoserver:ltsc2022 cmd /c echo hi",
+            "note": "fails on this Linux host"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and digests will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Why can a Linux host inspect a Windows image and still fail to run it?",
+            "a": "A container shares the host kernel. This host's kernel is Linux.",
+            "lines": 2
+          },
+          {
+            "q": "What platform did the Nano Server index list?",
+            "a": "windows/amd64.",
+            "lines": 2
+          },
+          {
+            "q": "Did docker pull fail?",
+            "a": "No. The pull succeeded.",
+            "lines": 2
+          },
+          {
+            "q": "What did docker run print after the platform warning?",
+            "a": "unable to find user ContainerUser: no matching entries in passwd file.",
+            "lines": 2
+          },
+          {
+            "q": "Did this lab start a Windows container?",
+            "a": "No.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run docker image inspect and print Os. What should it say?",
+            "a": "windows.",
+            "lines": 2
+          },
+          {
+            "q": "Run uname -s. What should it say?",
+            "a": "Linux.",
+            "lines": 2
+          },
+          {
+            "q": "Run the Windows image. Should the command succeed on this host?",
+            "a": "No. The lab records the failure.",
+            "lines": 2
+          },
+          {
+            "q": "Run imagetools inspect on the Nano Server tag. Which platform should it list?",
+            "a": "windows/amd64.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "The pull succeeded. Does that mean the image can run here?",
+            "a": "No. Pulling stores the layers. Running needs a Windows kernel.",
+            "lines": 2
+          },
+          {
+            "q": "You need to run Nano Server. What kind of host does the setup page describe?",
+            "a": "A Windows host that meets the Microsoft requirements.",
+            "lines": 2
+          },
+          {
+            "q": "You remove the image after the lab. Does the notes project change?",
+            "a": "No. The lab does not touch the notes project.",
+            "lines": 2
+          },
+          {
+            "q": "Docker Desktop on Windows can switch container type. Did this lab do that?",
+            "a": "No. This lab stayed on Linux and quoted those steps.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

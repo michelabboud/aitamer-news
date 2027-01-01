@@ -1,0 +1,267 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 30. Every fact and command is copied from the lesson post.",
+  "slug": "containers-30",
+  "campaign": "containers-30",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 30,
+    "title": "Containers from Zero, part 30: checkpoint, beyond one laptop",
+    "shortTitle": "Checkpoint, beyond one laptop",
+    "description": "Check the notes app, the signed registry digest, the Podman copy and the runc bundle, and name which engine owns each object this third arc created on the host.",
+    "url": "https://aitamer.news/posts/containers-from-zero-30-checkpoint-beyond-one-laptop/",
+    "source": "src/content/posts/containers-from-zero-30-checkpoint-beyond-one-laptop.md",
+    "tested": "Checked notes, signature, Podman digest and runc on 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "Keep one digest, verify its signature, and know which engine holds each copy. The notes app can stay on Docker while other tools read the same image."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-30.jpg",
+    "alt": "Temporary cover for this review draft. The lesson hero is still to be made.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Where to go next",
+    "title": "Containers from Zero series page",
+    "summary": "The series page lists the published parts.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Containers from Zero"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 30, with the results this lab recorded.",
+    "boards": [
+      {
+        "title": "Checkpoint, beyond one laptop",
+        "hint": "from the lesson cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Notes health",
+            "role": "`docker compose ps` and `curl` port 8080",
+            "where": "default context"
+          },
+          {
+            "name": "Current context",
+            "role": "`docker context ls`",
+            "where": "default for the notes app"
+          },
+          {
+            "name": "Verify signature",
+            "role": "`cosign verify --key cosign.pub IMAGE@DIGEST`",
+            "where": "part 26"
+          },
+          {
+            "name": "Podman digest",
+            "role": "`podman image inspect --format '{{.Digest}}'`",
+            "where": "must match"
+          },
+          {
+            "name": "runc bundle",
+            "role": "`sudo runc run --bundle DIR ID`",
+            "where": "prints hello-from-runc"
+          },
+          {
+            "name": "Windows image OS",
+            "role": "`docker image inspect --format '{{.Os}}'`",
+            "where": "windows; this Linux host cannot run it"
+          }
+        ],
+        "note": "IDs, digests and sizes differ on your machine. The checks named in the lesson should still hold."
+      },
+      {
+        "title": "Checkpoint",
+        "hint": "1 January 2027",
+        "headName": "Check",
+        "headRole": "Result",
+        "headWhere": "Owner",
+        "rows": [
+          {
+            "name": "notes curl",
+            "role": "answered on port 8080",
+            "where": "Docker default context"
+          },
+          {
+            "name": "cosign verify",
+            "role": "succeeded",
+            "where": "signed digest"
+          },
+          {
+            "name": "Podman digest",
+            "role": "matched the registry",
+            "where": "Podman store"
+          },
+          {
+            "name": "runc",
+            "role": "hello-from-runc",
+            "where": "bundle from part 29"
+          },
+          {
+            "name": "context",
+            "role": "default current; rootless still listed",
+            "where": "two daemons"
+          }
+        ],
+        "note": "Recorded on 1 January 2027. Your output will use your own IDs and digests."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "Notes",
+          "what": "docker compose ps showed the services, and curl on port 8080 answered."
+        },
+        {
+          "who": "Signature",
+          "what": "cosign verify succeeded for the signed digest."
+        },
+        {
+          "who": "Podman",
+          "what": "The Podman digest matched the registry digest."
+        },
+        {
+          "who": "runc",
+          "what": "The bundle printed hello-from-runc. The rootless context was still listed, and default was current."
+        }
+      ],
+      "note": "Review draft. The lesson hero is still to be made."
+    },
+    "commandGroups": [
+      {
+        "title": "Docker",
+        "commands": [
+          {
+            "cmd": "docker context use default",
+            "note": "notes app"
+          },
+          {
+            "cmd": "docker compose ps",
+            "note": "services"
+          },
+          {
+            "cmd": "curl -sS http://127.0.0.1:8080/notes.txt",
+            "note": "proxy"
+          }
+        ]
+      },
+      {
+        "title": "Digest",
+        "commands": [
+          {
+            "cmd": "cosign verify --key cosign.pub IMAGE@DIGEST",
+            "note": "signature"
+          },
+          {
+            "cmd": "podman image inspect --format '{{.Digest}}'",
+            "note": "same digest"
+          }
+        ]
+      },
+      {
+        "title": "Runtime",
+        "commands": [
+          {
+            "cmd": "sudo runc run --bundle DIR ID",
+            "note": "hello-from-runc"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and digests will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Which context should be current for the notes check?",
+            "a": "default.",
+            "lines": 2
+          },
+          {
+            "q": "What must the Podman digest match?",
+            "a": "The digest Cosign verified.",
+            "lines": 2
+          },
+          {
+            "q": "What did the runc check print?",
+            "a": "hello-from-runc.",
+            "lines": 2
+          },
+          {
+            "q": "Can this checkpoint run the Windows image?",
+            "a": "No. Part 28 recorded the Linux failure.",
+            "lines": 2
+          },
+          {
+            "q": "Should this checkpoint enable userns-remap?",
+            "a": "No. The checks need the restored image store.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run docker context ls. Which context should be marked current?",
+            "a": "default.",
+            "lines": 2
+          },
+          {
+            "q": "Run cosign verify on the signed digest. What should happen?",
+            "a": "It succeeds.",
+            "lines": 2
+          },
+          {
+            "q": "Compare the Podman digest with the registry digest. What should you see?",
+            "a": "The same string.",
+            "lines": 2
+          },
+          {
+            "q": "Rerun the runc bundle. What line should print?",
+            "a": "hello-from-runc.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "docker compose ps is empty. What should you check first?",
+            "a": "Whether the client is on the rootless context.",
+            "lines": 2
+          },
+          {
+            "q": "cosign verify fails. Which two things should you check?",
+            "a": "That you used the signed digest, and cosign.pub from the matching key pair.",
+            "lines": 2
+          },
+          {
+            "q": "The registry was removed and you push again. Can you reuse the old signature?",
+            "a": "No. A new push gets a new digest and needs a new signature.",
+            "lines": 2
+          },
+          {
+            "q": "The runc directory lost config.json. What does the check need?",
+            "a": "Part 29's bundle, with config.json and rootfs.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
