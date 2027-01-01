@@ -1,0 +1,266 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 21. Every fact and command is copied from the lesson post.",
+  "slug": "containers-21",
+  "campaign": "containers-21",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 21,
+    "title": "Containers from Zero, part 21: the daemon as your own user",
+    "shortTitle": "The daemon as your own user",
+    "description": "Start a second Docker daemon as your own user, confirm docker info shows rootless, and see that container root maps to your host user while the notes app stays on the system daemon.",
+    "url": "https://aitamer.news/posts/containers-from-zero-21-the-daemon-as-your-own-user/",
+    "source": "src/content/posts/containers-from-zero-21-the-daemon-as-your-own-user.md",
+    "tested": "Started a rootless daemon beside rootful Engine 29.10.2, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "Rootless mode runs the daemon and the containers as your user. Keep the system daemon for the notes app, and switch context when you mean the other engine."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-21.jpg",
+    "alt": "Temporary cover for this review draft. The lesson hero is still to be made.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Containers from Zero, part 22: remap container root",
+    "summary": "The next lesson in this review draft.",
+    "url": "https://aitamer.news/posts/containers-from-zero-22-remap-container-root/",
+    "urlLabel": "Containers from Zero, part 22: remap container root"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 21, with the results this lab recorded.",
+    "boards": [
+      {
+        "title": "The daemon as your own user",
+        "hint": "from the lesson cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Install beside rootful Docker",
+            "role": "`dockerd-rootless-setuptool.sh install --force`",
+            "where": "system daemon stays up"
+          },
+          {
+            "name": "List contexts",
+            "role": "`docker context ls`",
+            "where": "`*` is current"
+          },
+          {
+            "name": "Confirm rootless",
+            "role": "`docker info`",
+            "where": "look for `rootless`"
+          },
+          {
+            "name": "Host owner of a container PID",
+            "role": "`ps -o user,uid,pid -p PID`",
+            "where": "your user, even if inside is root"
+          },
+          {
+            "name": "Return to the notes app",
+            "role": "`docker context use default`",
+            "where": "system socket"
+          }
+        ],
+        "note": "IDs, digests and sizes differ on your machine. The checks named in the lesson should still hold."
+      },
+      {
+        "title": "What the host saw",
+        "hint": "1 January 2027",
+        "headName": "Check",
+        "headRole": "Result",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "docker info",
+            "role": "Security options included rootless.",
+            "where": "rootless context"
+          },
+          {
+            "name": "id inside sleep",
+            "role": "uid=0(root).",
+            "where": "inside the container"
+          },
+          {
+            "name": "ps of that PID",
+            "role": "Owner ubuntu, UID 1000.",
+            "where": "host"
+          },
+          {
+            "name": "--memory 64m",
+            "role": "memory.max stayed max.",
+            "where": "no systemd user session"
+          },
+          {
+            "name": "curl :18080",
+            "role": "HTTP 200 from rootless nginx.",
+            "where": "127.0.0.1"
+          }
+        ],
+        "note": "Recorded on 1 January 2027. Your output will use your own IDs and digests."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "Context",
+          "what": "docker context ls listed default and rootless. The notes app stayed on default."
+        },
+        {
+          "who": "UID",
+          "what": "Inside the container id printed uid=0. On the host the same PID belonged to ubuntu."
+        },
+        {
+          "who": "Limits",
+          "what": "Without a systemd user session, docker info warned that the daemon ran without cgroups."
+        },
+        {
+          "who": "Back",
+          "what": "docker context use default, then curl of the notes app on port 8080 still answered."
+        }
+      ],
+      "note": "Review draft. The lesson hero is still to be made."
+    },
+    "commandGroups": [
+      {
+        "title": "Look",
+        "commands": [
+          {
+            "cmd": "docker context ls",
+            "note": "which socket is current"
+          },
+          {
+            "cmd": "docker info",
+            "note": "look for rootless"
+          },
+          {
+            "cmd": "id -u",
+            "note": "your host UID"
+          }
+        ]
+      },
+      {
+        "title": "Start",
+        "commands": [
+          {
+            "cmd": "dockerd-rootless-setuptool.sh install --force",
+            "note": "system daemon stays up"
+          },
+          {
+            "cmd": "docker context use rootless",
+            "note": "talk to the user daemon"
+          }
+        ]
+      },
+      {
+        "title": "Return",
+        "commands": [
+          {
+            "cmd": "docker context use default",
+            "note": "notes app socket"
+          },
+          {
+            "cmd": "curl -sS http://127.0.0.1:8080/notes.txt",
+            "note": "notes still served"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and digests will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does rootless mode run as your user?",
+            "a": "Both the Docker daemon and the containers.",
+            "lines": 2
+          },
+          {
+            "q": "Why does the lab pass --force?",
+            "a": "The system daemon stays up, because the notes app is on it.",
+            "lines": 2
+          },
+          {
+            "q": "Inside the rootless sleep container, what did id print, and who owned the process on the host?",
+            "a": "uid=0(root) inside; ubuntu, UID 1000, on the host.",
+            "lines": 2
+          },
+          {
+            "q": "Why did --memory 64m leave memory.max as max?",
+            "a": "This host had no systemd user session. The troubleshooting page says cgroup limits need cgroup v2 and systemd.",
+            "lines": 2
+          },
+          {
+            "q": "After the lab, which context should be current before docker compose ps?",
+            "a": "default.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run docker context show on the default context. What should it print?",
+            "a": "default.",
+            "lines": 2
+          },
+          {
+            "q": "Switch to rootless and run docker info --format '{{json .SecurityOptions}}'. What name should appear?",
+            "a": "rootless.",
+            "lines": 2
+          },
+          {
+            "q": "Run docker compose ps while the client is still on rootless. Why can the notes project be missing?",
+            "a": "The client is talking to the user daemon. The notes containers are on the system daemon.",
+            "lines": 2
+          },
+          {
+            "q": "After the nginx test, which port should still serve the notes app?",
+            "a": "127.0.0.1:8080, on the default context.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You delete /var/lib/docker to undo the rootless lab. What did you remove?",
+            "a": "The system daemon's images and containers, including the notes app. The rootless store is under your home folder.",
+            "lines": 2
+          },
+          {
+            "q": "You leave the client on the rootless context and run the notes Compose commands. Which engine receives them?",
+            "a": "The rootless daemon. Switch back with docker context use default.",
+            "lines": 2
+          },
+          {
+            "q": "A rootless container prints uid=0 inside. Does that process have host root?",
+            "a": "No. On this lab the host owner was ubuntu, UID 1000.",
+            "lines": 2
+          },
+          {
+            "q": "The host has no systemd. Will docker run --memory 64m enforce that limit?",
+            "a": "On this lab it did not. memory.max stayed max.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
