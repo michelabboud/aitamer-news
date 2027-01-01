@@ -20,7 +20,7 @@ lessonKit:
 wildness:
   rating: 1
   verified: "Merged compose.prod.yaml and started notes with pull_policy never, 1 Jan 2027"
-  claimed: "Production overlay advice and unless-stopped behaviour are quoted from the Docker Compose and restart-policy pages"
+  claimed: "Production overlay and unless-stopped behaviour are quoted from the Docker Compose and restart-policy pages"
 verdict: "Keep the base Compose file stable. Put production pull and restart choices in an overlay, and start with both files."
 sources:
   - title: "Use Compose in production (Docker documentation)"
