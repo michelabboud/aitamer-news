@@ -3,7 +3,7 @@ title: "Anthropic says Claude Desktop's hidden Umber Finch device check was an a
 description: "Researchers found an encrypted Umber Finch device check in Claude Desktop. Anthropic says it was a test on some accounts to catch resellers and is now off."
 pubDate: "2026-12-28T07:37:00Z"
 specimen: 1902
-updatedDate: "2026-12-29T06:58:00Z"
+updatedDate: "2026-12-31T15:04:00Z"
 section: general
 subsection: privacy
 tags:
@@ -31,6 +31,10 @@ sources:
     url: https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/docs/device-check-umber-finch-conclusions.md
   - title: "Claude Help Center: Removing a fraud prevention test from Claude"
     url: https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude
+  - title: "CourtListener: Boswell v. Anthropic, PBC, 3:26-cv-17205 (N.D. Cal., filed Dec 30, 2026)"
+    url: https://www.courtlistener.com/docket/75590402/boswell-v-anthropic-pbc/
+  - title: "Hall Attorneys: Boswell et al. v. Anthropic, PBC class action complaint (ECF No. 1)"
+    url: https://www.hallattorneys.com/dockets/anthropic
 ---
 
 Developers who took apart Claude Desktop for Windows found an encrypted device-check module inside it called Umber Finch. On December 27, Addy Osmani, who works on Claude Code at Anthropic, [said on X](https://x.com/addyosmani/status/2137276318526148657) that it "was a test on some Claude Desktop accounts to help us catch account farms and people who resell access to Claude, which is against our policy." He added: "It didn't read your chats and we've turned off the test. We'll share more about how it works if we decide to make this part of our abuse prevention."
@@ -67,3 +71,11 @@ The company says it is deleting the data collected during the test, except in li
 To remove the inactive code, Anthropic tells users to update Claude Desktop to the latest version. It names version 20.3155.2 on the stable channel, 20.9373.0 or higher on the latest channel, and 19.39161.8 or higher on the staggered channel. The app updates automatically unless the user is on Linux or an organization manages updates.
 
 Anthropic adds that its iOS and Android apps included code related to a similar test, which is also turned off, and that it is deleting the associated data. Upcoming mobile updates will remove that code. Finally, it says that finding a file named Umber Finch does not mean the device check ran or that any data was collected: Claude Desktop created the file when it asked Anthropic's servers for permission, before collecting anything.
+
+## Update, 31 December 2026: a proposed class action has been filed
+
+On December 30, two Claude Desktop users, Ryan Boswell and James Downey, filed a proposed class action against Anthropic in the US District Court for the Northern District of California, San Francisco Division. The case is [Boswell v. Anthropic, PBC, No. 3:26-cv-17205](https://www.courtlistener.com/docket/75590402/boswell-v-anthropic-pbc/), and the plaintiffs are represented by Cutter Law and Hall Attorneys, which published [the 56-page complaint](https://www.hallattorneys.com/dockets/anthropic).
+
+The complaint alleges that Anthropic installed Umber Finch through routine Claude Desktop updates and used it to inspect selected customers' computers without asking them. It brings 11 claims under California, Texas and Michigan law, including intrusion upon seclusion, invasion of privacy under the California Constitution, California's Comprehensive Computer Data Access and Fraud Act, fraudulent concealment and unfair competition. It asks the court to certify classes and award damages and restitution, and it demands a jury trial.
+
+These are allegations only. The court has made no findings and no class has been certified. We found no public response from Anthropic to the lawsuit. The complaint concerns the Umber Finch test; it does not mention Sift, the separate fraud detection script that users have since reported in the app.
