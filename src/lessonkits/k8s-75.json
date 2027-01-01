@@ -1,0 +1,118 @@
+{
+  "slug": "k8s-75",
+  "campaign": "k8s-75",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 75,
+    "title": "Kubernetes from Zero, part 75: Runtime security and audit",
+    "shortTitle": "Runtime security and audit",
+    "description": "Read API audit logs, match Falco rules, and confine Pods with seccomp, AppArmor, and user namespaces.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-75-runtime-security-and-audit/",
+    "source": "src/content/posts/k8s-from-zero-75-runtime-security-and-audit.md",
+    "tested": "Audit, Falco, seccomp, AppArmor and user namespace docs opened 24 Dec 2026; no lab run",
+    "cluster": "n/a",
+    "rule": "Audit the API, watch runtime syscalls, and confine the process with seccomp, AppArmor, and user namespaces."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-75.jpg",
+    "alt": "A slate paper watchtower casts a yellow beam over a cream crate inside a coral fence, on layered navy paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 75.",
+    "boards": [
+      {
+        "title": "Controls",
+        "hint": "recap",
+        "headName": "Control",
+        "headRole": "What it limits",
+        "headWhere": "Field or flag",
+        "rows": [
+          {
+            "name": "Audit",
+            "role": "API request records",
+            "where": "--audit-policy-file"
+          },
+          {
+            "name": "Falco",
+            "role": "runtime alerts",
+            "where": "rules, macros, lists"
+          },
+          {
+            "name": "seccomp",
+            "role": "syscalls",
+            "where": "seccompProfile.type"
+          },
+          {
+            "name": "AppArmor",
+            "role": "files and capabilities",
+            "where": "appArmorProfile.type"
+          },
+          {
+            "name": "User namespace",
+            "role": "host UID mapping",
+            "where": "hostUsers: false"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get --raw /metrics",
+            "note": "look for apiserver_audit metrics"
+          },
+          {
+            "cmd": "kubectl exec -ti userns -- readlink /proc/self/ns/user",
+            "note": "docs check for a user namespace Pod"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Audit, Falco, and user namespaces were not run for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What happens if --audit-policy-file is omitted?",
+            "a": "No audit events are logged.",
+            "lines": 2
+          },
+          {
+            "q": "Why log Secret changes at Metadata?",
+            "a": "Metadata records user, timestamp, resource and verb, and leaves request and response bodies out of the log.",
+            "lines": 3
+          },
+          {
+            "q": "Which field enables a Pod user namespace?",
+            "a": "spec.hostUsers: false. The feature is stable since v1.36.",
+            "lines": 2
+          },
+          {
+            "q": "Which host namespaces are forbidden with hostUsers: false?",
+            "a": "hostNetwork, hostIPC, and hostPID.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

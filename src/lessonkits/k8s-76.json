@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-76",
+  "campaign": "k8s-76",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 76,
+    "title": "Kubernetes from Zero, part 76: Cluster PKI and certificates",
+    "shortTitle": "Cluster PKI and certificates",
+    "description": "Map the kubeadm certificate tree, rotate kubelet client certs, renew control plane certs, and recognise expiry failures.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-76-cluster-pki-and-certificates/",
+    "source": "src/content/posts/k8s-from-zero-76-cluster-pki-and-certificates.md",
+    "tested": "kubeadm cert and kubelet rotation docs opened 24 Dec 2026; no renew run",
+    "cluster": "n/a",
+    "rule": "Leaf certs last one year. Check residual time, renew on every control plane node, then restart the static Pods."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-76.jpg",
+    "alt": "Three blank cream certificates hang from a slate paper branch, the rightmost one backed by a coral sheet, on navy paper.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 76.",
+    "boards": [
+      {
+        "title": "PKI",
+        "hint": "kubeadm",
+        "headName": "Item",
+        "headRole": "Default",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Leaf certs",
+            "role": "1 year",
+            "where": "certificateValidityPeriod 8760h"
+          },
+          {
+            "name": "CA certs",
+            "role": "10 years",
+            "where": "caCertificateValidityPeriod 87600h"
+          },
+          {
+            "name": "Kubelet client",
+            "role": "auto rotation",
+            "where": "between 30% and 10% remaining"
+          },
+          {
+            "name": "kubelet.conf",
+            "role": "omitted from check-expiration",
+            "where": "rotates under /var/lib/kubelet/pki"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "sudo kubeadm certs check-expiration",
+            "note": "residual time on this control plane node"
+          },
+          {
+            "cmd": "sudo kubeadm certs renew all",
+            "note": "run on every control plane node, then restart static Pods"
+          },
+          {
+            "cmd": "kubectl get csr",
+            "note": "kubelet serving CSRs if serverTLSBootstrap is on"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No certificate was renewed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "How long do kubeadm client certificates last by default?",
+            "a": "One year.",
+            "lines": 2
+          },
+          {
+            "q": "Why is kubelet.conf missing from kubeadm certs check-expiration?",
+            "a": "kubeadm configures the kubelet for automatic certificate renewal, with rotatable certificates under /var/lib/kubelet/pki.",
+            "lines": 3
+          },
+          {
+            "q": "When does the kubelet request a new client certificate?",
+            "a": "At any point between 30 percent and 10 percent of the time remaining.",
+            "lines": 2
+          },
+          {
+            "q": "What must you do after kubeadm certs renew all?",
+            "a": "Restart the control plane static Pods. Dynamic reload is not supported for all components and certificates.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
