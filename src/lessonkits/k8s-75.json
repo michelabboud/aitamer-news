@@ -9,7 +9,7 @@
     "description": "Read API audit logs, match Falco rules, and confine Pods with seccomp, AppArmor, and user namespaces.",
     "url": "https://aitamer.news/posts/k8s-from-zero-75-runtime-security-and-audit/",
     "source": "src/content/posts/k8s-from-zero-75-runtime-security-and-audit.md",
-    "tested": "Audit, Falco, seccomp, AppArmor and user namespace docs opened 24 Dec 2026; no lab run",
+    "tested": "Audit metrics and user-namespace Pod ran on kind 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Audit the API, watch runtime syscalls, and confine the process with seccomp, AppArmor, and user namespaces."
   },
@@ -100,11 +100,11 @@
     ],
     "steps": {
       "title": "Try it on paper",
-      "hint": "these commands were not run here",
+      "hint": "metrics and user-namespace Pod ran on kind",
       "items": [
         {
           "who": "Metrics",
-          "what": "Read API server metrics. The output includes apiserver_audit_event_total and apiserver_audit_error_total when audit is configured."
+          "what": "On kind, kubectl get --raw /metrics showed apiserver_audit_event_total at 0. apiserver_audit_error_total was absent."
         },
         {
           "who": "seccomp",
@@ -115,7 +115,7 @@
           "what": "On a node you administer, AppArmor status is in /sys/module/apparmor/parameters/enabled. User namespace support depends on the kernel and runtime versions in the lesson."
         }
       ],
-      "note": "aitamer.news did not enable audit on a control plane, install Falco, or run a user-namespace Pod for this lesson."
+      "note": "On kind v1.37.0, the audit metrics command and a user-namespace Pod ran. Falco was not installed. No audit policy was enabled."
     },
     "commandGroups": [
       {
@@ -131,14 +131,14 @@
           },
           {
             "cmd": "kubectl get pods -A -o jsonpath='{range .items[*]}{.metadata.name}{\" \"}{.spec.securityContext.seccompProfile.type}{\"\\n\"}{end}'",
-            "note": "these commands were not run here"
+            "note": "ran on kind v1.37.0"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. The cited docs were opened. Audit, Falco, and user namespaces were not run for this lesson.",
+    "intro": "Answer from the lesson. The cited docs were opened. Audit metrics and a user-namespace Pod ran on kind. Falco was not installed.",
     "sections": [
       {
         "title": "Check your understanding",

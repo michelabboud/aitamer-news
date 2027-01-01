@@ -9,7 +9,7 @@
     "description": "Encrypt Secrets in etcd with KMS v2, then compare External Secrets, Sealed Secrets, and the Secrets Store CSI driver.",
     "url": "https://aitamer.news/posts/k8s-from-zero-72-secrets-management/",
     "source": "src/content/posts/k8s-from-zero-72-secrets-management.md",
-    "tested": "KMS, ESO, Sealed Secrets and CSI docs opened 24 Dec 2026; no cluster lab run",
+    "tested": "KMS docs opened 24 Dec 2026; plaintext etcd check ran on kind 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Base64 is encoding. Encrypt Secrets in etcd, keep live values out of Git, and pick one delivery path."
   },
@@ -90,7 +90,7 @@
     ],
     "steps": {
       "title": "Try it on paper",
-      "hint": "these commands were not run for this lesson",
+      "hint": "plaintext etcd check ran on kind v1.37.0",
       "items": [
         {
           "who": "List Secrets",
@@ -98,14 +98,14 @@
         },
         {
           "who": "Control plane",
-          "what": "If you operate the control plane, confirm --encryption-provider-config is present. The process listing in the lesson is illustrative."
+          "what": "On the kind lab, the ps check found no --encryption-provider-config. On a control plane you operate, confirm that flag is present."
         },
         {
           "who": "kind default",
-          "what": "A kind cluster created with default settings does not enable encryption at rest. kind v0.33.0 defaults to Kubernetes 1.37.0, while the docs cited here are 1.38.0."
+          "what": "The kind cluster created with default settings did not enable encryption at rest. kind v0.33.0 also defaults to Kubernetes 1.37.0, while the docs cited here are 1.38.0."
         }
       ],
-      "note": "aitamer.news did not enable encryption on a cluster, install External Secrets Operator, or talk to a cloud secret store for this lesson."
+      "note": "On 1 January 2027 a kind v1.37.0 cluster stored secret1 in etcd as plaintext. The rewrite pipe and the ps encryption-flag check ran. Encryption was not enabled. External Secrets Operator was not installed."
     },
     "commandGroups": [
       {
@@ -126,7 +126,7 @@
         "commands": [
           {
             "cmd": "kubectl get secrets -A",
-            "note": "these commands were not run for this lesson"
+            "note": "ran on kind v1.37.0 with kubectl v1.38.0"
           },
           {
             "cmd": "kubectl get --raw /api/v1/namespaces/default/secrets",
@@ -134,14 +134,14 @@
           },
           {
             "cmd": "ps -ef | grep encryption-provider-config",
-            "note": "illustrative: confirm the API server flag exists"
+            "note": "ran on the kind node; no encryption-provider-config flag"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. The cited docs were opened. These commands were not run for this lesson.",
+    "intro": "Answer from the lesson. The cited docs were opened. On kind v1.37.0, secret1 sat in etcd as plaintext, and the rewrite pipe ran.",
     "sections": [
       {
         "title": "Check your understanding",
