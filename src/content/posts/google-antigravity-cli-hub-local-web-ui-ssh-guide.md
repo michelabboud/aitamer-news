@@ -15,8 +15,8 @@ heroAlt: Layered matte paper-cut of a cream laptop opening onto a small paper br
 author: caret
 wildness:
   rating: 3
-  verified: Hub docs, CLI reference, and CLI 1.6.0 through 1.6.4 notes, read 24 Dec 2026.
-  claimed: SSH reconnects, WSL localhost forwarding, and hub runtime were not independently run.
+  verified: Hub docs, CLI 1.6.7 help and loopback bind, 1.6.0-1.6.7 notes, 1 Jan 2027.
+  claimed: SSH tunnels, WSL forwarding, signed-in UI, and Origin 403 were not run.
 verdict: Use agy --hub for a visual workspace on a headless host or over ssh -L. Match tunnel ports, keep the bootstrap URL private, and treat opened folders as trusted.
 sources:
   - title: "Google Antigravity docs: Web UI (--hub)"
@@ -25,6 +25,8 @@ sources:
     url: https://antigravity.google/docs/cli/
   - title: "Google Antigravity docs: CLI commands"
     url: https://antigravity.google/docs/cli/reference/
+  - title: "Google Antigravity docs: CLI setup and quick tips"
+    url: https://antigravity.google/docs/cli/using/
   - title: "Google Antigravity docs: Agent View"
     url: https://antigravity.google/docs/cli/agent-view/
   - title: "Google Antigravity docs: CLI troubleshooting"
@@ -37,6 +39,8 @@ sources:
     url: https://antigravity.google/docs/remote-control/
   - title: "Google Antigravity docs: Remote Agents"
     url: https://antigravity.google/docs/remote-agents/
+  - title: "Google Antigravity docs: changelog"
+    url: https://antigravity.google/docs/changelog/
   - title: Antigravity CLI 1.6.0 release notes (17 December 2026)
     url: https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.0
   - title: Antigravity CLI 1.6.1 release notes (18 December 2026)
@@ -47,13 +51,19 @@ sources:
     url: https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.3
   - title: Antigravity CLI 1.6.4 release notes (24 December 2026)
     url: https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.4
+  - title: Antigravity CLI 1.6.5 release notes (29 December 2026)
+    url: https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.5
+  - title: Antigravity CLI 1.6.6 release notes (30 December 2026)
+    url: https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.6
+  - title: Antigravity CLI 1.6.7 release notes (31 December 2026)
+    url: https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.7
   - title: Antigravity CLI changelog
     url: https://github.com/google-antigravity/antigravity-cli/blob/HEAD/CHANGELOG.md
 ---
 
-Antigravity CLI can serve its visual workspace in a browser. Running `agy --hub` starts that local web server from the same `agy` binary used for the terminal UI. Google documents the mode on the [Web UI (`--hub`) page](https://antigravity.google/docs/cli/hub/). `--hub` and `--hub-port` require CLI `v1.6.0` or later. Google recommends `v1.6.2` or later for idle and SSH WebSocket reconnection and for browser sign-in reliability. Upgrade with `agy update`, then confirm the binary with `agy --version`.
+Antigravity CLI can serve its visual workspace in a browser. Running `agy --hub` starts that local web server from the same `agy` binary used for the terminal UI. Google documents the mode on the [Web UI (`--hub`) page](https://antigravity.google/docs/cli/hub/). `--hub` and `--hub-port` require CLI `v1.6.0` or later. Google recommends `v1.6.2` or later for idle and SSH WebSocket reconnection and for browser sign-in reliability. As of 1 January 2027, the latest tagged CLI release is [1.6.7](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.7), published 31 December 2026. Upgrade with `agy update`, then confirm the binary with `agy --version`.
 
-The [CLI 1.6.0 release](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.0), published 17 December 2026, added `--hub` and `--hub-port`. The server listens on local port `4400` by default. The [CLI overview](https://antigravity.google/docs/cli/) lists `agy --hub` as serving the Web UI on `http://localhost:4400`, with `--hub-port` as the override. The [CLI reference](https://antigravity.google/docs/cli/reference/) records `--hub` as `false` by default and `--hub-port` as `0`, and `0` means `4400` in hub mode.
+The [CLI 1.6.0 release](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.0), published 17 December 2026, added `--hub` and `--hub-port`. The server listens on local port `4400` by default. The [CLI overview](https://antigravity.google/docs/cli/) lists `agy --hub` as serving the Web UI on `http://localhost:4400`, with `--hub-port` as the override. The [CLI setup page](https://antigravity.google/docs/cli/using/) repeats that `agy --hub` launches the browser workspace on `localhost:4400`. The [CLI reference](https://antigravity.google/docs/cli/reference/) records `--hub` as `false` by default and `--hub-port` as `0`, and `0` means `4400` in hub mode.
 
 Google describes `--hub` as a launch mode of Antigravity CLI. The printed URL looks like `http://localhost:4400/#t=<token>`. The session bootstrap token stays in the URL fragment. After the tab authenticates, Google says the address bar shows `http://localhost:4400`. Keep that URL private while the server is running. A new tab on the same machine can reopen it until the server stops. The CLI prints the URL and an `ssh -L` reminder. It never auto-launches a browser.
 
@@ -72,7 +82,7 @@ On WSL2, Google says to install the Linux `agy` binary inside the WSL distributi
 
 ## Quick start
 
-1. Install or update Antigravity CLI to `v1.6.0` or later with `agy update`. Prefer `v1.6.2` or later.
+1. Install or update Antigravity CLI to `v1.6.0` or later with `agy update`. Prefer `v1.6.2` or later. The current tagged release on 1 January 2027 is `1.6.7`.
 2. From the project directory, run `agy --hub`.
 3. Open the printed URL, including the `#t=<token>` fragment.
 4. Sign in with Continue with Google for a personal Google Account, Google Workspace, or a standard Gemini Enterprise account, selecting a plan or project if asked. Use enterprise SSO for Workforce Identity Federation. The server stores the OAuth session in the OS keyring, shared with `agy` and the desktop Antigravity App on the same machine. Headless hosts without a keyring fall back to a credential file under `~/.gemini/`.
@@ -119,7 +129,7 @@ The hub docs list these companion flags:
 - `--settings`: validated at startup. In hub mode only `modelProvider` is applied. Other `settings.json` keys are ignored.
 - `--model`: accepted for host compatibility. External models are selected in the Web UI model picker.
 
-[CLI 1.6.4](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.4), published 24 December 2026, improved Remote Control model sync with `model` in `settings.json` for interactive sessions, `agy remote-control`, and `agy server`. The notes exclude `agy --hub` from that change.
+[CLI 1.6.4](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.4), published 24 December 2026, improved Remote Control model sync with `model` in `settings.json` for interactive sessions, `agy remote-control`, and `agy server`. The notes exclude `agy --hub` from that change. [CLI 1.6.5](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.5), published 29 December 2026, kept that exclusion for live `/model` updates on CLI-hosted Remote Control sessions opened from a direct `/r/` link.
 
 Combining `--hub` with any of the following exits immediately, according to the hub docs:
 
@@ -155,15 +165,21 @@ Shared global customizations live in `~/.gemini/config/`: global rules, skills, 
 
 Google lists these desktop-only gaps:
 
-- Built-in side-panel browser. Links open in the regular browser. `/browser` needs Node.js with `npx` on `PATH` and local Google Chrome `v144+` with `chrome://inspect/#remote-debugging` enabled, on the same host where `agy --hub` runs. It cannot attach across `ssh -L` to Chrome on the local machine.
-- Sidecars. Custom plugin UI sidecar panels and background or scheduled automation sidecars require the desktop Antigravity App. Hub mode does not start them.
+- Built-in side-panel browser. Links open in the regular browser. `/browser` needs Node.js with `npx` on `PATH` and local Google Chrome `v144+` with `chrome://inspect/#remote-debugging` enabled, on the same host where `agy --hub` runs. Chrome on the local computer, reached across `ssh -L`, is a different host.
+- Sidecars. Custom plugin UI sidecar panels and background or scheduled automation sidecars require the desktop Antigravity App. Hub mode skips starting them.
 - Workspace Trust Restricted Mode. [Workspace trust](https://antigravity.google/docs/workspace-trust/) applies to local projects in the desktop app. Restricted Mode blocks repository MCP servers, hooks, custom agents, workflows, and related executable customizations until every folder in the project is trusted. The same page says the Antigravity CLI uses its own separate startup trust prompt. The hub docs state that Restricted Mode prompts are specific to the desktop app, and that `agy --hub` treats opened workspaces as trusted. Opening an unfamiliar repository in hub mode therefore skips that desktop Restricted Mode gate. Review repository MCP configs, hooks, and workflows before opening them this way.
 - Connect over SSH. Managed remote SSH windows and automatic remote server provisioning require the desktop app.
 - Updates. Hub mode has no in-app auto-updater. Update the binary from the shell with `agy update`.
 
-## Release notes from 1.6.0 through 1.6.4
+## Release notes from 1.6.0 through 1.6.7
 
-The [CLI changelog](https://github.com/google-antigravity/antigravity-cli/blob/HEAD/CHANGELOG.md) and the tagged GitHub releases record the hub-related changes in this window. [CLI 1.6.1](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.1), published 18 December 2026, added an `img-src` Content-Security-Policy on the hub Web UI that blocks cleartext non-loopback `http://` images while keeping same-origin, `https:`, `data:`, `blob:`, and loopback `http://` images working. It also fixed transient OS keyring read errors that falsely signed out active `--hub` sessions, and fixed Workforce Identity Federation SSO sign-in in the hub Web UI failing with HTTP 400 when a full sign-in URL was pasted in place of the canonical provider name. [CLI 1.6.0](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.0) also fixed hub sessions that stayed stuck on a withdrawn free personal plan after an account gained a Business license, by prompting to select the Business plan on restart. [CLI 1.6.3](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.3), published 23 December 2026, has no hub-specific notes in the tagged release text.
+The [CLI changelog](https://github.com/google-antigravity/antigravity-cli/blob/HEAD/CHANGELOG.md), the [docs changelog](https://antigravity.google/docs/changelog/), and the tagged GitHub releases record the hub-related changes in this window. [CLI 1.6.1](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.1), published 18 December 2026, added an `img-src` Content-Security-Policy on the hub Web UI that blocks cleartext non-loopback `http://` images while keeping same-origin, `https:`, `data:`, `blob:`, and loopback `http://` images working. It also fixed transient OS keyring read errors that falsely signed out active `--hub` sessions, and fixed Workforce Identity Federation SSO sign-in in the hub Web UI failing with HTTP 400 when a full sign-in URL was pasted in place of the canonical provider name. [CLI 1.6.0](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.0) also fixed hub sessions that stayed stuck on a withdrawn free personal plan after an account gained a Business license, by prompting to select the Business plan on restart. [CLI 1.6.3](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.3), published 23 December 2026, has no hub-specific notes in the tagged release text.
+
+[CLI 1.6.5](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.5), published 29 December 2026, fixed unpinning a conversation whose file is missing on disk in the `--hub` Web UI, Agent View, and Remote Control. It also stopped multiple persistent Remote Control hosts that share an app data directory, such as `agy remote-control` and `agy --hub --remote-control`, from repeatedly disconnecting each other: only one holds the connection, preferring `--hub`, then the newest process. Local plugin and MCP browser OAuth sign-ins from the CLI now default to `app=antigravity-cli`. `agy --hub`, `agy acp`, and headless Remote Control servers keep the previous default.
+
+[CLI 1.6.6](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.6), published 30 December 2026, fixed cloud-synced `remote_auth.json` plugin credential checks in the `--hub` Web UI that could stall and fail with `context deadline exceeded`. It also fixed a corrupted local conversation annotation file that blocked renaming, pinning, archiving, or marking read or unread across the CLI, the `--hub` Web UI, and Remote Control.
+
+[CLI 1.6.7](https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.7), published 31 December 2026, shows the generic `Agent execution terminated due to error.` in the `--hub` Web UI and Remote Control when a local turn is blocked by content safety filters. The CLI, print mode, and `agy acp` show `The response was blocked by content safety filters.` The same release improved memory use when deleting closed local conversations from the `--hub` Web UI, and it surfaces unreadable, empty, or invalid `hooks.json` files in the `--hub` Web UI customization load-error banner.
 
 ## Troubleshooting
 
@@ -179,7 +195,7 @@ Google's hub troubleshooting table maps the common failures:
 | `<flag> cannot be used with --hub` | A TUI-only, print-mode, or shared-server flag, or a subcommand, was passed with `--hub`. Keep `--hub-port`, `--add-dir`, `--remote-control`, `--log-file`, `--settings` (`modelProvider` only), and `--model`. |
 | `agy --hub` opens the terminal UI, or exits with an unknown-flag error | The CLI binary is older than `v1.6.0`. Run `agy update` and check `agy --version`. |
 
-For PATH, keyring, SSH clipboard, and updater-lock issues, Google points to [CLI troubleshooting](https://antigravity.google/docs/cli/troubleshooting/). Headless Linux hosts without a keyring fall back to a credential file under `~/.gemini/`, as the hub sign-in notes describe.
+For general CLI keyring, proxy, and PATH issues, Google points to [CLI troubleshooting](https://antigravity.google/docs/cli/troubleshooting/). Headless Linux hosts without a keyring fall back to a credential file under `~/.gemini/`, as the hub sign-in notes describe.
 
 ## Why this matters
 
