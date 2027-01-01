@@ -220,6 +220,8 @@ sources:
     url: https://docs.grok.com/build/agents-window/models/grok-5-beta
   - title: "Grok 5 Beta API docs"
     url: https://docs.grok.com/developers/grok-5-beta
+  - title: "Introducing Grok 5"
+    url: https://spacexsi.com/news/grok-5
   - title: "Introducing Grok 5 (Beta)"
     url: https://forum.cursor.com/t/introducing-grok-5-beta/181640
   - title: "Grok Bot on X: doubled weekly limits through January 4"
@@ -242,9 +244,9 @@ These notes cover vendor pages and posts opened on 1 January 2027. Holiday offer
 
 Antigravity CLI moved from 1.6.4 to [1.6.7](https://antigravity.google/docs/changelog/), published 31 December 2026. OpenCode moved from v2.6.7 to [v2.7.0](https://github.com/anomalyco/opencode/releases/tag/v2.7.0), published 29 December 2026. Factory's npm package `droid` moved from 1.42.0 to 1.44.1. Claude Code, Codex CLI, Cline, goose, Aider, and Gemini CLI kept the same latest tags seen on 26 December.
 
-On 31 December 2026, SpaceX posted [Introducing Grok 5 (Beta)](https://forum.cursor.com/t/introducing-grok-5-beta/181640). [Grok Build Agents Window docs](https://docs.grok.com/build/agents-window/models/grok-5-beta) list `grok-5-beta` for accounts with beta access. The [Terminal UI overview](https://docs.grok.com/build/overview) opened today still shows Grok 4.7 in its sample screen and was last updated 8 December 2026, so this draft does not treat TUI availability of Grok 5 as confirmed. A local `grok models` run without a login listed only `default`.
+On 31 December 2026, SpaceX Super Intelligence published [Introducing Grok 5](https://spacexsi.com/news/grok-5). A [Grok community forum post](https://forum.cursor.com/t/introducing-grok-5-beta/181640) the same day announced the beta. The company says API pricing is 50% off during the beta and that usage limits are substantially higher. [Grok Build Agents Window docs](https://docs.grok.com/build/agents-window/models/grok-5-beta) list `grok-5-beta` for accounts with beta access. The [Terminal UI overview](https://docs.grok.com/build/overview) opened today still shows Grok 4.7 in its sample screen and was last updated 8 December 2026, so TUI availability of Grok 5 is unconfirmed. A local `grok models` run without a login listed only `default`.
 
-OpenAI Codex lead Tibo posted a [full usage reset to start 2027](https://x.com/thsottiaux/status/2138805081932001443) at 01:10 UTC on 1 January. The post does not itemize plans. The wording is a one-time usage reset.
+OpenAI Codex lead Tibo posted a [full usage reset to start 2027](https://x.com/thsottiaux/status/2138805081932001443) at 01:10 UTC on 1 January. The post does not itemize plans, and it does not say whether the extra room stays after the reset.
 
 [Claude's holiday 2026 usage promotion](https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion) runs from 21 December 2026 at 11am PT to 3 January 2027 at 4pm PT. Usage counts half toward five-hour and weekly limits on eligible Pro, Max, Ultra, Team, and seat-based Enterprise plans, including Claude Code. The offer does not apply to the API, usage credits, Amazon Bedrock, Claude Platform on AWS, Google Cloud, or Microsoft Foundry.
 
@@ -267,7 +269,7 @@ Versions are the latest GitHub release, npm or PyPI package, or local install se
 | Cline | Apache-2.0. Latest GitHub release v4.1.30 (16 Dec 2026). npm `cline` 3.0.77. Local install printed 3.0.77. | Any connected provider, including OpenRouter, Vercel AI Gateway, vendor keys, and local Ollama or LM Studio. | Cline accounts, credits, and ClinePass wind down. Credits work until 15 Jan 2027. After that, bring a provider key or a local model. | MCP wizard `cline mcp`. Skills in `.cline/skills/`. | CLI `--auto-approve` defaults to `true`. Docs say the CLI has no allow or deny list for shell commands; use a `PreToolUse` hook. |
 | goose | Apache-2.0. Latest release v1.64.0 (17 Dec 2026). Local install printed 1.64.0. | Many providers, including local Ollama, LM Studio, and other OpenAI-compatible local servers. | You pay the provider. No goose subscription on the quickstart. | Extensions are MCP servers. Recipes package repeatable runs. | Permission modes: Autonomous (default), Manual Approval, Smart Approval. |
 | Aider | Apache-2.0. PyPI lists 0.86.2 (12 Feb 2026). GitHub's latest tagged release is v0.86.0 (9 Aug 2025). Local install printed 0.86.2. | Most LLMs, including Ollama and OpenAI-compatible local APIs. | You pay the model provider. | Official docs opened today do not document MCP or Agent Skills. Local `aider --help` also showed no MCP or skills flags. | Pair-programmer loop. Git commits each edit. No agent sandbox is documented on the pages opened today. |
-| AWS Kiro CLI | Proprietary AWS product. CLI 3.0.0 or later is a standalone `kiro-cli` binary. Local install printed 3.14.0. | Kiro catalog: Auto, Claude, GPT-5.6, Grok 4.7, and open-weight models, with plan and region limits. | Free: 50 credits/month. Pro $20, Pro+ $40, Pro Max $100, Power $200. CLI shares IDE pricing. | MCP stdio and HTTP. Agent Skills in `.kiro/skills/` and, on CLI 3.7.1+, `.agents/skills/`. | Capability rules in `permissions.yaml`: deny, ask, allow, evaluate. Headless CI needs a paid plan API key. |
+| AWS Kiro CLI | Proprietary AWS product. CLI 3.0.0 or later is a standalone `kiro-cli` binary. Local install printed 3.14.0. | Kiro catalog: Auto, Claude, GPT-5.6, Grok 4.7, and open-weight models, with plan and region limits. | Free: 50 credits/month. Pro $20, Pro+ $40, Pro Max $100, Power $200. CLI shares IDE pricing. | MCP stdio, HTTP, and SSE. Agent Skills in `.kiro/skills/` and, on CLI 3.7.1+, `.agents/skills/`. | Capability rules in `permissions.yaml`: deny, ask, allow, evaluate. Headless runs can use a stored login or a paid-plan API key. |
 | Grok Build TUI | Proprietary SpaceXSI product. No public source license found on the docs pages opened today. Local install printed grok 2.0.31. | First-party Grok models on the weekly pool. Third-party models in Grok Build are billed separately on Premium, Super, and Ultra. Grok 5 Beta is documented for the Agents Window on accounts with beta access. | Free lists limited Grok Build agent requests. Plus $8, Premium $30, Super $100, Ultra $200. Sign in with a SpaceXSI account or `XAI_API_KEY`. | MCP via `grok mcp add`. Skills in `.grok/skills/`. | Auto is the default permission mode in the TUI when available. Sandbox is off by default. Profiles include workspace, read-only, and strict. |
 
 ## Claude Code
@@ -360,7 +362,7 @@ Caveat: goose is provider-neutral and MCP-native. Out of the box it is autonomou
 
 [Aider](https://aider.chat/docs/install.html) is Apache-2.0 pair programming in the terminal. Install with `python -m pip install aider-install` and `aider-install`, or `curl -LsSf https://aider.chat/install.sh | sh`. [PyPI](https://pypi.org/project/aider-chat/) lists 0.86.2, uploaded 12 February 2026. GitHub's latest tagged release is still [v0.86.0](https://github.com/Aider-AI/aider) from 9 August 2025. A local install printed `aider 0.86.2`.
 
-[LLM docs](https://aider.chat/docs/llms.html) cover cloud APIs, OpenRouter, and local models through Ollama or an OpenAI-compatible API. [Git integration](https://aider.chat/docs/git.html) commits each edit with a message, which makes `/undo` and review straightforward. Aider's own model list still names Gemini 2.5 Pro, DeepSeek R1 and V3, Claude 3.7 Sonnet, and OpenAI o3-class models as the ones it works best with. That list is the project's, and it lags the 2026 model catalogs.
+[LLM docs](https://aider.chat/docs/llms.html) cover cloud APIs, OpenRouter, and local models through Ollama or an OpenAI-compatible API. [Git integration](https://aider.chat/docs/git.html) commits each edit with a message, which makes `/undo` and review straightforward. Aider's own model list still names Gemini 2.5 Pro, DeepSeek R1 and V3, Claude 3.7 Sonnet, and OpenAI o3, o4-mini and GPT-4.1 as the ones it works best with. That list is the project's, and it lags the 2026 model catalogs.
 
 Caveat: Aider is the small, git-centric option. The official pages opened today do not document MCP, Agent Skills, or an OS sandbox. Local `--help` also showed no MCP or skills flags. Release cadence has slowed.
 
@@ -382,7 +384,7 @@ Caveat: Kiro is a credit-metered AWS product. The CLI docs opened today do not d
 
 [MCP](https://docs.grok.com/build/features/mcp-servers) uses `grok mcp add`. [Skills](https://docs.grok.com/build/features/skills-plugins-marketplaces) live in `.grok/skills/` and `~/.grok/skills/`. [Permissions](https://docs.grok.com/build/features/permissions) include Ask, Auto, and Always-approve. Auto is the default in the TUI when the feature is available. [Sandbox](https://docs.grok.com/build/features/sandbox) is off by default and uses Landlock on Linux and Seatbelt on macOS. Headless use is [`grok -p`](https://docs.grok.com/build/cli/headless-scripting). Local `--help` lists `-p/--single`, `--permission-mode`, and `--sandbox`.
 
-Grok 5 Beta is documented on the [Agents Window model page](https://docs.grok.com/build/agents-window/models/grok-5-beta) and the [API page](https://docs.grok.com/developers/grok-5-beta). Access is limited. This draft does not confirm that the TUI model picker lists Grok 5.
+Grok 5 Beta is documented on the [Agents Window model page](https://docs.grok.com/build/agents-window/models/grok-5-beta) and the [API page](https://docs.grok.com/developers/grok-5-beta). Access is limited. Whether the TUI model picker lists Grok 5 is unconfirmed.
 
 Caveat: Grok Build TUI is a hosted product with a local binary. The sandbox is off until you turn it on. Grok 5 is a limited beta.
 
@@ -495,7 +497,7 @@ kiro-cli chat --no-interactive "your prompt here"
 grok -p "Explain this codebase"
 ```
 
-The Antigravity headless page shows sample model text after `agy -p`. That sample is Google's documentation example, not a run from this draft.
+The Antigravity headless page shows sample model text after `agy -p`. That sample is Google's documentation example.
 
 ## Why this matters
 
