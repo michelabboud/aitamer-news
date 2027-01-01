@@ -9,7 +9,7 @@
     "description": "Scrape cluster metrics with Prometheus, kube-state-metrics, and node-exporter, then chart golden signals and route alerts.",
     "url": "https://aitamer.news/posts/k8s-from-zero-90-observability-metrics/",
     "source": "src/content/posts/k8s-from-zero-90-observability-metrics.md",
-    "tested": "Prometheus, kube-state-metrics, node_exporter and Grafana pages opened 25 Dec 2026",
+    "tested": "API server /metrics ran on kind; Metrics Server installed 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Scrape metrics, chart the four golden signals, and route alerts to a person who can act."
   },
@@ -32,7 +32,7 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Metrics and alerts from Lesson 90.",
+    "intro": "Metrics are numbers over time: request rate, error rate, latency, and how full a node is.",
     "boards": [
       {
         "title": "Golden signals",
@@ -48,44 +48,97 @@
           },
           {
             "name": "Traffic",
-            "role": "How much demand is served",
+            "role": "How much demand the system is serving",
             "where": "request rate"
           },
           {
             "name": "Errors",
-            "role": "Rate of failed requests",
+            "role": "The rate of failed requests",
             "where": "5xx ratio"
           },
           {
             "name": "Saturation",
-            "role": "How full the constrained resource is",
-            "where": "CPU, memory, queue"
+            "role": "How full the most constrained resource is",
+            "where": "most constrained resource"
+          }
+        ]
+      },
+      {
+        "title": "Scrape path",
+        "hint": "1 January 2027",
+        "headName": "Piece",
+        "headRole": "Job",
+        "headWhere": "Checked version",
+        "rows": [
+          {
+            "name": "Prometheus",
+            "role": "Pulls /metrics, stores samples, evaluates rules",
+            "where": "v3.17.0, Apache-2.0, CNCF Graduated 9 August 2018"
+          },
+          {
+            "name": "kube-state-metrics",
+            "role": "Object state: replica counts, Pod phase, Job success",
+            "where": "v2.21.0, Apache-2.0"
+          },
+          {
+            "name": "node_exporter",
+            "role": "Machine metrics: CPU, memory, disk, and network",
+            "where": "v1.13.1, Apache-2.0"
+          },
+          {
+            "name": "Grafana",
+            "role": "Queries Prometheus and draws dashboards",
+            "where": "v13.4.1, AGPL-3.0"
+          },
+          {
+            "name": "Alertmanager",
+            "role": "Groups, silences, and routes a firing alert",
+            "where": "receiver such as email or a chat webhook"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kind, 1 January 2027",
+      "items": [
+        {
+          "who": "API server",
+          "what": "kubectl get --raw /metrics printed API server metric text on kind."
+        },
+        {
+          "who": "Metrics Server",
+          "what": "kubectl top nodes printed Metrics API not available until Metrics Server was installed, and it still failed after the Metrics Server Pod was Running. The Metrics APIService stayed unavailable."
+        },
+        {
+          "who": "not installed",
+          "what": "Prometheus, Grafana, and the exporters were not installed."
+        }
+      ],
+      "note": "kubectl top needs Metrics Server. Metrics Server is a short-window resource view for the Horizontal Pod Autoscaler. Prometheus stores samples over time."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Commands from this lesson",
         "commands": [
           {
             "cmd": "kubectl get --raw /metrics",
-            "note": "API server metrics text"
+            "note": "Fetch the API server metrics text from the cluster."
           },
           {
             "cmd": "kubectl top nodes",
-            "note": "current node CPU and memory"
+            "note": "Show current node CPU and memory from Metrics Server."
           },
           {
             "cmd": "kubectl top pods -A",
-            "note": "current Pod CPU and memory"
+            "note": "Show current Pod CPU and memory in every namespace."
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No metrics stack was installed for this lesson.",
+    "intro": "On 1 January 2027 the lab ran kubectl get --raw /metrics on kind and installed Metrics Server. kubectl top did not return numbers because the Metrics APIService stayed unavailable after the Metrics Server Pod was Running. Prometheus, Grafana, and the exporters were not installed.",
     "sections": [
       {
         "title": "Check your understanding",
@@ -107,8 +160,18 @@
           },
           {
             "q": "What does Alertmanager do with a firing alert?",
-            "a": "It groups, silences, and routes the alert to a receiver.",
+            "a": "It groups, silences, and routes the alert to a receiver such as email or a chat webhook.",
             "lines": 2
+          },
+          {
+            "q": "What did kubectl get --raw /metrics print on 1 January 2027?",
+            "a": "API server metric text on kind.",
+            "lines": 2
+          },
+          {
+            "q": "After Metrics Server was installed, did kubectl top nodes return numbers?",
+            "a": "No. kubectl top nodes still failed after the Metrics Server Pod was Running, because the Metrics APIService stayed unavailable.",
+            "lines": 3
           }
         ]
       }

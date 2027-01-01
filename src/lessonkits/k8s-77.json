@@ -9,7 +9,7 @@
     "description": "Issue TLS certificates with cert-manager and publish DNS records with ExternalDNS, using versions checked in December 2026.",
     "url": "https://aitamer.news/posts/k8s-from-zero-77-cert-manager-and-external-dns/",
     "source": "src/content/posts/k8s-from-zero-77-cert-manager-and-external-dns.md",
-    "tested": "cert-manager and ExternalDNS docs and releases opened 24 Dec 2026; no ACME run",
+    "tested": "CRD-missing checks ran on kind v1.37.0; no ACME or ExternalDNS",
     "cluster": "n/a",
     "rule": "cert-manager writes the TLS Secret. ExternalDNS writes the DNS record. The hostname needs both."
   },
@@ -119,7 +119,7 @@
           "what": "The Ingress or Gateway serves TLS with that Secret. spec.tls.secretName, or the Gateway listener certificate reference, must match Certificate.spec.secretName."
         }
       ],
-      "note": "DNS01 skips the wait for public HTTP, and still needs the DNS provider credentials. aitamer.news did not request a public ACME certificate or write a DNS record for this lesson."
+      "note": "DNS01 skips the wait for public HTTP, and still needs the DNS provider credentials. On default kind, the CRD checks failed until the CRDs existed. No public ACME certificate or DNS record was written."
     },
     "commandGroups": [
       {
@@ -148,14 +148,14 @@
           },
           {
             "cmd": "kubectl -n app describe certificate app-tls",
-            "note": "Ready condition and events; these commands were not run here"
+            "note": "describe exited 1; no public ACME certificate was requested"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. cert-manager and ExternalDNS docs and releases were opened. No public ACME certificate or DNS record was written for this lesson.",
+    "intro": "Answer from the lesson. On default kind, clusterissuer and gateway failed until their CRDs existed. No public ACME certificate or DNS record was written.",
     "sections": [
       {
         "title": "Check your understanding",

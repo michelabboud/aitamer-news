@@ -9,7 +9,7 @@
     "description": "Write one replica rule as ValidatingAdmissionPolicy CEL, a Kyverno policy, and an OPA Gatekeeper constraint, then audit before deny.",
     "url": "https://aitamer.news/posts/k8s-from-zero-74-policy-engines/",
     "source": "src/content/posts/k8s-from-zero-74-policy-engines.md",
-    "tested": "VAP, Kyverno and Gatekeeper docs opened 24 Dec 2026; no policy applied on a cluster",
+    "tested": "VAP deny, Kyverno CLI, and Gatekeeper dry-run ran on kind 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Write the rule in English, encode it in one engine, run audit, then deny."
   },
@@ -95,7 +95,7 @@
     ],
     "steps": {
       "title": "Try it on paper",
-      "hint": "these objects were not applied here",
+      "hint": "VAP deny ran on kind v1.37.0",
       "items": [
         {
           "who": "List policies",
@@ -110,7 +110,7 @@
           "what": "kubectl get validatingpolicy fails until Kyverno CRDs are installed. kubectl get constraints fails until Gatekeeper has created a Constraint CRD from a ConstraintTemplate."
         }
       ],
-      "note": "aitamer.news did not install a policy engine or apply these objects for this lesson."
+      "note": "On kind v1.37.0, a ValidatingAdmissionPolicy denied a create of 6 replicas and a scale past 5. The Kyverno CLI failed 6 replicas and passed 5. A Gatekeeper dry-run reported 3 violations."
     },
     "commandGroups": [
       {
@@ -137,7 +137,7 @@
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Policy docs were opened. These objects were not applied here.",
+    "intro": "Answer from the lesson. Policy docs were opened. The VAP deny, the Kyverno CLI test, and the Gatekeeper dry-run ran on kind.",
     "sections": [
       {
         "title": "Check your understanding",

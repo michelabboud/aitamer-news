@@ -9,7 +9,7 @@
     "description": "Map the kubeadm certificate tree, rotate kubelet client certs, renew control plane certs, and recognise expiry failures.",
     "url": "https://aitamer.news/posts/k8s-from-zero-76-cluster-pki-and-certificates/",
     "source": "src/content/posts/k8s-from-zero-76-cluster-pki-and-certificates.md",
-    "tested": "kubeadm cert and kubelet rotation docs opened 24 Dec 2026; no renew run",
+    "tested": "kubeadm cert checks and renew all ran on kind 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Leaf certs last one year. Check residual time, renew on every control plane node, then restart the static Pods."
   },
@@ -100,7 +100,7 @@
     ],
     "steps": {
       "title": "Try it on paper",
-      "hint": "these commands were not run here",
+      "hint": "cert checks and renew all ran on kind",
       "items": [
         {
           "who": "Residual time",
@@ -115,7 +115,7 @@
           "what": "kubectl get csr shows pending kubelet serving requests if serverTLSBootstrap is on. Those CSRs are not auto-approved by the default kubernetes.io/kubelet-serving signer."
         }
       ],
-      "note": "aitamer.news did not run kubeadm certs renew on a cluster for this lesson. Command output is labelled illustrative."
+      "note": "On the kind control plane, check-expiration, openssl dates, get csr, and renew all ran. Leaf certificates showed 364 days residual. Renew said the static Pods must be restarted. That restart was not confirmed."
     },
     "commandGroups": [
       {
@@ -147,7 +147,7 @@
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. kubeadm cert and kubelet rotation docs were opened. No certificate was renewed for this lesson.",
+    "intro": "Answer from the lesson. kubeadm cert checks and renew all ran on the kind control plane. The static Pod restart was not confirmed.",
     "sections": [
       {
         "title": "Check your understanding",

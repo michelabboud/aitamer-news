@@ -9,7 +9,7 @@
     "description": "Spread replicas across zones, set a PodDisruptionBudget, and run a bounded chaos experiment against an SLO.",
     "url": "https://aitamer.news/posts/k8s-from-zero-93-reliability-and-chaos/",
     "source": "src/content/posts/k8s-from-zero-93-reliability-and-chaos.md",
-    "tested": "PDB, topology spread, Chaos Mesh and Litmus docs opened 25 Dec 2026",
+    "tested": "PDB and topology spread ran on kind; Chaos Mesh 2.8.11 installed 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Spread replicas, keep a disruption floor, and test failure on purpose against the same SLO."
   },
@@ -32,77 +32,119 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and checks from Lesson 93.",
+    "intro": "Spread replicas across zones, set a PodDisruptionBudget, and run a bounded chaos experiment against an SLO.",
     "boards": [
       {
         "title": "Spread and budgets",
-        "hint": "Kubernetes",
+        "hint": "Kubernetes v1.38",
         "headName": "Control",
         "headRole": "What it does",
-        "headWhere": "Doc",
+        "headWhere": "Where",
         "rows": [
           {
             "name": "topology spread",
             "role": "Balance Pods across a topologyKey",
-            "where": "maxSkew required"
+            "where": "maxSkew required, greater than zero"
+          },
+          {
+            "name": "DoNotSchedule",
+            "role": "Keep a new Pod Pending if skew would exceed maxSkew",
+            "where": "whenUnsatisfiable"
           },
           {
             "name": "PodDisruptionBudget",
-            "role": "Limit voluntary eviction",
+            "role": "Limit API-initiated eviction",
             "where": "stable since v1.21"
           },
           {
-            "name": "minAvailable",
-            "role": "Floor of healthy Pods",
-            "where": "or maxUnavailable"
+            "name": "minAvailable or maxUnavailable",
+            "role": "Set one floor, never both",
+            "where": "PDB spec"
+          },
+          {
+            "name": "unhealthyPodEvictionPolicy",
+            "role": "Default IfHealthyBudget; AlwaysAllow can evict unready Pods",
+            "where": "stable since v1.31"
           }
         ]
       },
       {
-        "title": "Chaos tools",
-        "hint": "25 Dec 2026",
+        "title": "Chaos and SLOs",
+        "hint": "1 Jan 2027",
         "headName": "Project",
         "headRole": "Role",
         "headWhere": "Checked",
         "rows": [
           {
             "name": "Chaos Mesh",
-            "role": "CRDs, dashboard, privileged daemon",
-            "where": "v2.8.10, incubating"
+            "role": "CRDs, dashboard, privileged Chaos Daemon",
+            "where": "v2.8.11, incubating, Apache-2.0"
+          },
+          {
+            "name": "kind containerd",
+            "role": "Set runtime and socket path on install",
+            "where": "chaosDaemon.runtime and socketPath"
           },
           {
             "name": "Litmus",
-            "role": "ChaosCenter and chaos CRDs",
-            "where": "3.33.0, incubating"
+            "role": "ChaosCenter portal and chaos CRDs",
+            "where": "GitHub 3.33.0; Helm chart 3.30.0"
           },
           {
             "name": "SLO burn",
-            "role": "Alert when budget is spent fast",
+            "role": "Alert when a window spends a large fraction of the error budget",
             "where": "SRE workbook"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kind cluster",
+      "items": [
+        {
+          "who": "PDB and topology spread",
+          "what": "PDB and topology spread commands ran on kind. No node was drained."
+        },
+        {
+          "who": "Chaos Mesh",
+          "what": "Chaos Mesh 2.8.11 installed with kind containerd runtime and socket path flags."
+        },
+        {
+          "who": "Litmus",
+          "what": "Litmus Helm install commands ran. No Litmus chaos experiment ran."
+        },
+        {
+          "who": "SLO",
+          "what": "The steady state of a chaos experiment should be the same SLI the SLO uses."
+        }
+      ]
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Spread and PDB",
         "commands": [
           {
             "cmd": "kubectl get nodes -L topology.kubernetes.io/zone",
-            "note": "list zone labels"
+            "note": "list the zone label on every node"
           },
           {
             "cmd": "kubectl apply -f mypdb.yaml",
-            "note": "create a PDB from a file"
+            "note": "apply a budget from a file"
           },
           {
             "cmd": "kubectl get poddisruptionbudgets",
-            "note": "list budgets and allowed disruptions"
+            "note": "list budgets in the current namespace"
           },
           {
             "cmd": "kubectl get poddisruptionbudgets zk-pdb -o yaml",
             "note": "inspect one budget"
-          },
+          }
+        ]
+      },
+      {
+        "title": "Chaos Mesh v2.8.11 on kind",
+        "commands": [
           {
             "cmd": "helm repo add chaos-mesh https://charts.chaos-mesh.org",
             "note": "add the Chaos Mesh chart repo"
@@ -112,12 +154,21 @@
             "note": "namespace for Chaos Mesh"
           },
           {
-            "cmd": "helm install chaos-mesh chaos-mesh/chaos-mesh --namespace chaos-mesh --version 2.8.10",
-            "note": "install pinned Chaos Mesh"
+            "cmd": "helm install chaos-mesh chaos-mesh/chaos-mesh --namespace chaos-mesh --version 2.8.11 --set chaosDaemon.runtime=containerd --set chaosDaemon.socketPath=/run/containerd/containerd.sock",
+            "note": "pin v2.8.11 and set kind containerd runtime and socket path"
           },
           {
             "cmd": "kubectl get pods -n chaos-mesh",
             "note": "check Chaos Mesh Pods"
+          }
+        ]
+      },
+      {
+        "title": "Litmus",
+        "commands": [
+          {
+            "cmd": "helm repo add litmuschaos https://litmuschaos.github.io/litmus-helm/",
+            "note": "add the Litmus chart repo"
           },
           {
             "cmd": "kubectl create ns litmus",
@@ -136,15 +187,15 @@
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "intro": "PDB, topology spread, Chaos Mesh install, and Litmus Helm install commands ran on a kind cluster. No node was drained, and no Litmus chaos experiment ran.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
             "q": "What does a PodDisruptionBudget limit?",
-            "a": "API-initiated eviction, also called voluntary disruption.",
-            "lines": 2
+            "a": "API-initiated eviction. A PDB covers voluntary disruption such as a drain. It does not keep Pods up after a node crash.",
+            "lines": 3
           },
           {
             "q": "Which topology spread field is required and must be greater than zero?",
@@ -152,13 +203,23 @@
             "lines": 2
           },
           {
-            "q": "Why are overlapping PDB selectors a problem?",
-            "a": "If a Pod matches more than one PDB, the eviction API rejects eviction of that Pod.",
+            "q": "Which Chaos Mesh version did the lesson pin, and which kind flags did the Helm install set?",
+            "a": "v2.8.11, with chaosDaemon.runtime=containerd and chaosDaemon.socketPath=/run/containerd/containerd.sock.",
             "lines": 3
           },
           {
-            "q": "Name the current Chaos Mesh and Litmus versions cited in the lesson.",
-            "a": "Chaos Mesh v2.8.10 and Litmus 3.33.0.",
+            "q": "Name the Litmus GitHub release and the Helm chart version cited on 1 January 2027.",
+            "a": "GitHub release 3.33.0. Helm chart litmuschaos/litmus is 3.30.0.",
+            "lines": 2
+          },
+          {
+            "q": "Why are overlapping PDB selectors a problem?",
+            "a": "If a Pod matches more than one budget, the eviction API rejects eviction of that Pod.",
+            "lines": 3
+          },
+          {
+            "q": "What did the lesson leave unrun after the install commands?",
+            "a": "No node was drained, and no Litmus chaos experiment ran.",
             "lines": 2
           }
         ]

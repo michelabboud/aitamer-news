@@ -9,7 +9,7 @@
     "description": "Scan images with Trivy, attach an SBOM, sign the digest with cosign, and verify that signature before a Pod is admitted.",
     "url": "https://aitamer.news/posts/k8s-from-zero-73-supply-chain-security/",
     "source": "src/content/posts/k8s-from-zero-73-supply-chain-security.md",
-    "tested": "Trivy, cosign and Kubernetes image docs opened 24 Dec 2026; no scan or sign run",
+    "tested": "Trivy scan, SBOM, and cosign key-pair lab ran on 1 Jan 2027",
     "cluster": "n/a",
     "rule": "Scan the digest, record an SBOM, sign that digest, and verify the signature at admission."
   },
@@ -95,7 +95,7 @@
     ],
     "steps": {
       "title": "Try it on paper",
-      "hint": "these commands were not run here",
+      "hint": "Trivy scan of alpine:3.21 ran on 1 Jan 2027",
       "items": [
         {
           "who": "Scan",
@@ -110,7 +110,7 @@
           "what": "List image names currently in Pod specs. Tags in that list are the first migration target."
         }
       ],
-      "note": "aitamer.news did not scan, sign, or admit an image for this lesson."
+      "note": "Trivy scanned alpine:3.21 and wrote a CycloneDX SBOM. cosign signed, verified, and attested a local-registry digest with a key pair. No admission policy was applied."
     },
     "commandGroups": [
       {
@@ -147,7 +147,7 @@
         "commands": [
           {
             "cmd": "trivy image --severity HIGH,CRITICAL alpine:3.21",
-            "note": "these commands were not run here"
+            "note": "ran on 1 Jan 2027; 3 HIGH and 0 CRITICAL"
           },
           {
             "cmd": "cosign verify registry.example.com/app@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --certificate-identity=ci@example.com --certificate-oidc-issuer=https://accounts.example.com",
@@ -162,7 +162,7 @@
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. Tool docs were opened. No image was scanned or signed for this lesson.",
+    "intro": "Answer from the lesson. Tool docs were opened. Trivy scanned alpine:3.21, and cosign signed a local-registry digest with a key pair.",
     "sections": [
       {
         "title": "Check your understanding",
