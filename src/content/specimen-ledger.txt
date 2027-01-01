@@ -1956,3 +1956,6 @@
 1953 unsloth-creative-studio-local-image-video-audio-beta
 1954 apodex-flash-1-0-scientific-discovery-model-api
 1955 malicious-mcp-packages-pypi-npm-december-2026
+1956 arcee-neo-flash-base-neo-lite-base-open-weights
+1957 microsoft-trellis-3-unified-3d-generation-agents-research
+1958 zapier-looker-analytics-breach-exposed-workflow-credentials
