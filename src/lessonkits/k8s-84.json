@@ -1,0 +1,137 @@
+{
+  "slug": "k8s-84",
+  "campaign": "k8s-84",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 84,
+    "title": "Kubernetes from Zero, part 84: the Argo family",
+    "shortTitle": "The Argo family",
+    "description": "Argo CD, Rollouts, Workflows, and Events: what each project does, how they connect, and the releases checked in December 2026.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-84-argo-family/",
+    "source": "src/content/posts/k8s-from-zero-84-argo-family.md",
+    "tested": "Argo CD, Rollouts, Workflows, and Events docs opened 25 Dec 2026; no Argo component installed",
+    "cluster": "n/a",
+    "rule": "Argo CD syncs Git to clusters. Rollouts shifts traffic. Workflows runs DAGs. Events turns outside signals into those actions."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-84.jpg",
+    "alt": "Four paper stations sit on a slate conveyor: a cream scroll, a coral boat, stacked crates, and a yellow bell.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and facts from Lesson 84.",
+    "boards": [
+      {
+        "title": "Argo tools",
+        "hint": "25 Dec 2026",
+        "headName": "Name",
+        "headRole": "License and release",
+        "headWhere": "Standing",
+        "rows": [
+          {
+            "name": "Argo CD",
+            "role": "v3.6.7",
+            "where": "GitOps CD"
+          },
+          {
+            "name": "Argo Rollouts",
+            "role": "v1.11.0",
+            "where": "canary and blue-green"
+          },
+          {
+            "name": "Argo Workflows",
+            "role": "v4.1.8",
+            "where": "container DAGs"
+          },
+          {
+            "name": "Argo Events",
+            "role": "v1.9.14",
+            "where": "event triggers"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl create namespace argocd",
+            "note": "Argo CD install namespace"
+          },
+          {
+            "cmd": "kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml",
+            "note": "Argo CD install manifest"
+          },
+          {
+            "cmd": "kubectl create namespace argo-rollouts",
+            "note": "Rollouts install namespace"
+          },
+          {
+            "cmd": "kubectl apply -n argo-rollouts -f https://github.com/argoproj/argo-rollouts/releases/latest/download/install.yaml",
+            "note": "Rollouts install manifest"
+          },
+          {
+            "cmd": "kubectl get applications -n argocd",
+            "note": "Argo CD Applications"
+          },
+          {
+            "cmd": "kubectl get rollouts",
+            "note": "Rollout objects"
+          },
+          {
+            "cmd": "kubectl get workflows",
+            "note": "Workflow objects"
+          },
+          {
+            "cmd": "kubectl get eventsources",
+            "note": "Argo Events EventSources"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What does Argo CD call an Application whose live state differs from Git?",
+            "a": "OutOfSync.",
+            "lines": 3
+          },
+          {
+            "q": "What does a canary Rollout control that a Deployment rolling update does not?",
+            "a": "Weighted traffic to the new version, plus pause, promotion, and rollback.",
+            "lines": 3
+          },
+          {
+            "q": "What is an Argo Workflow step?",
+            "a": "A container.",
+            "lines": 3
+          },
+          {
+            "q": "When did Argo graduate in the CNCF?",
+            "a": "6 December 2022.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
