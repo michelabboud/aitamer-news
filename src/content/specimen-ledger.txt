@@ -1943,3 +1943,11 @@
 1940 claude-desktop-sift-fraud-script-sent-chat-titles
 1941 agnes-3-1-pro-flash-open-weights-1m-context-multimodal
 1942 blood-language-anomaly-pre-alpha-what-it-is-known-gaps
+1943 river-1-base-open-weights-2-66t-1m-context-rust-training
+1944 chatgpt-desktop-uploads-local-git-diffs-training-analytics-off
+1945 perplexity-computer-github-verification-holiday-credits-january-31
+1946 microsoft-mai-cyber-2-flash-mdash-preview-three-regions
+1947 qwen-audio-4-live-asr-tts-hosted-speech-models
+1948 bua-dive-rust-desktop-agent-live-voice-steering
+1949 vllm-omni-torchtpu-cloud-tpu-image-video-generation
+1950 grok-bot-merchant-portal-signed-shopping-requests
