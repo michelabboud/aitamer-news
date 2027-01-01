@@ -3,6 +3,7 @@ title: "Claude Desktop's Sift fraud script sent a private chat title, a user's c
 description: "Cache files from Claude Desktop show Anthropic's fraud vendor Sift receiving a chat title, chat URL and account IDs. Message text was not included."
 pubDate: "2026-12-31T17:07:00Z"
 specimen: 1940
+updatedDate: "2027-01-01T07:05:00Z"
 section: general
 subsection: privacy
 tags:
@@ -32,6 +33,10 @@ sources:
     url: https://dailyai.com/2026/12/anthropic-trust-problem-claude-sift-glistening-summit-refund/
   - title: "CourtListener: Boswell v. Anthropic, PBC, 3:26-cv-17205 (N.D. Cal.)"
     url: https://www.courtlistener.com/docket/75590402/boswell-v-anthropic-pbc/
+  - title: "Claude Help Center: Chat titles and location data erroneously shared with our fraud prevention provider"
+    url: https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider
+  - title: "X: @AnthropicAI, Rahul Patil on privacy incidents (Jan 1, 2027)"
+    url: https://x.com/AnthropicAI/status/2138823724597948788
 ---
 On December 31, AI research scientist David Bellamy [posted on X](https://x.com/DavidRBellamy/status/2138458339247833340) that Claude Desktop on his Mac had sent the titles of his private conversations to Sift, a US fraud detection company, through an address on Anthropic's own domain. A few hours later he published two raw cache files from the app in a [GitHub repository](https://github.com/DavidBellamy/claude-sift-beacon-evidence) so that others could check the claim.
 
@@ -64,3 +69,13 @@ We found no public statement from Anthropic about Sift or chat titles. Anthropic
 ## Why this matters
 
 A chat title is generated from the conversation, so it can reveal the subject of a private question even when the message text stays put. The evidence shows a title reaching Sift in at least one request from Claude Desktop, while Anthropic's public disclosures name Sift only as a subprocessor and say nothing about titles. Builders who put client or health details into Claude chats should treat titles as data that may leave Anthropic until the company explains what Sift receives and keeps. As with [hf-xet's transfer telemetry](/posts/hf-xet-1-7-telemetry/) and [Cequence's report on Meta's Muse](/posts/meta-muse-undeclared-agent-cequence-fingerprint/), the useful question is what the client actually sends.
+
+## Update, 1 January 2027: Anthropic confirms sharing titles and some location data with Sift
+
+Anthropic has published a [Help Center article](https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider) saying it unintentionally sent chat, project and artifact titles to Sift, and in some limited cases shared mobile location data. The article says chat titles can quote prompts word for word. Anthropic says full conversations were not shared, and that Sift assured it that it does not use the title data to train its models.
+
+The affected products include Claude on the web and Claude Desktop on all plans from June 2024 to December 2026, as well as Claude Code on the web, Claude Code on Claude Desktop and Claude Duet for shorter periods. Anthropic also says page addresses sent to Sift may have contained pre-filled prompts or Console search text, while API requests and responses were not shared. If a user had given the Claude mobile app location access, Sift may have collected the device's location on apps released between September 2025 and July 2026.
+
+Anthropic says it is fixing the issue for all users and that Sift is working with it to delete the relevant data. It asks iOS and Android users to make sure their app is version 1.260709 or later, and asks users of Claude or Claude Duet on the web or Claude Desktop to refresh open tabs and restart Claude Desktop. It says the investigation is continuing.
+
+At 02:24 UTC on January 1 (04:24 IST), the official Anthropic account [posted an apology](https://x.com/AnthropicAI/status/2138823724597948788) from Rahul Patil, who said he leads engineering at Anthropic. Addressing both the Sift incident and the [Umber Finch test](/posts/anthropic-claude-desktop-umber-finch-device-check-test-turned-off/), he said the company had been too slow to communicate. He promised to publish privacy principles, audit vendor relationships and the company's own data collection, and increase staffing and infrastructure for this work.
