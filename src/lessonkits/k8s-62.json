@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-62",
+  "campaign": "k8s-62",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 62,
+    "title": "Kubernetes from Zero, part 62: Services under the hood",
+    "shortTitle": "Services under the hood",
+    "description": "Follow ClusterIP traffic through kube-proxy modes, EndpointSlices, and externalTrafficPolicy Local versus Cluster.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-62-services-under-the-hood/",
+    "source": "src/content/posts/k8s-from-zero-62-services-under-the-hood.md",
+    "tested": "Service, virtual-IP and Gateway API pages opened 24 Dec 2026; no packet capture ran here",
+    "cluster": "n/a",
+    "rule": "A ClusterIP is a virtual IP. EndpointSlices list the backends. kube-proxy, or a CNI replacement, rewrites packets to a ready Pod."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-62.jpg",
+    "alt": "A grey paper counter with a plant sends four coral arrows toward three stacked rust crates, while a blue hexagon and a paper gear sit on a dashed blue path.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next lessons.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and rules from Lesson 62.",
+    "boards": [
+      {
+        "title": "Service path",
+        "hint": "recap",
+        "headName": "Piece",
+        "headRole": "Does",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "ClusterIP",
+            "role": "Virtual IP",
+            "where": "no userspace listener"
+          },
+          {
+            "name": "EndpointSlice",
+            "role": "Ready backends",
+            "where": "kube-proxy watches"
+          },
+          {
+            "name": "kube-proxy",
+            "role": "Program the node",
+            "where": "iptables, IPVS, nftables"
+          },
+          {
+            "name": "Gateway API",
+            "role": "North-south HTTP",
+            "where": "routes to a Service"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get endpointslice -l kubernetes.io/service-name=web",
+            "note": "ready backends"
+          },
+          {
+            "cmd": "kubectl -n kube-system get configmap kube-proxy -o yaml",
+            "note": "configured mode when set"
+          },
+          {
+            "cmd": "kubectl expose deployment web --port=80",
+            "note": "optional lab Service"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "No cluster ran in the writing environment. Commands are from the lesson.",
+    "sections": [
+      {
+        "title": "Practice",
+        "exercises": [
+          {
+            "q": "What object lists ready Service backends?",
+            "a": "EndpointSlice.",
+            "lines": 2
+          },
+          {
+            "q": "Which Linux kube-proxy modes does the virtual-ips page list?",
+            "a": "iptables, ipvs, and nftables.",
+            "lines": 2
+          },
+          {
+            "q": "What does externalTrafficPolicy Local do?",
+            "a": "Sends traffic only to Pods on the receiving node and can preserve client IP.",
+            "lines": 3
+          },
+          {
+            "q": "What sits above a Service for north-south HTTP?",
+            "a": "Gateway API: GatewayClass, Gateway, and HTTPRoute.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
