@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-65
 wildness:
   rating: 2
-  verified: "Cilium 1.20.6, Hubble, kube-proxy replacement pages opened 24 Dec 2026; no lab ran here"
+  verified: "Cilium 1.20.6 pages opened 1 Jan 2027; Helm install and replacement checks ran"
   claimed: "eBPF hook model and identity policy come from Cilium and eBPF docs, not a live cluster"
 verdict: "Cilium attaches eBPF programs at XDP, TC, and sockets. kube-proxy replacement needs kubeProxyReplacement=true and the API server address. Hubble turns datapath events into flows."
 sources:
@@ -34,6 +34,8 @@ sources:
     url: https://docs.cilium.io/en/stable/gettingstarted/hubble_setup/
   - title: "Overview of Cilium Network Policy"
     url: https://docs.cilium.io/en/stable/security/policy/language/
+  - title: "Cilium Layer 7 Policies"
+    url: https://docs.cilium.io/en/stable/security/policy/layer7/
   - title: "What is eBPF"
     url: https://ebpf.io/what-is-ebpf/
   - title: "kube-proxy virtual IPs"
@@ -44,7 +46,7 @@ sources:
 
 Part 64 covered NetworkPolicy: default allow, default deny, and the DNS egress rule. Kubernetes NetworkPolicy stays at Layer 3 and Layer 4. This lesson looks at Cilium, a CNI that enforces that API and can also match HTTP, replace kube-proxy, and show flows through Hubble.
 
-The [Cilium introduction](https://docs.cilium.io/en/stable/overview/intro/), [kube-proxy replacement](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/), [Hubble setup](https://docs.cilium.io/en/stable/gettingstarted/hubble_setup/), and [policy language](https://docs.cilium.io/en/stable/security/policy/language/) pages were opened on 24 December 2026. The stable Cilium docs then described `1.20.6`. Kubernetes `v1.38.0` was the current release, published 16 December 2026. No Cilium cluster ran here. Commands and sample output are taken from those pages.
+The [Cilium introduction](https://docs.cilium.io/en/stable/overview/intro/), [kube-proxy replacement](https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/), [Hubble setup](https://docs.cilium.io/en/stable/gettingstarted/hubble_setup/), and [policy language](https://docs.cilium.io/en/stable/security/policy/language/) pages were opened on 1 January 2027. The stable Cilium docs then described `1.20.6`. Kubernetes `v1.38.0` was the current release, published 16 December 2026. A kind cluster with Cilium 1.20.6 accepted the Helm install and reported kube-proxy replacement as enabled. Hubble flow and L7 drop checks did not finish on that lab kernel.
 
 Reading time is about 20 minutes. An optional Cilium lab needs a cluster whose CNI is Cilium. The series kind pin uses kindnet by default, and kindnet does not load these eBPF programs.
 
@@ -87,7 +89,7 @@ After that install, `cilium-dbg status` should show kube-proxy replacement as en
 
 ![kube-proxy writes iptables or nftables rules. Cilium replacement stores backends in eBPF maps.](/diagrams/k8s-from-zero-65-cilium-and-ebpf/iptables-vs-ebpf.svg)
 
-Cilium 1.20.6 listed Kubernetes 1.33 through 1.36 as e2e tested on 24 December 2026. Kubernetes 1.38 and 1.37 were outside that table. Check the current Cilium compatibility page before you install Cilium on a 1.38 cluster.
+Cilium 1.20.6 listed Kubernetes 1.33 through 1.36 as e2e tested on 1 January 2027. Kubernetes 1.38 and 1.37 were outside that table. Check the current Cilium compatibility page before you install Cilium on a 1.38 cluster.
 
 ## Hubble flows
 
@@ -109,7 +111,7 @@ hubble observe -P
 hubble observe --from-pod shop/frontend --to-pod shop/api -P
 ```
 
-A flow names source and destination, the verdict, and the Layer 4 tuple. A `DROPPED` verdict names the policy that refused the packet. HTTP method and path appear only when L7 visibility is enabled. Local Hubble sees one node. Relay joins every node.
+A flow names source and destination, the verdict, and the Layer 4 tuple. A `DROPPED` verdict names the policy that refused a Layer 3 or Layer 4 packet. Layer 7 HTTP denials can return HTTP 403 instead of a packet drop. HTTP method and path appear only when L7 visibility is enabled. Local Hubble sees one node. Relay joins every node.
 
 ![Hubble records a flow with identities, a verdict, and optional HTTP fields.](/diagrams/k8s-from-zero-65-cilium-and-ebpf/hubble-flow-view.svg)
 
@@ -149,7 +151,7 @@ That object is namespaced. A cluster-wide rule uses CiliumClusterwideNetworkPoli
 
 ## Optional Cilium lab
 
-This lab needs a cluster with Cilium 1.20.6 and the Hubble CLI. A default kind cluster with kindnet is not enough. No lab ran here.
+This lab needs a cluster with Cilium 1.20.6 and the Hubble CLI. A default kind cluster with kindnet is not enough. The Helm install and kube-proxy replacement checks ran here. The Hubble flow steps did not finish on this lab kernel.
 
 Safety: kube-proxy replacement changes Service load balancing on every node. Use a dedicated lab cluster. Delete it when you finish.
 
@@ -157,7 +159,7 @@ Safety: kube-proxy replacement changes Service load balancing on every node. Use
 2. Enable Hubble Relay if it is not already running.
 3. Deploy two Pods in `shop` and generate traffic.
 4. Run `hubble observe` and confirm the flow.
-5. Apply a deny policy, generate traffic again, and confirm a `DROPPED` verdict.
+5. Apply a Layer 3 or Layer 4 deny policy, generate traffic again, and confirm a `DROPPED` verdict. An HTTP deny can return 403 instead.
 
 If Hubble shows no flows, check Relay, the port-forward, and that Cilium manages the Pods. A timeout with no Hubble data is not the same as a correct deny.
 
@@ -165,6 +167,6 @@ If Hubble shows no flows, check Relay, the port-forward, and that Cilium manages
 
 - Cilium attaches eBPF programs at XDP, TC, and sockets, and matches identity rather than only Pod IPs.
 - Full kube-proxy replacement needs `kubeProxyReplacement=true`. If kube-proxy was skipped, also set the API server host and port.
-- Hubble turns datapath events into flows. A drop verdict is the proof that policy ran.
+- Hubble turns datapath events into flows. A Layer 3 or Layer 4 drop verdict is the proof that policy ran. An HTTP deny can return 403.
 - Kubernetes NetworkPolicy stays at L3 and L4. CiliumNetworkPolicy can match HTTP, DNS, and cluster-wide scope.
 - Cilium 1.20.6 listed Kubernetes 1.33 through 1.36. A 1.38 install is unverified against that table.

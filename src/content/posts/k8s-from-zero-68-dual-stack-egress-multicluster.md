@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-68
 wildness:
   rating: 2
-  verified: "Kubernetes dual-stack, Cilium egress gateway, and MCS API pages opened 24 Dec 2026"
+  verified: "Dual-stack, Cilium egress, MCS pages opened 1 Jan 2027; PreferDualStack fell back"
   claimed: "No dual-stack, egress, or multi-cluster lab ran on this machine"
 verdict: "Dual-stack Services can hold IPv4 and IPv6 ClusterIPs. An egress gateway SNATs selected Pods to a stable IP. MCS exports a Service so other clusters can resolve clusterset.local."
 sources:
@@ -38,7 +38,7 @@ sources:
 
 Part 67 covered identity inside one cluster. This lesson covers three networking jobs that show up when a cluster meets the rest of the network: IPv4 and IPv6 together, a stable egress IP, and Service discovery across clusters.
 
-The [dual-stack](https://kubernetes.io/docs/concepts/services-networking/dual-stack/), [Cilium egress gateway](https://docs.cilium.io/en/stable/network/egress-gateway/), [Cilium MCS API](https://docs.cilium.io/en/stable/network/clustermesh/mcsapi/), and [MCS API overview](https://multicluster.sigs.k8s.io/concepts/multicluster-services-api/) pages were opened on 24 December 2026. Cilium docs then described `1.20.6`. No dual-stack, egress, or multi-cluster lab ran here.
+The [dual-stack](https://kubernetes.io/docs/concepts/services-networking/dual-stack/), [Cilium egress gateway](https://docs.cilium.io/en/stable/network/egress-gateway/), [Cilium MCS API](https://docs.cilium.io/en/stable/network/clustermesh/mcsapi/), and [MCS API overview](https://multicluster.sigs.k8s.io/concepts/multicluster-services-api/) pages were opened on 1 January 2027. Cilium docs then described `1.20.6`. On a single-stack kind cluster, PreferDualStack created one IPv4 ClusterIP, and RequireDualStack failed. No egress or multi-cluster lab ran here.
 
 Reading time is about 20 minutes.
 
@@ -141,7 +141,7 @@ Cilium MCS needs a working Cluster Mesh first. Gateway API can send traffic to a
 
 ## Optional labs
 
-None of these labs ran here.
+The PreferDualStack fallback ran on a single-stack kind cluster. The egress and MCS labs did not run here.
 
 Dual-stack needs a dual-stack cluster. Create a PreferDualStack Service and confirm two ClusterIPs. A single-stack kind cluster will fall back to one family.
 

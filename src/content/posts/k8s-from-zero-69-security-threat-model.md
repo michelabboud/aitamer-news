@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-69
 wildness:
   rating: 2
-  verified: "kubernetes.io security, CIS Kubernetes Benchmark 2.1.0, and kube-bench README opened 24 Dec 2026"
+  verified: "CIS Kubernetes 2.1.0 and kube-bench 0.17.0 opened 1 Jan 2027; Job ran on kind"
   claimed: "4Cs naming is a teaching model; current kubernetes.io pages organize by lifecycle and controls"
 verdict: "Secure the cloud, the cluster, the container, and the code as nested layers. CIS Benchmark 2.1.0 lists checks. kube-bench runs those checks and prints findings. A FAIL is a finding, not a fix."
 sources:
@@ -34,13 +34,15 @@ sources:
     url: https://www.cisecurity.org/benchmark/kubernetes
   - title: "kube-bench"
     url: https://github.com/aquasecurity/kube-bench
+  - title: "kube-bench CIS Kubernetes Benchmark support"
+    url: https://github.com/aquasecurity/kube-bench/blob/v0.17.0/docs/platforms.md
   - title: "Kubernetes auditing"
     url: https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
 ---
 
 The networking arc ended with dual-stack, egress, and multi-cluster discovery. This lesson starts the security arc. It maps a threat model, names the cluster attack surface, and shows how the CIS Kubernetes Benchmark and kube-bench turn that model into a report.
 
-The [cloud native security](https://kubernetes.io/docs/concepts/security/cloud-native-security/), [security overview](https://kubernetes.io/docs/concepts/security/overview/), [securing a cluster](https://kubernetes.io/docs/tasks/administer-cluster/securing-a-cluster/), [CIS Kubernetes Benchmarks](https://www.cisecurity.org/benchmark/kubernetes), and [kube-bench](https://github.com/aquasecurity/kube-bench) pages were opened on 24 December 2026. CIS listed Kubernetes Benchmark `2.1.0`. No kube-bench Job ran here.
+The [cloud native security](https://kubernetes.io/docs/concepts/security/cloud-native-security/), [security overview](https://kubernetes.io/docs/concepts/security/overview/), [securing a cluster](https://kubernetes.io/docs/tasks/administer-cluster/securing-a-cluster/), [CIS Kubernetes Benchmarks](https://www.cisecurity.org/benchmark/kubernetes), and [kube-bench](https://github.com/aquasecurity/kube-bench) pages were opened on 1 January 2027. CIS listed Kubernetes Benchmark `2.1.0`. kube-bench `v0.17.0` ran as a Job on kind `v1.37.0`.
 
 Reading time is about 18 minutes.
 
@@ -85,18 +87,19 @@ NetworkPolicy from part 64 still belongs here. It limits which Pods can talk. It
 
 ## CIS Benchmark and kube-bench
 
-The CIS Kubernetes Benchmark is a consensus list of secure configuration checks. On 24 December 2026 CIS listed Kubernetes `2.1.0`, plus provider benchmarks for AKS, EKS, GKE, and others at the same 2.1.0 line. Managed clusters should use the provider benchmark that matches the product.
+The CIS Kubernetes Benchmark is a consensus list of secure configuration checks. On 1 January 2027 CIS listed Kubernetes `2.1.0`, plus provider benchmarks for AKS, EKS, GKE, and others at the same 2.1.0 line. Managed clusters should use the provider benchmark that matches the product.
 
-kube-bench runs the CIS checks as closely as it can. Tests live in YAML. By default kube-bench picks a test set from the Kubernetes version on the machine. There is no one-to-one mapping between every Kubernetes release and every benchmark release.
+kube-bench runs the CIS checks as closely as it can. Tests live in YAML. By default kube-bench picks a test set from the Kubernetes version on the machine. There is no one-to-one mapping between every Kubernetes release and every benchmark release. kube-bench `v0.17.0` shipped a `cis-2.0` config and did not ship `cis-2.1`. Its platform table mapped Kubernetes 1.34 and 1.35 to CIS 2.0. A Job on kind 1.37 still printed control-plane findings.
 
-kube-bench needs the host PID namespace and host config paths, so it often runs as a Job:
+kube-bench needs the host PID namespace and host config paths, so it often runs as a Job. Download the Job manifest that matches the release, then apply it:
 
 ```bash
+curl -fsSL -o job.yaml https://raw.githubusercontent.com/aquasecurity/kube-bench/v0.17.0/job.yaml
 kubectl apply -f job.yaml
 kubectl logs -l job-name=kube-bench
 ```
 
-The README sample log starts with master node checks such as API server flags. Results are PASS, FAIL, WARN, or INFO. A FAIL is a finding. It is not an automatic fix. Match the benchmark and kube-bench versions to the cluster, then decide which findings you will remediate.
+On kind 1.37 the `v0.17.0` Job log started with `1 Control Plane Security Configuration`. The README sample still showed an older `Master Node Security Configuration` heading. Results are PASS, FAIL, WARN, or INFO. A FAIL is a finding. It is not an automatic fix. Match the benchmark and kube-bench versions to the cluster, then decide which findings you will remediate.
 
 ![CIS lists checks. kube-bench runs them on a node and prints PASS, FAIL, WARN, or INFO.](/diagrams/k8s-from-zero-69-security-threat-model/benchmark-report-flow.svg)
 
@@ -104,13 +107,13 @@ Provider-managed control planes hide some master checks. Use the AKS, EKS, or GK
 
 ## From model to later lessons
 
-This threat model points at the next controls in the arc. Part 70 covers securityContext and Pod Security Admission. Part 71 covers RBAC least privilege. NetworkPolicy, image scanning, and secret handling stay in force the whole time.
+This threat model points at later controls: Pod `securityContext`, Pod Security Admission, and RBAC least privilege. NetworkPolicy, image scanning, and secret handling stay in force the whole time.
 
 Write the threat model down before you buy a scanner. A scanner without a model produces a pile of findings and no owner.
 
 ## Optional kube-bench lab
 
-This lab needs a cluster and the kube-bench Job manifest. No lab ran here. The Job reads host files, so treat it as a privileged diagnostic.
+This lab needs a cluster and the kube-bench Job manifest. The `v0.17.0` Job ran on kind here. The Job reads host files, so treat it as a privileged diagnostic.
 
 1. Apply the kube-bench Job that matches your cluster type.
 2. Wait for the Pod to complete.
@@ -123,4 +126,4 @@ This lab needs a cluster and the kube-bench Job manifest. No lab ran here. The J
 - Map cloud, cluster, container, and code as nested layers. A weak outer layer undoes inner controls.
 - Protect the API, etcd, kubelets, metadata, and RBAC. Enable audit logs.
 - CIS Kubernetes Benchmark 2.1.0 lists checks. Use the provider benchmark on managed clusters.
-- kube-bench runs those checks. A FAIL is a finding. Match versions before you trust the report.
+- kube-bench runs those checks. A FAIL is a finding. kube-bench 0.17.0 did not ship a CIS 2.1 config. Match versions before you trust the report.

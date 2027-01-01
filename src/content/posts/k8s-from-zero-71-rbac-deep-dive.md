@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-71
 wildness:
   rating: 2
-  verified: "RBAC, RBAC good practices, and kubectl auth can-i pages opened 24 Dec 2026; no audit lab ran"
+  verified: "RBAC, RBAC good practices, and kubectl auth can-i pages opened 1 Jan 2027; can-i lab ran on kind 1.37"
   claimed: "Escalation paths follow kubernetes.io lists; a live cluster review was not performed here"
 verdict: "Grant the smallest Role that works, prefer RoleBindings, and treat bind, escalate, and impersonate as admin verbs. Prove a grant with kubectl auth can-i. Review bindings on a schedule."
 sources:
@@ -38,7 +38,7 @@ sources:
 
 [Part 20](https://aitamer.news/posts/k8s-from-zero-20-rbac-and-serviceaccounts/) introduced Roles, ClusterRoles, and ServiceAccounts. Part 70 showed that a user who can patch Namespace labels can weaken Pod Security Admission. This lesson goes deeper: least privilege, aggregated ClusterRoles, escalation paths, and audit tools.
 
-The [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/), [RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/), and [kubectl auth can-i](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/) pages were opened on 24 December 2026. No RBAC audit ran on a live cluster here.
+The [RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/), [RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/), and [kubectl auth can-i](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_auth/kubectl_auth_can-i/) pages were opened on 1 January 2027. The `can-i` lab ran on kind `v1.37.0`.
 
 Reading time is about 20 minutes.
 
@@ -124,7 +124,7 @@ API audit logs from part 69 show who used a grant. RBAC decides whether the call
 
 ## Optional RBAC lab
 
-This lab needs a cluster and permission to create Roles. No lab ran here.
+This lab needs a cluster and permission to create Roles. It ran on kind here.
 
 1. Create namespace `shop` and ServiceAccount `reader`.
 2. Create the `pod-reader` Role and a RoleBinding.

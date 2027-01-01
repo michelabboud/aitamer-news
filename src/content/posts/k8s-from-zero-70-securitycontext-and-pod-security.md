@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-70
 wildness:
   rating: 2
-  verified: "Pod Security Standards, Admission, and securityContext pages for v1.38 opened 24 Dec 2026"
+  verified: "PSS, Admission, securityContext pages opened 1 Jan 2027; restricted lab ran"
   claimed: "No restricted-namespace lab ran here; YAML follows the kubernetes.io field lists"
 verdict: "securityContext sets runtime identity and privileges. PSS has Privileged, Baseline, and Restricted. Namespace labels choose enforce, warn, and audit. enforce rejects Pods only."
 sources:
@@ -36,7 +36,7 @@ sources:
 
 Part 69 mapped the threat model. This lesson hardens the container layer: Pod and container `securityContext`, the three Pod Security Standards, and the namespace labels that Pod Security Admission uses.
 
-The [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/), [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/), and [securityContext](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) pages were opened on 24 December 2026. The Admission page was the Kubernetes v1.38 documentation. No restricted-namespace lab ran here.
+The [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/), [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/), and [securityContext](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) pages were opened on 1 January 2027. The Admission page was the Kubernetes v1.38 documentation. The restricted-namespace lab ran on kind `v1.37.0` with `enforce-version=v1.38`.
 
 Reading time is about 20 minutes.
 
@@ -72,16 +72,30 @@ spec:
       type: RuntimeDefault
   containers:
     - name: app
-      image: nginx:1.27
+      image: nginxinc/nginx-unprivileged:1.27
       securityContext:
         allowPrivilegeEscalation: false
         readOnlyRootFilesystem: true
         capabilities:
           drop:
             - ALL
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+        - name: cache
+          mountPath: /var/cache/nginx
+        - name: run
+          mountPath: /var/run
+  volumes:
+    - name: tmp
+      emptyDir: {}
+    - name: cache
+      emptyDir: {}
+    - name: run
+      emptyDir: {}
 ```
 
-The image must run as a non-root user. nginx images that listen on port 80 as root will fail `runAsNonRoot`. Use an image built for a non-root user, or add `NET_BIND_SERVICE` only if you must bind a port below 1024.
+The image must run as a non-root user. The official `nginx:1.27` image runs as root and fails `runAsNonRoot` with `container has runAsNonRoot and image will run as root`. `nginxinc/nginx-unprivileged:1.27` runs as user 101 and listens on port 8080. A read-only root filesystem needs writable `emptyDir` mounts for nginx cache and runtime files. Add `NET_BIND_SERVICE` only if you must bind a port below 1024.
 
 ## Pod Security Standards
 
@@ -119,15 +133,15 @@ enforce applies to Pods. warn and audit also evaluate workload templates such as
 
 Exemptions exist for usernames, RuntimeClass names, and namespaces. Exempting a controller ServiceAccount would exempt every user who can create that workload. Do not do that.
 
-Users who can patch Namespace labels can weaken Pod Security Admission. Part 71 covers that RBAC path.
+Users who can patch Namespace labels can weaken Pod Security Admission. That RBAC path is a privilege-escalation risk.
 
 ## Optional restricted lab
 
-This lab needs a cluster with Pod Security Admission. No lab ran here.
+This lab needs a cluster with Pod Security Admission. It ran on kind here.
 
 1. Create namespace `shop` with warn and audit set to restricted, and enforce set to baseline.
-2. Apply a default nginx Pod. Read the warning.
-3. Apply the hardened Pod above, using an image that runs as non-root.
+2. Apply a default `nginx:1.27` Pod. Read the warning. The Pod can still start under baseline.
+3. Apply the hardened Pod above. The unprivileged image starts. The same fields on `nginx:1.27` fail `runAsNonRoot`.
 4. Switch enforce to restricted and confirm a privileged Pod is rejected.
 5. Delete the namespace when you finish.
 

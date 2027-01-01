@@ -20,8 +20,8 @@ lessonKit:
   id: k8s-66
 wildness:
   rating: 2
-  verified: "Gateway API v1.7.1 getting started, TLS, gRPC, and security pages opened 24 Dec 2026"
-  claimed: "ingress2gateway v1.0.0 maps Ingress fields; output still needs a human review"
+  verified: "Gateway API v1.7.1 getting started, TLS, gRPC, and security pages opened 1 Jan 2027"
+  claimed: "ingress2gateway v1.2.0 maps Ingress fields; output still needs a human review"
 verdict: "GatewayClass, Gateway, and Route split roles. A Route attaches only when parentRefs and allowedRoutes agree. Weights are proportions. Cross-namespace refs need a handshake."
 sources:
   - title: "Getting started with Gateway API"
@@ -42,7 +42,7 @@ sources:
 
 [Part 19](https://aitamer.news/posts/k8s-from-zero-19-ingress-and-gateway-basics/) introduced Ingress and a first HTTPRoute. This lesson uses the full Gateway API objects: GatewayClass, Gateway, HTTPRoute, GRPCRoute, TLS, traffic splitting, and the cross-namespace handshake.
 
-The [getting started](https://gateway-api.sigs.k8s.io/guides/getting-started/), [security model](https://gateway-api.sigs.k8s.io/concepts/security-model/), [traffic splitting](https://gateway-api.sigs.k8s.io/guides/traffic-splitting/), [TLS](https://gateway-api.sigs.k8s.io/guides/tls/), and [gRPC routing](https://gateway-api.sigs.k8s.io/guides/grpc-routing/) pages were opened on 24 December 2026. The standard install URL then pointed at Gateway API `v1.7.1`. No Gateway controller ran here.
+The [getting started](https://gateway-api.sigs.k8s.io/guides/getting-started/), [security model](https://gateway-api.sigs.k8s.io/concepts/security-model/), [traffic splitting](https://gateway-api.sigs.k8s.io/guides/traffic-splitting/), [TLS](https://gateway-api.sigs.k8s.io/guides/tls/), and [gRPC routing](https://gateway-api.sigs.k8s.io/guides/grpc-routing/) pages were opened on 1 January 2027. The standard install URL then pointed at Gateway API `v1.7.1`. The standard CRDs installed on kind. No Gateway controller ran here, so objects stayed unprogrammed.
 
 Reading time is about 22 minutes. An optional lab needs a Gateway API controller. Installing CRDs alone stores objects and routes nothing.
 
@@ -103,7 +103,7 @@ spec:
             name: example-com-cert
 ```
 
-A GRPCRoute matches host, header, and method. The gRPC guide sends `com.example.User.Login` on `foo.example.com` to `foo-svc`. Reflection methods can be added for development clients. Enable reflection in production only after you weigh the exposure.
+A GRPCRoute matches host, header, and method. The gRPC guide sends service `com.example` method `Login` on `foo.example.com` to `foo-svc`. A later reflection example uses service `com.example.User` and method `Login`. Reflection methods can be added for development clients. Enable reflection in production only after you weigh the exposure.
 
 Upstream TLS uses BackendTLSPolicy on a Service. The policy names the SNI hostname and either CA certificates or `WellKnownCACertificates: System`. Cross-namespace certificate references on BackendTLSPolicy are not allowed.
 
@@ -156,14 +156,14 @@ Name the target Service when you can. An empty `name` grants every Service in th
 
 ## ingress2gateway
 
-[ingress2gateway](https://github.com/kubernetes-sigs/ingress2gateway) translates Ingress and some provider CRDs into Gateway API objects. Install `v1.0.0` with:
+[ingress2gateway](https://github.com/kubernetes-sigs/ingress2gateway) translates Ingress and some provider CRDs into Gateway API objects. The current release on 1 January 2027 was `v1.2.0`, published 7 July 2026. The README install line still showed `v1.0.0`. Install `v1.2.0` with:
 
 ```bash
-go install github.com/kubernetes-sigs/ingress2gateway@v1.0.0
+go install github.com/kubernetes-sigs/ingress2gateway@v1.2.0
 ingress2gateway print --providers=ingress-nginx
 ```
 
-The tool reads Ingress resources, prints Gateway and HTTPRoute YAML, and warns about fields it could not translate. It does not copy provider annotations into Gateway API. Review the output before you apply it. ingress2gateway `v1.0` documented Gateway API `v1.5.0` support. Current CRDs on 24 December 2026 were `v1.7.1`.
+The tool reads Ingress resources, prints Gateway and HTTPRoute YAML, and warns about fields it could not translate. It does not copy provider annotations into Gateway API. Review the output before you apply it. The README support table still listed Gateway API `v1.5.0` for ingress2gateway `v1.0`. `v1.2.0` still depended on Gateway API `v1.5.0`. Current CRDs on 1 January 2027 were `v1.7.1`. A print of a Prefix Ingress produced an HTTP listener on port 80 and an HTTPRoute with `PathPrefix`.
 
 Ingress `ingressClassName` becomes `gatewayClassName`. TLS hosts become HTTPS listeners on port 443 with Terminate. Path rules become HTTPRoute matches. Exact stays Exact. Prefix becomes PathPrefix.
 

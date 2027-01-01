@@ -20,7 +20,7 @@ lessonKit:
   id: k8s-67
 wildness:
   rating: 2
-  verified: "Istio 1.32.2 sidecar vs ambient and Linkerd mTLS pages opened 24 Dec 2026; no mesh lab ran"
+  verified: "Istio 1.32.2 and Linkerd mTLS pages opened 1 Jan 2027; sidecar lab blocked"
   claimed: "Latency figures on the Istio comparison page are Istio project measurements, not a test here"
 verdict: "A mesh adds identity, mTLS, retries, and L7 telemetry. Sidecar mode injects a proxy per Pod. Ambient mode uses a node ztunnel and optional waypoints. Skip a mesh when Services and NetworkPolicy already cover the need."
 sources:
@@ -32,6 +32,8 @@ sources:
     url: https://istio.io/latest/docs/tasks/security/authentication/mtls-migration/
   - title: "Istio request timeouts"
     url: https://istio.io/latest/docs/tasks/traffic-management/request-timeouts/
+  - title: "Istio supported releases"
+    url: https://istio.io/latest/docs/releases/supported-releases/
   - title: "Linkerd automatic mTLS"
     url: https://linkerd.io/2-edge/features/automatic-mtls/
   - title: "Linkerd releases and versions"
@@ -42,7 +44,7 @@ sources:
 
 Part 66 routed HTTP and gRPC at the cluster edge with Gateway API. Inside the cluster, Services give a stable name and NetworkPolicy filters connections. A service mesh can add workload identity, mutual TLS, retries, timeouts, and Layer 7 telemetry. This lesson covers what a mesh adds, Istio sidecar versus ambient mode, Linkerd, and when to skip a mesh.
 
-The [Istio dataplane modes](https://istio.io/latest/docs/overview/dataplane-modes/), [ambient overview](https://istio.io/latest/docs/ambient/overview/), [mTLS migration](https://istio.io/latest/docs/tasks/security/authentication/mtls-migration/), and [Linkerd automatic mTLS](https://linkerd.io/2-edge/features/automatic-mtls/) pages were opened on 24 December 2026. Istio docs then described `1.32.2`. Linkerd 2.20 was announced 23 June 2026. The open source project publishes edge artifacts; the latest edge listed that day was `edge-26.12.5`. Stable Linkerd artifacts come from vendors. No mesh lab ran here.
+The [Istio dataplane modes](https://istio.io/latest/docs/overview/dataplane-modes/), [ambient overview](https://istio.io/latest/docs/ambient/overview/), [mTLS migration](https://istio.io/latest/docs/tasks/security/authentication/mtls-migration/), and [Linkerd automatic mTLS](https://linkerd.io/2-edge/features/automatic-mtls/) pages were opened on 1 January 2027. Istio docs then described `1.32.2`. Istio 1.32 listed supported Kubernetes versions 1.33 through 1.37. Kubernetes 1.38 was outside that table. Linkerd 2.20 was announced 23 June 2026. The open source project publishes edge artifacts; the latest edge listed that day was `edge-26.12.5`. Stable Linkerd artifacts come from vendors. Istio 1.32.2 installed on a kind 1.37 cluster. Sidecar injection then failed because the API server could not reach the istiod webhook.
 
 Reading time is about 20 minutes.
 
@@ -128,7 +130,7 @@ Cilium can provide identity-aware policy, optional encryption, and Gateway API w
 
 ## Optional mesh lab
 
-This lab needs a cluster and either Istio 1.32.2 or a Linkerd distribution. No lab ran here.
+This lab needs a cluster and either Istio 1.32.2 or a Linkerd distribution. Istio 1.32.2 supports Kubernetes 1.33 through 1.37. The control plane installed here. The sidecar traffic steps did not finish.
 
 1. Install the mesh control plane and confirm the control-plane Pods are Ready.
 2. Deploy two sample apps. In Istio sidecar mode, inject sidecars. In ambient mode, label the namespace.
