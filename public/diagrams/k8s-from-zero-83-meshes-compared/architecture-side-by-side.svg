@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" role="img" aria-labelledby="t d">
+<title id="t">Three mesh data planes side by side</title>
+<desc id="d">Istio sidecar mode puts an Envoy proxy in every Pod. Istio ambient mode uses a per-node ztunnel for layer 4 and an optional waypoint Envoy for layer 7. Linkerd injects its own proxy beside each Pod. Cilium handles layer 3 and 4 in the kernel with eBPF and sends layer 7 to a per-node Envoy. Cilium mesh features expect Cilium to be the CNI.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 13px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.panel { fill: #efe8da; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .boxd { stroke: #7d879a; }
+  .panel { fill: #232a38; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="880" height="460" rx="12"/>
+<rect class="boxc" x="24" y="70" width="200" height="150" rx="6"/><text class="t" x="36" y="94">Istio sidecar</text><text class="ts" x="36" y="112">Envoy in each Pod</text><rect class="boxc" x="240" y="70" width="200" height="150" rx="6"/><text class="t" x="252" y="94">Istio ambient</text><text class="ts" x="252" y="112">ztunnel per node</text><rect class="boxb" x="456" y="70" width="200" height="150" rx="6"/><text class="t" x="468" y="94">Linkerd</text><text class="ts" x="468" y="112">linkerd2-proxy per Pod</text><rect class="boxs" x="672" y="70" width="184" height="150" rx="6"/><text class="t" x="684" y="94">Cilium</text><text class="ts" x="684" y="112">eBPF, Envoy for L7</text><text class="ts" x="36" y="140">L4 and L7 in the sidecar</text><text class="ts" x="36" y="162">any CNI</text><text class="ts" x="252" y="140">L7 only if you add a waypoint</text><text class="ts" x="252" y="162">any CNI, one cluster</text><text class="ts" x="468" y="140">Rust proxy, mTLS</text><text class="ts" x="468" y="162">any CNI</text><text class="ts" x="684" y="140">needs Cilium CNI</text><text class="ts" x="684" y="162">Hubble observes flows</text><text class="ts" x="24" y="260">Versions checked 1 Dec 2026: Istio 1.32.0, Linkerd edge-26.11.3, Cilium v1.20.5.</text><text class="ts" x="24" y="284">Linkerd open source no longer publishes stable artifacts, since February 2024.</text><text class="ts" x="24" y="308">The code stays Apache-2.0. Stable builds are a vendor distribution.</text><text class="tc" x="24" y="360">kind from part 3 uses kindnet. Installing Cilium means a new cluster, not a second CNI on top.</text><text class="ts" x="24" y="400">Istio and Linkerd can install onto a kind cluster. This page did not run those installs.</text>
+</svg>

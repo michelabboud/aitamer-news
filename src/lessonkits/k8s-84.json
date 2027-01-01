@@ -1,0 +1,150 @@
+{
+  "$comment": "Lesson-kit content for Lesson 84. Facts and commands are copied from the lesson post.",
+  "slug": "k8s-84",
+  "campaign": "k8s-84",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 84,
+    "title": "Kubernetes from Zero, part 84: the Argo family",
+    "shortTitle": "The Argo family",
+    "description": "Argo CD syncs Git to the cluster. Rollouts shifts traffic in steps. Workflows run a DAG of Pods. Events starts those runs from an outside signal. Each install is separate.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-84-argo-family/",
+    "source": "src/content/posts/k8s-from-zero-84-argo-family.md",
+    "tested": "Docs opened 1 Dec 2026. Commands were not run on a cluster.",
+    "cluster": "kind-from-part-3",
+    "rule": "Install the one Argo project that matches the job. A Git sync, a canary, a workflow DAG, and an event trigger are four controllers."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-84.jpg",
+    "alt": "Paper-cut wooden-brown ship's helm behind a slate-blue control-plane tray with a cream manifest and four modules, worker nodes with cream and coral crates on a navy cluster map and a coral return loop",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 85, scanners and runtime",
+    "summary": "Trivy, Kubescape, and Falco, and where each one looks.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Argo CD, Rollouts, Workflows, and Events from Lesson 84.",
+    "boards": [
+      {
+        "title": "What the lesson showed",
+        "hint": "from the recap",
+        "headName": "Idea",
+        "headRole": "What the lesson says",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Argo CD",
+            "role": "Git is the spec. v3.6.3 non-HA manifest.",
+            "where": "24 Nov 2026"
+          },
+          {
+            "name": "Rollouts",
+            "role": "Steps need a traffic manager before weights are packets.",
+            "where": "v1.10.2"
+          },
+          {
+            "name": "Workflows",
+            "role": "A DAG of Pods. depends joins tasks.",
+            "where": "v4.1.7"
+          },
+          {
+            "name": "Events",
+            "role": "Starts a run. KEDA scales a workload that is already there.",
+            "where": "v1.9.11"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lesson showed",
+      "hint": "docs checked 1 Dec 2026",
+      "items": [
+        {
+          "who": "CD",
+          "what": "Read the v3.6.3 security fixes before you expose the API."
+        },
+        {
+          "who": "Canary",
+          "what": "pause with an empty object waits for a person."
+        },
+        {
+          "who": "Licence",
+          "what": "All four repositories checked are Apache-2.0."
+        }
+      ]
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.3/manifests/install.yaml",
+            "note": "CD v3.6.3"
+          },
+          {
+            "cmd": "kubectl apply -n argo -f https://github.com/argoproj/argo-workflows/releases/download/v4.1.7/install.yaml",
+            "note": "Workflows v4.1.7"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answers come from the lesson. The page records documented commands and does not include captured cluster output.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "Which Argo object replaces a Deployment when you want canary steps?",
+            "a": "A Rollout. It still owns ReplicaSets. setWeight needs a traffic manager before it moves packets.",
+            "lines": 3
+          },
+          {
+            "q": "What does pause: {} mean on a Rollout step?",
+            "a": "It waits until a person promotes. A duration continues on its own.",
+            "lines": 2
+          },
+          {
+            "q": "How is Argo Events different from KEDA?",
+            "a": "Events starts a run, such as a Workflow. KEDA changes replica counts of a workload that is already running.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Explain",
+        "hint": "From the lesson.",
+        "exercises": [
+          {
+            "q": "What did Argo CD v3.6.3 change about Helm release names?",
+            "a": "They are passed to Helm literally and must be valid Helm release names. Template syntax in the release name fails.",
+            "lines": 3
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "Predict, then check.",
+        "exercises": [
+          {
+            "q": "A Workflow task publish depends on build and test, and test fails. Does publish start?",
+            "a": "No. A failed dependency does not start the child unless you change the depends expression.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
