@@ -1,0 +1,117 @@
+{
+  "slug": "k8s-92",
+  "campaign": "k8s-92",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 92,
+    "title": "Kubernetes from Zero, part 92: Cost and FinOps",
+    "shortTitle": "Cost and FinOps",
+    "description": "Rightsize CPU and memory requests, allocate spend with OpenCost, and mix on-demand nodes with spot capacity.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-92-cost-and-finops/",
+    "source": "src/content/posts/k8s-from-zero-92-cost-and-finops.md",
+    "tested": "Kubernetes resource docs and OpenCost pages opened 25 Dec 2026; no cost tool installed",
+    "cluster": "n/a",
+    "rule": "Pay for requested capacity, allocate that cost, and pack work onto the nodes you keep."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-92.jpg",
+    "alt": "A paper balance scale holds oversized cream crates on one side and smaller fitted crates on the other, above a navy node map.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Requests, allocation, and node mix from Lesson 92.",
+    "boards": [
+      {
+        "title": "Cost levers",
+        "hint": "FinOps",
+        "headName": "Lever",
+        "headRole": "What it changes",
+        "headWhere": "Watch for",
+        "rows": [
+          {
+            "name": "requests",
+            "role": "Scheduler placement and reserved capacity",
+            "where": "Pending Pods after a raise"
+          },
+          {
+            "name": "OpenCost",
+            "role": "Allocate spend by namespace and workload",
+            "where": "quiet namespaces with large requests"
+          },
+          {
+            "name": "bin-packing",
+            "role": "Fewer nodes for the same Pods",
+            "where": "PDBs that block drain"
+          },
+          {
+            "name": "spot mix",
+            "role": "Cheaper interruptible nodes",
+            "where": "state on node disk"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl top pods -A",
+            "note": "current Pod CPU and memory use"
+          },
+          {
+            "cmd": "kubectl describe nodes",
+            "note": "allocated requests and limits"
+          },
+          {
+            "cmd": "kubectl get pods -n opencost",
+            "note": "OpenCost pods when installed"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No cost tool was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Does the scheduler place Pods by current CPU use or by requests?",
+            "a": "By requests. The kubelet enforces limits.",
+            "lines": 2
+          },
+          {
+            "q": "What does OpenCost require besides a Kubernetes cluster?",
+            "a": "Prometheus, for scraping metrics and data storage. The install docs also require Kubernetes 1.21 or later.",
+            "lines": 3
+          },
+          {
+            "q": "Why can a quiet namespace still show high cost?",
+            "a": "Allocation charges reserved requests. A namespace that requests a large share of a node is charged that share even if the CPU graph is quiet.",
+            "lines": 3
+          },
+          {
+            "q": "Which work belongs on spot nodes?",
+            "a": "Interruptible work such as batch Jobs, extra replicas, and CI runners. Keep a stable baseline for services that cannot restart quickly.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

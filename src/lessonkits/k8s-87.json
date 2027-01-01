@@ -1,0 +1,121 @@
+{
+  "slug": "k8s-87",
+  "campaign": "k8s-87",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 87,
+    "title": "Kubernetes from Zero, part 87: GitOps with Argo CD",
+    "shortTitle": "GitOps with Argo CD",
+    "description": "Keep desired state in Git, let Argo CD pull and reconcile it, read OutOfSync drift, and generate Applications with ApplicationSets.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-87-gitops-argo-cd/",
+    "source": "src/content/posts/k8s-from-zero-87-gitops-argo-cd.md",
+    "tested": "OpenGitOps, Argo CD docs and CNCF Argo page opened 25 Dec 2026; Argo CD not installed",
+    "cluster": "n/a",
+    "rule": "Put desired state in Git. Let Argo CD pull it, show drift, and sync it back."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-87.jpg",
+    "alt": "A cream paper ledger sits beside a slate paper crane that lifts matching crates onto a navy cluster map.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "GitOps and Argo CD from Lesson 87.",
+    "boards": [
+      {
+        "title": "Principles",
+        "hint": "OpenGitOps v1.0.0",
+        "headName": "Principle",
+        "headRole": "Meaning",
+        "headWhere": "Where it lives",
+        "rows": [
+          {
+            "name": "Declarative",
+            "role": "Desired state is expressed declaratively",
+            "where": "manifests"
+          },
+          {
+            "name": "Versioned",
+            "role": "History is kept and immutable",
+            "where": "Git"
+          },
+          {
+            "name": "Pulled",
+            "role": "Cluster software pulls desired state",
+            "where": "Argo CD"
+          },
+          {
+            "name": "Reconciled",
+            "role": "Actual state is observed and corrected",
+            "where": "controller"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl create namespace argocd",
+            "note": "namespace for the Argo CD install"
+          },
+          {
+            "cmd": "kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml",
+            "note": "v3.6.7 non-HA install manifest"
+          },
+          {
+            "cmd": "kubectl get applications -n argocd",
+            "note": "sync and health columns"
+          },
+          {
+            "cmd": "kubectl get applicationsets -n argocd",
+            "note": "generators that stamp Applications"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Argo CD was not installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What are the four OpenGitOps principles?",
+            "a": "Declarative, versioned and immutable, pulled automatically, and continuously reconciled.",
+            "lines": 3
+          },
+          {
+            "q": "What does OutOfSync mean?",
+            "a": "Live cluster state differs from the Git revision Argo CD is comparing.",
+            "lines": 2
+          },
+          {
+            "q": "Does automated sync prune by default?",
+            "a": "No. Automated sync does not delete resources that left Git unless prune is true.",
+            "lines": 3
+          },
+          {
+            "q": "What does an ApplicationSet generator do?",
+            "a": "It emits parameters. The template substitutes those parameters into Application fields.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

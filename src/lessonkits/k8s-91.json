@@ -1,0 +1,112 @@
+{
+  "slug": "k8s-91",
+  "campaign": "k8s-91",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 91,
+    "title": "Kubernetes from Zero, part 91: Logs and traces",
+    "shortTitle": "Logs and traces",
+    "description": "Collect container logs with a node agent, run them through OpenTelemetry Collector, and follow a request as trace spans.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-91-observability-logs-and-traces/",
+    "source": "src/content/posts/k8s-from-zero-91-observability-logs-and-traces.md",
+    "tested": "Kubernetes logging, OpenTelemetry Collector and Fluent Bit pages opened 25 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Ship stdout to a node agent, process it in a collector, and follow one request as spans."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-91.jpg",
+    "alt": "Cream paper ribbons leave small crates, pass through a slate paper funnel, and land as stacked cards on a navy table.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Logs and traces from Lesson 91.",
+    "boards": [
+      {
+        "title": "Collector",
+        "hint": "pipeline",
+        "headName": "Section",
+        "headRole": "Job",
+        "headWhere": "Example",
+        "rows": [
+          {
+            "name": "receivers",
+            "role": "How data enters",
+            "where": "OTLP or file log"
+          },
+          {
+            "name": "processors",
+            "role": "Batch, filter, or add attributes",
+            "where": "batch"
+          },
+          {
+            "name": "exporters",
+            "role": "Where data leaves",
+            "where": "OTLP to a backend"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl logs deploy/web",
+            "note": "recent stdout and stderr"
+          },
+          {
+            "cmd": "kubectl get daemonset -A",
+            "note": "node-level logging agent"
+          },
+          {
+            "cmd": "kubectl get opentelemetrycollector -A",
+            "note": "Collector custom resources, if the CRD exists"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No log or trace stack was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Where do container logs start?",
+            "a": "A container writes to stdout and stderr. The runtime stores those streams on the node.",
+            "lines": 3
+          },
+          {
+            "q": "Why is kubectl logs not long-term storage?",
+            "a": "It reads the node-local store. Logs disappear when the Pod and the node log rotate away.",
+            "lines": 3
+          },
+          {
+            "q": "What are the three main Collector pipeline sections?",
+            "a": "Receivers, processors, and exporters.",
+            "lines": 2
+          },
+          {
+            "q": "What is a span?",
+            "a": "One unit of work in a trace: a name, a start time, a duration, and a parent.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

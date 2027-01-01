@@ -1,0 +1,112 @@
+{
+  "slug": "k8s-89",
+  "campaign": "k8s-89",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 89,
+    "title": "Kubernetes from Zero, part 89: Progressive delivery",
+    "shortTitle": "Progressive delivery",
+    "description": "Shift traffic with blue/green and canary steps, then pause a rollout when an analysis gate fails its metric checks.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-89-progressive-delivery/",
+    "source": "src/content/posts/k8s-from-zero-89-progressive-delivery.md",
+    "tested": "Argo Rollouts and Flagger docs opened 25 Dec 2026; no rollout controller installed",
+    "cluster": "n/a",
+    "rule": "Move a slice of traffic, measure it, then continue. A failed analysis stops the shift."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-89.jpg",
+    "alt": "Two paper tracks run side by side, one navy and one rust, with a small cream gate standing over the rust track.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Blue/green, canary, and analysis from Lesson 89.",
+    "boards": [
+      {
+        "title": "Strategies",
+        "hint": "Rollouts",
+        "headName": "Strategy",
+        "headRole": "What moves",
+        "headWhere": "Stop condition",
+        "rows": [
+          {
+            "name": "blueGreen",
+            "role": "active and preview Services",
+            "where": "promotion"
+          },
+          {
+            "name": "canary",
+            "role": "setWeight and pause steps",
+            "where": "analysis or pause"
+          },
+          {
+            "name": "Flagger Canary",
+            "role": "stepWeight and metric checks",
+            "where": "failed checks threshold"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get rollouts",
+            "note": "Argo Rollout objects"
+          },
+          {
+            "cmd": "kubectl get analysistemplate",
+            "note": "analysis gates"
+          },
+          {
+            "cmd": "kubectl get canaries --all-namespaces",
+            "note": "Flagger Canary objects"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No rollout controller was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What do activeService and previewService do in a blue-green Rollout?",
+            "a": "The active Service receives live traffic. The preview Service receives the new ReplicaSet so you can test it before the switch.",
+            "lines": 3
+          },
+          {
+            "q": "What does autoPromotionEnabled false do?",
+            "a": "The new ReplicaSet stays on preview until you promote it.",
+            "lines": 2
+          },
+          {
+            "q": "What does a canary setWeight step do?",
+            "a": "It sets the percent of traffic sent to the new version.",
+            "lines": 2
+          },
+          {
+            "q": "What happens when an analysis step fails?",
+            "a": "The rollout aborts and returns traffic to the stable version.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
