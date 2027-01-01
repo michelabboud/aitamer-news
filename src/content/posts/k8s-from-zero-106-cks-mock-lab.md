@@ -141,7 +141,7 @@ kubectl label namespace cks-lab pod-security.kubernetes.io/enforce=restricted --
 
 ### Task 11. Secret as a file
 
-Create Secret `api-key` with key `token=lab`. Mount it read-only at `/var/run/token` in Pod `client`. Do not put the token in an environment variable.
+Create Secret `api-key` with key `token=lab`. Mount it read-only at `/var/run/token` in Pod `client`. If namespace `cks-lab` already enforces restricted Pod Security, give `client` a restricted security context. Do not put the token in an environment variable.
 
 ```shell
 kubectl create secret generic api-key --from-literal=token=lab
@@ -149,7 +149,7 @@ kubectl create secret generic api-key --from-literal=token=lab
 
 ### Task 12. RuntimeClass
 
-Create Pod `gvisor-demo` that sets `runtimeClassName: gvisor` if that RuntimeClass exists. If it does not exist, record that fact in `/tmp/runtime.txt`.
+Create Pod `gvisor-demo` that sets `runtimeClassName: gvisor` if that RuntimeClass exists. If it does not exist, record that fact in `/tmp/runtime.txt`. If restricted Pod Security is already enforced, add a restricted security context.
 
 ```shell
 kubectl get runtimeclass
@@ -157,7 +157,7 @@ kubectl get runtimeclass
 
 ### Task 13. Image digest
 
-Create Pod `pinned` using an image referenced by digest, not by a floating tag. Use a digest your cluster can pull.
+Create Pod `pinned` using an image referenced by digest, with no floating tag. Use a digest your cluster can pull. If restricted Pod Security is already enforced, add a restricted security context.
 
 ### Task 14. Static analysis
 
