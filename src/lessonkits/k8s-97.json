@@ -1,0 +1,148 @@
+{
+  "slug": "k8s-97",
+  "campaign": "k8s-97",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 97,
+    "title": "Kubernetes from Zero, part 97: Serverless with Knative",
+    "shortTitle": "Serverless with Knative",
+    "description": "Install Knative Serving and Eventing, scale a Revision to zero, and split traffic across Revisions.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-97-serverless-knative/",
+    "source": "src/content/posts/k8s-from-zero-97-serverless-knative.md",
+    "tested": "Knative Serving, scale-to-zero, rollout, and Broker docs opened 25 Dec 2026",
+    "cluster": "n/a",
+    "rule": "A Knative Service owns Revisions and a Route. Scale to zero is a KPA default with a cold start."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-97.jpg",
+    "alt": "A cream paper droplet hangs above an unfolding sand crate, with a coral envelope beside it.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 97.",
+    "boards": [
+      {
+        "title": "Serving",
+        "hint": "knative-v1.24.2",
+        "headName": "Object",
+        "headRole": "Role",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "Service",
+            "role": "Lifecycle of the workload",
+            "where": "serving.knative.dev"
+          },
+          {
+            "name": "Revision",
+            "role": "Immutable snapshot",
+            "where": "scales with traffic"
+          },
+          {
+            "name": "Route",
+            "role": "Endpoint and traffic split",
+            "where": "percent or pin"
+          }
+        ]
+      },
+      {
+        "title": "Scale and events",
+        "hint": "defaults",
+        "headName": "Setting",
+        "headRole": "Value",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "enable-scale-to-zero",
+            "role": "Default true, KPA only, global",
+            "where": "scale to zero"
+          },
+          {
+            "name": "rollout-duration",
+            "role": "Gradual latest shift from 1%",
+            "where": "annotation"
+          },
+          {
+            "name": "Broker",
+            "role": "Namespace event mesh",
+            "where": "Eventing"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl apply -f https://github.com/knative/serving/releases/download/knative-v1.24.2/serving-crds.yaml",
+            "note": "install Serving CRDs"
+          },
+          {
+            "cmd": "kubectl apply -f https://github.com/knative/serving/releases/download/knative-v1.24.2/serving-core.yaml",
+            "note": "install Serving core"
+          },
+          {
+            "cmd": "kubectl get pods -n knative-serving",
+            "note": "check Serving Pods"
+          },
+          {
+            "cmd": "kubectl get ksvc",
+            "note": "list Knative Services"
+          },
+          {
+            "cmd": "kubectl get revisions",
+            "note": "list Revisions"
+          },
+          {
+            "cmd": "kubectl get brokers",
+            "note": "list Eventing Brokers"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Name the four primary Knative Serving resources.",
+            "a": "Service, Route, Configuration, and Revision.",
+            "lines": 2
+          },
+          {
+            "q": "What is the default of enable-scale-to-zero?",
+            "a": "true, and it applies only with KPA, globally.",
+            "lines": 2
+          },
+          {
+            "q": "What does serving.knative.dev/rollout-duration change?",
+            "a": "It shifts latest traffic gradually, starting at 1%.",
+            "lines": 2
+          },
+          {
+            "q": "How do producers send events to a Broker?",
+            "a": "By POSTing the CloudEvent to the Broker endpoint.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
