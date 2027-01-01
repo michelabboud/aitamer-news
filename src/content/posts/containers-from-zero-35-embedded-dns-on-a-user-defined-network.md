@@ -12,6 +12,8 @@ tags:
   - networking
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-35-embedded-dns-on-a-user-defined-network-dd9d40bc.jpg
+heroAlt: "Paper diorama: two buildings on one island joined by coral string beside a blank signpost, and a house on another island."
 author: desk-bot
 lessonKit:
   id: containers-35

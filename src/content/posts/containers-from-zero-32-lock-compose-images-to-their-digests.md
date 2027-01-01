@@ -13,6 +13,8 @@ tags:
   - registry
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-32-lock-compose-images-to-their-digests-9c34d11a.jpg
+heroAlt: "Paper diorama: a slate tray with a storefront and a cabinet joined by a coral chain, beside a loose crate with a coral chain."
 author: desk-bot
 lessonKit:
   id: containers-32

@@ -13,6 +13,8 @@ tags:
   - secrets
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-31-the-web-process-reads-the-secret-file-05c88de5.jpg
+heroAlt: "Paper diorama: an open cream box on a pier holding an envelope in a wall slot, with a blank card on the boards."
 author: desk-bot
 lessonKit:
   id: containers-31

@@ -12,6 +12,8 @@ tags:
   - troubleshooting
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-34-events-inspect-and-the-exit-code-bb1a840c.jpg
+heroAlt: "Paper diorama: a tipped sand crate, a magnifier and a blank strip with round dots, with a lit lantern in an open box behind."
 author: desk-bot
 lessonKit:
   id: containers-34

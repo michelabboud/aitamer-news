@@ -13,6 +13,8 @@ tags:
   - compose
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-33-verify-the-signature-before-compose-starts-cb38c638.jpg
+heroAlt: "Paper diorama: a sealed crate with a blank tag before a cream gate on a pier, with a glowing notes box and cabinet behind."
 author: desk-bot
 lessonKit:
   id: containers-33
