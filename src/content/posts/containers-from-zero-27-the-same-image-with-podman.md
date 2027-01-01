@@ -104,7 +104,7 @@ podman image inspect 127.0.0.1:5000/notes-web:21 --format '{{.Digest}} {{.Os}}/{
 ```
 
 ```text
-sha256:fc70900b17aa9891ea298832dbdca401caa702afd62b9f57246680bc07a0deb5 linux/amd64
+sha256:ad32ef8172736c768ca948d77597d358811fb018b84e1b85baeee1bf7e7645e8 linux/amd64
 ```
 
 That digest matched the digest part 25 pushed and part 26 signed.

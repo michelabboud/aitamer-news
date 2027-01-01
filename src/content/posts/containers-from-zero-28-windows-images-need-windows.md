@@ -47,7 +47,7 @@ You need Docker on Linux and network access to `mcr.microsoft.com`. This lab ran
 
 ## What you will build
 
-Nothing that stays running. `docker buildx imagetools inspect` shows `windows/amd64` for `mcr.microsoft.com/windows/nanoserver:ltsc2022`. The pull succeeds. `docker image inspect` reports `Os=windows`. `docker run` fails. The notes app keeps serving on port 8080.
+Nothing that stays running. `docker buildx imagetools inspect` shows `windows/amd64` for `mcr.microsoft.com/windows/nanoserver:ltsc2022`. `docker pull --platform windows/amd64` stores the layers. `docker image inspect` reports `Os=windows`. `docker run` fails. The notes app keeps serving on port 8080.
 
 ## A container shares the host kernel
 
@@ -90,8 +90,10 @@ Digest:    sha256:c977d4012a88237627951f917efb2e2f4098c952dd9d86b3423838bfa16e27
 
 **2. Pull and inspect the local image.**
 
+A plain `docker pull` of that name failed on this Linux host with `no matching manifest for linux/amd64/v4`. Pass the Windows platform so the engine stores the layers:
+
 ```bash rail=pull
-docker pull mcr.microsoft.com/windows/nanoserver:ltsc2022
+docker pull --platform windows/amd64 mcr.microsoft.com/windows/nanoserver:ltsc2022
 docker image inspect mcr.microsoft.com/windows/nanoserver:ltsc2022 --format 'Os={{.Os}} Arch={{.Architecture}} OsVersion={{.OsVersion}}'
 ```
 
@@ -131,7 +133,7 @@ Run `docker image inspect mcr.microsoft.com/windows/nanoserver:ltsc2022 --format
 
 ## When it goes wrong
 
-**The pull is slow or fails.** The Nano Server image is much larger than Alpine. Check disk space and registry access.
+**The pull is slow or fails.** A plain pull on this Linux host failed with `no matching manifest`. Pass `--platform windows/amd64`. The Nano Server image is much larger than Alpine. Check disk space and registry access.
 
 **`docker run` fails with a user or platform error.** That is the expected result on Linux. Read `docker image inspect` and stop.
 
@@ -142,7 +144,7 @@ Run `docker image inspect mcr.microsoft.com/windows/nanoserver:ltsc2022 --format
 | Task | Command | Note |
 |---|---|---|
 | Read the remote index | `docker buildx imagetools inspect mcr.microsoft.com/windows/nanoserver:ltsc2022` | platform windows/amd64 |
-| Pull on Linux | `docker pull` that name | stores layers; does not make them runnable |
+| Pull on Linux | `docker pull --platform windows/amd64` that name | stores layers; does not make them runnable |
 | See the stored OS | `docker image inspect --format '{{.Os}}'` | windows |
 | Try to run | `docker run --rm IMAGE cmd /c echo hi` | fails on this Linux host |
 | Host kernel | `uname -s` | Linux here |
@@ -172,7 +174,7 @@ items:
   - kind: "explain"
     label: "Explain this command"
     lines:
-      - token: "docker pull mcr.microsoft.com/windows/nanoserver:ltsc2022"
+      - token: "docker pull --platform windows/amd64 mcr.microsoft.com/windows/nanoserver:ltsc2022"
         text: "Store the Windows image layers on this Linux host."
       - token: "docker image inspect mcr.microsoft.com/windows/nanoserver:ltsc2022 --format 'Os={{.Os}} Arch={{.Architecture}} OsVersion={{.OsVersion}}'"
         text: "Confirm the stored image is a Windows image."

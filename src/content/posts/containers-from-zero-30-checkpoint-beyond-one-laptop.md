@@ -110,7 +110,7 @@ cosign verify --key ~/arc3-sign/cosign.pub --allow-http-registry 127.0.0.1:5000/
 podman image inspect 127.0.0.1:5000/notes-web:21 --format '{{.Digest}}'
 ```
 
-Verify succeeded. Podman printed the same digest, `sha256:fc70900b17aa9891ea298832dbdca401caa702afd62b9f57246680bc07a0deb5` on this run.
+Verify succeeded. Podman printed the same digest, `sha256:ad32ef8172736c768ca948d77597d358811fb018b84e1b85baeee1bf7e7645e8` on this run.
 
 **4. Rerun the bundle, and recall the Windows result.**
 
@@ -134,6 +134,8 @@ Run the digest compare from step 3. If the two digests differ, Podman pulled a d
 ## When it goes wrong
 
 **`docker compose ps` is empty.** The client may be on the rootless context. `docker context use default`.
+
+**`docker context ls` shows an error on `rootless`.** The user daemon is not running. Export the runtime directory from part 21 and start `dockerd-rootless.sh` again. The notes app stays on `default`.
 
 **`cosign verify` fails.** Check that you used the digest you signed, and `cosign.pub` from the matching key pair.
 

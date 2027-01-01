@@ -47,7 +47,7 @@ You need Cosign, the registry from part 25, and the pushed tag `127.0.0.1:5000/n
 
 ## What you will build
 
-Files `cosign.key` and `cosign.pub`. A signature attached to `127.0.0.1:5000/notes-web@sha256:fc70900b17aa9891ea298832dbdca401caa702afd62b9f57246680bc07a0deb5`. `cosign verify --key cosign.pub` succeeds. Verify with a different public key fails. `cosign tree` lists the signature.
+Files `cosign.key` and `cosign.pub`. A signature attached to `127.0.0.1:5000/notes-web@sha256:ad32ef8172736c768ca948d77597d358811fb018b84e1b85baeee1bf7e7645e8`. `cosign verify --key cosign.pub` succeeds. Verify with a different public key fails. `cosign tree` lists the signature.
 
 ## Sign the digest
 
@@ -91,7 +91,7 @@ echo "$DIGEST"
 cosign sign --key cosign.key --yes --allow-http-registry 127.0.0.1:5000/notes-web@"$DIGEST"
 ```
 
-`--allow-http-registry` is required because the test registry speaks HTTP. `--yes` accepts the upload prompt. On this run the digest was `sha256:fc70900b17aa9891ea298832dbdca401caa702afd62b9f57246680bc07a0deb5`, and Cosign printed `Pushing signature to: 127.0.0.1:5000/notes-web`.
+`--allow-http-registry` is required because the test registry speaks HTTP. `--yes` accepts the upload prompt. On this run the digest was `sha256:ad32ef8172736c768ca948d77597d358811fb018b84e1b85baeee1bf7e7645e8`, and Cosign printed `Pushing signature to: 127.0.0.1:5000/notes-web`.
 
 **3. Verify, then try the wrong key.**
 
@@ -112,7 +112,7 @@ Sign `127.0.0.1:5000/notes-web:21` and then move that tag with a new push. Verif
 
 ## Five-minute check
 
-Run `cosign verify --key cosign.pub --allow-http-registry` against the digest you signed. It should succeed. Run the same command against `127.0.0.1:5000/notes-arch:multi` if that tag was never signed. It should fail.
+Run `cosign verify --key cosign.pub --allow-http-registry` against the digest you signed. It should succeed. Run the same command against `127.0.0.1:5000/notes-web:21-hostnet`, the unsigned tag from part 25. It should fail.
 
 ## When it goes wrong
 

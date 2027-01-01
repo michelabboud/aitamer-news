@@ -217,7 +217,7 @@
             "lines": 2
           },
           {
-            "q": "Verify an unsigned tag such as notes-arch:multi if it was never signed. What should you see?",
+            "q": "Verify the unsigned tag 127.0.0.1:5000/notes-web:21-hostnet from part 25. What should you see?",
             "a": "no signatures found.",
             "lines": 2
           }

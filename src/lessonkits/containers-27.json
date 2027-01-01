@@ -94,7 +94,7 @@
           },
           {
             "name": "digest",
-            "role": "matched sha256:fc70900b…",
+            "role": "matched sha256:ad32ef81…",
             "where": "same as Docker"
           },
           {

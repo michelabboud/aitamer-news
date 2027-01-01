@@ -91,9 +91,18 @@ docker rm "$CID"
 
 ```bash rail=spec
 runc spec
+python3 - <<'PY'
+import json
+from pathlib import Path
+path = Path("config.json")
+cfg = json.loads(path.read_text())
+cfg["process"]["terminal"] = False
+cfg["process"]["args"] = ["/bin/echo", "hello-from-runc"]
+path.write_text(json.dumps(cfg, indent=2) + "\n")
+PY
 ```
 
-`runc spec` writes `config.json`. This lab then set `process.terminal` to `false` and `process.args` to `/bin/echo` and `hello-from-runc`. After that edit, the file showed `ociVersion` `1.3.0`, `root.path` `rootfs`, hostname `runc`, and namespaces `pid`, `network`, `ipc`, `uts`, `mount` and `cgroup`.
+`runc spec` writes `config.json`. The Python edit sets `process.terminal` to `false` and `process.args` to `/bin/echo` and `hello-from-runc`. After that edit, the file showed `ociVersion` `1.3.0`, `root.path` `rootfs`, hostname `runc`, and namespaces `pid`, `network`, `ipc`, `uts`, `mount` and `cgroup`.
 
 **3. Run the bundle.**
 

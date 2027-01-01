@@ -147,7 +147,7 @@
         "title": "Store",
         "commands": [
           {
-            "cmd": "docker pull mcr.microsoft.com/windows/nanoserver:ltsc2022",
+            "cmd": "docker pull --platform windows/amd64 mcr.microsoft.com/windows/nanoserver:ltsc2022",
             "note": "stores layers on Linux"
           },
           {

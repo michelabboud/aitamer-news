@@ -148,7 +148,7 @@
         "commands": [
           {
             "cmd": "runc spec",
-            "note": "writes config.json"
+            "note": "then set args to echo hello-from-runc"
           }
         ]
       },
