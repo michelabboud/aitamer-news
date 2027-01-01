@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">Feature comparison of selected controllers</title>
+<desc id="d">A factual matrix of license, CNCF status, Ingress support, and Gateway API conformance for the controllers named in this lesson.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #3d6f9c; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; marker-end: url(#ahb); }
+.ah { fill: #6b7385; }
+.ahb { fill: #5b85b8; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .ahb { fill: #8fb3d9; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahb" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="420" rx="12"/>
+<text class="th" x="24" y="32">Selected controllers as of 24 Dec 2026</text>
+<text class="ts" x="40" y="70">Name</text>
+<text class="ts" x="220" y="70">License</text>
+<text class="ts" x="340" y="70">CNCF</text>
+<text class="ts" x="500" y="70">Gateway API</text>
+<text class="ts" x="650" y="70">Release</text>
+<rect class="box" x="30" y="85" width="740" height="36" rx="10"/>
+<text class="t" x="400.0" y="108.0" text-anchor="middle"></text>
+<text class="t" x="40" y="108">Traefik</text>
+<text class="ts" x="220" y="108">MIT</text>
+<text class="ts" x="340" y="108">landscape item</text>
+<text class="ts" x="500" y="108">Conformant</text>
+<text class="ts" x="650" y="108">v3.8.3</text>
+<rect class="box" x="30" y="128" width="740" height="36" rx="10"/>
+<text class="t" x="400.0" y="151.0" text-anchor="middle"></text>
+<text class="t" x="40" y="151">NGINX Gateway Fabric</text>
+<text class="ts" x="220" y="151">Apache-2.0</text>
+<text class="ts" x="340" y="151">not hosted</text>
+<text class="ts" x="500" y="151">Conformant</text>
+<text class="ts" x="650" y="151">v2.9.2</text>
+<rect class="box" x="30" y="171" width="740" height="36" rx="10"/>
+<text class="t" x="400.0" y="194.0" text-anchor="middle"></text>
+<text class="t" x="40" y="194">Envoy Gateway</text>
+<text class="ts" x="220" y="194">Apache-2.0</text>
+<text class="ts" x="340" y="194">Envoy graduated</text>
+<text class="ts" x="500" y="194">Conformant</text>
+<text class="ts" x="650" y="194">v1.10.1</text>
+<rect class="box" x="30" y="214" width="740" height="36" rx="10"/>
+<text class="t" x="400.0" y="237.0" text-anchor="middle"></text>
+<text class="t" x="40" y="237">Contour</text>
+<text class="ts" x="220" y="237">Apache-2.0</text>
+<text class="ts" x="340" y="237">Incubating</text>
+<text class="ts" x="500" y="237">Ingress + Gateway</text>
+<text class="ts" x="650" y="237">v1.34.0</text>
+<rect class="box" x="30" y="257" width="740" height="36" rx="10"/>
+<text class="t" x="400.0" y="280.0" text-anchor="middle"></text>
+<text class="t" x="40" y="280">Emissary</text>
+<text class="ts" x="220" y="280">Apache-2.0</text>
+<text class="ts" x="340" y="280">Incubating</text>
+<text class="ts" x="500" y="280">Ingress focused</text>
+<text class="ts" x="650" y="280">v4.2.0</text>
+<rect class="boxc" x="30" y="300" width="740" height="36" rx="10"/>
+<text class="t" x="400.0" y="323.0" text-anchor="middle"></text>
+<text class="t" x="40" y="323">ingress-nginx</text>
+<text class="ts" x="220" y="323">Apache-2.0</text>
+<text class="ts" x="340" y="323">retired</text>
+<text class="ts" x="500" y="323">Ingress only</text>
+<text class="ts" x="650" y="323">v1.15.1 last</text>
+<text class="ts" x="30" y="370">Gateway conformance is from gateway-api.sigs.k8s.io/implementations, opened 24 Dec 2026.</text>
+<text class="ts" x="30" y="394">Cloud controllers such as GKE Gateway are listed separately on that page.</text>
+</svg>
