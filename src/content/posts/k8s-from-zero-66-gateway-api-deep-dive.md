@@ -169,7 +169,7 @@ Ingress `ingressClassName` becomes `gatewayClassName`. TLS hosts become HTTPS li
 
 ## Optional Gateway lab
 
-This lab needs Gateway API CRDs and a controller. No lab ran here.
+This lab needs Gateway API CRDs and a controller. The standard CRDs installed here. No controller ran, so the lab traffic steps did not run.
 
 1. Install the standard CRDs and a controller that supports HTTPRoute weights.
 2. Create a Gateway with an HTTP listener that allows Routes from the same namespace.

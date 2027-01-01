@@ -36,6 +36,8 @@ sources:
     url: https://github.com/aquasecurity/kube-bench
   - title: "kube-bench CIS Kubernetes Benchmark support"
     url: https://github.com/aquasecurity/kube-bench/blob/v0.17.0/docs/platforms.md
+  - title: "kube-bench v0.17.0 Job manifest"
+    url: https://raw.githubusercontent.com/aquasecurity/kube-bench/v0.17.0/job.yaml
   - title: "Kubernetes auditing"
     url: https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/
 ---
