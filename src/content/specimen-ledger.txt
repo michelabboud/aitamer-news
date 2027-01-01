@@ -1937,3 +1937,9 @@
 1934 qwen-image-3-5-api-image-editing-transparent-rgba
 1935 bytedance-seedworld-1-0-preview-programmable-world-model
 1936 kimi-life-science-plugin-biomedical-databases-early-release
+1937 california-ai-transparency-act-jan-1-2027-model-hosts-large-platforms
+1938 elon-musk-grok-5-limited-beta-tesla-spacex-benchmarks
+1939 gemini-api-flash-tts-robotics-prices-double-jan-1-2027
+1940 claude-desktop-sift-fraud-script-sent-chat-titles
+1941 agnes-3-1-pro-flash-open-weights-1m-context-multimodal
+1942 blood-language-anomaly-pre-alpha-what-it-is-known-gaps
