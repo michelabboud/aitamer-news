@@ -1,0 +1,111 @@
+{
+  "slug": "k8s-80",
+  "campaign": "k8s-80",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 80,
+    "title": "Kubernetes from Zero, part 80: Velero and External Secrets",
+    "shortTitle": "Velero and External Secrets",
+    "description": "Velero backs up cluster objects and volumes. External Secrets copies values into Secrets. Licenses and CNCF status.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-80-velero-and-external-secrets/",
+    "source": "src/content/posts/k8s-from-zero-80-velero-and-external-secrets.md",
+    "tested": "Velero and External Secrets docs opened 25 Dec 2026; neither tool installed",
+    "cluster": "n/a",
+    "rule": "Velero copies cluster state to object storage. External Secrets copies values from an outside store into Kubernetes Secrets."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-80.jpg",
+    "alt": "A slate paper filing cabinet with three cream drawers stands beside a teal vault with a yellow ring, and a cream envelope sits between them.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and facts from Lesson 80.",
+    "boards": [
+      {
+        "title": "Tools",
+        "hint": "25 Dec 2026",
+        "headName": "Name",
+        "headRole": "License and release",
+        "headWhere": "Standing",
+        "rows": [
+          {
+            "name": "Velero",
+            "role": "Apache-2.0, v1.19.0 latest",
+            "where": "CNCF Sandbox"
+          },
+          {
+            "name": "External Secrets",
+            "role": "Apache-2.0, v3.0.0",
+            "where": "CNCF Sandbox"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "velero backup get",
+            "note": "list Backup objects"
+          },
+          {
+            "cmd": "velero restore get",
+            "note": "list Restore objects"
+          },
+          {
+            "cmd": "kubectl get externalsecret",
+            "note": "list ExternalSecret objects"
+          },
+          {
+            "cmd": "kubectl get secretstore",
+            "note": "list SecretStore objects"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Where does Velero store backup tarballs?",
+            "a": "In cloud object storage. Velero treats object storage as the source of truth.",
+            "lines": 3
+          },
+          {
+            "q": "What does External Secrets Operator write?",
+            "a": "A Kubernetes Secret, filled from an external secret store.",
+            "lines": 3
+          },
+          {
+            "q": "When was Velero accepted to CNCF Sandbox?",
+            "a": "11 March 2026.",
+            "lines": 3
+          },
+          {
+            "q": "Why sync ExternalSecrets after a Velero restore?",
+            "a": "The restore recreates backup-time Secret values. The external store may hold newer values.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
