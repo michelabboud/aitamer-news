@@ -1,0 +1,116 @@
+{
+  "slug": "k8s-85",
+  "campaign": "k8s-85",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 85,
+    "title": "Kubernetes from Zero, part 85: scanners and runtime security",
+    "shortTitle": "Scanners and runtime security",
+    "description": "Trivy scans images and clusters. Kubescape checks configuration. Falco watches runtime events. Licenses and CNCF status.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-85-security-scanners-and-runtime/",
+    "source": "src/content/posts/k8s-from-zero-85-security-scanners-and-runtime.md",
+    "tested": "Trivy, Falco, and Kubescape docs opened 25 Dec 2026; no scanner installed",
+    "cluster": "n/a",
+    "rule": "Trivy and Kubescape report findings from artifacts and config. Falco alerts on runtime behaviour. They watch different moments."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-85.jpg",
+    "alt": "Three crates sit under a yellow paper lamp, a slate paper falcon watches from the right, and a cream clipboard rests on the sand.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and facts from Lesson 85.",
+    "boards": [
+      {
+        "title": "Tools",
+        "hint": "25 Dec 2026",
+        "headName": "Name",
+        "headRole": "License and release",
+        "headWhere": "Standing",
+        "rows": [
+          {
+            "name": "Trivy",
+            "role": "Apache-2.0, v0.77.0",
+            "where": "landscape item"
+          },
+          {
+            "name": "Kubescape",
+            "role": "Apache-2.0, v4.0.23",
+            "where": "CNCF incubating"
+          },
+          {
+            "name": "Falco",
+            "role": "Apache-2.0, 0.45.2",
+            "where": "CNCF graduated"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "trivy k8s --report summary",
+            "note": "cluster scan summary"
+          },
+          {
+            "cmd": "kubescape scan deployment.yaml",
+            "note": "manifest scan example"
+          },
+          {
+            "cmd": "kubescape scan",
+            "note": "live cluster scan"
+          },
+          {
+            "cmd": "falco --version",
+            "note": "installed Falco version"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "What does Falco watch?",
+            "a": "Runtime events such as Linux kernel syscalls, plus plugin sources.",
+            "lines": 3
+          },
+          {
+            "q": "What is a Falco rule?",
+            "a": "A condition plus an output string, stored in YAML.",
+            "lines": 3
+          },
+          {
+            "q": "Is Trivy a CNCF graduated project?",
+            "a": "No. The landscape lists it as a catalog item with no CNCF maturity field.",
+            "lines": 3
+          },
+          {
+            "q": "When did Kubescape move to CNCF Incubating?",
+            "a": "13 January 2025.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}

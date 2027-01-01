@@ -1,0 +1,112 @@
+{
+  "slug": "k8s-83",
+  "campaign": "k8s-83",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 83,
+    "title": "Kubernetes from Zero, part 83: service meshes compared",
+    "shortTitle": "Service meshes compared",
+    "description": "Istio, Linkerd, and Cilium service mesh: data planes, licenses, CNCF status, and Linkerd distribution terms.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-83-meshes-compared/",
+    "source": "src/content/posts/k8s-from-zero-83-meshes-compared.md",
+    "tested": "Istio, Linkerd, Cilium, and BEL pages opened 25 Dec 2026; no mesh installed",
+    "cluster": "n/a",
+    "rule": "All three projects are CNCF graduated. They differ in proxy design, data-plane mode, and how stable artifacts are published."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-83.jpg",
+    "alt": "Three paper arcs, coral, yellow, and teal, hang above three small cream boats on layered blue water.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and facts from Lesson 83.",
+    "boards": [
+      {
+        "title": "Meshes",
+        "hint": "25 Dec 2026",
+        "headName": "Name",
+        "headRole": "License and release",
+        "headWhere": "Standing",
+        "rows": [
+          {
+            "name": "Istio",
+            "role": "Apache-2.0, 1.32.2",
+            "where": "CNCF graduated"
+          },
+          {
+            "name": "Linkerd",
+            "role": "Apache-2.0, edge-26.12.5",
+            "where": "CNCF graduated"
+          },
+          {
+            "name": "Cilium",
+            "role": "Apache-2.0, v1.20.6",
+            "where": "CNCF graduated"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl get pods -n istio-system",
+            "note": "Istio control-plane Pods"
+          },
+          {
+            "cmd": "linkerd version",
+            "note": "CLI and control-plane versions"
+          },
+          {
+            "cmd": "cilium status",
+            "note": "Cilium agent health"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Which Istio data plane modes does the overview name?",
+            "a": "Sidecar mode and ambient mode.",
+            "lines": 3
+          },
+          {
+            "q": "Who publishes Linkerd stable release artifacts?",
+            "a": "Vendors. The open source project publishes edge artifacts.",
+            "lines": 3
+          },
+          {
+            "q": "When can a company with 50 or more employees run BEL in production?",
+            "a": "With a paid license covering production and non-production environments.",
+            "lines": 3
+          },
+          {
+            "q": "How does Cilium handle L7 protocols in its mesh docs?",
+            "a": "A proxy such as Envoy parses HTTP, gRPC, and DNS. eBPF handles IP, TCP, and UDP.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
