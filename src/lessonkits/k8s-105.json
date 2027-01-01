@@ -9,7 +9,7 @@
     "description": "Original CKA-style cluster and troubleshooting tasks, a two-hour budget, and solutions. Not real exam items.",
     "url": "https://aitamer.news/posts/k8s-from-zero-105-cka-mock-lab/",
     "source": "src/content/posts/k8s-from-zero-105-cka-mock-lab.md",
-    "tested": "CKA public page opened 25 Dec 2026; mock tasks written for this lesson",
+    "tested": "CKA page and curriculum opened 1 Jan 2027; mock tasks run on kind",
     "cluster": "n/a",
     "rule": "Read the node and the control plane before you rewrite YAML. Original practice tasks, checked with kubectl and the kubelet logs."
   },
@@ -32,74 +32,120 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands from Lesson 105. Original practice, not exam items.",
+    "intro": "Start with nodes, Pods, and events. Then edit the object that is actually broken.",
     "boards": [
       {
-        "title": "Domains",
-        "hint": "public page",
-        "headName": "Item",
-        "headRole": "Role",
-        "headWhere": "Where",
+        "title": "Public CKA domains",
+        "hint": "page opened 1 Jan 2027",
+        "headName": "Domain",
+        "headRole": "Weight",
+        "headWhere": "Source",
         "rows": [
           {
             "name": "Storage",
             "role": "10%",
-            "where": "CKA"
+            "where": "CKA page"
           },
           {
             "name": "Troubleshooting",
             "role": "30%",
-            "where": "CKA"
+            "where": "CKA page"
           },
           {
-            "name": "Workloads",
+            "name": "Workloads and Scheduling",
             "role": "15%",
-            "where": "CKA"
+            "where": "CKA page"
           },
           {
-            "name": "Cluster architecture",
+            "name": "Cluster Architecture, Installation and Configuration",
             "role": "25%",
-            "where": "CKA"
+            "where": "CKA page"
           },
           {
-            "name": "Networking",
+            "name": "Services and Networking",
             "role": "20%",
-            "where": "CKA"
+            "where": "CKA page"
+          },
+          {
+            "name": "Time limit",
+            "role": "2 hours on Kubernetes v1.37",
+            "where": "CKA page"
           }
         ]
       },
       {
-        "title": "Commands",
-        "hint": "cheat sheet",
-        "headName": "Task",
-        "headRole": "Command",
-        "headWhere": "Doc",
+        "title": "Lab notes",
+        "hint": "two-node kind",
+        "headName": "Item",
+        "headRole": "What the lesson says",
+        "headWhere": "Note",
         "rows": [
           {
-            "name": "Nodes",
-            "role": "kubectl get nodes",
-            "where": "Ready"
-          },
-          {
-            "name": "Events",
-            "role": "kubectl get events -A --sort-by=.lastTimestamp",
-            "where": "cluster"
+            "name": "Troubleshooting order",
+            "role": "Pod, then the node, then the control plane",
+            "where": "when an app is down"
           },
           {
             "name": "Drain",
-            "role": "kubectl drain node-1 --ignore-daemonsets --delete-emptydir-data",
-            "where": "maintenance"
+            "role": "On the kind lab cluster, cordon, drain, and uncordon succeeded after the worker name was substituted",
+            "where": "drain only the named node"
+          },
+          {
+            "name": "kubectl top",
+            "role": "Needs Metrics Server; default kind returns Metrics API not available",
+            "where": "Task 7"
+          },
+          {
+            "name": "Gateway API",
+            "role": "A default kind cluster has no gatewayclass resource",
+            "where": "install CRDs first"
+          },
+          {
+            "name": "Upgrade plan",
+            "role": "kind nodes are kubeadm clusters; do not apply an upgrade unless the cluster is yours",
+            "where": "Task 13"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Fifteen original tasks",
+      "hint": "namespace cka-lab unless a task says otherwise",
+      "items": [
+        {
+          "who": "Setup",
+          "what": "Create namespace cka-lab and set it as the current context. Replace sample node names with names from kubectl get nodes."
+        },
+        {
+          "who": "Inspect",
+          "what": "List nodes, Pods in all namespaces, and events sorted by lastTimestamp before you rewrite YAML."
+        },
+        {
+          "who": "Tasks 1 to 2",
+          "what": "Create StorageClass fast with kubernetes.io/no-provisioner and WaitForFirstConsumer, PVC disk, hostPath PV pv-logs with Retain, and PVC logs."
+        },
+        {
+          "who": "Tasks 3 to 7",
+          "what": "Repair a NotReady node, CrashLoopBackOff Deployment api, empty Service endpoints, DNS, and write kubectl top nodes to /tmp/top-nodes.txt."
+        },
+        {
+          "who": "Tasks 8 to 11",
+          "what": "Roll back Deployment web, create HPA web, schedule gpu-sim with required node affinity disk=ssd, and bind ClusterRole node-reader to user jane."
+        },
+        {
+          "who": "Tasks 12 to 15",
+          "what": "Write the etcd snapshot command, run kubeadm upgrade plan, create Gateway lab-gw and HTTPRoute lab-route, then add default-deny and allow-web NetworkPolicies."
+        }
+      ],
+      "note": "These tasks ran on a two-node kind v0.33.0 cluster with Kubernetes v1.37.0."
+    },
     "commandGroups": [
       {
-        "title": "Inspect",
+        "title": "Inspect and setup",
         "commands": [
           {
             "cmd": "kubectl get nodes",
-            "note": "node Ready state"
+            "note": "Ready state; replace sample node names"
           },
           {
             "cmd": "kubectl get pods -A",
@@ -110,37 +156,41 @@
             "note": "recent events"
           },
           {
-            "cmd": "kubectl describe node node-1",
-            "note": "node conditions"
-          },
-          {
             "cmd": "kubectl create namespace cka-lab",
             "note": "practice namespace"
           },
           {
             "cmd": "kubectl config set-context --current --namespace=cka-lab",
             "note": "default namespace"
+          },
+          {
+            "cmd": "kubectl describe node node-1",
+            "note": "substitute a real node name"
+          },
+          {
+            "cmd": "systemctl status kubelet",
+            "note": "typical check on the node"
           }
         ]
       },
       {
-        "title": "Repair and admin",
+        "title": "Drain, repair, and admin",
         "commands": [
           {
             "cmd": "kubectl cordon node-1",
-            "note": "stop new Pods"
+            "note": "stop new Pods on that node"
           },
           {
             "cmd": "kubectl drain node-1 --ignore-daemonsets --delete-emptydir-data",
-            "note": "evict workloads"
+            "note": "DaemonSets stay; EmptyDir data is deleted"
           },
           {
             "cmd": "kubectl uncordon node-1",
-            "note": "allow scheduling"
+            "note": "allow scheduling again"
           },
           {
             "cmd": "kubectl logs deploy/api --previous",
-            "note": "crash logs"
+            "note": "crash logs from the previous container"
           },
           {
             "cmd": "kubectl describe pod -l app=api",
@@ -164,19 +214,19 @@
           },
           {
             "cmd": "kubectl top nodes > /tmp/top-nodes.txt",
-            "note": "node usage"
+            "note": "needs Metrics Server"
           },
           {
             "cmd": "kubectl rollout undo deployment/web",
-            "note": "rollback"
+            "note": "restore the previous ReplicaSet"
           },
           {
             "cmd": "kubectl rollout status deployment/web",
-            "note": "wait"
+            "note": "wait for rollback"
           },
           {
             "cmd": "kubectl autoscale deployment web --min=2 --max=5 --cpu-percent=70",
-            "note": "HPA"
+            "note": "HPA; Deployment needs CPU requests"
           },
           {
             "cmd": "kubectl create clusterrole node-reader --verb=get,list --resource=nodes",
@@ -184,15 +234,15 @@
           },
           {
             "cmd": "kubectl create clusterrolebinding jane-nodes --clusterrole=node-reader --user=jane",
-            "note": "bind user"
+            "note": "bind user jane"
           },
           {
             "cmd": "kubeadm upgrade plan",
-            "note": "upgrade targets"
+            "note": "record the target version; do not apply unless the cluster is yours"
           },
           {
             "cmd": "kubectl get gatewayclass",
-            "note": "Gateway classes"
+            "note": "fails on default kind until Gateway API CRDs exist"
           },
           {
             "cmd": "kubectl get gateway,httproute",
@@ -204,7 +254,7 @@
           },
           {
             "cmd": "kubectl get deploy,hpa,gateway,httproute,netpol",
-            "note": "final check"
+            "note": "verify"
           },
           {
             "cmd": "kubectl auth can-i list nodes --as=jane",
@@ -215,24 +265,39 @@
     ]
   },
   "homework": {
-    "intro": "These homework questions refer to the original practice lab in Lesson 105.",
+    "intro": "These tasks ran on a two-node kind v0.33.0 cluster with Kubernetes v1.37.0. Replace sample node names with names from kubectl get nodes.",
     "sections": [
       {
         "title": "Mock lab",
         "exercises": [
           {
             "q": "Are these tasks real CKA exam questions?",
-            "a": "No. They are 100% original practice exercises written for aitamer.news.",
+            "a": "They are 100% original practice exercises written for aitamer.news. They are not real CNCF or Linux Foundation exam questions, and they are not taken from any exam simulator.",
             "lines": 3
           },
           {
-            "q": "Which public CKA domain has the largest weight?",
-            "a": "Troubleshooting, 30%.",
+            "q": "Which public CKA domain has the largest weight, and how long is the exam?",
+            "a": "Troubleshooting, 30%. The public page describes a two-hour performance exam on Kubernetes v1.37.",
             "lines": 3
           },
           {
             "q": "What should you inspect first when a node is NotReady?",
-            "a": "Node conditions and whether the kubelet is running.",
+            "a": "kubectl describe node, then whether the kubelet is running. A typical check on the node is systemctl status kubelet.",
+            "lines": 3
+          },
+          {
+            "q": "What happened on the kind lab cluster when cordon, drain, and uncordon ran?",
+            "a": "Those commands succeeded against the worker node after the name was substituted.",
+            "lines": 2
+          },
+          {
+            "q": "What does kubectl top return on a default kind cluster?",
+            "a": "A default kind cluster returns Metrics API not available. kubectl top needs Metrics Server.",
+            "lines": 2
+          },
+          {
+            "q": "What must exist before Gateway lab-gw can be created?",
+            "a": "Install the Gateway API CRDs first. A default kind cluster has no gatewayclass resource. Then use an existing GatewayClass.",
             "lines": 3
           }
         ]

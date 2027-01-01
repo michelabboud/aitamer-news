@@ -9,7 +9,7 @@
     "description": "Fifteen original CKAD-style practice tasks, a two-hour time budget, and solutions. Not real exam items.",
     "url": "https://aitamer.news/posts/k8s-from-zero-104-ckad-mock-lab/",
     "source": "src/content/posts/k8s-from-zero-104-ckad-mock-lab.md",
-    "tested": "CKAD public page opened 25 Dec 2026; mock tasks written for this lesson",
+    "tested": "CKAD page and curriculum opened 1 Jan 2027; mock tasks run on kind",
     "cluster": "n/a",
     "rule": "Treat this as original practice. Work the namespace first, verify every object, and keep eight minutes in reserve."
   },
@@ -32,67 +32,113 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands from Lesson 104. Original practice, not exam items.",
+    "intro": "Work in namespace ckad-lab, generate YAML, and verify with kubectl get. These fifteen tasks are original practice.",
     "boards": [
       {
-        "title": "Domains",
-        "hint": "public page",
-        "headName": "Item",
-        "headRole": "Role",
-        "headWhere": "Where",
+        "title": "Public CKAD domains",
+        "hint": "page opened 1 Jan 2027",
+        "headName": "Domain",
+        "headRole": "Weight",
+        "headWhere": "Source",
         "rows": [
           {
-            "name": "Design and Build",
+            "name": "Application Design and Build",
             "role": "20%",
-            "where": "CKAD"
+            "where": "CKAD page"
           },
           {
-            "name": "Deployment",
+            "name": "Application Deployment",
             "role": "20%",
-            "where": "CKAD"
+            "where": "CKAD page"
           },
           {
-            "name": "Observability",
+            "name": "Application Observability and Maintenance",
             "role": "15%",
-            "where": "CKAD"
+            "where": "CKAD page"
           },
           {
-            "name": "Environment",
+            "name": "Application Environment, Configuration and Security",
             "role": "25%",
-            "where": "CKAD"
+            "where": "CKAD page"
           },
           {
-            "name": "Networking",
+            "name": "Services and Networking",
             "role": "20%",
-            "where": "CKAD"
+            "where": "CKAD page"
+          },
+          {
+            "name": "Time limit",
+            "role": "2 hours on Kubernetes v1.37",
+            "where": "CKAD page"
           }
         ]
       },
       {
-        "title": "Commands",
-        "hint": "cheat sheet",
-        "headName": "Task",
-        "headRole": "Command",
-        "headWhere": "Doc",
+        "title": "Lab notes",
+        "hint": "kind v0.33.0, Kubernetes v1.37.0",
+        "headName": "Item",
+        "headRole": "What the lesson says",
+        "headWhere": "Note",
         "rows": [
           {
             "name": "Namespace",
-            "role": "kubectl create namespace ckad-lab",
-            "where": "setup"
+            "role": "Work in ckad-lab unless a task says otherwise",
+            "where": "wrong namespace scores nothing"
           },
           {
-            "name": "Context",
-            "role": "kubectl config set-context --current --namespace=ckad-lab",
-            "where": "setup"
+            "name": "Time budget",
+            "role": "Fifteen tasks in 120 minutes is eight minutes each",
+            "where": "keep 10 minutes for checks"
           },
           {
-            "name": "Verify",
-            "role": "kubectl get deploy,po,svc,ing,netpol,cm,secret,sa,role,rolebinding,pvc,cronjob,quota",
-            "where": "end"
+            "name": "Task 12 image",
+            "role": "nginxinc/nginx-unprivileged:1.27 with runAsNonRoot, UID 101",
+            "where": "stock nginx:1.27 starts as root"
+          },
+          {
+            "name": "Ingress",
+            "role": "A default kind cluster has no Ingress controller",
+            "where": "Task 15"
+          },
+          {
+            "name": "NetworkPolicy",
+            "role": "Confirm enforcement on the CNI your practice cluster uses",
+            "where": "Task 15"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Fifteen original tasks",
+      "hint": "namespace ckad-lab",
+      "items": [
+        {
+          "who": "Setup",
+          "what": "Create namespace ckad-lab and set it as the current context namespace before the mock tasks."
+        },
+        {
+          "who": "Tasks 1 to 4",
+          "what": "Create Pod ledger with nginx:1.27 and busybox:1.36, Pod migrate with an init container, PVC data and Pod writer, and CronJob nightly."
+        },
+        {
+          "who": "Tasks 5 to 8",
+          "what": "Roll Deployment web from nginx:1.26 to nginx:1.27, add canary web-canary, add a readiness probe, and write the last 20 log lines to /tmp/web.log."
+        },
+        {
+          "who": "Tasks 9 to 11",
+          "what": "Mount ConfigMap app-config, recreate ledger with Secret db-pass at /etc/db, and bind Role pod-reader to ServiceAccount reader."
+        },
+        {
+          "who": "Task 12",
+          "what": "Create Pod locked using nginxinc/nginx-unprivileged:1.27 with runAsNonRoot: true, runAsUser: 101, and allowPrivilegeEscalation: false."
+        },
+        {
+          "who": "Tasks 13 to 15",
+          "what": "Create ResourceQuota lab-quota, confirm ClusterIP Service web, then add NetworkPolicy web-allow and Ingress web for host web.lab.local."
+        }
+      ],
+      "note": "These tasks ran on a kind v0.33.0 cluster with Kubernetes v1.37.0."
+    },
     "commandGroups": [
       {
         "title": "Setup",
@@ -103,7 +149,7 @@
           },
           {
             "cmd": "kubectl config set-context --current --namespace=ckad-lab",
-            "note": "default namespace"
+            "note": "default namespace for later commands"
           },
           {
             "cmd": "kubectl get ns",
@@ -112,15 +158,15 @@
         ]
       },
       {
-        "title": "Tasks",
+        "title": "Task commands",
         "commands": [
           {
             "cmd": "kubectl run ledger --image=nginx:1.27 --dry-run=client -o yaml > ledger.yaml",
-            "note": "generate Pod YAML"
+            "note": "generate Pod YAML, then add container sync"
           },
           {
             "cmd": "kubectl create cronjob nightly --image=busybox:1.36 --schedule=\"0 2 * * *\" -- date",
-            "note": "CronJob"
+            "note": "CronJob nightly at 02:00"
           },
           {
             "cmd": "kubectl create deployment web --image=nginx:1.26 --replicas=3",
@@ -135,8 +181,16 @@
             "note": "wait for rollout"
           },
           {
+            "cmd": "kubectl rollout history deployment/web",
+            "note": "shows the revision"
+          },
+          {
             "cmd": "kubectl logs deploy/web --tail=20 > /tmp/web.log",
-            "note": "save logs"
+            "note": "save the last 20 log lines"
+          },
+          {
+            "cmd": "wc -l /tmp/web.log",
+            "note": "confirm the log file"
           },
           {
             "cmd": "kubectl create configmap app-config --from-literal=MODE=lab",
@@ -159,12 +213,16 @@
             "note": "bind Role"
           },
           {
+            "cmd": "kubectl auth can-i list pods --as=system:serviceaccount:ckad-lab:reader",
+            "note": "RBAC check"
+          },
+          {
             "cmd": "kubectl create quota lab-quota --hard=pods=10,requests.cpu=2",
             "note": "ResourceQuota"
           },
           {
             "cmd": "kubectl expose deployment web --port=80 --target-port=80 --name=web",
-            "note": "ClusterIP"
+            "note": "ClusterIP if Service web is missing"
           },
           {
             "cmd": "kubectl get networkpolicy",
@@ -176,32 +234,47 @@
           },
           {
             "cmd": "kubectl get deploy,po,svc,ing,netpol,cm,secret,sa,role,rolebinding,pvc,cronjob,quota",
-            "note": "final check"
+            "note": "verify the set"
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "These homework questions refer to the original practice lab in Lesson 104.",
+    "intro": "These fifteen original tasks ran on a kind v0.33.0 cluster with Kubernetes v1.37.0. They are original practice for this lesson.",
     "sections": [
       {
         "title": "Mock lab",
         "exercises": [
           {
             "q": "Are the fifteen tasks real CKAD exam questions?",
-            "a": "No. They are 100% original practice exercises written for aitamer.news.",
+            "a": "They are 100% original practice exercises written for aitamer.news. They are not real CNCF or Linux Foundation exam questions, and they are not taken from any exam simulator.",
             "lines": 3
           },
           {
-            "q": "How long is the public CKAD exam, and which Kubernetes version did the page list on 25 December 2026?",
-            "a": "2 hours, Kubernetes v1.37.",
-            "lines": 3
+            "q": "How long is the public CKAD exam, and which Kubernetes version did the page list on 1 January 2027?",
+            "a": "2 hours, on Kubernetes v1.37.",
+            "lines": 2
           },
           {
             "q": "Why set the namespace on the current context?",
-            "a": "A correct object in the wrong namespace does not meet the task.",
+            "a": "A correct object in the wrong namespace scores nothing on a practice cluster either.",
+            "lines": 2
+          },
+          {
+            "q": "Which image does Task 12 use for Pod locked, and why not stock nginx:1.27?",
+            "a": "nginxinc/nginx-unprivileged:1.27, with runAsNonRoot: true, runAsUser: 101, and allowPrivilegeEscalation: false. The stock nginx:1.27 image starts as root and then fails to create /var/cache/nginx when forced to UID 101.",
             "lines": 3
+          },
+          {
+            "q": "What does a default kind cluster lack for Task 15 Ingress?",
+            "a": "A default kind cluster has no Ingress controller. Confirm NetworkPolicy enforcement on the CNI your practice cluster uses.",
+            "lines": 3
+          },
+          {
+            "q": "After a requests.cpu quota exists, what happens to a new Pod without CPU requests?",
+            "a": "A new Pod without CPU requests is rejected.",
+            "lines": 2
           }
         ]
       }

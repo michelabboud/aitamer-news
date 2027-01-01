@@ -9,7 +9,7 @@
     "description": "Compare Kyverno, OPA Gatekeeper, and Kubewarden by language, license, CNCF status, and how each tool reports policy results.",
     "url": "https://aitamer.news/posts/k8s-from-zero-86-policy-tooling/",
     "source": "src/content/posts/k8s-from-zero-86-policy-tooling.md",
-    "tested": "Kyverno, Gatekeeper, Kubewarden and CNCF pages opened 25 Dec 2026; no engine installed",
+    "tested": "Engines installed on kind 1 Jan 2027; Kyverno CEL policy reported",
     "cluster": "n/a",
     "rule": "Pick one policy engine, write rules in its language, report first, then enforce."
   },
@@ -32,85 +32,142 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Policy tools from Lesson 86.",
+    "intro": "Kyverno, Gatekeeper, and Kubewarden each use a different policy language and a different place to record findings.",
     "boards": [
       {
-        "title": "Engines",
-        "hint": "25 Dec 2026",
+        "title": "Engines on 1 January 2027",
+        "hint": "public record",
         "headName": "Tool",
         "headRole": "Language",
         "headWhere": "CNCF status",
         "rows": [
           {
-            "name": "Kyverno",
+            "name": "Kyverno v1.20.0",
             "role": "YAML and CEL",
             "where": "Graduated, 16 March 2026"
           },
           {
-            "name": "Gatekeeper",
-            "role": "Rego",
+            "name": "OPA Gatekeeper v3.24.0",
+            "role": "Rego in a ConstraintTemplate",
             "where": "OPA graduated, 29 January 2021"
           },
           {
-            "name": "Kubewarden",
+            "name": "Kubewarden controller v1.40.0",
             "role": "WebAssembly modules",
-            "where": "Sandbox, 17 June 2022"
+            "where": "Sandbox, accepted 17 June 2022"
+          }
+        ]
+      },
+      {
+        "title": "Report first",
+        "hint": "same team-label rule",
+        "headName": "Tool",
+        "headRole": "Report mode",
+        "headWhere": "Where a finding lives",
+        "rows": [
+          {
+            "name": "Kyverno ValidatingPolicy",
+            "role": "validationActions: [Audit]",
+            "where": "PolicyReport and ClusterPolicyReport"
+          },
+          {
+            "name": "Gatekeeper K8sRequiredLabels",
+            "role": "enforcementAction: dryrun",
+            "where": "constraint status, audit logs, metrics"
+          },
+          {
+            "name": "Kubewarden ClusterAdmissionPolicy",
+            "role": "mode: monitor",
+            "where": "policy-server traces; OpenReports Report objects"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "kind, 1 January 2027",
+      "items": [
+        {
+          "who": "plain kind",
+          "what": "Each get command printed the server doesn't have a resource type."
+        },
+        {
+          "who": "Kyverno v1.20.0",
+          "what": "The install still registered the ClusterPolicy CRD and warned that ClusterPolicy is deprecated. kubectl get validatingpolicy listed require-team-label. kubectl get policyreport -A listed failures for Pods without a team label."
+        },
+        {
+          "who": "Gatekeeper v3.24.0",
+          "what": "After the required-labels ConstraintTemplate was installed, kubectl get constraints listed pods-must-have-team with dryrun."
+        },
+        {
+          "who": "Kubewarden v1.40.0",
+          "what": "The old v1alpha2 sample failed with spec.mutating: Required value. The v1 ClusterAdmissionPolicy was accepted."
+        }
+      ],
+      "note": "As of Kyverno v1.19, ClusterPolicy is deprecated. The CEL migration guide says those legacy types will be removed in v1.20. New rules belong in ValidatingPolicy and the other policies.kyverno.io types."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Commands from this lesson",
         "commands": [
           {
             "cmd": "kubectl get validatingpolicy",
-            "note": "Kyverno ValidatingPolicy objects"
+            "note": "List Kyverno ValidatingPolicy objects, if that API is installed."
           },
           {
             "cmd": "kubectl get constraints",
-            "note": "Gatekeeper constraints"
+            "note": "List Gatekeeper constraints, if that API is installed."
           },
           {
             "cmd": "kubectl get clusteradmissionpolicy",
-            "note": "Kubewarden cluster policies"
+            "note": "List Kubewarden cluster admission policies, if that API is installed."
           },
           {
             "cmd": "kubectl get policyreport -A",
-            "note": "Kyverno reports in every namespace"
+            "note": "List PolicyReport objects in every namespace."
           },
           {
             "cmd": "kubectl get clusterpolicyreport",
-            "note": "reports for cluster-scoped objects"
+            "note": "List ClusterPolicyReport objects for cluster-scoped resources."
           }
         ]
       }
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No policy engine was installed for this lesson.",
+    "intro": "On 1 January 2027 the lab installed Kyverno v1.20.0, Gatekeeper v3.24.0, and Kubewarden Admission Controller v1.40.0 on kind. The Kyverno ValidatingPolicy wrote PolicyReport failures for Pods that lacked a team label.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
-            "q": "Which policy language does Gatekeeper use?",
-            "a": "Rego, inside a ConstraintTemplate. A Constraint supplies the match and the parameters.",
+            "q": "Which policy language does each of the three tools use?",
+            "a": "Kyverno uses YAML and CEL. Gatekeeper uses Rego inside a ConstraintTemplate. Kubewarden runs WebAssembly modules.",
             "lines": 3
           },
           {
-            "q": "On 25 December 2026, what CNCF maturity did Kubewarden have?",
-            "a": "Sandbox, accepted 17 June 2022.",
-            "lines": 2
-          },
-          {
-            "q": "What does Kubewarden mode monitor do?",
-            "a": "The policy accepts every request and still records what protect mode would have done.",
+            "q": "What did the Kyverno v1.20.0 install do with ClusterPolicy on 1 January 2027?",
+            "a": "It still registered the ClusterPolicy CRD and warned that ClusterPolicy is deprecated. New rules belong in ValidatingPolicy and the other policies.kyverno.io types.",
             "lines": 3
           },
           {
-            "q": "Why run a rule in report mode before deny?",
-            "a": "Reports list objects that would fail, so you can fix workloads or write a narrow exception before the same rule rejects writes.",
+            "q": "What does Kyverno validationActions: [Audit] do on the require-team-label ValidatingPolicy?",
+            "a": "The CEL ValidatingPolicy runs in audit. The lab listed PolicyReport failures for Pods without a team label.",
+            "lines": 3
+          },
+          {
+            "q": "What does Kubewarden mode monitor do, and what happens if you omit mode?",
+            "a": "Monitor accepts every request and still records what protect mode would have done. If you omit mode, it defaults to protect.",
+            "lines": 3
+          },
+          {
+            "q": "After Gatekeeper v3.24.0 and the required-labels ConstraintTemplate were installed, what did kubectl get constraints list?",
+            "a": "pods-must-have-team with dryrun. dryrun records violations and does not reject the write.",
+            "lines": 3
+          },
+          {
+            "q": "Why run a rule in report mode before deny, Enforce, or protect?",
+            "a": "Day one: report. List every object that would fail. Fix the workloads, or write a narrow exception. Then switch the same rule to deny, Enforce, or protect.",
             "lines": 3
           }
         ]

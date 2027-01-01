@@ -32,44 +32,95 @@
     "urlLabel": "Series page"
   },
   "cheatsheet": {
-    "intro": "Commands and facts from Lesson 83.",
+    "intro": "Istio, Linkerd, and Cilium service mesh differ in data plane, proxy design, and how stable artifacts are published.",
     "boards": [
       {
         "title": "Meshes",
         "hint": "25 Dec 2026",
         "headName": "Name",
-        "headRole": "License and release",
-        "headWhere": "Standing",
+        "headRole": "Data plane",
+        "headWhere": "Standing and release",
         "rows": [
           {
             "name": "Istio",
-            "role": "Apache-2.0, 1.32.2",
-            "where": "CNCF graduated"
+            "role": "Envoy sidecar or ambient node proxy",
+            "where": "CNCF graduated, Apache-2.0, 1.32.2"
           },
           {
             "name": "Linkerd",
-            "role": "Apache-2.0, edge-26.12.5",
-            "where": "CNCF graduated"
+            "role": "Rust micro-proxy per workload",
+            "where": "CNCF graduated, Apache-2.0, edge-26.12.5"
           },
           {
             "name": "Cilium",
-            "role": "Apache-2.0, v1.20.6",
-            "where": "CNCF graduated"
+            "role": "eBPF on the node, Envoy for L7",
+            "where": "CNCF graduated, Apache-2.0, v1.20.6"
+          }
+        ]
+      },
+      {
+        "title": "Linkerd artifacts",
+        "hint": "opened 25 Dec 2026",
+        "headName": "Item",
+        "headRole": "What the lesson records",
+        "headWhere": "Source",
+        "rows": [
+          {
+            "name": "edge release",
+            "role": "latest edge release edge-26.12.5; edge releases remain the open source artifacts",
+            "where": "Linkerd releases page"
+          },
+          {
+            "name": "stable artifacts",
+            "role": "as of February 2024 the open source project no longer provides stable release artifacts; vendors create stable artifacts",
+            "where": "Linkerd releases page"
+          },
+          {
+            "name": "BEL",
+            "role": "anyone can download BEL; BEL requires a license key",
+            "where": "Buoyant Enterprise for Linkerd FAQ"
           }
         ]
       }
     ],
+    "steps": {
+      "title": "Try it on paper",
+      "hint": "commands were not run",
+      "items": [
+        {
+          "who": "kubectl get pods -n istio-system",
+          "what": "Lists Istio control-plane Pods if that namespace exists. On kubectl v1.38.0, a missing istio-system namespace still prints No resources found and exits 0."
+        },
+        {
+          "who": "kubectl get ns istio-system",
+          "what": "Confirm whether the istio-system namespace exists."
+        },
+        {
+          "who": "linkerd version",
+          "what": "Print the Linkerd CLI version and, if the mesh is installed, the control-plane version."
+        },
+        {
+          "who": "cilium status",
+          "what": "Print Cilium agent status on the current cluster."
+        }
+      ],
+      "note": "This lesson did not install a mesh. The paper commands were not run. This lesson did not measure latency or memory."
+    },
     "commandGroups": [
       {
-        "title": "Commands",
+        "title": "Try it on paper",
         "commands": [
           {
             "cmd": "kubectl get pods -n istio-system",
-            "note": "Istio control-plane Pods"
+            "note": "Istio control-plane Pods; a missing istio-system namespace still prints No resources found and exits 0 on kubectl v1.38.0"
+          },
+          {
+            "cmd": "kubectl get ns istio-system",
+            "note": "confirm the namespace exists"
           },
           {
             "cmd": "linkerd version",
-            "note": "CLI and control-plane versions"
+            "note": "CLI version and, if the mesh is installed, the control-plane version"
           },
           {
             "cmd": "cilium status",
@@ -80,29 +131,39 @@
     ]
   },
   "homework": {
-    "intro": "Answer from the lesson. No cluster tool was installed for this lesson.",
+    "intro": "Cited pages were opened on 25 December 2026. No mesh was installed, and the paper commands were not run.",
     "sections": [
       {
         "title": "Check your understanding",
         "exercises": [
           {
             "q": "Which Istio data plane modes does the overview name?",
-            "a": "Sidecar mode and ambient mode.",
+            "a": "Sidecar mode, which deploys an Envoy proxy with each Pod, and ambient mode, which uses a per-node Layer 4 proxy and optionally a per-namespace Envoy proxy for Layer 7 features.",
             "lines": 3
           },
           {
             "q": "Who publishes Linkerd stable release artifacts?",
-            "a": "Vendors. The open source project publishes edge artifacts.",
+            "a": "Vendors create stable artifacts. As of February 2024 the open source project no longer provides stable release artifacts. Edge releases remain the open source artifacts.",
             "lines": 3
           },
           {
-            "q": "When can a company with 50 or more employees run BEL in production?",
-            "a": "With a paid license covering production and non-production environments.",
+            "q": "When may a company with 50 or more employees use BEL in production?",
+            "a": "Production use at that size requires a paid license. Companies with 50 or more employees may evaluate BEL in non-production. Companies with fewer than 50 employees can run BEL for free, including production, without support.",
             "lines": 3
           },
           {
             "q": "How does Cilium handle L7 protocols in its mesh docs?",
-            "a": "A proxy such as Envoy parses HTTP, gRPC, and DNS. eBPF handles IP, TCP, and UDP.",
+            "a": "Cilium uses eBPF for IP, TCP, and UDP, and a proxy such as Envoy for HTTP, gRPC, and DNS.",
+            "lines": 3
+          },
+          {
+            "q": "On kubectl v1.38.0, what does kubectl get pods -n istio-system print when the istio-system namespace is missing?",
+            "a": "It still prints No resources found and exits 0. Confirm the namespace with kubectl get ns istio-system.",
+            "lines": 3
+          },
+          {
+            "q": "Which releases were checked on 25 December 2026?",
+            "a": "Istio 1.32.2 (17 December 2026). Linkerd latest edge release edge-26.12.5. Cilium v1.20.6 (17 December 2026). All three were CNCF graduated and Apache-2.0.",
             "lines": 3
           }
         ]
