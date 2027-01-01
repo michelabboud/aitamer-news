@@ -14,7 +14,7 @@ author: desk-bot
 wildness:
   rating: 2
   verified: "Ran kind v0.33.0, built node v1.38.0, kubectl v1.38.0 on 1 Jan 2027"
-  claimed: "DRA, gang scheduling and Dynamic Pods come from the v1.38 notes; we did not run them"
+  claimed: "DRA, gang scheduling and Dynamic Pods are cited from the v1.38 notes and left unrun"
 verdict: "Upgrade one minor at a time, drop removed feature gates, and treat pod-level resources and stricter IP checks as the changes you will meet first."
 sources:
   - title: "Kubernetes v1.38: The Lotus of the Heart (Kubernetes blog)"
@@ -105,7 +105,7 @@ sources:
 
 **Reading time:** about 25 minutes. **Lab:** about 20 minutes on a kind cluster.
 
-This is a standalone special in the Kubernetes from Zero series. It is not a numbered lesson. [Part 33](https://aitamer.news/posts/k8s-from-zero-33-cluster-upgrades/) already covered one-minor-at-a-time upgrades. Kubernetes v1.38.0, named The Lotus of the Heart, shipped on 16 December 2026 ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), [1.38 release page](https://kubernetes.io/releases/1.38/)). The release notes count 69 enhancements: 12 Stable, 28 Beta and 29 Alpha. This episode picks the changes a from-zero reader will actually meet: Pod-level resources, stricter IP checks, kubectl and kuberc, removals, and the upgrade notes that can stop a cluster from coming back.
+This is a standalone special in the Kubernetes from Zero series. It sits outside the numbered lessons. [Part 33](https://aitamer.news/posts/k8s-from-zero-33-cluster-upgrades/) already covered one-minor-at-a-time upgrades. Kubernetes v1.38.0, named The Lotus of the Heart, shipped on 16 December 2026 ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), [1.38 release page](https://kubernetes.io/releases/1.38/)). The release notes count 69 enhancements: 12 Stable, 28 Beta and 29 Alpha. This episode picks the changes a from-zero reader will actually meet: Pod-level resources, stricter IP checks, kubectl and kuberc, removals, and the upgrade notes that can stop a cluster from coming back.
 
 The official 1.38 tracking board is named on the [sig-release links page](https://raw.githubusercontent.com/kubernetes/sig-release/master/releases/release-1.38/links.md). That GitHub project page asked for a login when we opened it on 1 January 2027, so the Stable KEP list below comes from the [enhancements v1.38 milestone](https://github.com/kubernetes/enhancements/milestone/40) and the matching [issue search](https://github.com/kubernetes/enhancements/issues?q=is%3Aissue+milestone%3Av1.38). The issue search lists the same 12 Stable items as the release blog.
 
@@ -121,7 +121,7 @@ You will read the headline GA, Beta and Alpha work, the removals and deprecation
 
 The docs mark the feature Stable since v1.38 and locked: setting the `PodLevelResources` gate is ignored. A Pod-level request must be at least the aggregate request of the containers. For CPU and memory, no single container limit may exceed the Pod-level limit, while the sum of container limits may. Pod-level values take precedence for scheduling, QoS class and Pod cgroup enforcement.
 
-In-place resize of those Pod-level CPU and memory values is also Stable in 1.38 ([resize Pod resources](https://kubernetes.io/docs/tasks/configure-pod-container/resize-pod-resources/)). [Part 25](https://aitamer.news/posts/k8s-from-zero-25-autoscaling-pods/) already resized container resources in place. The Pod-level path uses the same `resize` subresource. The docs say resizing needs a runtime that implements `UpdatePodSandboxResources`, which containerd and CRI-O do. Once `spec.resources` is set, you cannot remove it.
+In-place resize of those Pod-level CPU and memory values is Stable in 1.38 according to the release blog, the [resize Pod resources](https://kubernetes.io/docs/tasks/configure-pod-container/resize-pod-resources/) page, and the [feature-gates](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) table, which marks `InPlacePodLevelResourcesVerticalScaling` Stable from 1.38. One bullet in [CHANGELOG-1.38](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md) says that feature became GA in Kubernetes 1.37. Treat the blog, the task docs and the feature-gates table as the reader source for the 1.38 graduation. [Part 25](https://aitamer.news/posts/k8s-from-zero-25-autoscaling-pods/) already resized container resources in place. The Pod-level path uses the same `resize` subresource. The docs say resizing needs a runtime that implements `UpdatePodSandboxResources`, which containerd and CRI-O do. Once `spec.resources` is set, you cannot remove it.
 
 On Linux nodes that use `LimitedSwap`, the kubelet now derives swap limits for Pods with pod-level resources from the Pod memory settings. A Pod whose pod-level memory request equals its memory limit gets no swap, even if a container asks for less memory than its own limit ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/)). Check those workloads before you upgrade.
 
@@ -133,13 +133,13 @@ The release blog lists 12 Stable enhancements. Besides the two Pod-level items, 
 
 **DRA partitionable devices, consumable capacity and device binding conditions.** Dynamic Resource Allocation can advertise partitions of a device, let unrelated claims share capacity on one device, and wait to bind a Pod until a device reports that it is ready. `DRAPartitionableDevices` is locked on. The KEPs are [#4815](https://github.com/kubernetes/enhancements/issues/4815), [#5075](https://github.com/kubernetes/enhancements/issues/5075) and [#5007](https://github.com/kubernetes/enhancements/issues/5007). This episode only names the graduation.
 
-**Streaming lists for informers.** Informers can fill from a watch on the API server cache and finish with a bookmark, instead of paging lists from etcd. `WatchList` and `WatchListClient` are locked on ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), KEP [#3157](https://github.com/kubernetes/enhancements/issues/3157)). [Part 31](https://aitamer.news/posts/k8s-from-zero-31-api-machinery-and-admission/) is the place to reread how clients talk to the API server.
+**Streaming lists for informers.** Informers open a watch that is fulfilled from the API server watch cache and finish with a bookmark. They no longer page through the data from etcd. `WatchList` and `WatchListClient` are locked on ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), KEP [#3157](https://github.com/kubernetes/enhancements/issues/3157)). [Part 31](https://aitamer.news/posts/k8s-from-zero-31-api-machinery-and-admission/) is the place to reread how clients talk to the API server.
 
 **WebSocket streaming in kubectl.** `kubectl exec`, `attach`, `cp` and `port-forward` try WebSockets first and fall back to SPDY. The API server and kubelet gates are locked on (KEP [#4006](https://github.com/kubernetes/enhancements/issues/4006)). [Part 5](https://aitamer.news/posts/k8s-from-zero-05-kubectl-essentials/) is the kubectl basics lesson.
 
 **kuberc is Stable.** Preferences live in `kubectl.config.k8s.io/v1`. Files that still use `v1alpha1` or `v1beta1` are read and marked deprecated ([kuberc docs](https://kubernetes.io/docs/reference/kubectl/kuberc/), KEP [#3104](https://github.com/kubernetes/enhancements/issues/3104)). [Part 23](https://aitamer.news/posts/k8s-from-zero-23-kubectl-power-tools/) introduced kuberc while it was still Beta, and its sample file still uses `v1beta1`. New files should use `v1`.
 
-**Strict IP and CIDR validation.** Leading-zero IPv4 addresses, IPv4-mapped IPv6 addresses such as `::ffff:1.2.3.4`, and ambiguous CIDRs are rejected. The `StrictIPCIDRValidation` gate is Stable. Existing stored values keep working until an update touches them. Write `5.6.7.8`, never `05.06.07.08` ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), KEP [#4858](https://github.com/kubernetes/enhancements/issues/4858)). Search `dnsConfig.nameservers`, `hostAliases`, `loadBalancerSourceRanges` and `clusterIPs` before you upgrade.
+**Strict IP and CIDR validation.** Leading-zero IPv4 addresses, IPv4-mapped IPv6 addresses such as `::ffff:1.2.3.4`, and ambiguous CIDRs are rejected. The `StrictIPCIDRValidation` gate is Stable. Existing stored values keep working until an update touches them. Write the canonical form `5.6.7.8` ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), KEP [#4858](https://github.com/kubernetes/enhancements/issues/4858)). Search `dnsConfig.nameservers`, `hostAliases`, `loadBalancerSourceRanges` and `clusterIPs` before you upgrade.
 
 The other Stable items on the blog and the milestone are future conformance-test marking, publishing ktesting, and moving kubernetes-mixin to the kubernetes-sigs organisation. They matter to contributors more than to a first cluster.
 
@@ -158,7 +158,7 @@ Other Beta items from the blog that touch earlier lessons:
 
 Alpha items a from-zero reader should recognise, without turning them on in a first lab:
 
-- Dynamic Pods: with `DynamicContainers`, you can add and remove regular containers on eligible running Linux Pods through `pods/dynamic`. A second gate, `DynamicNodeLocalEphemeralVolumes`, extends that to `emptyDir`, `configMap` and `secret`. Update on `pods/dynamic` is not granted by the default `admin`, `edit` or `view` roles ([CHANGELOG-1.38](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md)).
+- Dynamic Pods: with `DynamicContainers`, you can add and remove regular containers on eligible running Linux Pods through `pods/dynamic`. A second gate, `DynamicNodeLocalEphemeralVolumes`, extends that to node-local ephemeral volumes. The release blog names `emptyDir`, `configMap` and `secret`. The changelog also lists `projected` and `image`. The default `admin`, `edit` and `view` roles omit update on `pods/dynamic` ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), [CHANGELOG-1.38](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md)).
 - Per-container `ulimits` in the container SecurityContext.
 - API server authentication to admission webhooks with a short-lived bound token.
 - Workload-aware scheduling for Deployments behind `WorkloadWithDeployment`. Gang scheduling in that Alpha requires the `Recreate` strategy.
@@ -173,7 +173,7 @@ The [deprecated API migration guide](https://kubernetes.io/docs/reference/using-
 
 **Feature gates removed.** A batch of gates for long-stable features was removed. The blog names `DynamicResourceAllocation`, `NodeSwap`, `SeparateTaintEvictionController`, `PodSchedulingReadiness`, `MatchLabelKeysInPodAffinity`, `RelaxedEnvironmentVariableValidation`, `CustomResourceFieldSelectors`, `CRDValidationRatcheting`, `ExecProbeTimeout`, `SystemdWatchdog`, `KubeletTracing` and `SupplementalGroupsPolicy`. The features stay. The switches are gone. If a component config still sets one of those gates, take it out before you upgrade. The tagged [CHANGELOG-1.38](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md) and the [master copy](https://raw.githubusercontent.com/kubernetes/kubernetes/master/CHANGELOG/CHANGELOG-1.38.md) both say `DynamicResourceAllocation` had been locked on since v1.35 and is now unconditionally enabled. The live [feature-gates](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) table we opened the same day still listed `DynamicResourceAllocation` as Stable from 1.35 with an empty removal version, so treat the changelog and the release blog as the upgrade source for that gate. [Part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) is the taint lesson; taint eviction stays, and can still be turned off with `--controllers=-taint-eviction-controller`. [Part 35](https://aitamer.news/posts/k8s-from-zero-35-crds-and-operators/) is the CRD lesson; field selectors and validation ratcheting stay on.
 
-**IPVS is not a 1.38 removal.** The [virtual IPs page](https://kubernetes.io/docs/reference/networking/virtual-ips/) says `ipvs` mode has been deprecated since v1.35, will be disabled by default from v1.40 unless `KubeProxyIPVS` is set, and will be removed in v1.43. In Kubernetes 1.38 the default kube-proxy mode is still `iptables`. A future release will change that default to `nftables`. [Part 8](https://aitamer.news/posts/k8s-from-zero-08-services/) introduced Services. [Part 54](https://aitamer.news/posts/k8s-from-zero-54-bare-metal-kubernetes/) already mentioned IPVS and MetalLB `strictARP`. If a cluster still runs IPVS, plan the move; 1.38 itself does not take the mode away.
+**IPVS stays available in 1.38.** The [virtual IPs page](https://kubernetes.io/docs/reference/networking/virtual-ips/) says `ipvs` mode has been deprecated since v1.35, will be disabled by default from v1.40 unless `KubeProxyIPVS` is set, and will be removed in v1.43. In Kubernetes 1.38 the default kube-proxy mode is still `iptables`. A future release will change that default to `nftables`. [Part 8](https://aitamer.news/posts/k8s-from-zero-08-services/) introduced Services. [Part 54](https://aitamer.news/posts/k8s-from-zero-54-bare-metal-kubernetes/) already mentioned IPVS and MetalLB `strictARP`. If a cluster still runs IPVS, plan the move. Kubernetes 1.38 keeps the mode available.
 
 **kubectl removals.** The `KUBECTL_REMOTE_COMMAND_WEBSOCKETS` and `KUBECTL_PORT_FORWARD_WEBSOCKETS` variables are gone. kubectl always tries WebSockets first. In kuberc `v1`, a credential-plugin allowlist entry takes `command` only; the old `name` alias is gone. kubectl no longer downloads `/openapi/v2`. `kubectl explain --output=plaintext-openapiv2` is deprecated.
 
@@ -230,8 +230,10 @@ Kustomize Version: v5.8.3
 Server Version: v1.38.0
 
 NAME                   STATUS   ROLES           AGE   VERSION
-k8s138-control-plane   Ready    control-plane   63s   v1.38.0
+k8s138-control-plane   Ready    control-plane   23s   v1.38.0
 ```
+
+The node was `NotReady` for the first few seconds after create, then `Ready`.
 
 The kube-proxy ConfigMap on that cluster set `mode: iptables`.
 
@@ -343,8 +345,12 @@ kubectl exec -v=6 pod-level-demo -c pause -- /pause
 
 ```text
 warning: --output=plaintext-openapiv2 is deprecated and will be removed in a future release. Use --output=plaintext.
+KIND:     Pod
+VERSION:  v1
 
-I0101 17:05:55.687786    8161 websocket.go:134] "Subprotocol negotiated" protocol="v5.channel.k8s.io"
+RESOURCE: resources <Object>
+
+I0101 17:18:30.324797   40137 websocket.go:134] "Subprotocol negotiated" protocol="v5.channel.k8s.io"
 ```
 
 A kuberc file in the Stable `v1` form can still define an alias. This lab used a one-alias file that defaults `get` output to JSON:
@@ -364,7 +370,24 @@ aliases:
 KUBERC=$PWD/kuberc.yaml kubectl getn pod/pod-level-demo
 ```
 
-That command printed the Pod as JSON, including `"kind": "Pod"` and `"name": "pod-level-demo"`.
+```text
+{
+    "apiVersion": "v1",
+    "kind": "Pod",
+    "metadata": {
+        "annotations": {
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{},\"name\":\"pod-level-demo\",\"namespace\":\"default\"},\"spec\":{\"containers\":[{\"image\":\"registry.k8s.io/pause:3.10\",\"name\":\"pause\",\"resources\":{\"requests\":{\"cpu\":\"50m\",\"memory\":\"32Mi\"}}},{\"image\":\"registry.k8s.io/pause:3.10\",\"name\":\"pause-b\",\"resources\":{\"requests\":{\"cpu\":\"50m\",\"memory\":\"32Mi\"}}}],\"resources\":{\"limits\":{\"cpu\":\"200m\",\"memory\":\"128Mi\"},\"requests\":{\"cpu\":\"100m\",\"memory\":\"64Mi\"}}}}\n"
+        },
+        "creationTimestamp": "2027-01-01T17:18:22Z",
+        "generation": 2,
+        "name": "pod-level-demo",
+        "namespace": "default",
+        "resourceVersion": "563",
+        "uid": "cd4bb92d-b7b2-46d3-9d36-fb5960a25ca9"
+    },
+```
+
+The command printed the full Pod object as JSON. The opening lines above are the start of that output.
 
 When you are done:
 
@@ -378,6 +401,6 @@ kind delete cluster --name k8s138
 - Pod-level resources and in-place Pod-level resize are Stable and on by default on Linux.
 - Strict IP and CIDR checks now reject leading-zero and IPv4-mapped addresses on new writes.
 - Drop removed feature gates, including `DynamicResourceAllocation`. DRA itself stays on.
-- IPVS is deprecated, and 1.38 still defaults kube-proxy to iptables.
+- IPVS stays deprecated. Kubernetes 1.38 still defaults kube-proxy to iptables.
 - kubectl 1.38 treats kuberc `v1` as Stable, prefers WebSockets, and warns on `plaintext-openapiv2`.
 - kind v0.33.0 has no published `kindest/node:v1.38.0` image. Build one, or wait for a kind release that ships it.

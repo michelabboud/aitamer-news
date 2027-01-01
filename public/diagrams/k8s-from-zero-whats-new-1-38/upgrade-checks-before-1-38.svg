@@ -59,9 +59,9 @@
 <text class="tm" x="564" y="220">6. kube-proxy mode</text>
 <text class="ts" x="564" y="244">IPVS stays deprecated.</text>
 <text class="ts" x="564" y="264">1.38 default is still</text>
-<text class="ts" x="564" y="284">iptables, not a removal.</text>
+<text class="ts" x="564" y="284">iptables.</text>
 <rect class="boxb" x="24" y="312" width="772" height="100" rx="10"/>
-<text class="t" x="40" y="344">Upgrade one minor at a time: 1.37 to 1.38, never 1.36 straight to 1.38.</text>
+<text class="t" x="40" y="344">Upgrade one minor at a time: 1.37 to 1.38.</text>
 <text class="ts" x="40" y="370">Existing stored objects with old IP values keep working until an update touches them.</text>
 <text class="ts" x="40" y="394">metrics.k8s.io/v1alpha1 and apidiscovery.k8s.io/v2beta1 are gone; clients must move.</text>
 </svg>
