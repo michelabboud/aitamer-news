@@ -29,8 +29,12 @@ sources:
     url: https://raw.githubusercontent.com/kubernetes/sig-release/master/releases/release-1.38/links.md
   - title: "v1.38 milestone (kubernetes/enhancements)"
     url: https://github.com/kubernetes/enhancements/milestone/40
-  - title: "Enhancement issues in milestone v1.38"
-    url: https://github.com/kubernetes/enhancements/issues?q=is%3Aissue+milestone%3Av1.38
+  - title: "Stable enhancement issues in milestone v1.38"
+    url: https://github.com/kubernetes/enhancements/issues?q=is%3Aissue+milestone%3Av1.38+label%3Astage%2Fstable
+  - title: "KEP-4006 GA retarget pull request"
+    url: https://github.com/kubernetes/enhancements/issues/6364
+  - title: "kube_features.go at v1.38.0"
+    url: https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/pkg/features/kube_features.go
   - title: "KEP-2837: Pod level resources"
     url: https://github.com/kubernetes/enhancements/issues/2837
   - title: "KEP-5419: Pod-level in-place resize"
@@ -105,9 +109,9 @@ sources:
 
 **Reading time:** about 25 minutes. **Lab:** about 20 minutes on a kind cluster.
 
-This is a standalone special in the Kubernetes from Zero series. It sits outside the numbered lessons. [Part 33](https://aitamer.news/posts/k8s-from-zero-33-cluster-upgrades/) already covered one-minor-at-a-time upgrades. Kubernetes v1.38.0, named The Lotus of the Heart, shipped on 16 December 2026 ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), [1.38 release page](https://kubernetes.io/releases/1.38/)). The release notes count 69 enhancements: 12 Stable, 28 Beta and 29 Alpha. This episode picks the changes a from-zero reader will actually meet: Pod-level resources, stricter IP checks, kubectl and kuberc, removals, and the upgrade notes that can stop a cluster from coming back.
+This is a standalone special in the Kubernetes from Zero series. It sits outside the numbered lessons. [Part 33](https://aitamer.news/posts/k8s-from-zero-33-cluster-upgrades/) already covered one-minor-at-a-time upgrades. Kubernetes v1.38.0, named The Lotus of the Heart, shipped on 16 December 2026 ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), [1.38 release page](https://kubernetes.io/releases/1.38/)). The release blog counts 69 enhancements: 12 Stable, 28 Beta and 29 Alpha. This episode picks the changes a from-zero reader will actually meet: Pod-level resources, stricter IP checks, kubectl and kuberc, removals, and the upgrade notes that can stop a cluster from coming back.
 
-The official 1.38 tracking board is named on the [sig-release links page](https://raw.githubusercontent.com/kubernetes/sig-release/master/releases/release-1.38/links.md). That GitHub project page asked for a login when we opened it on 1 January 2027, so the Stable KEP list below comes from the [enhancements v1.38 milestone](https://github.com/kubernetes/enhancements/milestone/40) and the matching [issue search](https://github.com/kubernetes/enhancements/issues?q=is%3Aissue+milestone%3Av1.38). The issue search lists the same 12 Stable items as the release blog.
+The official 1.38 tracking board is named on the [sig-release links page](https://raw.githubusercontent.com/kubernetes/sig-release/master/releases/release-1.38/links.md). That GitHub project page asked for a login when we opened it on 1 January 2027, so the Stable KEP list below comes from the [enhancements v1.38 milestone](https://github.com/kubernetes/enhancements/milestone/40) and the [stage/stable issue search](https://github.com/kubernetes/enhancements/issues?q=is%3Aissue+milestone%3Av1.38+label%3Astage%2Fstable). That search lists 12 Stable enhancement issues, the same 12 as the release blog. The same milestone and `stage/stable` label, searched without `is:issue`, returns 13 items covering those 12 Stable KEPs: KEP-4006 appears as both issue [#4006](https://github.com/kubernetes/enhancements/issues/4006) and pull request [#6364](https://github.com/kubernetes/enhancements/issues/6364). A milestone search with no stage filter returns 177 items, most of them pull requests.
 
 ## What this episode covers
 
@@ -121,7 +125,7 @@ You will read the headline GA, Beta and Alpha work, the removals and deprecation
 
 The docs mark the feature Stable since v1.38 and locked: setting the `PodLevelResources` gate is ignored. A Pod-level request must be at least the aggregate request of the containers. For CPU and memory, no single container limit may exceed the Pod-level limit, while the sum of container limits may. Pod-level values take precedence for scheduling, QoS class and Pod cgroup enforcement.
 
-In-place resize of those Pod-level CPU and memory values is Stable in 1.38 according to the release blog, the [resize Pod resources](https://kubernetes.io/docs/tasks/configure-pod-container/resize-pod-resources/) page, and the [feature-gates](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) table, which marks `InPlacePodLevelResourcesVerticalScaling` Stable from 1.38. One bullet in [CHANGELOG-1.38](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md) says that feature became GA in Kubernetes 1.37. Treat the blog, the task docs and the feature-gates table as the reader source for the 1.38 graduation. [Part 25](https://aitamer.news/posts/k8s-from-zero-25-autoscaling-pods/) already resized container resources in place. The Pod-level path uses the same `resize` subresource. The docs say resizing needs a runtime that implements `UpdatePodSandboxResources`, which containerd and CRI-O do. Once `spec.resources` is set, you cannot remove it.
+In-place resize of those Pod-level CPU and memory values is Stable in 1.38 according to the release blog, the [resize Pod resources](https://kubernetes.io/docs/tasks/configure-pod-container/resize-pod-resources/) page, and the [feature-gates](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) table, which marks `InPlacePodLevelResourcesVerticalScaling` Stable from 1.38. The [CHANGELOG-1.38 file at the v1.38.0 tag](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md) stops at v1.38.0-rc.1 and has no final v1.38.0 section. In that tagged file, and again in the v1.38.0-rc.0 section of the [master changelog](https://raw.githubusercontent.com/kubernetes/kubernetes/master/CHANGELOG/CHANGELOG-1.38.md), one bullet says the feature became GA in Kubernetes 1.37. The final v1.38.0 Feature section on master says the feature was promoted to GA. [`kube_features.go` at v1.38.0](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/pkg/features/kube_features.go) records that GA at version 1.38 and locks the gate to its default. [Part 25](https://aitamer.news/posts/k8s-from-zero-25-autoscaling-pods/) already resized container resources in place. The Pod-level path uses the same `resize` subresource. The release blog says resizing needs a container runtime that implements `UpdatePodSandboxResources`, which containerd and CRI-O do. The task doc recommends containerd v2.3.0 or later, or CRI-O v1.33.0 or later, so the runtime stays in sync, and says the kubelet proceeds best-effort on runtimes that do not implement the API yet. Once `spec.resources` is set, the task doc says it cannot be removed.
 
 On Linux nodes that use `LimitedSwap`, the kubelet now derives swap limits for Pods with pod-level resources from the Pod memory settings. A Pod whose pod-level memory request equals its memory limit gets no swap, even if a container asks for less memory than its own limit ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/)). Check those workloads before you upgrade.
 
@@ -151,14 +155,14 @@ Other Beta items from the blog that touch earlier lessons:
 
 - gRPC probes can use TLS without certificate verification by setting `mode: TLS` ([part 10](https://aitamer.news/posts/k8s-from-zero-10-probes-and-graceful-shutdown/)).
 - HTTP probes can use HTTP/2 cleartext with `protocol: HTTP2`.
-- Container stop signals can be set in the Pod spec. The changelog says `ContainerStopSignals` is Beta and on by default.
+- Container stop signals can be set in the Pod spec. The master changelog says `ContainerStopSignals` is Beta and on by default.
 - CRI list calls can stream results on nodes with very large container counts.
 - API server write throughput work, with `ConsistentGetFromCache` on by default.
 - Scheduler preemption for deferred in-place resizes is Beta and on by default ([container resize docs](https://kubernetes.io/docs/tasks/configure-pod-container/resize-container-resources/)).
 
 Alpha items a from-zero reader should recognise, without turning them on in a first lab:
 
-- Dynamic Pods: with `DynamicContainers`, you can add and remove regular containers on eligible running Linux Pods through `pods/dynamic`. A second gate, `DynamicNodeLocalEphemeralVolumes`, extends that to node-local ephemeral volumes. The release blog names `emptyDir`, `configMap` and `secret`. The changelog also lists `projected` and `image`. The default `admin`, `edit` and `view` roles omit update on `pods/dynamic` ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), [CHANGELOG-1.38](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md)).
+- Dynamic Pods: with `DynamicContainers`, you can add and remove regular containers on eligible running Linux Pods through `pods/dynamic`. A second gate, `DynamicNodeLocalEphemeralVolumes`, extends that to node-local ephemeral volumes. The release blog names `emptyDir`, `configMap` and `secret`. The changelog also lists `projected` and `image`. The default `admin`, `edit` and `view` roles omit update on `pods/dynamic` ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), [CHANGELOG-1.38 on master](https://raw.githubusercontent.com/kubernetes/kubernetes/master/CHANGELOG/CHANGELOG-1.38.md)).
 - Per-container `ulimits` in the container SecurityContext.
 - API server authentication to admission webhooks with a short-lived bound token.
 - Workload-aware scheduling for Deployments behind `WorkloadWithDeployment`. Gang scheduling in that Alpha requires the `Recreate` strategy.
@@ -171,7 +175,7 @@ The [deprecated API migration guide](https://kubernetes.io/docs/reference/using-
 
 **APIs removed.** `metrics.k8s.io/v1alpha1` is gone. The changelog says clients still using it should move to `metrics.k8s.io/v1` or `metrics.k8s.io/v1beta1`. The release blog says `metrics.k8s.io/v1` went Stable in v1.37. `apidiscovery.k8s.io/v2beta1` and the `AggregatedDiscoveryRemoveBetaType` gate are gone. Clients should use `apidiscovery.k8s.io/v2` ([release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/)).
 
-**Feature gates removed.** A batch of gates for long-stable features was removed. The blog names `DynamicResourceAllocation`, `NodeSwap`, `SeparateTaintEvictionController`, `PodSchedulingReadiness`, `MatchLabelKeysInPodAffinity`, `RelaxedEnvironmentVariableValidation`, `CustomResourceFieldSelectors`, `CRDValidationRatcheting`, `ExecProbeTimeout`, `SystemdWatchdog`, `KubeletTracing` and `SupplementalGroupsPolicy`. The features stay. The switches are gone. If a component config still sets one of those gates, take it out before you upgrade. The tagged [CHANGELOG-1.38](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md) and the [master copy](https://raw.githubusercontent.com/kubernetes/kubernetes/master/CHANGELOG/CHANGELOG-1.38.md) both say `DynamicResourceAllocation` had been locked on since v1.35 and is now unconditionally enabled. The live [feature-gates](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) table we opened the same day still listed `DynamicResourceAllocation` as Stable from 1.35 with an empty removal version, so treat the changelog and the release blog as the upgrade source for that gate. [Part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) is the taint lesson; taint eviction stays, and can still be turned off with `--controllers=-taint-eviction-controller`. [Part 35](https://aitamer.news/posts/k8s-from-zero-35-crds-and-operators/) is the CRD lesson; field selectors and validation ratcheting stay on.
+**Feature gates removed.** A batch of gates for long-stable features was removed. The blog names `DynamicResourceAllocation`, `NodeSwap`, `SeparateTaintEvictionController`, `PodSchedulingReadiness`, `MatchLabelKeysInPodAffinity`, `RelaxedEnvironmentVariableValidation`, `CustomResourceFieldSelectors`, `CRDValidationRatcheting`, `ExecProbeTimeout`, `SystemdWatchdog`, `KubeletTracing` and `SupplementalGroupsPolicy`. The features stay. The switches are gone. If a component config still sets one of those gates, take it out before you upgrade. The [master CHANGELOG-1.38](https://raw.githubusercontent.com/kubernetes/kubernetes/master/CHANGELOG/CHANGELOG-1.38.md) says `DynamicResourceAllocation` had been locked on since v1.35 and is now unconditionally enabled. The [file at the v1.38.0 tag](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md) says the same in its earlier sections. The live [feature-gates](https://kubernetes.io/docs/reference/command-line-tools-reference/feature-gates/) table we opened the same day still listed `DynamicResourceAllocation` as Stable from 1.35 with an empty removal version, so treat the changelog and the release blog as the upgrade source for that gate. [Part 18](https://aitamer.news/posts/k8s-from-zero-18-taints-priority-and-disruption/) is the taint lesson; taint eviction stays, and can still be turned off with `--controllers=-taint-eviction-controller`. [Part 35](https://aitamer.news/posts/k8s-from-zero-35-crds-and-operators/) is the CRD lesson; field selectors and validation ratcheting stay on.
 
 **IPVS stays available in 1.38.** The [virtual IPs page](https://kubernetes.io/docs/reference/networking/virtual-ips/) says `ipvs` mode has been deprecated since v1.35, will be disabled by default from v1.40 unless `KubeProxyIPVS` is set, and will be removed in v1.43. In Kubernetes 1.38 the default kube-proxy mode is still `iptables`. A future release will change that default to `nftables`. [Part 8](https://aitamer.news/posts/k8s-from-zero-08-services/) introduced Services. [Part 54](https://aitamer.news/posts/k8s-from-zero-54-bare-metal-kubernetes/) already mentioned IPVS and MetalLB `strictARP`. If a cluster still runs IPVS, plan the move. Kubernetes 1.38 keeps the mode available.
 
@@ -179,14 +183,15 @@ The [deprecated API migration guide](https://kubernetes.io/docs/reference/using-
 
 ## What breaks on upgrade
 
-Read the Urgent Upgrade Notes in [CHANGELOG-1.38](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md) before you move a real cluster. The notes that most often stop an upgrade or change numbers you already graph:
+Read the Urgent Upgrade Notes in the [master CHANGELOG-1.38](https://raw.githubusercontent.com/kubernetes/kubernetes/master/CHANGELOG/CHANGELOG-1.38.md) before you move a real cluster. The [file at the v1.38.0 tag](https://raw.githubusercontent.com/kubernetes/kubernetes/v1.38.0/CHANGELOG/CHANGELOG-1.38.md) stops at v1.38.0-rc.1 and has no final v1.38.0 section, so the notes below come from the v1.38.0 section on master. The notes that most often stop an upgrade or change numbers you already graph:
 
 - On Windows, `node_memory_working_set_bytes`, `pod_memory_working_set_bytes` and `container_memory_working_set_bytes` now report committed memory. Names stay the same. Readings used by metrics-server and `kubectl top` may rise with no workload change.
 - The kubelet refuses to start if the `kubelet` user subordinate ID range in `/etc/subuid` and `/etc/subgid` ends at or past 4294967295. Pods that already received the invalid range can also block kubelet start until those Pods are deleted or the node is drained.
-- JWK parsing rejects RSA keys larger than 4096 bits, so an external OIDC issuer that uses a larger key stops authenticating.
+- JWK parsing rejects RSA keys larger than 4096 bits, so an external OIDC issuer that uses a larger key stops authenticating. On master, that item is an Urgent Upgrade Note in the v1.38.0 section. The tagged file records the same change under v1.38.0-beta.0, Bug or Regression.
 - The kubelet rejects env-file entries such as `KEY='value'#suffix`. Put a space or tab before a comment, or move a literal suffix inside the quotes.
 - Custom scheduler plugins that call `PodGroupSchedulingFunc` must pass a `PodGroupCycleState`. Out-of-tree plugins that use `NominatedPodsForNode` must pass a logger as the first argument.
-- Custom scheduler plugins are skipped during deferred resize evaluation unless they opt in through `RelevancePlugin`.
+
+Under Changes by Kind, API Change, the master v1.38.0 section says custom scheduler plugins are skipped during deferred pod resize evaluation unless they opt in through `RelevancePlugin`.
 
 Also drop every removed feature gate, search for leading-zero IPs, and move kuberc files to `v1`. [Part 33](https://aitamer.news/posts/k8s-from-zero-33-cluster-upgrades/) still applies: upgrade one minor at a time.
 
@@ -203,9 +208,9 @@ kubectl 1.38 is the client that matches this release. The install docs still say
 
 ## Lab: a 1.38 cluster, Pod-level resources, and a rejected IP
 
-[Part 3](https://aitamer.news/posts/k8s-from-zero-03-your-local-lab/) used kind for a disposable cluster. kind v0.33.0, published 26 August 2026, defaults to Kubernetes 1.37.0 and lists pre-built images for 1.37.0, 1.36.4, 1.35.8 and 1.34.11 ([kind v0.33.0](https://github.com/kubernetes-sigs/kind/releases/tag/v0.33.0)). On 1 January 2027, `docker pull kindest/node:v1.38.0` returned `not found`. The kind docs say you can build a node image from a release with `kind build node-image v1.38.0` ([kind Quick Start](https://kind.sigs.k8s.io/docs/user/quick-start/)). That is what this lab used.
+[Part 3](https://aitamer.news/posts/k8s-from-zero-03-your-local-lab/) used kind for a disposable cluster. kind v0.33.0, published 26 August 2026, defaults to Kubernetes 1.37.0 and lists pre-built images for 1.37.0, 1.36.4, 1.35.8 and 1.34.11 ([kind v0.33.0](https://github.com/kubernetes-sigs/kind/releases/tag/v0.33.0)). On 1 January 2027, `docker pull kindest/node:v1.38.0` returned `not found`. The kind docs say you can build a node image from a release with `kind build node-image v1.38.0` ([kind Quick Start](https://kind.sigs.k8s.io/docs/user/quick-start/)). That is what this lab used. The node image is the locally built `kindest/node:v1.38.0`.
 
-```bash
+```bash rail=lab-cluster
 kind version
 kind build node-image v1.38.0 --image kindest/node:v1.38.0
 kind create cluster --name k8s138 --image kindest/node:v1.38.0
@@ -267,7 +272,7 @@ spec:
       memory: 128Mi
 ```
 
-```bash
+```bash rail=apply-pod-level
 kubectl apply -f pod-level.yaml
 kubectl wait --for=condition=Ready pod/pod-level-demo --timeout=120s
 kubectl get pod pod-level-demo
@@ -286,7 +291,7 @@ Burstable
 
 Resize the Pod-level CPU without recreating the Pod:
 
-```bash
+```bash rail=resize-pod-level
 kubectl patch pod pod-level-demo --subresource resize --patch '{"spec":{"resources":{"requests":{"cpu":"150m"},"limits":{"cpu":"250m"}}}}'
 kubectl get pod pod-level-demo -o jsonpath='spec={.spec.resources}{"\n"}status={.status.resources}{"\n"}allocated={.status.allocatedResources}{"\n"}'
 ```
@@ -298,15 +303,7 @@ status={"limits":{"cpu":"250m","memory":"128Mi"},"requests":{"cpu":"150m","memor
 allocated={"cpu":"150m","memory":"64Mi"}
 ```
 
-A leading-zero address is rejected. The same Pod with a canonical address is accepted:
-
-```bash
-kubectl apply -f leading-zero.yaml
-```
-
-```text
-The Pod "leading-zero-ip" is invalid: spec.hostAliases[0].ip: Invalid value: "012.000.001.002": must not have leading 0s
-```
+A leading-zero address is rejected. Save this as `leading-zero.yaml`:
 
 ```yaml
 apiVersion: v1
@@ -323,7 +320,32 @@ spec:
     image: registry.k8s.io/pause:3.10
 ```
 
-```bash
+```bash rail=apply-leading-zero
+kubectl apply -f leading-zero.yaml
+```
+
+```text
+The Pod "leading-zero-ip" is invalid: spec.hostAliases[0].ip: Invalid value: "012.000.001.002": must not have leading 0s
+```
+
+The same Pod with a canonical address is accepted. Save this as `canonical-ip.yaml`. Change `metadata.name` to `canonical-ip` and set `ip` to `"12.0.1.2"`:
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: canonical-ip
+spec:
+  hostAliases:
+  - ip: "12.0.1.2"
+    hostnames:
+    - example.local
+  containers:
+  - name: pause
+    image: registry.k8s.io/pause:3.10
+```
+
+```bash rail=apply-canonical-ip
 kubectl apply -f canonical-ip.yaml
 kubectl get pod canonical-ip
 ```
@@ -334,13 +356,11 @@ NAME           READY   STATUS    RESTARTS   AGE
 canonical-ip   1/1     Running   0          1s
 ```
 
-`canonical-ip.yaml` is the same Pod with `ip: "12.0.1.2"`.
+Two kubectl checks from this release. `/pause` keeps running, so the exec command uses `timeout 3`. You can also run the exec without `timeout` and press Ctrl-C. The explain output and the `-v=6` output below are abridged.
 
-Two kubectl checks from this release:
-
-```bash
+```bash rail=explain-and-exec
 kubectl explain --output=plaintext-openapiv2 pod.spec.resources
-kubectl exec -v=6 pod-level-demo -c pause -- /pause
+timeout 3 kubectl exec -v=6 pod-level-demo -c pause -- /pause 2>&1 | grep -i websocket
 ```
 
 ```text
@@ -350,10 +370,11 @@ VERSION:  v1
 
 RESOURCE: resources <Object>
 
-I0101 17:18:30.324797   40137 websocket.go:134] "Subprotocol negotiated" protocol="v5.channel.k8s.io"
+I0101 17:45:18.212360   71375 websocket.go:134] "Subprotocol negotiated" protocol="v5.channel.k8s.io"
+I0101 17:45:18.212436   71375 websocket.go:269] "Websocket read starts" deadline="1m1s"
 ```
 
-A kuberc file in the Stable `v1` form can still define an alias. This lab used a one-alias file that defaults `get` output to JSON:
+A kuberc file in the Stable `v1` form can still define an alias. Save this as `kuberc.yaml`. This lab used a one-alias file that defaults `get` output to JSON:
 
 ```yaml
 apiVersion: kubectl.config.k8s.io/v1
@@ -366,7 +387,7 @@ aliases:
     default: json
 ```
 
-```bash
+```bash rail=kuberc-getn
 KUBERC=$PWD/kuberc.yaml kubectl getn pod/pod-level-demo
 ```
 
@@ -378,20 +399,20 @@ KUBERC=$PWD/kuberc.yaml kubectl getn pod/pod-level-demo
         "annotations": {
             "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{},\"name\":\"pod-level-demo\",\"namespace\":\"default\"},\"spec\":{\"containers\":[{\"image\":\"registry.k8s.io/pause:3.10\",\"name\":\"pause\",\"resources\":{\"requests\":{\"cpu\":\"50m\",\"memory\":\"32Mi\"}}},{\"image\":\"registry.k8s.io/pause:3.10\",\"name\":\"pause-b\",\"resources\":{\"requests\":{\"cpu\":\"50m\",\"memory\":\"32Mi\"}}}],\"resources\":{\"limits\":{\"cpu\":\"200m\",\"memory\":\"128Mi\"},\"requests\":{\"cpu\":\"100m\",\"memory\":\"64Mi\"}}}}\n"
         },
-        "creationTimestamp": "2027-01-01T17:18:22Z",
+        "creationTimestamp": "2027-01-01T17:45:14Z",
         "generation": 2,
         "name": "pod-level-demo",
         "namespace": "default",
-        "resourceVersion": "563",
-        "uid": "cd4bb92d-b7b2-46d3-9d36-fb5960a25ca9"
+        "resourceVersion": "2858",
+        "uid": "ccbc03d9-42c8-4653-ba24-625b6288b3b3"
     },
 ```
 
-The command printed the full Pod object as JSON. The opening lines above are the start of that output.
+The command printed the full Pod object as JSON. The opening lines above are abridged.
 
 When you are done:
 
-```bash
+```bash rail=cleanup-cluster
 kind delete cluster --name k8s138
 ```
 
@@ -404,3 +425,120 @@ kind delete cluster --name k8s138
 - IPVS stays deprecated. Kubernetes 1.38 still defaults kube-proxy to iptables.
 - kubectl 1.38 treats kuberc `v1` as Stable, prefers WebSockets, and warns on `plaintext-openapiv2`.
 - kind v0.33.0 has no published `kindest/node:v1.38.0` image. Build one, or wait for a kind release that ships it.
+
+*Command explanations and quoted passages in this lesson come from or adapt the [Kubernetes v1.38 release blog](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/), the [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), and the [Kubernetes documentation](https://kubernetes.io/docs/), © The Kubernetes Authors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We shortened and edited some passages. Kubernetes® is a registered trademark of The Linux Foundation. aitamer.news is not affiliated with or endorsed by The Linux Foundation or the CNCF.*
+
+```rail
+id: lab-cluster
+items:
+  - kind: explain
+    label: Explain this command
+    lines:
+      - token: kind version
+        text: Print the kind version used for this lab.
+      - token: kind build node-image
+        text: Build a node image from the named Kubernetes release.
+      - token: kind create cluster
+        text: Create a local cluster from that node image.
+      - token: kubectl version
+        text: Print the client and server versions.
+      - token: kubectl get nodes
+        text: List nodes and confirm the cluster is Ready.
+```
+
+```rail
+id: apply-pod-level
+items:
+  - kind: explain
+    label: Explain this command
+    lines:
+      - token: kubectl apply
+        text: Create or update the Pod from the saved manifest.
+      - token: kubectl wait
+        text: Wait until the Pod reports Ready.
+      - token: kubectl get pod
+        text: Show the Pod and its Pod-level resources and QoS class.
+```
+
+```rail
+id: resize-pod-level
+items:
+  - kind: explain
+    label: Explain this command
+    lines:
+      - token: kubectl patch
+        text: Change the live Pod object.
+      - token: --subresource resize
+        text: Send the change to the Pod resize subresource.
+      - token: kubectl get pod
+        text: Read spec, status, and allocated Pod-level resources.
+```
+
+```rail
+id: apply-leading-zero
+items:
+  - kind: explain
+    label: Explain this command
+    lines:
+      - token: kubectl apply
+        text: Submit the Pod whose hostAliases IP uses leading zeros.
+      - token: leading-zero.yaml
+        text: The saved manifest the API server rejects.
+```
+
+```rail
+id: apply-canonical-ip
+items:
+  - kind: explain
+    label: Explain this command
+    lines:
+      - token: kubectl apply
+        text: Create the Pod whose hostAliases IP uses the canonical form.
+      - token: kubectl get pod
+        text: Confirm the canonical-ip Pod is running.
+```
+
+```rail
+id: explain-and-exec
+items:
+  - kind: explain
+    label: Explain this command
+    lines:
+      - token: kubectl explain
+        text: Print the schema for Pod-level resources.
+      - token: --output=plaintext-openapiv2
+        text: Ask for the deprecated OpenAPI v2 explain format.
+      - token: timeout 3
+        text: Stop the hanging exec after three seconds.
+      - token: kubectl exec
+        text: Run a command in the pause container.
+      - token: "-v=6"
+        text: Raise kubectl logging so the WebSocket lines appear.
+      - token: grep -i websocket
+        text: Keep only the WebSocket log lines.
+```
+
+```rail
+id: kuberc-getn
+items:
+  - kind: explain
+    label: Explain this command
+    lines:
+      - token: KUBERC
+        text: Point kubectl at the saved Preference file.
+      - token: kubectl getn
+        text: Run the getn alias defined in that file.
+```
+
+```rail
+id: cleanup-cluster
+items:
+  - kind: explain
+    label: Explain this command
+    lines:
+      - token: kind delete cluster
+        text: Delete the disposable lab cluster.
+      - token: --name k8s138
+        text: Name the cluster created earlier in this lab.
+```
+
