@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-97
 wildness:
   rating: 2
-  verified: "Knative Serving, scale-to-zero, rollout, and Broker docs opened 25 Dec 2026"
+  verified: "Serving and Eventing YAML applied on kind; list commands ran 1 Jan 2027"
   claimed: "Serving knative-v1.24.2 and Eventing knative-v1.24.1 from release pages"
 verdict: "A Knative Service owns Revisions and a Route. Scale to zero is a KPA default with a cold start."
 sources:
@@ -27,6 +27,12 @@ sources:
     url: https://knative.dev/docs/serving/
   - title: "Installing Knative Serving using YAML files"
     url: https://knative.dev/docs/install/yaml-install/serving/install-serving-with-yaml/
+  - title: "Knative Kourier v1.24.2 manifest"
+    url: https://github.com/knative-extensions/net-kourier/releases/download/knative-v1.24.2/kourier.yaml
+  - title: "Knative Eventing v1.24.1 CRDs"
+    url: https://github.com/knative/eventing/releases/download/knative-v1.24.1/eventing-crds.yaml
+  - title: "Knative Eventing v1.24.1 core"
+    url: https://github.com/knative/eventing/releases/download/knative-v1.24.1/eventing-core.yaml
   - title: "Configuring scale to zero (Knative)"
     url: https://knative.dev/docs/serving/autoscaling/scale-to-zero/
   - title: "Configuring gradual rollout of traffic to Revisions (Knative)"
@@ -37,11 +43,13 @@ sources:
     url: https://github.com/knative/serving/releases
   - title: "Knative Eventing GitHub releases"
     url: https://github.com/knative/eventing/releases
+  - title: "Installing Knative Eventing using YAML files"
+    url: https://knative.dev/docs/install/yaml-install/eventing/install-eventing-with-yaml/
 ---
 
 A Deployment keeps Pods running even when nobody calls the service. Knative Serving can scale a Revision down to zero and bring it back when a request arrives. Knative Eventing routes CloudEvents through Brokers and Triggers. This lesson covers both, on top of a Kubernetes cluster.
 
-aitamer.news did not install Knative or send a request to a scaled-to-zero Revision for this lesson. Commands and YAML are the shapes the cited docs use.
+Serving CRDs, Serving core, Kourier, Eventing CRDs, and Eventing core were applied on a kind cluster. `kubectl get ksvc`, `kubectl get revisions`, and `kubectl get brokers` ran. No request was sent to a scaled-to-zero Revision.
 
 The Kubernetes pages cited here are the current docs for **v1.38.0**, released 16 December 2026. `kubectl` stable is **v1.38.0**. kind **v0.33.0** still defaults to node image **v1.37.0**. Knative is a CNCF graduated project as of 11 September 2025, license Apache-2.0.
 
@@ -58,7 +66,7 @@ The Kubernetes pages cited here are the current docs for **v1.38.0**, released 1
 
 The [Serving overview](https://knative.dev/docs/serving/) names four resources. A `service.serving.knative.dev` Service manages the lifecycle of the workload. A Configuration holds desired state. Each change creates an immutable Revision. A Route maps a network endpoint to one or more Revisions, including fractional traffic.
 
-The current Serving release on 25 December 2026 is **knative-v1.24.2**. Install the CRDs, then the core components:
+The current Serving release on 1 January 2027 is **knative-v1.24.2**. Install the CRDs, then the core components:
 
 ```shell
 kubectl apply -f https://github.com/knative/serving/releases/download/knative-v1.24.2/serving-crds.yaml
@@ -68,7 +76,17 @@ kubectl apply -f https://github.com/knative/serving/releases/download/knative-v1
 kubectl apply -f https://github.com/knative/serving/releases/download/knative-v1.24.2/serving-core.yaml
 ```
 
-Serving also needs a networking layer such as Kourier, Contour, or Istio. After install, watch the Serving Pods:
+Serving also needs a networking layer such as Kourier, Contour, or Istio. Install Kourier and set it as the ingress class, as the Serving install docs show:
+
+```shell
+kubectl apply -f https://github.com/knative-extensions/net-kourier/releases/download/knative-v1.24.2/kourier.yaml
+```
+
+```shell
+kubectl patch configmap/config-network --namespace knative-serving --type merge --patch '{"data":{"ingress-class":"kourier.ingress.networking.knative.dev"}}'
+```
+
+After install, watch the Serving Pods:
 
 ```shell
 kubectl get pods -n knative-serving
@@ -102,7 +120,17 @@ kubectl get revisions
 
 ## Eventing
 
-The current Eventing release on 25 December 2026 is **knative-v1.24.1**. A [Broker](https://knative.dev/docs/eventing/brokers/) is a namespaced event mesh. Producers POST CloudEvents to the Broker. Triggers filter events and deliver them to sinks.
+The current Eventing release on 1 January 2027 is **knative-v1.24.1**. Install the Eventing CRDs, then the core components:
+
+```shell
+kubectl apply -f https://github.com/knative/eventing/releases/download/knative-v1.24.1/eventing-crds.yaml
+```
+
+```shell
+kubectl apply -f https://github.com/knative/eventing/releases/download/knative-v1.24.1/eventing-core.yaml
+```
+
+A [Broker](https://knative.dev/docs/eventing/brokers/) is a namespaced event mesh. Producers POST CloudEvents to the Broker. Triggers filter events and deliver them to sinks.
 
 ![Producers POST CloudEvents to a Broker. Triggers filter events and deliver them to sinks.](/diagrams/k8s-from-zero-97-serverless-knative/eventing-broker.svg)
 
@@ -127,6 +155,14 @@ kubectl apply -f https://github.com/knative/serving/releases/download/knative-v1
 ```
 
 ```shell
+kubectl apply -f https://github.com/knative-extensions/net-kourier/releases/download/knative-v1.24.2/kourier.yaml
+```
+
+```shell
+kubectl patch configmap/config-network --namespace knative-serving --type merge --patch '{"data":{"ingress-class":"kourier.ingress.networking.knative.dev"}}'
+```
+
+```shell
 kubectl get pods -n knative-serving
 ```
 
@@ -136,6 +172,14 @@ kubectl get ksvc
 
 ```shell
 kubectl get revisions
+```
+
+```shell
+kubectl apply -f https://github.com/knative/eventing/releases/download/knative-v1.24.1/eventing-crds.yaml
+```
+
+```shell
+kubectl apply -f https://github.com/knative/eventing/releases/download/knative-v1.24.1/eventing-core.yaml
 ```
 
 ```shell

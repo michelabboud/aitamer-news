@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-99
 wildness:
   rating: 3
-  verified: "DRA concept, setup, allocate, and API object pages opened 25 Dec 2026"
+  verified: "DRA objects applied on kind v1.37.0; docs opened 1 Jan 2027"
   claimed: "DRA stable since v1.35; feature gate removed in the v1.38 changelog"
 verdict: "DRA claims named devices with attributes. Count-only device requests stay the older path."
 sources:
@@ -41,7 +41,7 @@ sources:
 
 Device plugins advertise a count, such as `nvidia.com/gpu: 1`. Dynamic Resource Allocation lets a workload claim devices by class and attributes, share a claim, and attach per-workload configuration. This lesson covers the DRA objects on Kubernetes v1.38 and why they go beyond a count.
 
-aitamer.news did not install a DRA driver or allocate a device for this lesson. Commands and YAML are the shapes the cited docs use.
+DRA list and apply commands ran on a kind cluster with Kubernetes v1.37.0. The example DeviceClass, ResourceClaim, and ResourceClaimTemplate applied. The claim stayed pending because no DRA driver published devices. No GPU or other device was allocated.
 
 The Kubernetes pages cited here are the current docs for **v1.38.0**, released 16 December 2026. `kubectl` stable is **v1.38.0**. kind **v0.33.0** still defaults to node image **v1.37.0**.
 

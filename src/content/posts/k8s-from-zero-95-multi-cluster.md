@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-95
 wildness:
   rating: 3
-  verified: "ApplicationSet, Fleet, and Submariner docs opened 25 Dec 2026"
+  verified: "kubeconfig contexts ran; Argo CD 3.6.7 CRDs applied 1 Jan 2027"
   claimed: "Argo CD v3.6.7 and Fleet v0.17.1 from project release pages"
 verdict: "A second cluster is a second control plane. Fan out GitOps, and plan failover with data."
 sources:
@@ -35,11 +35,13 @@ sources:
     url: https://github.com/rancher/fleet/releases
   - title: "kubeconfig files (Kubernetes)"
     url: https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/
+  - title: "Argo CD v3.6.7 install manifest"
+    url: https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
 ---
 
 One cluster is one control plane, one etcd, and one upgrade window. Teams add clusters for region isolation, tenant isolation, or a smaller blast radius. This lesson covers why a fleet exists, how GitOps fans out to many clusters, and what failover still needs besides a second Deployment.
 
-aitamer.news did not register spoke clusters or install Fleet, Argo CD, or Submariner for this lesson. Commands and YAML are the shapes the cited docs use.
+`kubectl config get-contexts` ran on a kind cluster. Argo CD v3.6.7 CRDs were applied with server-side apply, and `kubectl get applications` and `kubectl get applicationsets` listed empty results. No spoke cluster, Fleet, or Submariner install ran.
 
 The Kubernetes pages cited here are the current docs for **v1.38.0**, released 16 December 2026. `kubectl` stable is **v1.38.0**. kind **v0.33.0** still defaults to node image **v1.37.0**.
 
@@ -78,9 +80,19 @@ A mesh adds cross-cluster networking so Pods and Services can talk across cluste
 
 ![A hub cluster holds Argo CD or Fleet. ApplicationSets or GitRepos stamp Applications onto spoke clusters.](/diagrams/k8s-from-zero-95-multi-cluster/hub-and-spoke-gitops.svg)
 
-[Argo CD](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/) is a CNCF graduated project, license Apache-2.0. The current release on 25 December 2026 is **v3.6.7**. The ApplicationSet controller ships with Argo CD. One ApplicationSet can target many clusters.
+[Argo CD](https://argo-cd.readthedocs.io/en/stable/operator-manual/applicationset/) is a CNCF graduated project, license Apache-2.0. The current release on 1 January 2027 is **v3.6.7**. The ApplicationSet controller ships with Argo CD. One ApplicationSet can target many clusters.
 
 Generators include list, cluster, and git. The list generator holds a fixed set of cluster names and URLs. The cluster generator uses clusters already registered in Argo CD. The git generator reads files or folders in a repository. The controller renders the template once per parameter set and creates an Application for each.
+
+Install Argo CD from the pinned release manifest. The ApplicationSet CRD is too large for a client-side apply, so use server-side apply:
+
+```shell
+kubectl create namespace argocd
+```
+
+```shell
+kubectl apply --server-side -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
+```
 
 List Applications and ApplicationSets in the Argo CD namespace:
 
@@ -92,7 +104,7 @@ kubectl get applications -n argocd
 kubectl get applicationsets -n argocd
 ```
 
-[Fleet](https://fleet.rancher.io/) manages GitOps for one cluster or many. The current release on 25 December 2026 is **v0.17.1**. It accepts raw YAML, Helm, Kustomize, or a combination. Fleet turns those sources into Helm charts and uses Helm as the deploy engine.
+[Fleet](https://fleet.rancher.io/) manages GitOps for one cluster or many. The current release on 1 January 2027 is **v0.17.1**. It accepts raw YAML, Helm, Kustomize, or a combination. Fleet turns those sources into Helm charts and uses Helm as the deploy engine.
 
 Both tools solve fan-out. Pick one control plane for GitOps. Running two writers against the same cluster invites drift.
 
@@ -110,6 +122,14 @@ A failover runbook names the detector, the fence for the failed cluster, the tra
 
 ```shell
 kubectl config get-contexts
+```
+
+```shell
+kubectl create namespace argocd
+```
+
+```shell
+kubectl apply --server-side -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/v3.6.7/manifests/install.yaml
 ```
 
 ```shell

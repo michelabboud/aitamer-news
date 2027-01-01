@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-94
 wildness:
   rating: 2
-  verified: "CNCF platforms paper and Backstage template docs opened 25 Dec 2026"
+  verified: "Namespace commands ran on kind; platforms paper opened 1 Jan 2027"
   claimed: "Backstage v1.58.0 from the GitHub release page; CNCF incubating"
 verdict: "Give teams a supported path and a bounded namespace. Keep cluster-admin with the platform."
 sources:
@@ -39,7 +39,7 @@ sources:
 
 A cluster that every team administers by hand does not scale. Platform engineering puts a supported path in front of those teams: templates, a portal, and a namespace they can use without cluster-admin. This lesson covers that shape on Kubernetes.
 
-aitamer.news did not install Backstage or provision a team namespace for this lesson. Commands and YAML are the shapes the cited docs use.
+Namespace list, create, and `kubectl auth can-i create namespaces` ran on a kind cluster for this lesson. Backstage was not installed. On that cluster-admin kubeconfig, `can-i create namespaces` returned yes.
 
 The Kubernetes pages cited here are the current docs for **v1.38.0**, released 16 December 2026. `kubectl` stable is **v1.38.0**. kind **v0.33.0** still defaults to node image **v1.37.0**.
 
@@ -72,7 +72,7 @@ That path should be thinner than a wiki. If the only way to get a namespace is a
 
 ## Backstage templates
 
-[Backstage](https://backstage.io/docs/features/software-templates/) is a CNCF incubating project, license Apache-2.0. The current release on 25 December 2026 is **v1.58.0**. Software Templates load a skeleton of code, fill variables, and publish the result to a location such as GitHub or GitLab.
+[Backstage](https://backstage.io/docs/features/software-templates/) is a CNCF incubating project, license Apache-2.0. The current release on 1 January 2027 is **v1.58.0**. Software Templates load a skeleton of code, fill variables, and publish the result to a location such as GitHub or GitLab.
 
 Imported templates appear under `/create`. A local Backstage process serves that path at `http://localhost:3000/create`. The flow is choose a template, fill inputs, review, then Create. A failed run shows the log of the step that failed.
 

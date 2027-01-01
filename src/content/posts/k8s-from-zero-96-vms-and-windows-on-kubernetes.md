@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-96
 wildness:
   rating: 3
-  verified: "KubeVirt architecture and Windows docs opened 25 Dec 2026; no VM lab run"
+  verified: "Windows node list ran on kind; KubeVirt YAML checked 1 Jan 2027"
   claimed: "KubeVirt v1.10.0 from the GitHub release; CNCF graduated 4 Nov 2026"
 verdict: "KubeVirt runs guests in Pods. Windows nodes need OS selectors and a shorter feature list."
 sources:
@@ -35,11 +35,17 @@ sources:
     url: https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/
   - title: "KubeVirt GitHub releases"
     url: https://github.com/kubevirt/kubevirt/releases
+  - title: "KubeVirt v1.10.0 operator manifest"
+    url: https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/kubevirt-operator.yaml
+  - title: "KubeVirt v1.10.0 custom resource manifest"
+    url: https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/kubevirt-cr.yaml
+  - title: "KubeVirt run strategies"
+    url: https://kubevirt.io/user-guide/compute/run_strategies/
 ---
 
 Some workloads still need a virtual machine or a Windows container. Kubernetes can schedule both, with extra controllers and a shorter feature list. This lesson covers KubeVirt for guests, then Windows nodes and the limits that come with them.
 
-aitamer.news did not install KubeVirt or join a Windows node for this lesson. Commands and YAML are the shapes the cited docs use.
+`kubectl get nodes -l kubernetes.io/os=windows` ran on a kind cluster and returned no Windows nodes. This lab host has no `/dev/kvm`. The KubeVirt operator manifest needs server-side apply because a client-side apply exceeds the CRD annotation size limit. No guest VM ran.
 
 The Kubernetes pages cited here are the current docs for **v1.38.0**, released 16 December 2026. `kubectl` stable is **v1.38.0**. kind **v0.33.0** still defaults to node image **v1.37.0**. The KubeVirt kind quickstart notes that KubeVirt needs Linux KVM on the host kernel.
 
@@ -54,11 +60,11 @@ The Kubernetes pages cited here are the current docs for **v1.38.0**, released 1
 
 ## KubeVirt
 
-[KubeVirt](https://kubevirt.io/user-guide/architecture/) is a CNCF graduated project as of 4 November 2026, license Apache-2.0. The current release on 25 December 2026 is **v1.10.0**. Scheduling, networking, and storage stay with Kubernetes. KubeVirt adds virtualization.
+[KubeVirt](https://kubevirt.io/user-guide/architecture/) is a CNCF graduated project as of 4 November 2026, license Apache-2.0. The current release on 1 January 2027 is **v1.10.0**. Scheduling, networking, and storage stay with Kubernetes. KubeVirt adds virtualization.
 
 The architecture page names three additions: CRDs, controllers, and node daemons. `virt-controller` watches VirtualMachineInstance objects. `virt-handler` runs on each node beside the kubelet. The guest runs in a `virt-launcher` Pod.
 
-A VirtualMachineInstance is the ephemeral guest. A VirtualMachine keeps a stable identity, start and stop, and config that applies on the next start. `spec.runStrategy` can be `Always`, `Halted`, or `Manual`.
+A VirtualMachineInstance is the ephemeral guest. A VirtualMachine keeps a stable identity, start and stop, and config that applies on the next start. `spec.runStrategy` can be `Always`, `RerunOnFailure`, `Once`, `Manual`, or `Halted`.
 
 With `Manual`, start and stop are imperative:
 
@@ -70,7 +76,15 @@ virtctl start vm-cirros
 virtctl stop vm-cirros
 ```
 
-The kind quickstart installs the operator, then the KubeVirt custom resource:
+The kind quickstart installs the operator, then the KubeVirt custom resource. The operator manifest CRDs are too large for a client-side apply, so use server-side apply:
+
+```shell
+kubectl apply --server-side -f https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/kubevirt-operator.yaml
+```
+
+```shell
+kubectl apply -f https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/kubevirt-cr.yaml
+```
 
 ```shell
 kubectl get kubevirt.kubevirt.io/kubevirt -n kubevirt -o=jsonpath="{.status.phase}"
@@ -124,6 +138,14 @@ virtctl start vm-cirros
 
 ```shell
 virtctl stop vm-cirros
+```
+
+```shell
+kubectl apply --server-side -f https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/kubevirt-operator.yaml
+```
+
+```shell
+kubectl apply -f https://github.com/kubevirt/kubevirt/releases/download/v1.10.0/kubevirt-cr.yaml
 ```
 
 ```shell

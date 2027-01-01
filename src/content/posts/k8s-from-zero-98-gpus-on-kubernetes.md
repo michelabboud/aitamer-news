@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-98
 wildness:
   rating: 3
-  verified: "GPU scheduling, device plugin, GPU Operator, MIG and time-slicing docs opened 25 Dec 2026"
+  verified: "GPU limit rules dry-ran on kind; Operator chart v26.7.3 pulled 1 Jan 2027"
   claimed: "GPU Operator v26.7.3 and k8s-device-plugin v0.20.2 from NVIDIA docs and releases"
 verdict: "Request GPUs in limits, install a vendor plugin, and pick MIG or time-slicing on purpose."
 sources:
@@ -39,7 +39,7 @@ sources:
 
 A CPU request is a share of time. A GPU request is usually a whole device, advertised by a vendor plugin. This lesson covers device plugins, the NVIDIA GPU Operator, the `nvidia.com/gpu` resource, and two ways to share a GPU: MIG and time-slicing.
 
-aitamer.news did not install a GPU Operator or schedule a GPU Pod for this lesson. Commands and YAML are the shapes the cited docs use.
+A Pod that requests `nvidia.com/gpu` only under limits passed server dry-run on kind. A request without a limit was rejected. The GPU Operator chart v26.7.3 Helm dry-run completed. This lab host has no GPU, so no GPU Pod was scheduled and the Operator was not installed for real.
 
 The Kubernetes pages cited here are the current docs for **v1.38.0**, released 16 December 2026. `kubectl` stable is **v1.38.0**. kind **v0.33.0** still defaults to node image **v1.37.0**. GPU scheduling with device plugins has been stable since Kubernetes v1.26.
 
@@ -72,7 +72,7 @@ resources:
 
 Nodes with different GPU models can carry labels. The docs example labels nodes with an accelerator key, then selects that label from the Pod. Node Feature Discovery can add hardware labels automatically.
 
-The NVIDIA Kubernetes device plugin release on 25 December 2026 is **v0.20.2**, license Apache-2.0.
+The NVIDIA Kubernetes device plugin release on 1 January 2027 is **v0.20.2**, license Apache-2.0.
 
 ## GPU Operator
 
@@ -108,7 +108,7 @@ The GPU Operator source is Apache-2.0. Some container images carry NVIDIA produc
 
 ![MIG partitions a GPU with memory and fault isolation. Time-slicing shares one GPU by replicas without that isolation.](/diagrams/k8s-from-zero-98-gpus-on-kubernetes/mig-vs-time-slicing.svg)
 
-[MIG](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-mig.html) partitions a supported GPU into smaller instances with memory and fault isolation. The GPU Operator MIG strategy `single` exposes each MIG device as `nvidia.com/gpu`. Every GPU on the node must then use MIG with the same profile. Strategy `mixed` exposes profile resources such as `nvidia.com/mig-1g.10gb`, and still exposes full GPUs as `nvidia.com/gpu` when MIG is off.
+[MIG](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-mig.html) partitions a supported GPU into smaller instances with memory and fault isolation. The GPU Operator MIG strategy `single` exposes each MIG device as `nvidia.com/gpu`. If MIG is enabled on any GPU on the node, every GPU must use MIG with the same profile. Strategy `mixed` exposes profile resources such as `nvidia.com/mig-1g.10gb`, and still exposes full GPUs as `nvidia.com/gpu` when MIG is off.
 
 Label a node to apply a MIG profile, after the strategy is set:
 

@@ -19,8 +19,8 @@ lessonKit:
   id: k8s-93
 wildness:
   rating: 3
-  verified: "PDB, topology spread, Chaos Mesh and Litmus docs opened 25 Dec 2026"
-  claimed: "Chaos Mesh v2.8.10 and Litmus 3.33.0 from project release pages"
+  verified: "PDB and topology spread ran on kind; Chaos Mesh 2.8.11 installed 1 Jan 2027"
+  claimed: "Litmus GitHub 3.33.0; Helm chart litmuschaos/litmus is 3.30.0"
 verdict: "Spread replicas, keep a disruption floor, and test failure on purpose against the same SLO."
 sources:
   - title: "Specifying a Disruption Budget for your Application (Kubernetes)"
@@ -45,7 +45,7 @@ sources:
 
 A replica count of three still fails if all three Pods sit on one node, or in one zone. A node drain can also take every replica at once if nothing limits voluntary disruption. This lesson covers the Kubernetes controls for those two cases, then the chaos tools that inject a fault on purpose.
 
-aitamer.news did not drain a node, install Chaos Mesh, or run a Litmus experiment for this lesson. Commands and YAML are the shapes the cited docs use. Output blocks are labelled illustrative.
+PDB, topology spread, Chaos Mesh install, and Litmus Helm install commands ran on a kind cluster for this lesson. No node was drained, and no Litmus chaos experiment ran. Output blocks that are not from that lab are labelled illustrative.
 
 The Kubernetes pages cited here are the current docs for **v1.38.0**, released 16 December 2026. `kubectl` stable is **v1.38.0**. kind **v0.33.0** still defaults to node image **v1.37.0**. A kind lab on the default image is a 1.37 cluster unless you pass a 1.38 node image.
 
@@ -141,9 +141,9 @@ Chaos engineering injects a fault, watches a steady state, then restores the sys
 
 ![Define a steady state, inject a fault, observe the service, then restore and record what broke.](/diagrams/k8s-from-zero-93-reliability-and-chaos/chaos-experiment-loop.svg)
 
-[Chaos Mesh](https://chaos-mesh.org/docs/) is a CNCF incubating project, license Apache-2.0. The current release on 25 December 2026 is **v2.8.10**. The overview names the Chaos Dashboard, the Chaos Controller Manager, and a privileged Chaos Daemon DaemonSet. Experiments are custom resources such as `PodChaos` and `NetworkChaos`.
+[Chaos Mesh](https://chaos-mesh.org/docs/) is a CNCF incubating project, license Apache-2.0. The current release on 1 January 2027 is **v2.8.11**. The overview names the Chaos Dashboard, the Chaos Controller Manager, and a privileged Chaos Daemon DaemonSet. Experiments are custom resources such as `PodChaos` and `NetworkChaos`.
 
-The Helm install docs recommend Helm for production. Add the chart repo, create the namespace, then install the pinned chart. On containerd, set the runtime and socket path as the docs show.
+The Helm install docs recommend Helm for production. Add the chart repo, create the namespace, then install the pinned chart. kind uses containerd, so set the runtime and socket path as the docs show for containerd.
 
 ```shell
 helm repo add chaos-mesh https://charts.chaos-mesh.org
@@ -154,7 +154,7 @@ kubectl create ns chaos-mesh
 ```
 
 ```shell
-helm install chaos-mesh chaos-mesh/chaos-mesh --namespace chaos-mesh --version 2.8.10
+helm install chaos-mesh chaos-mesh/chaos-mesh --namespace chaos-mesh --version 2.8.11 --set chaosDaemon.runtime=containerd --set chaosDaemon.socketPath=/run/containerd/containerd.sock
 ```
 
 Check the Pods:
@@ -165,7 +165,11 @@ kubectl get pods -n chaos-mesh
 
 By default `clusterScoped` is true, so Chaos Mesh watches experiments across the cluster. Set `clusterScoped` to false to keep experiments in one namespace. Chaos daemons are privileged. Limit who can create chaos objects.
 
-[Litmus](https://docs.litmuschaos.io/docs/getting-started/installation) is also CNCF incubating, license Apache-2.0. The current release on 25 December 2026 is **3.33.0**. Since 3.9.0, namespaced install is the supported ChaosCenter mode. The Helm path creates a namespace and installs the chart:
+[Litmus](https://docs.litmuschaos.io/docs/getting-started/installation) is also CNCF incubating, license Apache-2.0. The GitHub release on 1 January 2027 is **3.33.0**. The Helm chart `litmuschaos/litmus` on that date is **3.30.0**. Since 3.9.0, namespaced install is the supported ChaosCenter mode. Add the chart repo, create the namespace, then install:
+
+```shell
+helm repo add litmuschaos https://litmuschaos.github.io/litmus-helm/
+```
 
 ```shell
 kubectl create ns litmus
@@ -220,11 +224,15 @@ kubectl create ns chaos-mesh
 ```
 
 ```shell
-helm install chaos-mesh chaos-mesh/chaos-mesh --namespace chaos-mesh --version 2.8.10
+helm install chaos-mesh chaos-mesh/chaos-mesh --namespace chaos-mesh --version 2.8.11 --set chaosDaemon.runtime=containerd --set chaosDaemon.socketPath=/run/containerd/containerd.sock
 ```
 
 ```shell
 kubectl get pods -n chaos-mesh
+```
+
+```shell
+helm repo add litmuschaos https://litmuschaos.github.io/litmus-helm/
 ```
 
 ```shell
