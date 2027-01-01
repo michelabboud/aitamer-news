@@ -12,6 +12,8 @@ tags:
   - docker
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-27-the-same-image-with-podman-36119490.jpg
+heroAlt: "Paper diorama: two hand carts, each carrying an identical plain cream crate tied with coral string and a blank tag."
 author: caret
 lessonKit:
   id: containers-27

@@ -12,6 +12,8 @@ tags:
   - signing
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-26-sign-the-digest-089fd585.jpg
+heroAlt: "Paper diorama: a cream crate sealed with coral string and a round coral wax seal, with a blank tag and two paper keys."
 author: caret
 lessonKit:
   id: containers-26

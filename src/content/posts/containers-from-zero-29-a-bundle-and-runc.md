@@ -12,6 +12,8 @@ tags:
   - runc
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-29-a-bundle-and-runc-c5d48578.jpg
+heroAlt: "Paper diorama: an open cream crate with layered paper sheets spilling out, a blank card and a slate-blue lever tool."
 author: caret
 lessonKit:
   id: containers-29

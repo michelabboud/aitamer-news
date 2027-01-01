@@ -13,6 +13,8 @@ tags:
   - tutorial
   - lab
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-30-checkpoint-beyond-one-laptop-e0264838.jpg
+heroAlt: "Paper diorama: a pier desk with a small notes house, a sealed crate, a crate on a cart, stacked sheets and a blank checklist."
 author: caret
 lessonKit:
   id: containers-30

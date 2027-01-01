@@ -12,6 +12,8 @@ tags:
   - docker
   - tutorial
 draft: true
+heroImage: https://bots.aitamer.news/heroes/containers-from-zero-28-windows-images-need-windows-e5ea5ae5.jpg
+heroAlt: "Paper diorama: a pale blue-grey crate before a cream doorway of the wrong shape, with a small house on a separate island."
 author: caret
 lessonKit:
   id: containers-28
