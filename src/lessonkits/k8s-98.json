@@ -1,0 +1,144 @@
+{
+  "slug": "k8s-98",
+  "campaign": "k8s-98",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 98,
+    "title": "Kubernetes from Zero, part 98: GPUs on Kubernetes",
+    "shortTitle": "GPUs on Kubernetes",
+    "description": "Advertise GPUs with a device plugin, request nvidia.com/gpu, and compare MIG with time-slicing.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-98-gpus-on-kubernetes/",
+    "source": "src/content/posts/k8s-from-zero-98-gpus-on-kubernetes.md",
+    "tested": "GPU scheduling, device plugin, GPU Operator, MIG and time-slicing docs opened 25 Dec 2026",
+    "cluster": "n/a",
+    "rule": "Request GPUs in limits, install a vendor plugin, and pick MIG or time-slicing on purpose."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-98.jpg",
+    "alt": "A slate paper card is divided into cream slices, with one coral slice lifted at the right.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 98.",
+    "boards": [
+      {
+        "title": "Request",
+        "hint": "stable v1.26",
+        "headName": "Rule",
+        "headRole": "Detail",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "limits",
+            "role": "GPUs belong here",
+            "where": "Schedule GPUs"
+          },
+          {
+            "name": "requests",
+            "role": "Must equal limits if both set",
+            "where": "Schedule GPUs"
+          },
+          {
+            "name": "nvidia.com/gpu",
+            "role": "NVIDIA extended resource",
+            "where": "device plugin"
+          }
+        ]
+      },
+      {
+        "title": "Share",
+        "hint": "NVIDIA",
+        "headName": "Mode",
+        "headRole": "Isolation",
+        "headWhere": "Resource",
+        "rows": [
+          {
+            "name": "MIG single",
+            "role": "Memory and fault isolation",
+            "where": "nvidia.com/gpu"
+          },
+          {
+            "name": "MIG mixed",
+            "role": "Profile resources",
+            "where": "nvidia.com/mig-1g.10gb"
+          },
+          {
+            "name": "time-slicing",
+            "role": "No memory or fault isolation",
+            "where": "replicas"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "kubectl create ns gpu-operator",
+            "note": "namespace for the GPU Operator"
+          },
+          {
+            "cmd": "kubectl label --overwrite ns gpu-operator pod-security.kubernetes.io/enforce=privileged",
+            "note": "allow privileged GPU Pods"
+          },
+          {
+            "cmd": "helm install --wait gpu-operator -n gpu-operator --create-namespace oci://nvcr.io/nvidia/cloud-native-charts/gpu-operator --version=v26.7.3",
+            "note": "install pinned GPU Operator"
+          },
+          {
+            "cmd": "kubectl get pods -n gpu-operator",
+            "note": "check GPU Operator Pods"
+          },
+          {
+            "cmd": "kubectl label nodes <node-name> nvidia.com/mig.config=all-1g.10gb --overwrite",
+            "note": "apply a MIG profile label"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. Commands were not run for this lesson.",
+    "sections": [
+      {
+        "title": "Check your understanding",
+        "exercises": [
+          {
+            "q": "Where must a GPU resource appear in a container spec?",
+            "a": "In limits. A request without a limit is invalid.",
+            "lines": 2
+          },
+          {
+            "q": "What does the device plugin advertise after it registers with the kubelet?",
+            "a": "Healthy devices, which the kubelet reports on the node as an extended resource.",
+            "lines": 3
+          },
+          {
+            "q": "How does MIG differ from time-slicing?",
+            "a": "MIG isolates memory and faults. Time-slicing shares a GPU without that isolation.",
+            "lines": 3
+          },
+          {
+            "q": "Which GPU Operator chart version does the lesson pin?",
+            "a": "v26.7.3.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

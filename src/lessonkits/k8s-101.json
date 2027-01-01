@@ -1,0 +1,157 @@
+{
+  "slug": "k8s-101",
+  "campaign": "k8s-101",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 101,
+    "title": "Kubernetes from Zero, part 101: Serving LLMs",
+    "shortTitle": "Serving LLMs",
+    "description": "Serve LLMs with KServe, vLLM, LeaderWorkerSet, and Gateway API inference routing.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-101-serving-llms/",
+    "source": "src/content/posts/k8s-from-zero-101-serving-llms.md",
+    "tested": "KServe, LWS, Gateway Inference and vLLM pages opened 25 Dec 2026; no GPU lab run",
+    "cluster": "n/a",
+    "rule": "Put a model server behind a pool and a picker. Scale on queue and tokens, and use LeaderWorkerSet when one replica spans nodes."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-101.jpg",
+    "alt": "A cream request slip sits on a coral path that splits through a slate arch toward a teal house and a sand house.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 101.",
+    "boards": [
+      {
+        "title": "Serving",
+        "hint": "recap",
+        "headName": "Item",
+        "headRole": "Role",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "LLMInferenceService",
+            "role": "Generative serving CRD",
+            "where": "KServe"
+          },
+          {
+            "name": "LeaderWorkerSet",
+            "role": "One replica, many Pods",
+            "where": "LWS"
+          },
+          {
+            "name": "InferencePool",
+            "role": "Picker chooses a Pod",
+            "where": "Gateway Inference"
+          },
+          {
+            "name": "vLLM",
+            "role": "Model server",
+            "where": "Apache-2.0"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "LLM services",
+            "role": "kubectl get llminferenceservices",
+            "where": "KServe"
+          },
+          {
+            "name": "Pools",
+            "role": "kubectl get inferencepools",
+            "where": "Gateway"
+          },
+          {
+            "name": "LWS",
+            "role": "kubectl get leaderworkersets",
+            "where": "LWS"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "KServe and LWS",
+        "commands": [
+          {
+            "cmd": "kubectl get llminferenceservices",
+            "note": "generative objects"
+          },
+          {
+            "cmd": "kubectl get inferenceservices",
+            "note": "predictive objects"
+          },
+          {
+            "cmd": "kubectl get leaderworkersets",
+            "note": "multi-node replicas"
+          }
+        ]
+      },
+      {
+        "title": "Gateway",
+        "commands": [
+          {
+            "cmd": "kubectl get inferencepools",
+            "note": "inference backends"
+          },
+          {
+            "cmd": "kubectl get gateways",
+            "note": "Gateway API parents"
+          },
+          {
+            "cmd": "kubectl get httproutes",
+            "note": "HTTP routes"
+          },
+          {
+            "cmd": "kubectl get pods -l app.kubernetes.io/name=vllm",
+            "note": "model server Pods"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Read the KServe LLMInferenceService overview before you change a serving stack.",
+    "sections": [
+      {
+        "title": "Serving path",
+        "exercises": [
+          {
+            "q": "Which KServe CRD is for generative models?",
+            "a": "LLMInferenceService. InferenceService remains the predictive CRD.",
+            "lines": 3
+          },
+          {
+            "q": "What does the Endpoint Picker do?",
+            "a": "It reads model-server metrics and tells the Gateway which endpoint should take the request.",
+            "lines": 3
+          },
+          {
+            "q": "When do you need LeaderWorkerSet?",
+            "a": "When one replica is a leader Pod plus worker Pods that must share fate, such as multi-node tensor parallel serving.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
