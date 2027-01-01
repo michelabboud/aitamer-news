@@ -20,7 +20,7 @@ heroAlt: "Cut-paper crates, a stacked rust tensor block, a cream robot arm and a
 author: caret
 wildness:
   rating: 2
-  verified: "crates.io, docs.rs, GitHub and AMD docs re-read 1 Jan 2027; CPU snippets compiled"
+  verified: "crates.io, docs.rs, GitHub and AMD docs re-read 1 Jan 2027; snippets cargo-checked"
   claimed: "River-1-Base training claims and Blood status come from vendor pages"
 verdict: "Pin crates.io versions, enable one backend at a time, and call a local OpenAI-compatible server when the Rust binding lags the engine."
 sources:
@@ -50,12 +50,22 @@ sources:
     url: https://ort.pyke.io/
   - title: "crates.io: mistralrs"
     url: https://crates.io/crates/mistralrs
+  - title: "docs.rs: mistralrs 0.8.1"
+    url: https://docs.rs/crate/mistralrs/0.8.1
+  - title: "docs.rs source: mistralrs 0.8.1 README"
+    url: https://docs.rs/crate/mistralrs/0.8.1/source/README.md
+  - title: "docs.rs builds: mistralrs 0.8.1"
+    url: https://docs.rs/crate/mistralrs/0.8.1/builds
+  - title: "docs.rs: mistralrs 0.7.0"
+    url: https://docs.rs/mistralrs/0.7.0/mistralrs/
   - title: "mistral.rs GitHub releases"
     url: https://github.com/EricLBuehler/mistral.rs/releases
   - title: "mistral.rs Rust SDK getting started"
     url: https://docs.mistralrs.dev/guides/rust/getting-started/
   - title: "mistral.rs v0.9.5 README"
     url: https://github.com/EricLBuehler/mistral.rs/blob/v0.9.5/README.md
+  - title: "Hugging Face: SmolLM2-135M-Instruct"
+    url: https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct
   - title: "crates.io: llama-cpp-2"
     url: https://crates.io/crates/llama-cpp-2
   - title: "llama-cpp-2 0.1.161 crate docs"
@@ -112,7 +122,7 @@ sources:
     url: https://aitamer.news/posts/ort-2-0-rc-15-memory-safety-release/
 ---
 
-Rust AI work in late 2026 splits into four jobs: tensors and training, local LLM inference, ONNX graphs, and agent hosts. The crates that cover those jobs move on different clocks. This guide pins the versions on crates.io and the matching docs as of 1 January 2027, and it quotes only APIs those pages actually show. A shorter year-end crate check is in [Rust AI runtimes at year-end 2026](/posts/rust-ai-runtime-agent-stack-year-end-2026/). Recheck crates.io before you copy a number from either page.
+Rust AI work in late 2026 splits into four jobs: tensors and training, local LLM inference, ONNX graphs, and agent hosts. The crates that cover those jobs move on different clocks. This guide pins the versions on crates.io and the matching docs as of 1 January 2027, and it quotes only APIs those pages or the published crate source actually show. A shorter year-end crate check is in [Rust AI runtimes at year-end 2026](/posts/rust-ai-runtime-agent-stack-year-end-2026/). Recheck crates.io before you copy a number from either page.
 
 ## How to pick a crate
 
@@ -183,7 +193,7 @@ fn main() {
 }
 ```
 
-That MLP compiled and ran on 1 January 2027 with Rust 1.101.0 and the `wgpu` feature. The same model also compiled and ran with `features = ["flex"]` and `Device::flex()`.
+That MLP compiled on 1 January 2027 with Rust 1.101.0 and the `wgpu` feature. A `wgpu` run on a CPU-only Linux host did not finish. The same model compiled and ran with `features = ["flex"]` and `Device::flex()`, and printed `[32, 10]`.
 
 CubeCL is the kernel runtime under Burn. [crates.io](https://crates.io/crates/cubecl) lists stable 0.11.4 from 9 November 2026 and newest 0.12.0-pre.4 from 21 December 2026. GitHub releases in the latest five entries still show v0.11.3 as the newest non-pre-release tag; the 0.11.4 crate is on crates.io, and the `v0.11.4` git tag exists. The [v0.11.4 README](https://github.com/tracel-ai/cubecl/blob/v0.11.4/README.md) still calls CubeCL alpha, warns that the public API can break between minor versions, and asks direct dependents to pin a version. CubeCL compiles `#[cube]` kernels just in time for CUDA, HIP, Metal, Vulkan, WebGPU and CPU. Only launched variants are generated. A compilation cache stores the result. That is CubeCL's own account of the build and binary-size tradeoff.
 
@@ -248,7 +258,7 @@ mistral.rs is Eric Buehler's inference engine. The project states it is not affi
 
 The [v0.9.5 README](https://github.com/EricLBuehler/mistral.rs/blob/v0.9.5/README.md) documents a CLI, a Python SDK and a Rust SDK. `mistralrs serve` exposes OpenAI-compatible `/v1` routes and Anthropic-compatible `/v1/messages`. The default UI is `http://localhost:1234/ui`. OpenAI-compatible clients use `http://localhost:1234/v1`.
 
-The [Rust SDK getting-started page](https://docs.mistralrs.dev/guides/rust/getting-started/) currently shows `mistralrs = "0.9.5"` and this load path:
+[docs.rs for 0.8.1](https://docs.rs/crate/mistralrs/0.8.1) has no rustdoc. The 2 April 2026 docs.rs job compiled `--all-features` on Linux and stopped on `objc2`, which builds for Apple targets. The last successful docs.rs rustdoc is [0.7.0](https://docs.rs/mistralrs/0.7.0/mistralrs/), which still loads with `TextModelBuilder`. The [0.8.1 crate README](https://docs.rs/crate/mistralrs/0.8.1/source/README.md) and crate source are the crates.io API record. The README quick start loads with `ModelBuilder` and `model.chat`. The text-generation example in that crate uses `TextMessages` and `send_chat_request`. A short path that shows the builder, the load, the request and the response is:
 
 ```rust
 use anyhow::Result;
@@ -262,18 +272,28 @@ async fn main() -> Result<()> {
         .build()
         .await?;
 
-    let messages = TextMessages::new().add_message(
-        TextMessageRole::User,
-        "In one sentence, what is Rust known for?",
-    );
-
+    let messages = TextMessages::new().add_message(TextMessageRole::User, "Hello!");
     let response = model.send_chat_request(messages).await?;
     println!("{}", response.choices[0].message.content.as_ref().unwrap());
     Ok(())
 }
 ```
 
-Treat that snippet as the GitHub and docs.mistralrs.dev line. Confirm the crate version you actually resolved before you paste it into a crates.io build. A 1 January 2027 `cargo check` of this snippet against crates.io 0.8.1 failed: `mistralrs-core` 0.8.1 depends on `tokenizers` 0.21.4 with default features off, and that tokenizers release refuses to compile unless `onig` or `fancy-regex` is enabled. The same tokenizers error appeared for a git dependency on tag `v0.9.5`. The model download and chat call were not run. The same docs say default features build for CPU, `cuda` plus `flash-attn` and `cudnn` for NVIDIA, and `metal` for Apple silicon. `ModelBuilder::build()` is expensive; call it once. `Model` methods take `&self`. Streaming uses `stream_chat_request`.
+`ModelBuilder::new` takes a Hugging Face id or a local path. `build()` loads the weights and returns a `Model`. `TextMessages` is the request. `send_chat_request` returns a chat completion; the assistant text is `choices[0].message.content`. The [0.9.5 getting-started page](https://docs.mistralrs.dev/guides/rust/getting-started/) shows the same builder, request and response path with `mistralrs = "0.9.5"`.
+
+A 1 January 2027 `cargo check` of this snippet with only `mistralrs = "=0.8.1"` failed. `mistralrs-core` 0.8.1 depends on `tokenizers` 0.21.4 with default features off, and that tokenizers release refuses to compile unless `onig` or `fancy-regex` is enabled. The same resolve selected `toktrie_hf_tokenizers` 1.11.0, which expects `tokenizers` 0.23. The published 0.8.1 lockfile pins `llguidance`, `toktrie` and `toktrie_hf_tokenizers` at 1.4.0. With those three pins, `cargo check` succeeded. `toktrie_hf_tokenizers` 1.4.0 enables `fancy-regex` on tokenizers 0.21.4.
+
+```toml
+[dependencies]
+anyhow = "1"
+mistralrs = "=0.8.1"
+llguidance = "=1.4.0"
+toktrie = "=1.4.0"
+toktrie_hf_tokenizers = "=1.4.0"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+Pointed at [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct), that binary loaded on CPU and returned a chat reply. The 0.8.1 crate README says the default feature set builds with pure Rust. The 0.9.5 docs list `cuda` plus `flash-attn` and `cudnn` for NVIDIA, and `metal` for Apple silicon. `ModelBuilder::build()` is expensive; call it once. `Model` methods take `&self`. Streaming uses `stream_chat_request`.
 
 Vendor CUDA token-per-second tables on the README are omitted here.
 
@@ -398,7 +418,7 @@ That server compiled on 1 January 2027 with the `transport-io` feature. Started 
 
 [schemars](https://crates.io/crates/schemars) 1.2.3, MIT, generates JSON Schema from Rust types. The [crate docs](https://docs.rs/schemars/1.2.3/schemars/) start with `#[derive(JsonSchema)]` and `schema_for!`. That derive example compiled and printed a Draft 2020-12 schema on 1 January 2027. rmcp re-exports schemars for tool parameter types. llama-cpp-2 exposes `json_schema_to_grammar` to turn a JSON schema string into a llama.cpp grammar. llama-server's chat route also accepts `response_format` JSON schema objects, as its README documents.
 
-For token streaming, use the runtime you already chose: mistral.rs `stream_chat_request` on the 0.9 docs line, llama-server SSE on `/v1/chat/completions`, Rig `agent.prompt(...).stream()`, or ort `run_async` with owned inputs after rc.15.
+For token streaming, use the runtime you already chose: mistral.rs `stream_chat_request` on the 0.8.1 crate API, llama-server SSE on `/v1/chat/completions`, Rig `agent.prompt(...).stream()`, or ort `run_async` with owned inputs after rc.15.
 
 ## Hardware backends and compilation
 
@@ -438,7 +458,7 @@ Versions below were read from crates.io on 1 January 2027. "Newest" is the lates
 | `cubecl` | 0.11.4 stable; 0.12.0-pre.4 newest | MIT OR Apache-2.0 | CUDA, HIP, Metal, Vulkan, WebGPU, CPU | Custom kernels under Burn | README still says alpha. Pin if you depend on it directly. |
 | `candle-core` | 0.11.1 | MIT OR Apache-2.0 | CPU, CUDA, Metal | HF-style tensors and models | Device enum has no Vulkan or ROCm. |
 | `ort` | 2.0.0-rc.15 only | MIT OR Apache-2.0 | ONNX Runtime EPs: CUDA, TensorRT, CoreML, DirectML, ROCm, WebGPU, OpenVINO and others | ONNX graphs in production Rust | Still an RC. Homepage docs lag at rc.14. `run` needs `&mut self`. |
-| `mistralrs` | crates.io 0.8.1; GitHub v0.9.5 | MIT | CPU, CUDA, Metal, MKL, Accelerate on the published crate features | Local serving and in-process chat on the GitHub line | crates.io lags GitHub by months. A 1 Jan 2027 compile of the 0.9 snippet failed on tokenizers features. |
+| `mistralrs` | crates.io 0.8.1; GitHub v0.9.5 | MIT | CPU, CUDA, Metal, MKL, Accelerate on the published crate features | Local serving and in-process chat | crates.io lags GitHub by months. docs.rs has no 0.8.1 rustdoc. A fresh 0.8.1 resolve needs the 1.4.0 toktrie pins. |
 | `llama-cpp-2` | 0.1.161 | MIT OR Apache-2.0 | CUDA, Metal, Vulkan, ROCm, OpenCL, WebGPU, MKL | GGUF inference close to llama.cpp | API tracks llama.cpp. clang/bindgen. README warns about UB. |
 | `rig` | 0.48.0 | MIT | HTTP providers; optional Candle and MCP features | Agent loops and provider abstraction | Pre-1.0. Rust 1.97.1. A combined resolve with ort rc.15 failed on 1 Jan 2027. |
 | `rmcp` | 3.17.1 | Apache-2.0 | stdio and streamable HTTP transports | Official MCP servers and clients | Protocol 2026-07-28 plus older peers. Check feature flags. |
@@ -446,7 +466,7 @@ Versions below were read from crates.io on 1 January 2027. "Newest" is the lates
 
 ## Compact Cargo.toml
 
-This manifest pins the crates.io versions that resolved together on 1 January 2027. It enables Burn's wgpu backend so the MLP example has a device. Add GPU features only on the machine that needs them. Leave `mistralrs` out until you have chosen crates.io 0.8.1 or a GitHub 0.9 dependency on purpose. Leave Rig in its own crate: a combined resolve with `ort = "=2.0.0-rc.15"` failed on 1 January 2027.
+This manifest pins the crates.io versions that resolved together on 1 January 2027. It enables Burn's wgpu backend so the MLP example has a device. Add GPU features only on the machine that needs them. Leave `mistralrs` out of this combined manifest: a crates.io 0.8.1 build needs the 1.4.0 `llguidance` and toktrie pins from the section above, and a GitHub 0.9 dependency is a separate choice. Leave Rig in its own crate: a combined resolve with `ort = "=2.0.0-rc.15"` failed on 1 January 2027.
 
 ```toml
 [package]
