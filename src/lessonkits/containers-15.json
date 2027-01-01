@@ -1,0 +1,186 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 15. Every fact and command is copied from the lesson post.",
+  "slug": "containers-15",
+  "campaign": "containers-15",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 15,
+    "title": "Containers from Zero, part 15: memory, CPU and process limits",
+    "shortTitle": "Memory, CPU and process limits",
+    "description": "Cap the notes web service with mem_limit, cpus and pids_limit, read docker stats and cgroup v2 files, and cause an OOM kill that exits 137.",
+    "url": "https://aitamer.news/posts/containers-from-zero-15-memory-cpu-and-process-limits/",
+    "source": "src/content/posts/containers-from-zero-15-memory-cpu-and-process-limits.md",
+    "tested": "Set 64m, 0.50 CPU and 64 PIDs on notes web; OOM demo exited 137, 23 Dec 2026",
+    "cluster": "one Docker Engine host",
+    "rule": "A memory limit kills the container; a CPU limit throttles it. Read both in stats and in the cgroup files."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-15.jpg",
+    "alt": "A closed slate-blue shipping container stands beside a cream balance scale whose left pan holds a small crate of paper slips and whose right pan holds a coral sphere, next to a round dial, against torn-paper hills and layered blue water.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 16, logs that do not fill the disk",
+    "summary": "json-file and local drivers, rotation, and a time window of logs.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "mem_limit, cpus, pids_limit, stats, cgroup files and OOM 137, from Lesson 15.",
+    "boards": [
+      {
+        "title": "Limits",
+        "hint": "Compose",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "mem_limit",
+            "role": "64m",
+            "where": "memory.max 67108864"
+          },
+          {
+            "name": "cpus",
+            "role": "0.50",
+            "where": "cpu.max 50000 100000"
+          },
+          {
+            "name": "pids_limit",
+            "role": "64",
+            "where": "pids.max 64"
+          }
+        ],
+        "note": "A memory limit kills the container; a CPU limit throttles it. Read both in stats and in the cgroup files."
+      },
+      {
+        "title": "What you see",
+        "hint": "failure modes",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "CPU over cap",
+            "role": "throttles",
+            "where": "process still runs"
+          },
+          {
+            "name": "memory over cap",
+            "role": "OOM kill",
+            "where": "exit 137, OOMKilled=true"
+          },
+          {
+            "name": "no mem_limit",
+            "role": "stats LIMIT",
+            "where": "host memory"
+          }
+        ],
+        "note": "Commands and sizes come from the lesson lab on 23 December 2026."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "IDs and sizes differ on your machine",
+      "items": [
+        {
+          "who": "docker stats --no-stream",
+          "what": "one sample"
+        },
+        {
+          "who": "docker compose exec web ",
+          "what": "67108864"
+        },
+        {
+          "who": "docker inspect oomdemo -",
+          "what": "true"
+        }
+      ],
+      "note": "Optional lab. Engine 29.1.3, Compose 2.40.3, 23 December 2026."
+    },
+    "commandGroups": [
+      {
+        "title": "Key commands",
+        "commands": [
+          {
+            "cmd": "docker stats --no-stream notes-web-1",
+            "note": "one sample"
+          },
+          {
+            "cmd": "docker compose exec web cat /sys/fs/cgroup/memory.max",
+            "note": "67108864"
+          },
+          {
+            "cmd": "docker inspect oomdemo --format '{{.State.OOMKilled}}'",
+            "note": "true"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and sizes will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does exit 137 mean here?",
+            "a": "128 plus SIGKILL, after an OOM kill.",
+            "lines": 2
+          },
+          {
+            "q": "What does cpus: 0.50 write to cpu.max?",
+            "a": "50000 100000",
+            "lines": 2
+          },
+          {
+            "q": "What does memory.max print when no limit is set?",
+            "a": "max",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "In the lab, what LIMIT did stats show for web?",
+            "a": "64MiB",
+            "lines": 2
+          },
+          {
+            "q": "What PIDS did web show?",
+            "a": "1",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You set mem_limit 8m on this Python app. What is likely?",
+            "a": "OOM kill, exit 137.",
+            "lines": 2
+          },
+          {
+            "q": "You set cpus 0.10 and run a busy loop. Does the container exit?",
+            "a": "No. It is throttled.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
