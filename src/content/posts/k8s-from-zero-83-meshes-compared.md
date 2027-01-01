@@ -107,7 +107,7 @@ linkerd version
 cilium status
 ```
 
-The first command lists Istio control-plane Pods if that namespace exists. `linkerd version` prints CLI and control-plane versions. `cilium status` reports Cilium agent health.
+The first command lists Istio control-plane Pods if that namespace exists. On kubectl v1.38.0, a missing `istio-system` namespace still prints `No resources found` and exits 0. Confirm the namespace with `kubectl get ns istio-system`. `linkerd version` prints CLI and control-plane versions. `cilium status` reports Cilium agent health.
 
 ## When it goes wrong
 

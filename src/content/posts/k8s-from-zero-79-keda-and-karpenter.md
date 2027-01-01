@@ -108,7 +108,7 @@ kubectl get nodepool
 kubectl get nodeclaim
 ```
 
-An empty list means that API is not installed. `ScaledObject` belongs to KEDA. `NodePool` and `NodeClaim` belong to Karpenter.
+`kubectl get hpa` reports that no resources were found when no HorizontalPodAutoscaler exists. `kubectl get scaledobject`, `kubectl get nodepool`, and `kubectl get nodeclaim` fail with a resource-type error when those CRDs are absent. `ScaledObject` belongs to KEDA. `NodePool` and `NodeClaim` belong to Karpenter.
 
 ## When it goes wrong
 
