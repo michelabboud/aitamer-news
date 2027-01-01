@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-76
 wildness:
   rating: 2
-  verified: "kubeadm cert and kubelet rotation docs opened 24 Dec 2026; no renew run"
+  verified: "kubeadm cert checks and renew all ran on kind 1 Jan 2027"
   claimed: "Certificate lifetimes and renew steps from the kubeadm docs"
 verdict: "Leaf certs last one year. Check residual time, renew on every control plane node, then restart the static Pods."
 sources:
@@ -37,7 +37,7 @@ sources:
 
 Every control plane component talks TLS. kubeadm creates the certificate authorities and the leaf certificates that those components use. Leaf certificates expire after one year. A cluster left idle past that date fails in ways that look like a network outage.
 
-aitamer.news did not run `kubeadm certs renew` on a cluster for this lesson. Command output is labelled illustrative. The kubeadm certificate page cited here is the current Kubernetes **v1.38.0** documentation.
+On 1 January 2027 the kind v1.37.0 control plane ran `kubeadm certs check-expiration`, `openssl x509 -dates`, `kubectl get csr`, and `kubeadm certs renew all`. Leaf certificates showed residual time of 364 days. `kubectl get csr` listed an approved kubelet client request. Renew printed that the static Pods must be restarted. That restart was not confirmed. The kubeadm certificate page cited here is the current Kubernetes **v1.38.0** documentation.
 
 ## What you will learn
 
@@ -130,7 +130,7 @@ Managed control planes rotate their own API server certificates. You still watch
 
 ## Try it on paper
 
-These commands were not run here. On a kubeadm control plane you administer:
+On that kind control plane, `kubeadm certs check-expiration`, the `openssl` dates, and `kubectl get csr` ran. On a kubeadm control plane you administer:
 
 ```shell
 sudo kubeadm certs check-expiration

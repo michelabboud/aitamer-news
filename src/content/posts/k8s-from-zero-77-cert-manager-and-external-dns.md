@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-77
 wildness:
   rating: 2
-  verified: "cert-manager and ExternalDNS docs and releases opened 24 Dec 2026; no ACME run"
+  verified: "CRD-missing checks ran on kind v1.37.0; no ACME or ExternalDNS"
   claimed: "Issuance and DNS sync behaviour from the cited project docs"
 verdict: "cert-manager writes the TLS Secret. ExternalDNS writes the DNS record. The hostname needs both."
 sources:
@@ -43,7 +43,7 @@ sources:
 
 A public hostname needs two records of truth: a DNS name that resolves, and a TLS certificate that matches that name. Kubernetes does not issue public certificates or write DNS records by itself. This field guide covers two controllers that do those jobs: cert-manager and ExternalDNS.
 
-aitamer.news did not request a public ACME certificate or write a DNS record for this lesson. YAML is the shape the cited docs use. Versions, licenses, and CNCF status were checked on 24 December 2026.
+On 1 January 2027 a default kind v1.37.0 cluster, checked with kubectl v1.38.0, failed `kubectl get clusterissuer` until cert-manager CRDs existed, and failed `kubectl get gateway` until Gateway API CRDs existed. `kubectl -n app describe certificate app-tls` exited 1. No public ACME certificate was requested. ExternalDNS was not installed, and no DNS record was written. YAML is the shape the cited docs use. Versions, licenses, and CNCF status were checked on 24 December 2026.
 
 ## What you will learn
 
@@ -160,7 +160,7 @@ The Kubernetes [Ingress](https://kubernetes.io/docs/concepts/services-networking
 
 ## Try it on paper
 
-These commands were not run here.
+On that default kind cluster, `kubectl get clusterissuer,certificate,challenge -A` and `kubectl get ingress,gateway,httproute -A` failed because the CRDs were absent. `kubectl -n app describe certificate app-tls` exited 1. No public ACME certificate or DNS record was requested.
 
 ```shell
 kubectl get clusterissuer,certificate,challenge -A

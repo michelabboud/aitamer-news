@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-78
 wildness:
   rating: 2
-  verified: "Ingress, Gateway implementations, and project releases opened 24 Dec 2026; no controller installed"
+  verified: "CRD-missing checks ran on kind v1.37.0; no controller installed"
   claimed: "Controller licenses, versions and CNCF status from the cited pages"
 verdict: "Ingress is frozen. Community ingress-nginx is retired. Pick a maintained Ingress controller or a Gateway API implementation."
 sources:
@@ -43,7 +43,7 @@ sources:
 
 An Ingress or a Gateway object does nothing until a controller watches it and programs a proxy or a cloud load balancer. This field guide lists current controllers, records licenses and CNCF status as of 24 December 2026, and describes the migration away from community ingress-nginx.
 
-aitamer.news did not install a controller for this lesson. The comparison uses pages opened that day.
+On 1 January 2027 a default kind v1.37.0 cluster, checked with kubectl v1.38.0, returned an empty `IngressClass` list and an empty Ingress list. `kubectl get gatewayclass` failed until Gateway API CRDs were installed. No Ingress or Gateway controller was installed. The comparison uses pages opened on 24 December 2026.
 
 Kubernetes docs cited here are for **v1.38.0**. The [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) page states: "The Kubernetes project recommends using Gateway instead of Ingress. The Ingress API has been frozen."
 
@@ -148,7 +148,7 @@ Running ingress-nginx still serves traffic. It receives no upstream security fix
 
 ## Try it on paper
 
-These commands were not run here.
+On that default kind cluster, `kubectl get ingressclass`, the ingress-nginx Pod selector, and `kubectl get ingress -A` ran and found no controller. `kubectl get gatewayclass` failed because the Gateway API CRDs were absent.
 
 ```shell
 kubectl get ingressclass

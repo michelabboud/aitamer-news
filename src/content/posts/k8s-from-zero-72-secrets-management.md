@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-72
 wildness:
   rating: 2
-  verified: "KMS, ESO, Sealed Secrets and CSI docs opened 24 Dec 2026; no cluster lab run"
+  verified: "KMS docs opened 24 Dec 2026; plaintext etcd check ran on kind 1 Jan 2027"
   claimed: "Encryption prefixes and operator behaviour from the cited project docs"
 verdict: "Base64 is encoding. Encrypt Secrets in etcd, keep live values out of Git, and pick one delivery path."
 sources:
@@ -43,7 +43,7 @@ sources:
 
 [Part 9](https://aitamer.news/posts/k8s-from-zero-09-configmaps-and-secrets/) showed that a Secret value is base64-encoded, and that `kubectl get secret -o yaml` prints that encoding. Anyone who can read the object can decode it. Part 71 covered who may read those objects. This lesson covers where the bytes sit, and how teams keep live values out of Git.
 
-aitamer.news did not enable encryption on a cluster, install External Secrets Operator, or talk to a cloud secret store for this lesson. Commands and YAML are the shapes the cited docs use. Output blocks are labelled illustrative.
+On 1 January 2027 a kind v1.37.0 cluster, checked with kubectl v1.38.0, stored Secret `secret1` in etcd as plaintext. `kubectl get secrets -A`, the raw Secret list, the rewrite pipe, and the `ps` encryption-flag check ran. The API server had no `--encryption-provider-config`. Encryption was not enabled. External Secrets Operator was not installed, and no cloud secret store was contacted. YAML and the remaining output blocks are the shapes the cited docs use. Those blocks stay labelled illustrative.
 
 The Kubernetes pages cited here are the current docs for **v1.38.0**, released 16 December 2026. `kubectl` stable is **v1.38.0**. kind **v0.33.0** still defaults to node image **v1.37.0**. A kind lab on the default image is a 1.37 cluster unless you pass a 1.38 node image.
 
@@ -154,7 +154,7 @@ Installing two sync tools that both write the same Secret name causes fights. Pi
 
 ## Try it on paper
 
-These commands were not run for this lesson. On a cluster you administer:
+On that kind cluster, `kubectl get secrets -A` and the raw Secret list ran. The rewrite pipe `kubectl get secrets --all-namespaces -o json | kubectl replace -f -` exited 0. The `ps` check found no `--encryption-provider-config`. An etcd read of `secret1` showed `mykey` and `mydata` in plaintext. On a cluster you administer:
 
 ```shell
 kubectl get secrets -A
@@ -166,11 +166,11 @@ The second command needs permission to list Secrets. Treat the output as sensiti
 If you operate the control plane:
 
 ```shell
-# illustrative: confirm the API server flag exists
+# confirm the API server flag exists
 ps -ef | grep encryption-provider-config
 ```
 
-A kind cluster created with default settings does not enable encryption at rest. kind v0.33.0 also defaults to Kubernetes 1.37.0, while the docs cited here are 1.38.0.
+The kind cluster created with default settings did not enable encryption at rest. kind v0.33.0 also defaults to Kubernetes 1.37.0, while the docs cited here are 1.38.0.
 
 ## When it goes wrong
 

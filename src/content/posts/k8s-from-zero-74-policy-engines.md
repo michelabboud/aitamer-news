@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-74
 wildness:
   rating: 2
-  verified: "VAP, Kyverno and Gatekeeper docs opened 24 Dec 2026; no policy applied on a cluster"
+  verified: "VAP deny, Kyverno CLI, and Gatekeeper dry-run ran on kind 1 Jan 2027"
   claimed: "CEL, Kyverno and Gatekeeper shapes from the cited docs"
 verdict: "Write the rule in English, encode it in one engine, run audit, then deny."
 sources:
@@ -47,7 +47,7 @@ sources:
 
 RBAC answers whether a user may create a Deployment. Admission answers whether that Deployment is allowed to look the way it does. This lesson writes one rule three times: a Deployment may have at most five replicas. The engines are ValidatingAdmissionPolicy, Kyverno, and OPA Gatekeeper.
 
-aitamer.news did not install a policy engine or apply these objects for this lesson. YAML is the shape the cited docs use.
+On 1 January 2027 a kind v1.37.0 cluster, checked with kubectl v1.38.0, denied a Deployment create of 6 replicas and a scale past 5 after the ValidatingAdmissionPolicy matched `deployments` and `deployments/scale`. The Kyverno CLI v1.20.0 failed a 6-replica Deployment and passed a 5-replica Deployment. A Gatekeeper constraint in dry-run reported 3 violations. Kyverno admission on the cluster did not complete.
 
 Kubernetes docs cited here are for **v1.38.0**. Checked on 24 December 2026: Kyverno **v1.20.0**, Gatekeeper **v3.24.0**.
 
@@ -186,7 +186,7 @@ ValidatingAdmissionPolicy avoids the webhook process. A bad CEL expression can s
 
 ## Try it on paper
 
-These objects were not applied here.
+On that kind cluster, `kubectl get validatingadmissionpolicy` and the replica-count list ran. `kubectl get validatingpolicy` and `kubectl get constraints` failed until those CRDs existed. The ValidatingAdmissionPolicy deny, the Kyverno CLI test, and the Gatekeeper dry-run ran as described above.
 
 ```shell
 kubectl get validatingadmissionpolicy

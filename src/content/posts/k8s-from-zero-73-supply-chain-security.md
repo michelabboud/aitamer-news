@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-73
 wildness:
   rating: 2
-  verified: "Trivy, cosign and Kubernetes image docs opened 24 Dec 2026; no scan or sign run"
+  verified: "Trivy scan, SBOM, and cosign key-pair lab ran on 1 Jan 2027"
   claimed: "Scan, SBOM and signature steps from the cited tool docs"
 verdict: "Scan the digest, record an SBOM, sign that digest, and verify the signature at admission."
 sources:
@@ -45,7 +45,7 @@ sources:
 
 A Deployment names an image. The kubelet pulls whatever that name resolves to at pull time. A tag can move. A digest cannot. This lesson follows one image from build to admission: scan it, write down what is inside it, sign the digest, and refuse a Pod whose image fails that check.
 
-aitamer.news did not scan, sign, or admit an image for this lesson. Commands are the shapes the cited docs use. Output is labelled illustrative.
+On 1 January 2027 Trivy v0.77.0 scanned `alpine:3.21` and reported 3 HIGH findings and 0 CRITICAL. A CycloneDX SBOM was written for that image. cosign v3.1.7 signed, verified, and attested a digest on a local registry with a key pair. A keyless `cosign verify` with no identity flags failed. No admission policy was applied on a cluster. Commands that were not captured stay labelled illustrative.
 
 Kubernetes docs cited here are for **v1.38.0**. Tool versions were checked on 24 December 2026: Trivy **v0.77.0**, cosign **v3.1.7**.
 
@@ -150,7 +150,7 @@ A signature check that only needs fields already on the object can use Validatin
 
 ## Try it on paper
 
-These commands were not run here.
+The Trivy scan of `alpine:3.21` and the Pod image list ran on 1 January 2027. The placeholder `cosign verify` below is the docs shape. A keyless verify with no identity flags failed and required `--certificate-identity` or `--certificate-identity-regexp`. The key-pair sign, verify, and attest ran against a local registry, separate from this placeholder.
 
 ```shell
 trivy image --severity HIGH,CRITICAL alpine:3.21

@@ -19,7 +19,7 @@ lessonKit:
   id: k8s-75
 wildness:
   rating: 2
-  verified: "Audit, Falco, seccomp, AppArmor and user namespace docs opened 24 Dec 2026; no lab run"
+  verified: "Audit metrics and user-namespace Pod ran on kind 1 Jan 2027"
   claimed: "Audit levels and kernel controls from the cited docs"
 verdict: "Audit the API, watch runtime syscalls, and confine the process with seccomp, AppArmor, and user namespaces."
 sources:
@@ -41,7 +41,7 @@ sources:
 
 Admission and RBAC decide what may start. After a process is running, two other records matter: the API audit log, which says who called the API, and a runtime sensor, which says what the process did on the node. Kernel profiles then limit what that process can do.
 
-aitamer.news did not enable audit on a control plane, install Falco, or run a user-namespace Pod for this lesson. Commands are the shapes the cited docs use.
+On 1 January 2027 a kind v1.37.0 cluster, checked with kubectl v1.38.0, returned `apiserver_audit_event_total` at 0 from `kubectl get --raw /metrics`. `apiserver_audit_error_total` was absent. A user-namespace Pod ran: `readlink` printed a user namespace, and `id` printed `uid=0`. The seccomp Pod list ran. Falco was not installed. No audit policy was enabled. The AppArmor sysfs path was missing on the kind node.
 
 Kubernetes docs cited here are for **v1.38.0**. Falco release checked on 24 December 2026: **0.45.2**.
 
@@ -162,14 +162,14 @@ These controls limit a compromised process. They do not replace RBAC, NetworkPol
 
 ## Try it on paper
 
-These commands were not run here.
+On that kind cluster, `kubectl get --raw /metrics` and the seccomp Pod list ran. The metrics output included `apiserver_audit_event_total` at 0. `apiserver_audit_error_total` was absent.
 
 ```shell
 kubectl get --raw /metrics
 kubectl get pods -A -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.securityContext.seccompProfile.type}{"\n"}{end}'
 ```
 
-The metrics output includes `apiserver_audit_event_total` and `apiserver_audit_error_total` when audit is configured.
+The metrics output includes `apiserver_audit_event_total` and `apiserver_audit_error_total` when audit is configured. On this kind cluster with no audit policy, the first counter was present at 0 and the second was absent.
 
 On a node you administer, AppArmor status is in `/sys/module/apparmor/parameters/enabled`. User namespace support depends on the kernel and the runtime versions above.
 
