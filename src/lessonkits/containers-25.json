@@ -1,0 +1,254 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 25. Every fact and command is copied from the lesson post.",
+  "slug": "containers-25",
+  "campaign": "containers-25",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 25,
+    "title": "Containers from Zero, part 25: provenance travels with the push",
+    "shortTitle": "Provenance travels with the push",
+    "description": "Push the notes image with provenance and an SBOM, inspect both attestations on the registry copy, and see why a container builder cannot reach a registry bound to 127.0.0.1.",
+    "url": "https://aitamer.news/posts/containers-from-zero-25-provenance-travels-with-the-push/",
+    "source": "src/content/posts/containers-from-zero-25-provenance-travels-with-the-push.md",
+    "tested": "Pushed notes-web with provenance and SBOM to registry:3, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "Provenance records how the image was built. Push the image so the attestation stays with the digest, then inspect that digest."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-25.jpg",
+    "alt": "Temporary cover for this review draft. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 26",
+    "summary": "Sign the pushed digest with Cosign and verify it with the matching public key.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 25, with the results this lab recorded.",
+    "boards": [
+      {
+        "title": "Provenance travels with the push",
+        "hint": "from the lesson cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Start a test registry",
+            "role": "`docker run -d -p 127.0.0.1:5000:5000 registry:3`",
+            "where": "localhost only"
+          },
+          {
+            "name": "Attach provenance and SBOM",
+            "role": "`--provenance=mode=max --sbom=true --push`",
+            "where": "push, do not only load"
+          },
+          {
+            "name": "Read the index",
+            "role": "`docker buildx imagetools inspect REG/NAME:TAG`",
+            "where": "image plus attestation"
+          },
+          {
+            "name": "Read packages",
+            "role": "`--format` with `.SBOM.SPDX.packages`",
+            "where": "after the push"
+          },
+          {
+            "name": "Container builder to localhost",
+            "role": "`--driver-opt network=host`",
+            "where": "otherwise 127.0.0.1 is the builder"
+          }
+        ],
+        "note": "IDs, digests and sizes differ on your machine. The checks named in the lesson should still hold."
+      },
+      {
+        "title": "Pushed copy",
+        "hint": "registry:3 on 127.0.0.1:5000",
+        "headName": "Item",
+        "headRole": "Value",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "notes-web:21 digest",
+            "role": "sha256:ad32ef81\u2026",
+            "where": "default builder push"
+          },
+          {
+            "name": "SBOM packages",
+            "role": "127",
+            "where": "including psycopg@3.3.9"
+          },
+          {
+            "name": "builderPlatform",
+            "role": "linux/amd64",
+            "where": "provenance"
+          },
+          {
+            "name": "container builder push",
+            "role": "connection refused",
+            "where": "before network=host"
+          },
+          {
+            "name": "hostnet digest",
+            "role": "sha256:d71eaac1\u2026",
+            "where": "second tag notes-web:21-hostnet"
+          }
+        ],
+        "note": "Recorded on 1 January 2027. Your output will use your own IDs and digests."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "Registry",
+          "what": "registry:3 listened on 127.0.0.1:5000."
+        },
+        {
+          "who": "Push",
+          "what": "The default builder pushed notes-web:21 with provenance and an SBOM."
+        },
+        {
+          "who": "Inspect",
+          "what": "imagetools showed a linux/amd64 manifest and an attestation manifest. The SBOM listed psycopg@3.3.9."
+        },
+        {
+          "who": "Localhost",
+          "what": "arc3builder --push to 127.0.0.1:5000 failed until the builder used network=host."
+        }
+      ],
+      "note": "Review draft. The lesson hero is still to be made."
+    },
+    "commandGroups": [
+      {
+        "title": "Registry",
+        "commands": [
+          {
+            "cmd": "docker run -d -p 127.0.0.1:5000:5000 --name registry registry:3",
+            "note": "localhost only"
+          }
+        ]
+      },
+      {
+        "title": "Push",
+        "commands": [
+          {
+            "cmd": "docker buildx build --provenance=mode=max --sbom=true --push -t 127.0.0.1:5000/notes-web:21 .",
+            "note": "attest and push"
+          }
+        ]
+      },
+      {
+        "title": "Read",
+        "commands": [
+          {
+            "cmd": "docker buildx imagetools inspect 127.0.0.1:5000/notes-web:21",
+            "note": "index and attestations"
+          },
+          {
+            "cmd": "imagetools inspect --format with .SBOM",
+            "note": "package list"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and digests will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does provenance describe?",
+            "a": "How and where the image was built.",
+            "lines": 2
+          },
+          {
+            "q": "Why push, and why is a local load not enough for attestations?",
+            "a": "The CI docs say a build that loads the image adds no attestations.",
+            "lines": 2
+          },
+          {
+            "q": "Which notes client package did the SBOM list?",
+            "a": "psycopg@3.3.9.",
+            "lines": 2
+          },
+          {
+            "q": "Why did the container builder fail to push to 127.0.0.1:5000?",
+            "a": "Inside that builder, 127.0.0.1 is the builder, and the registry was listening on the host.",
+            "lines": 2
+          },
+          {
+            "q": "What builderPlatform did provenance name?",
+            "a": "linux/amd64.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run imagetools inspect on 127.0.0.1:5000/notes-web:21. What two kinds of manifest should you see?",
+            "a": "A linux/amd64 image manifest and an attestation manifest.",
+            "lines": 2
+          },
+          {
+            "q": "Count the SBOM packages. What was the count on this run?",
+            "a": "127.",
+            "lines": 2
+          },
+          {
+            "q": "Find psycopg in the SBOM. Which version was listed?",
+            "a": "3.3.9.",
+            "lines": 2
+          },
+          {
+            "q": "Run the container-builder push before network=host. What error did this lab print?",
+            "a": "dial tcp 127.0.0.1:5000: connect: connection refused.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You load the image onto the machine and skip the push. Do the attestations travel with a later pull?",
+            "a": "No. The CI page says that output does not support attestations.",
+            "lines": 2
+          },
+          {
+            "q": "mode=max provenance is attached, and a build argument held a password. Where can that value appear?",
+            "a": "In the provenance. The page warns that mode=max exposes build argument values.",
+            "lines": 2
+          },
+          {
+            "q": "The registry has no TLS. Where is it bound in this lab?",
+            "a": "127.0.0.1:5000, for testing only.",
+            "lines": 2
+          },
+          {
+            "q": "You push again after a rebuild. Does the old digest still name the new image?",
+            "a": "No. A new build gets a new digest.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

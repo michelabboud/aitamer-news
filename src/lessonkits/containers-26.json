@@ -1,0 +1,254 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 26. Every fact and command is copied from the lesson post.",
+  "slug": "containers-26",
+  "campaign": "containers-26",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 26,
+    "title": "Containers from Zero, part 26: sign the digest",
+    "shortTitle": "Sign the digest",
+    "description": "Make a Cosign key pair, sign the notes image by digest, verify it with the public key, and see a second key fail. Keyless signing needs an identity login this lab does not use.",
+    "url": "https://aitamer.news/posts/containers-from-zero-26-sign-the-digest/",
+    "source": "src/content/posts/containers-from-zero-26-sign-the-digest.md",
+    "tested": "Signed and verified notes-web by digest with Cosign v3.1.7, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "Sign the digest. A tag can move. Verify with the public key before you trust the pull."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-26.jpg",
+    "alt": "Temporary cover for this review draft. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 27",
+    "summary": "Pull the signed notes image with Podman and confirm the digest matches.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 26, with the results this lab recorded.",
+    "boards": [
+      {
+        "title": "Sign the digest",
+        "hint": "from the lesson cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Make a key pair",
+            "role": "`cosign generate-key-pair`",
+            "where": "writes cosign.key and cosign.pub"
+          },
+          {
+            "name": "Sign a digest",
+            "role": "`cosign sign --key cosign.key IMAGE@sha256:...`",
+            "where": "the digest names the content"
+          },
+          {
+            "name": "Verify",
+            "role": "`cosign verify --key cosign.pub IMAGE@sha256:...`",
+            "where": "fails with the wrong key"
+          },
+          {
+            "name": "List signatures",
+            "role": "`cosign tree IMAGE@sha256:...`",
+            "where": "registry must support referrers"
+          },
+          {
+            "name": "Local HTTP registry",
+            "role": "`--allow-http-registry`",
+            "where": "test registries only"
+          }
+        ],
+        "note": "IDs, digests and sizes differ on your machine. The checks named in the lesson should still hold."
+      },
+      {
+        "title": "Signature checks",
+        "hint": "Cosign v3.1.7",
+        "headName": "Check",
+        "headRole": "Result",
+        "headWhere": "Key",
+        "rows": [
+          {
+            "name": "generate-key-pair",
+            "role": "cosign.key and cosign.pub",
+            "where": "empty COSIGN_PASSWORD, lab only"
+          },
+          {
+            "name": "sign by digest",
+            "role": "succeeded; public transparency log",
+            "where": "cosign.key"
+          },
+          {
+            "name": "verify",
+            "role": "claims validated",
+            "where": "cosign.pub"
+          },
+          {
+            "name": "verify other.pub",
+            "role": "failed",
+            "where": "second key"
+          },
+          {
+            "name": "cosign tree",
+            "role": "listed a signature",
+            "where": "signed digest"
+          }
+        ],
+        "note": "Recorded on 1 January 2027. Your output will use your own IDs and digests."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "Keys",
+          "what": "cosign generate-key-pair wrote cosign.key and cosign.pub under the lab folder."
+        },
+        {
+          "who": "Sign",
+          "what": "Signing the notes-web digest succeeded and uploaded a record to the public transparency log."
+        },
+        {
+          "who": "Verify",
+          "what": "cosign verify with cosign.pub succeeded. The other public key failed."
+        },
+        {
+          "who": "Tree",
+          "what": "cosign tree listed the signature artifact under the digest."
+        }
+      ],
+      "note": "Review draft. The lesson hero is still to be made."
+    },
+    "commandGroups": [
+      {
+        "title": "Keys",
+        "commands": [
+          {
+            "cmd": "cosign generate-key-pair",
+            "note": "writes cosign.key and cosign.pub"
+          }
+        ]
+      },
+      {
+        "title": "Sign",
+        "commands": [
+          {
+            "cmd": "cosign sign --key cosign.key --allow-http-registry IMAGE@DIGEST",
+            "note": "sign the digest"
+          }
+        ]
+      },
+      {
+        "title": "Check",
+        "commands": [
+          {
+            "cmd": "cosign verify --key cosign.pub --allow-http-registry IMAGE@DIGEST",
+            "note": "matching key"
+          },
+          {
+            "cmd": "cosign tree --allow-http-registry IMAGE@DIGEST",
+            "note": "list the signature"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and digests will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Why sign the digest?",
+            "a": "A tag can move to different content. The digest names what was signed.",
+            "lines": 2
+          },
+          {
+            "q": "What files does generate-key-pair write?",
+            "a": "cosign.key and cosign.pub.",
+            "lines": 2
+          },
+          {
+            "q": "What happened when verify used other.pub?",
+            "a": "It failed.",
+            "lines": 2
+          },
+          {
+            "q": "Why does this lab use a key pair?",
+            "a": "Keyless signing needs an identity login, and this lab does not perform that login.",
+            "lines": 2
+          },
+          {
+            "q": "What did the default sign contact besides the registry?",
+            "a": "The public transparency log, after the terms prompt.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run cosign verify with cosign.pub against the signed digest. What should happen?",
+            "a": "It succeeds.",
+            "lines": 2
+          },
+          {
+            "q": "Run the same verify with other.pub. What should happen?",
+            "a": "It fails.",
+            "lines": 2
+          },
+          {
+            "q": "Run cosign tree on the signed digest. What should it list?",
+            "a": "A signature artifact.",
+            "lines": 2
+          },
+          {
+            "q": "Verify the unsigned tag 127.0.0.1:5000/notes-web:21-hostnet from part 25. What should you see?",
+            "a": "no signatures found.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You sign a tag, then push new content to that tag. What does the old signature still cover?",
+            "a": "The digest that was signed.",
+            "lines": 2
+          },
+          {
+            "q": "The registry is HTTP and you omit --allow-http-registry. What error appears?",
+            "a": "http: server gave HTTP response to HTTPS client.",
+            "lines": 2
+          },
+          {
+            "q": "COSIGN_PASSWORD is unset and the key was created with an empty password. What did this lab set?",
+            "a": "COSIGN_PASSWORD to an empty value, for the lab only.",
+            "lines": 2
+          },
+          {
+            "q": "You lose cosign.key. Can you still verify with cosign.pub?",
+            "a": "Yes. Verify uses the public key. You cannot make new signatures with that pair.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -58,25 +58,76 @@
       "applyHint": "Deployment `web`, 2 replicas. Every arrow goes through the API server."
     },
     "arcs": [
-      { "name": "Foundations", "start": 1, "end": 12 },
-      { "name": "Workloads & Troubleshooting", "start": 13, "end": 26 },
-      { "name": "Under the Hood", "start": 27, "end": 38 },
-      { "name": "AKS", "start": 39, "end": 44 },
-      { "name": "EKS", "start": 45, "end": 50 },
-      { "name": "GKE & Edge", "start": 51, "end": 54 },
-      { "name": "Helm", "start": 55, "end": 60 },
-      { "name": "Networking", "start": 61, "end": 68 },
-      { "name": "Security", "start": 69, "end": 76 },
-      { "name": "Ecosystem", "start": 77, "end": 86 },
-      { "name": "Production Ops", "start": 87, "end": 97 },
-      { "name": "AI & GPU", "start": 98, "end": 103 },
-      { "name": "Certification", "start": 104 }
+      {
+        "name": "Foundations",
+        "start": 1,
+        "end": 12
+      },
+      {
+        "name": "Workloads & Troubleshooting",
+        "start": 13,
+        "end": 26
+      },
+      {
+        "name": "Under the Hood",
+        "start": 27,
+        "end": 38
+      },
+      {
+        "name": "AKS",
+        "start": 39,
+        "end": 44
+      },
+      {
+        "name": "EKS",
+        "start": 45,
+        "end": 50
+      },
+      {
+        "name": "GKE & Edge",
+        "start": 51,
+        "end": 54
+      },
+      {
+        "name": "Helm",
+        "start": 55,
+        "end": 60
+      },
+      {
+        "name": "Networking",
+        "start": 61,
+        "end": 68
+      },
+      {
+        "name": "Security",
+        "start": 69,
+        "end": 76
+      },
+      {
+        "name": "Ecosystem",
+        "start": 77,
+        "end": 86
+      },
+      {
+        "name": "Production Ops",
+        "start": 87,
+        "end": 97
+      },
+      {
+        "name": "AI & GPU",
+        "start": 98,
+        "end": 103
+      },
+      {
+        "name": "Certification",
+        "start": 104
+      }
     ]
   },
   {
     "slug": "containers-from-zero",
     "title": "Containers from Zero",
-    "description": "Twenty Docker and Compose lessons, from a first container to one machine done properly, then a map onto Kubernetes.",
+    "description": "Thirty Docker and Compose lessons, from a first container to one machine done properly, then beyond one laptop.",
     "heroImage": "https://bots.aitamer.news/heroes/series-containers-from-zero-077cfe9b.jpg",
     "heroAlt": "A sand paper harbor pier holds two small crates, a cream paper storefront with a blank window, and a sand paper chest joined by a coral rope, with a closed slate-blue shipping container behind, against torn-paper hills and blue water.",
     "audience": "People new to containers: a developer who wants to run their app the same way everywhere, a student, or an operator who has seen docker run in a README and wants to understand it.",
@@ -85,7 +136,8 @@
       "How to run containers with ports, volumes, networks and configuration, then describe them in one Compose file.",
       "How to run a small web app with a database, read health checks, restart policies and logs when it fails, and clean up.",
       "How to shrink an image, pin it by digest, run it as non-root with limits and rotated logs, and put a reverse proxy in front of a private database.",
-      "How to upgrade and roll back on one machine, then map the Compose app onto Kubernetes from Zero."
+      "How to upgrade and roll back on one machine, then map the Compose app onto Kubernetes from Zero.",
+      "How to run a rootless daemon, remap container IDs, build for two architectures, attach provenance and an SBOM, sign a digest, and read the same image with Podman and runc."
     ],
     "lessonTime": "about 15 minutes of reading, plus an optional lab",
     "unit": "lesson",
@@ -93,10 +145,31 @@
       "place": "host"
     },
     "arcs": [
-      { "name": "The pieces", "start": 1, "end": 6 },
-      { "name": "The app", "start": 7, "end": 7 },
-      { "name": "Change, failure, and cleanup", "start": 8, "end": 10 },
-      { "name": "One machine, done properly", "start": 11, "end": 20 }
+      {
+        "name": "The pieces",
+        "start": 1,
+        "end": 6
+      },
+      {
+        "name": "The app",
+        "start": 7,
+        "end": 7
+      },
+      {
+        "name": "Change, failure, and cleanup",
+        "start": 8,
+        "end": 10
+      },
+      {
+        "name": "One machine, done properly",
+        "start": 11,
+        "end": 20
+      },
+      {
+        "name": "Beyond one laptop",
+        "start": 21,
+        "end": 30
+      }
     ]
   }
 ]

@@ -148,14 +148,15 @@ const K8S_ARCS: readonly SeriesArc[] = [
   { name: 'Certification', start: 104 },
 ];
 
-// Twenty lessons from the Containers from Zero plan: 1-6 build the pieces the Compose file uses,
-// 7 is the app, 8-10 are change, failure, and cleanup, 11-20 finish one machine properly.
-// Kit ids match the lesson-kit JSON names.
+// Thirty lessons from the Containers from Zero plan: 1-6 build the pieces the Compose file uses,
+// 7 is the app, 8-10 are change, failure, and cleanup, 11-20 finish one machine properly,
+// 21-30 go beyond one laptop. Kit ids match the lesson-kit JSON names.
 const CONTAINERS_ARCS: readonly SeriesArc[] = [
   { name: 'The pieces', start: 1, end: 6 },
   { name: 'The app', start: 7, end: 7 },
   { name: 'Change, failure, and cleanup', start: 8, end: 10 },
   { name: 'One machine, done properly', start: 11, end: 20 },
+  { name: 'Beyond one laptop', start: 21, end: 30 },
 ];
 
 const CONTAINERS_LESSONS: readonly { post: string; kit: string; arc: string }[] = [
@@ -179,6 +180,16 @@ const CONTAINERS_LESSONS: readonly { post: string; kit: string; arc: string }[] 
   { post: 'containers-from-zero-18-profiles-overrides-and-one-off-jobs', kit: 'containers-18', arc: 'One machine, done properly' },
   { post: 'containers-from-zero-19-upgrade-and-roll-back-on-one-machine', kit: 'containers-19', arc: 'One machine, done properly' },
   { post: 'containers-from-zero-20-checkpoint-lab-break-fix-and-map-to-kubernetes', kit: 'containers-20', arc: 'One machine, done properly' },
+  { post: 'containers-from-zero-21-the-daemon-as-your-own-user', kit: 'containers-21', arc: 'Beyond one laptop' },
+  { post: 'containers-from-zero-22-remap-container-root', kit: 'containers-22', arc: 'Beyond one laptop' },
+  { post: 'containers-from-zero-23-one-image-two-architectures', kit: 'containers-23', arc: 'Beyond one laptop' },
+  { post: 'containers-from-zero-24-a-builder-in-a-container', kit: 'containers-24', arc: 'Beyond one laptop' },
+  { post: 'containers-from-zero-25-provenance-travels-with-the-push', kit: 'containers-25', arc: 'Beyond one laptop' },
+  { post: 'containers-from-zero-26-sign-the-digest', kit: 'containers-26', arc: 'Beyond one laptop' },
+  { post: 'containers-from-zero-27-the-same-image-with-podman', kit: 'containers-27', arc: 'Beyond one laptop' },
+  { post: 'containers-from-zero-28-windows-images-need-windows', kit: 'containers-28', arc: 'Beyond one laptop' },
+  { post: 'containers-from-zero-29-a-bundle-and-runc', kit: 'containers-29', arc: 'Beyond one laptop' },
+  { post: 'containers-from-zero-30-checkpoint-beyond-one-laptop', kit: 'containers-30', arc: 'Beyond one laptop' },
 ];
 
 test('an arc plan labels the lesson and the place inside the arc, and an open arc has no total', () => {
@@ -251,7 +262,9 @@ test('the committed course plans match their arc maps, and other series do not o
   assert.equal(containersLabel(10), 'Containers from Zero · Change, failure, and cleanup 3 of 3 · Lesson 10');
   assert.equal(containersLabel(11), 'Containers from Zero · One machine, done properly 1 of 10 · Lesson 11');
   assert.equal(containersLabel(20), 'Containers from Zero · One machine, done properly 10 of 10 · Lesson 20');
-  assert.equal(CONTAINERS_LESSONS.length, 20);
+  assert.equal(containersLabel(21), 'Containers from Zero · Beyond one laptop 1 of 10 · Lesson 21');
+  assert.equal(containersLabel(30), 'Containers from Zero · Beyond one laptop 10 of 10 · Lesson 30');
+  assert.equal(CONTAINERS_LESSONS.length, 30);
   CONTAINERS_LESSONS.forEach((lesson, index) => {
     const number = index + 1;
     assert.equal(seriesArcAt(containers!.arcs!, number)?.name, lesson.arc, lesson.post);

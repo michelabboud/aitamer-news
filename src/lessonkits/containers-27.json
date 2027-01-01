@@ -1,0 +1,258 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 27. Every fact and command is copied from the lesson post.",
+  "slug": "containers-27",
+  "campaign": "containers-27",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 27,
+    "title": "Containers from Zero, part 27: the same image with Podman",
+    "shortTitle": "The same image with Podman",
+    "description": "Pull the signed notes image with Podman, confirm the digest matches the one Docker pushed, and run that image as your own user. Podman leaves no long-lived daemon behind.",
+    "url": "https://aitamer.news/posts/containers-from-zero-27-the-same-image-with-podman/",
+    "source": "src/content/posts/containers-from-zero-27-the-same-image-with-podman.md",
+    "tested": "Pulled notes-web with Podman 4.9.3 and matched the Docker digest, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "An OCI image can be pulled by more than one engine. Podman can pull the same digest Docker pushed, and it runs that image without a root daemon."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-27.jpg",
+    "alt": "Temporary cover for this review draft. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 28",
+    "summary": "Inspect a Windows Nano Server image from Linux and read why docker run fails.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 27, with the results this lab recorded.",
+    "boards": [
+      {
+        "title": "The same image with Podman",
+        "hint": "from the lesson cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Pull",
+            "role": "`podman pull docker.io/library/alpine:3.24`",
+            "where": "full name"
+          },
+          {
+            "name": "Run",
+            "role": "`podman run --rm IMAGE COMMAND`",
+            "where": "rootless on this host"
+          },
+          {
+            "name": "Load a Docker tar",
+            "role": "`podman load -i FILE`",
+            "where": "separate store"
+          },
+          {
+            "name": "Pull from localhost registry",
+            "role": "`podman pull --tls-verify=false 127.0.0.1:5000/NAME:TAG`",
+            "where": "HTTP lab registry"
+          },
+          {
+            "name": "Compare digests",
+            "role": "`podman image inspect --format '{{.Digest}}'`",
+            "where": "match the signed digest"
+          }
+        ],
+        "note": "IDs, digests and sizes differ on your machine. The checks named in the lesson should still hold."
+      },
+      {
+        "title": "Same digest",
+        "hint": "Podman 4.9.3",
+        "headName": "Check",
+        "headRole": "Result",
+        "headWhere": "Store",
+        "rows": [
+          {
+            "name": "podman pull alpine",
+            "role": "uname printed x86_64",
+            "where": "Podman"
+          },
+          {
+            "name": "host owner",
+            "role": "ubuntu, UID 1000",
+            "where": "rootless"
+          },
+          {
+            "name": "notes image UID",
+            "role": "10001",
+            "where": "inside the image"
+          },
+          {
+            "name": "digest",
+            "role": "matched sha256:ad32ef81\u2026",
+            "where": "same as Docker"
+          },
+          {
+            "name": "pgrep podman",
+            "role": "no long-lived daemon",
+            "where": "after the commands"
+          }
+        ],
+        "note": "Recorded on 1 January 2027. Your output will use your own IDs and digests."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "Pull",
+          "what": "Podman pulled docker.io/library/alpine:3.24 and the notes image from the local registry."
+        },
+        {
+          "who": "User",
+          "what": "A Podman container process belonged to ubuntu on the host. The notes image printed UID 10001."
+        },
+        {
+          "who": "Digest",
+          "what": "podman image inspect digest matched the digest Docker recorded."
+        },
+        {
+          "who": "Compose",
+          "what": "The notes project was still listed by docker compose ps."
+        }
+      ],
+      "note": "Review draft. The lesson hero is still to be made."
+    },
+    "commandGroups": [
+      {
+        "title": "Pull",
+        "commands": [
+          {
+            "cmd": "podman pull docker.io/library/alpine:3.24",
+            "note": "full name"
+          },
+          {
+            "cmd": "podman pull --tls-verify=false 127.0.0.1:5000/notes-web:21",
+            "note": "HTTP lab registry"
+          }
+        ]
+      },
+      {
+        "title": "Compare",
+        "commands": [
+          {
+            "cmd": "podman image inspect --format '{{.Digest}}'",
+            "note": "Podman copy"
+          },
+          {
+            "cmd": "docker buildx imagetools inspect --format '{{ .Manifest.Digest }}'",
+            "note": "registry copy"
+          }
+        ]
+      },
+      {
+        "title": "Leave Docker",
+        "commands": [
+          {
+            "cmd": "docker compose -f ~/notes/compose.yaml ps",
+            "note": "notes app still on Docker"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and digests will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Did Podman leave a long-lived daemon on this host?",
+            "a": "No. pgrep found no Podman daemon after the commands.",
+            "lines": 2
+          },
+          {
+            "q": "Who owned the Podman sleep process on the host?",
+            "a": "ubuntu, UID 1000.",
+            "lines": 2
+          },
+          {
+            "q": "What UID did the notes image print?",
+            "a": "10001.",
+            "lines": 2
+          },
+          {
+            "q": "Did the Podman digest match the digest part 26 signed?",
+            "a": "Yes, on this run.",
+            "lines": 2
+          },
+          {
+            "q": "Did this lab move the notes Compose project to Podman?",
+            "a": "No. The notes app stayed on Docker.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run podman image inspect on the notes tag and print the digest. What should it match?",
+            "a": "The digest from imagetools inspect of the same registry name.",
+            "lines": 2
+          },
+          {
+            "q": "Run pgrep -a podman after the commands. What did this lab print?",
+            "a": "no long-lived podman daemon.",
+            "lines": 2
+          },
+          {
+            "q": "Run docker compose ps in the notes project. Should the services still be listed?",
+            "a": "Yes. The notes app stayed on Docker.",
+            "lines": 2
+          },
+          {
+            "q": "Pull alpine with the short name if your Podman asks for a full name. What name does the getting-started page use?",
+            "a": "docker.io/library/httpd, as the full-name example.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You pull the notes image with Podman. Does Docker lose its copy?",
+            "a": "No. Podman keeps a separate store.",
+            "lines": 2
+          },
+          {
+            "q": "The local registry is HTTP and the pull fails TLS. Which flag did this lab add?",
+            "a": "--tls-verify=false, for this test registry only.",
+            "lines": 2
+          },
+          {
+            "q": "podman compose prints that it is executing an external provider. Did Podman become the Docker daemon?",
+            "a": "No. On this host the provider was Docker Compose.",
+            "lines": 2
+          },
+          {
+            "q": "You run the notes image with Podman and it exits. What does app.py still need?",
+            "a": "DATABASE_URL and a reachable database. This lab only inspects the image.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

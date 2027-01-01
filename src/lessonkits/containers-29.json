@@ -1,0 +1,258 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 29. Every fact and command is copied from the lesson post.",
+  "slug": "containers-29",
+  "campaign": "containers-29",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 29,
+    "title": "Containers from Zero, part 29: a bundle and runc",
+    "shortTitle": "A bundle and runc",
+    "description": "Export an Alpine filesystem, write an OCI runtime config with runc spec, and start that bundle with runc. Docker still calls a container runtime to start the process.",
+    "url": "https://aitamer.news/posts/containers-from-zero-29-a-bundle-and-runc/",
+    "source": "src/content/posts/containers-from-zero-29-a-bundle-and-runc.md",
+    "tested": "Ran an Alpine OCI bundle with runc 1.5.3, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "An image is layers and config. A runtime bundle is an unpacked root filesystem plus config.json. runc starts that bundle."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-29.jpg",
+    "alt": "Temporary cover for this review draft. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 30",
+    "summary": "Check the notes app, the signed digest, the Podman copy and the runc bundle.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 29, with the results this lab recorded.",
+    "boards": [
+      {
+        "title": "A bundle and runc",
+        "hint": "from the lesson cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Make a stopped container",
+            "role": "`docker create alpine:3.24`",
+            "where": "no start"
+          },
+          {
+            "name": "Export its files",
+            "role": "`docker export CID \\",
+            "where": "tar -C rootfs -xf -`"
+          },
+          {
+            "name": "Write a default spec",
+            "role": "`runc spec`",
+            "where": "creates config.json"
+          },
+          {
+            "name": "Start the bundle",
+            "role": "`sudo runc run --bundle DIR ID`",
+            "where": "OCI runtime"
+          },
+          {
+            "name": "List runc containers",
+            "role": "`sudo runc list`",
+            "where": "empty after exit"
+          }
+        ],
+        "note": "IDs, digests and sizes differ on your machine. The checks named in the lesson should still hold."
+      },
+      {
+        "title": "Bundle run",
+        "hint": "runc 1.5.3",
+        "headName": "Item",
+        "headRole": "Result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "ociVersion",
+            "role": "1.3.0",
+            "where": "runc spec"
+          },
+          {
+            "name": "runc run",
+            "role": "hello-from-runc",
+            "where": "bundle start"
+          },
+          {
+            "name": "runc list after exit",
+            "role": "empty",
+            "where": "process finished"
+          },
+          {
+            "name": "docker run alpine",
+            "role": "same line",
+            "where": "Docker calls the runtime"
+          },
+          {
+            "name": "notes app",
+            "role": "unchanged",
+            "where": "still on Docker"
+          }
+        ],
+        "note": "Recorded on 1 January 2027. Your output will use your own IDs and digests."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "Export",
+          "what": "A stopped Alpine container was exported into a rootfs directory."
+        },
+        {
+          "who": "Spec",
+          "what": "runc spec wrote config.json with ociVersion 1.3.0."
+        },
+        {
+          "who": "Run",
+          "what": "sudo runc run printed hello-from-runc."
+        },
+        {
+          "who": "After",
+          "what": "sudo runc list was empty once the process exited."
+        }
+      ],
+      "note": "Review draft. The lesson hero is still to be made."
+    },
+    "commandGroups": [
+      {
+        "title": "Prepare",
+        "commands": [
+          {
+            "cmd": "docker create alpine:3.24",
+            "note": "stopped container"
+          },
+          {
+            "cmd": "docker export CID",
+            "note": "filesystem for rootfs"
+          }
+        ]
+      },
+      {
+        "title": "Spec",
+        "commands": [
+          {
+            "cmd": "runc spec",
+            "note": "then set args to echo hello-from-runc"
+          }
+        ]
+      },
+      {
+        "title": "Run",
+        "commands": [
+          {
+            "cmd": "sudo runc run --bundle DIR ID",
+            "note": "start the bundle"
+          },
+          {
+            "cmd": "sudo runc list",
+            "note": "empty after exit"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and digests will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Which three specifications does the OCI maintain?",
+            "a": "Runtime, image and distribution.",
+            "lines": 2
+          },
+          {
+            "q": "What two things does a runtime bundle contain?",
+            "a": "config.json and a root filesystem.",
+            "lines": 2
+          },
+          {
+            "q": "What did runc run print?",
+            "a": "hello-from-runc.",
+            "lines": 2
+          },
+          {
+            "q": "What ociVersion did runc spec write on this host?",
+            "a": "1.3.0.",
+            "lines": 2
+          },
+          {
+            "q": "Does this lab replace Docker for the notes app?",
+            "a": "No. Docker still builds and runs the notes app.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run runc spec in an empty bundle directory. Which file appears?",
+            "a": "config.json.",
+            "lines": 2
+          },
+          {
+            "q": "Run sudo runc run on the finished bundle. What line should print?",
+            "a": "hello-from-runc.",
+            "lines": 2
+          },
+          {
+            "q": "Run sudo runc list after the process exits. What should the list show?",
+            "a": "No container.",
+            "lines": 2
+          },
+          {
+            "q": "Run docker run --rm alpine:3.24 echo hello-from-runc. What does that show?",
+            "a": "Docker can print the same line after it prepares the bundle and calls the runtime.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "config.json is missing. What does runc say?",
+            "a": "It needs a bundle. Run runc spec in that directory.",
+            "lines": 2
+          },
+          {
+            "q": "You run runc without sudo on this lab host. What happened?",
+            "a": "permission denied. This lab's runc run needed sudo.",
+            "lines": 2
+          },
+          {
+            "q": "rootfs is empty and args names a binary. What fails?",
+            "a": "The process cannot exec.",
+            "lines": 2
+          },
+          {
+            "q": "A container ID stays in runc list. Which command removes the leftover state?",
+            "a": "sudo runc delete ID.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
