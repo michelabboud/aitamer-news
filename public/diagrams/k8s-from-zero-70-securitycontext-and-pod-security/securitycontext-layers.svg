@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
+<title id="t">Pod securityContext defaults flow to containers unless overridden</title>
+<desc id="d">Pod spec.securityContext sets runAsUser, fsGroup, and seccompProfile. Each container may override with its own securityContext for capabilities, readOnlyRootFilesystem, and allowPrivilegeEscalation. Init containers need separate blocks.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+.lnb { stroke: #5b85b8; stroke-width: 2; fill: none; }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; stroke: #c9a86a; stroke-width: 1.2; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnb { stroke: #8fb3d9; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; stroke: #d9cbb0; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
+<text class="th" x="24" y="32">Two scopes: Pod defaults and per-container overrides</text>
+<rect class="boxb" x="280" y="56" width="240" height="88" rx="10"/>
+<text class="tm" x="400" y="84" text-anchor="middle">spec.securityContext</text>
+<text class="ts" x="400" y="108" text-anchor="middle">runAsUser 10001, fsGroup, seccomp</text>
+<rect class="boxs" x="120" y="180" width="200" height="72" rx="10"/>
+<text class="ts" x="220" y="212" text-anchor="middle">container app</text>
+<text class="tm" x="220" y="234" text-anchor="middle">drop ALL caps</text>
+<rect class="box" x="400" y="180" width="200" height="72" rx="10"/>
+<text class="ts" x="500" y="212" text-anchor="middle">container nginx</text>
+<text class="tm" x="500" y="234" text-anchor="middle">readOnlyRoot true</text>
+<rect class="boxc" x="600" y="180" width="160" height="72" rx="10"/>
+<text class="tc" x="680" y="212" text-anchor="middle">init migrate</text>
+<text class="ts" x="680" y="234" text-anchor="middle">own context</text>
+<line class="lnb" x1="400" y1="144" x2="220" y2="180" marker-end="url(#ah)"/>
+<line class="lnb" x1="400" y1="144" x2="500" y2="180" marker-end="url(#ah)"/>
+<line class="ln" x1="400" y1="144" x2="680" y2="180" marker-end="url(#ah)"/>
+<rect class="panel" x="40" y="280" width="720" height="148" rx="10"/>
+<text class="ts" x="56" y="308">Container values win when both Pod and container set the same field</text>
+<text class="ts" x="56" y="332">restricted checks each container; privileged init beside restricted app fails</text>
+<text class="ts" x="56" y="356">Pair readOnlyRootFilesystem with emptyDir at /tmp and /var/cache/nginx</text>
+<text class="ts" x="56" y="380">runAsUser 0 plus runAsNonRoot true fails at admission before kubelet starts</text>
+<text class="ts" x="56" y="404">PSS admission is separate from RBAC in part 71</text>
+</svg>

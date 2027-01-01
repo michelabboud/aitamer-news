@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 456" role="img" aria-labelledby="t d">
+<title id="t">Pod Security admission: enforce, warn, and audit labels</title>
+<desc id="d">The same Pod create request hits Pod Security admission. enforce rejects with Forbidden; warn admits and emits warnings to events and audit; audit records violation without blocking. Version labels pin which PSS table applies.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 11px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.5; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t, .tm, .th { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="456" rx="12"/>
+<text class="th" x="24" y="32">Three enforcement modes on the same privileged Pod create</text>
+<rect class="box" x="40" y="72" width="140" height="56" rx="8"/>
+<text class="ts" x="110" y="104" text-anchor="middle">kubectl apply</text>
+<rect class="boxb" x="220" y="64" width="160" height="72" rx="10"/>
+<text class="tm" x="300" y="92" text-anchor="middle">API server</text>
+<text class="ts" x="300" y="114" text-anchor="middle">Pod Security admission</text>
+<rect class="boxc" x="420" y="48" width="160" height="56" rx="8"/>
+<text class="tc" x="500" y="82" text-anchor="middle">enforce</text>
+<text class="ts" x="500" y="98" text-anchor="middle">Forbidden</text>
+<rect class="boxs" x="420" y="120" width="160" height="56" rx="8"/>
+<text class="ts" x="500" y="154" text-anchor="middle">warn: admitted + warning</text>
+<rect class="box" x="420" y="192" width="160" height="56" rx="8"/>
+<text class="ts" x="500" y="226" text-anchor="middle">audit: log only</text>
+<line class="ln" x1="180" y1="100" x2="220" y2="100" marker-end="url(#ah)"/>
+<line class="lnc" x1="380" y1="88" x2="420" y2="76" marker-end="url(#ahc)"/>
+<line class="ln" x1="380" y1="100" x2="420" y2="148" marker-end="url(#ah)"/>
+<line class="ln" x1="380" y1="112" x2="420" y2="220" marker-end="url(#ah)"/>
+<rect class="boxb" x="620" y="48" width="160" height="200" rx="10"/>
+<text class="tm" x="700" y="76" text-anchor="middle">namespace labels</text>
+<text class="ts" x="636" y="104">enforce: restricted</text>
+<text class="ts" x="636" y="128">enforce-version: v1.28</text>
+<text class="ts" x="636" y="152">warn: restricted</text>
+<text class="ts" x="636" y="176">audit: baseline</text>
+<text class="ts" x="636" y="216">read status message</text>
+<rect class="box" x="40" y="280" width="720" height="148" rx="10"/>
+<text class="ts" x="56" y="308">Lab bad-pod.yaml privileged true in pss-res: admission cites violates PodSecurity</text>
+<text class="ts" x="56" y="332">pss-warn namespace admits Pod while audit records baseline drift</text>
+<text class="ts" x="56" y="356">CI kubectl apply --dry-run=server catches violations before merge</text>
+<text class="ts" x="56" y="380">can-i create pods is RBAC; PSS is admission on allowed creates</text>
+</svg>

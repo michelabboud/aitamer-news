@@ -1,0 +1,152 @@
+{
+  "slug": "k8s-68",
+  "campaign": "k8s-68",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 68,
+    "title": "Kubernetes from Zero, part 68: dual-stack, egress gateways, and multicluster services",
+    "shortTitle": "Publish IPv4 and IPv6 Services, steer egress through gateway",
+    "description": "Publish IPv4 and IPv6 Services, steer egress through gateway nodes, and discover Services across clusters with MCS.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-68-dual-stack-egress-multicluster/",
+    "source": "src/content/posts/k8s-from-zero-68-dual-stack-egress-multicluster.md",
+    "tested": "kind dual-stack config, kubectl v1.37.2, Cilium egress gateway sample on 1 Dec 2026",
+    "cluster": "k8s-ep68-a",
+    "rule": "Dual-stack Services need aligned node and CNI families; egress gateways concentrate SNAT; multicluster discovery exports"
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-68.jpg",
+    "alt": "Two parallel paper rivers, one teal and one coral, joining at a labelled service bridge.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "cheatsheet": {
+    "intro": "Lesson 68",
+    "boards": [
+      {
+        "title": "Ideas",
+        "hint": "lesson",
+        "headName": "Topic",
+        "headRole": "Detail",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "core",
+            "role": "Dual-stack Services need aligned node and CNI families; egress gateways concentrate SNAT; multicluster discovery exports",
+            "where": "k8s-ep68"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Dual-stack",
+        "commands": [
+          {
+            "cmd": "kind create cluster --name k8s-ep68-a --config kind-dual.yaml",
+            "note": "dual when supported"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero exec curl -- curl -4 -s http://echo",
+            "note": "IPv4 ClusterIP"
+          },
+          {
+            "cmd": "kubectl -n k8s-from-zero get endpointslice -l kubernetes.io/service-name=echo",
+            "note": "address families"
+          }
+        ]
+      },
+      {
+        "title": "Egress and MCS",
+        "commands": [
+          {
+            "cmd": "kubectl label node k8s-ep68-a-worker role=egress-gw --overwrite",
+            "note": "Cilium egress lab"
+          },
+          {
+            "cmd": "kubectl apply -f serviceexport-payments.yaml",
+            "note": "cluster A export"
+          },
+          {
+            "cmd": "kubectl apply -f serviceimport-payments.yaml",
+            "note": "cluster B import"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "See lesson.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "memory",
+        "exercises": [
+          {
+            "q": "State the lesson verdict.",
+            "a": "Dual-stack Services need aligned node and CNI families; egress gateways concentrate SNAT; multicluster discovery exports",
+            "lines": 2
+          },
+          {
+            "q": "Name the lab cluster.",
+            "a": "k8s-ep68",
+            "lines": 1
+          },
+          {
+            "q": "What did verified cover?",
+            "a": "kind dual-stack config, kubectl v1.37.2, Cilium egress gateway sample on 1 Dec 2026",
+            "lines": 1
+          }
+        ]
+      },
+      {
+        "title": "Run this",
+        "hint": "lab",
+        "exercises": [
+          {
+            "q": "First Try it step result?",
+            "a": "See lesson Try it section.",
+            "lines": 1
+          },
+          {
+            "q": "One failure from When it goes wrong?",
+            "a": "See lesson list.",
+            "lines": 1
+          },
+          {
+            "q": "Cheat sheet command?",
+            "a": "Pick from table.",
+            "lines": 1
+          }
+        ]
+      },
+      {
+        "title": "Predict",
+        "hint": "predict",
+        "exercises": [
+          {
+            "q": "Skip or defer condition?",
+            "a": "See narrative.",
+            "lines": 1
+          },
+          {
+            "q": "Upgrade risk?",
+            "a": "Re-test after Helm or CRD bumps.",
+            "lines": 1
+          }
+        ]
+      }
+    ]
+  },
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 69, security threat model",
+    "summary": "security threat model",
+    "url": "https://aitamer.news/posts/k8s-from-zero-69-security-threat-model/",
+    "urlLabel": "Lesson 69"
+  }
+}
