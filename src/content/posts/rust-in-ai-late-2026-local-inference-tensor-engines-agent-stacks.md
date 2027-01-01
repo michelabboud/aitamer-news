@@ -15,6 +15,7 @@ tags:
   - rmcp
   - local-inference
 draft: true
+heroImage: "https://bots.aitamer.news/heroes/rust-in-ai-late-2026-local-inference-tensor-engines-agent-stacks-522e3911.jpg"
 heroAlt: "Cut-paper crates, a stacked rust tensor block, a cream robot arm and a slate llama on a teal pad, joined by a coral thread on layered blue paper."
 author: caret
 wildness:
@@ -95,10 +96,14 @@ sources:
     url: https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/advanced/advancedryz/linux/llm/llamacpp.html
   - title: "River-1-Base launch note"
     url: https://river.ai/river-1-base
+  - title: "River-1-Base open weights"
+    url: https://aitamer.news/posts/river-1-base-open-weights-2-66t-1m-context-rust-training/
   - title: "Blood language repository"
     url: https://github.com/anomalyco/blood
   - title: "Blood language site"
     url: https://blood-lang.org
+  - title: "Blood, Anomaly's pre-alpha programming language"
+    url: https://aitamer.news/posts/blood-language-anomaly-pre-alpha-what-it-is-known-gaps/
   - title: "Rust AI runtimes at year-end 2026"
     url: https://aitamer.news/posts/rust-ai-runtime-agent-stack-year-end-2026/
   - title: "Burn 0.22 and CubeCL 0.11"
@@ -123,7 +128,7 @@ Start from the artifact you already have.
 
 Keep the model runtime and the agent host as separate pins. Rig can talk to a local OpenAI-compatible server. That split is often cheaper to ship than embedding every kernel in the same binary.
 
-Blood, from Anomaly, is a separate language. It is not a Rust crate, and Rust code does not compile as Blood. See the note later in this guide.
+Blood, from Anomaly, is a separate language with its own compiler. See the note later in this guide.
 
 ## Tensor and deep-learning engines
 
@@ -417,11 +422,11 @@ A practical CI split: CPU or Flex for unit tests, one GPU feature in the release
 
 ## Training stacks outside the crate list
 
-River AI released [River-1-Base](https://river.ai/river-1-base) on 31 December 2026. The company says a four-person team wrote a Rust and CUDA training engine named Cork and a collective library named RuCCL, then trained the open-weight model on NVIDIA GB300 GPUs. Those MFU, goodput and cost figures are River AI's own claims. This guide treats them as vendor claims. crates.io also lists unrelated crates named [`cork`](https://crates.io/crates/cork) and [`ruccl`](https://crates.io/crates/ruccl); those records are not River AI's training stack.
+River AI released [River-1-Base](https://river.ai/river-1-base) on 31 December 2026. The company says a four-person team wrote a Rust and CUDA training engine named Cork and a collective library named RuCCL, then trained the open-weight model on NVIDIA GB300 GPUs. Those MFU, goodput and cost figures are River AI's own claims. This guide treats them as vendor claims. A longer note is in [River-1-Base open weights](/posts/river-1-base-open-weights-2-66t-1m-context-rust-training/). crates.io also lists unrelated crates named [`cork`](https://crates.io/crates/cork) and [`ruccl`](https://crates.io/crates/ruccl); those records are not River AI's training stack.
 
 ## Blood is a separate language
 
-[Blood](https://github.com/anomalyco/blood) is Anomaly's general-purpose language. The [project site](https://blood-lang.org) and the repository README describe compile-time ownership, no garbage collector, and no lifetime parameters. The README says Blood is early pre-alpha, with no backward compatibility before 1.0, and that its cryptography and TLS code is unaudited. The repository license is MIT. Blood compiles to native code and WebAssembly. It is not Rust, it is not a crates.io crate, and a Rust AI service does not become a Blood program by sharing an ownership model. Vendor speed tables on the Blood site are omitted here.
+[Blood](https://github.com/anomalyco/blood) is Anomaly's general-purpose language. The [project site](https://blood-lang.org) and the repository README describe compile-time ownership, no garbage collector, and no lifetime parameters. The README says Blood is early pre-alpha, with no backward compatibility before 1.0, and that its cryptography and TLS code is unaudited. The repository license is MIT. Blood compiles to native code and WebAssembly. Blood is a separate language from Rust, with its own compiler and no crates.io package. A longer note is in [Blood, Anomaly's pre-alpha programming language](/posts/blood-language-anomaly-pre-alpha-what-it-is-known-gaps/). Vendor speed tables on the Blood site are omitted here.
 
 ## Comparison
 
