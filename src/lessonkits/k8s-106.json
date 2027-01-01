@@ -1,0 +1,191 @@
+{
+  "slug": "k8s-106",
+  "campaign": "k8s-106",
+  "lesson": {
+    "seriesSlug": "k8s-from-zero",
+    "number": 106,
+    "title": "Kubernetes from Zero, part 106: CKS mock lab",
+    "shortTitle": "CKS mock lab",
+    "description": "Original CKS-style hardening tasks, a two-hour budget, and solutions. Not real exam items.",
+    "url": "https://aitamer.news/posts/k8s-from-zero-106-cks-mock-lab/",
+    "source": "src/content/posts/k8s-from-zero-106-cks-mock-lab.md",
+    "tested": "CKS public page opened 25 Dec 2026; mock tasks written for this lesson",
+    "cluster": "n/a",
+    "rule": "Harden the API, the node, and the Pod. Original practice tasks, checked with audit, RBAC, and admission settings."
+  },
+  "series": {
+    "title": "Kubernetes from Zero",
+    "url": "https://aitamer.news/series/k8s-from-zero/"
+  },
+  "art": {
+    "file": "art/art-k8s-106.jpg",
+    "alt": "A cream paper keep with a coral portcullis stands beside a slate shield chained to a crate of blank coral seals.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 45%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Continue the series",
+    "summary": "See the series page for the next arc.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Commands from Lesson 106. Original practice, not exam items.",
+    "boards": [
+      {
+        "title": "Domains",
+        "hint": "public page",
+        "headName": "Item",
+        "headRole": "Role",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "Cluster Setup",
+            "role": "15%",
+            "where": "CKS"
+          },
+          {
+            "name": "Cluster Hardening",
+            "role": "15%",
+            "where": "CKS"
+          },
+          {
+            "name": "System Hardening",
+            "role": "10%",
+            "where": "CKS"
+          },
+          {
+            "name": "Microservices",
+            "role": "20%",
+            "where": "CKS"
+          },
+          {
+            "name": "Supply chain",
+            "role": "20%",
+            "where": "CKS"
+          },
+          {
+            "name": "Runtime",
+            "role": "20%",
+            "where": "CKS"
+          }
+        ]
+      },
+      {
+        "title": "Commands",
+        "hint": "cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Doc",
+        "rows": [
+          {
+            "name": "PSA",
+            "role": "kubectl label namespace cks-lab pod-security.kubernetes.io/enforce=restricted --overwrite",
+            "where": "admission"
+          },
+          {
+            "name": "Runtime",
+            "role": "kubectl get runtimeclass",
+            "where": "sandbox"
+          },
+          {
+            "name": "RBAC",
+            "role": "kubectl auth can-i get secret/db-pass --as=system:serviceaccount:cks-lab:app",
+            "where": "least privilege"
+          }
+        ]
+      }
+    ],
+    "commandGroups": [
+      {
+        "title": "Setup",
+        "commands": [
+          {
+            "cmd": "kubectl create namespace cks-lab",
+            "note": "practice namespace"
+          },
+          {
+            "cmd": "kubectl config set-context --current --namespace=cks-lab",
+            "note": "default namespace"
+          },
+          {
+            "cmd": "kubectl version",
+            "note": "server version"
+          },
+          {
+            "cmd": "kubectl get runtimeclass",
+            "note": "sandbox handlers"
+          }
+        ]
+      },
+      {
+        "title": "Harden",
+        "commands": [
+          {
+            "cmd": "kubectl create secret tls web-tls --cert=tls.crt --key=tls.key",
+            "note": "Ingress TLS"
+          },
+          {
+            "cmd": "kubectl create role secret-reader --verb=get --resource=secrets --resource-name=db-pass",
+            "note": "named Secret"
+          },
+          {
+            "cmd": "kubectl create rolebinding app-secrets --role=secret-reader --serviceaccount=cks-lab:app",
+            "note": "bind Role"
+          },
+          {
+            "cmd": "kubectl label namespace cks-lab pod-security.kubernetes.io/enforce=restricted --overwrite",
+            "note": "restricted PSA"
+          },
+          {
+            "cmd": "kubectl create secret generic api-key --from-literal=token=lab",
+            "note": "Secret for a file mount"
+          },
+          {
+            "cmd": "kubectl get secrets",
+            "note": "list Secrets"
+          },
+          {
+            "cmd": "kubectl get ns cks-lab --show-labels",
+            "note": "PSA labels"
+          },
+          {
+            "cmd": "kubectl get role,rolebinding,netpol,ingress,secret",
+            "note": "final check"
+          },
+          {
+            "cmd": "kubectl auth can-i get secret/db-pass --as=system:serviceaccount:cks-lab:app",
+            "note": "RBAC check"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "These homework questions refer to the original practice lab in Lesson 106.",
+    "sections": [
+      {
+        "title": "Mock lab",
+        "exercises": [
+          {
+            "q": "Are these tasks real CKS exam questions?",
+            "a": "No. They are 100% original practice exercises written for aitamer.news.",
+            "lines": 3
+          },
+          {
+            "q": "What prerequisite does the public CKS page list?",
+            "a": "Candidates must have passed CKA before they attempt CKS.",
+            "lines": 3
+          },
+          {
+            "q": "What does the restricted Pod Security label do?",
+            "a": "It enforces the restricted Pod Security Standard on that namespace, so a privileged Pod is rejected.",
+            "lines": 3
+          }
+        ]
+      }
+    ]
+  }
+}
