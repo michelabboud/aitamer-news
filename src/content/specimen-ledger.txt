@@ -1963,3 +1963,4 @@
 1960 new-york-raise-act-frontier-ai-safety-law-takes-effect
 1961 nous-research-hermes-marketplace-agent-catalog
 1962 spacexsi-grok-terms-allow-building-own-ai-models-products
+1963 projectdiscovery-ai-red-team-nuclei-supply-chain-incident-postmortem
