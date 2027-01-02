@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-labelledby="t d">
+<title id="t">Push by digest, sign that digest, then verify before start</title>
+<desc id="d">notes-web was pushed as 127.0.0.1:5000/notes-web@sha256:0c3cc9b2.... Cosign verify succeeded with cosign.pub.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; }
+}
+</style>
+<rect class="bg" width="800" height="420"/>
+<text class="th" x="40" y="40">Verify the digest you are about to run</text>
+<rect class="box" x="40" y="90" width="160" height="100" rx="8"/>
+<text class="t" x="60" y="145">push digest</text>
+<rect class="boxb" x="240" y="90" width="160" height="100" rx="8"/>
+<text class="t" x="270" y="145">cosign sign</text>
+<rect class="boxs" x="440" y="90" width="160" height="100" rx="8"/>
+<text class="t" x="460" y="145">cosign verify</text>
+<rect class="boxc" x="640" y="90" width="120" height="100" rx="8"/>
+<text class="t" x="655" y="145">compose up</text>
+<path class="ln" d="M200 140 H240"/><path class="ln" d="M400 140 H440"/><path class="ln" d="M600 140 H640"/>
+<text class="tm" x="40" y="250">sha256:0c3cc9b2e6f0a526a15e5d8ff394a9b72c15b3bc858d5a68834933030a1e4b56</text>
+<text class="t" x="40" y="300">If verify fails, the start script exits and Compose does not run.</text>
+<text class="ts" x="40" y="340">Part 26 taught signing. This lesson uses verify as a gate.</text>
+</svg>

@@ -1,0 +1,137 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 34. Every fact and command is copied from the lesson post.",
+  "slug": "containers-34",
+  "campaign": "containers-34",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 34,
+    "title": "Containers from Zero, part 34: events, inspect and the exit code",
+    "shortTitle": "Events, inspect and the exit code",
+    "description": "Break a throwaway container with exit 17 and an OOM kill, read docker inspect State and docker events in order, and leave the notes app running while you diagnose.",
+    "url": "https://aitamer.news/posts/containers-from-zero-34-events-inspect-and-the-exit-code/",
+    "source": "src/content/posts/containers-from-zero-34-events-inspect-and-the-exit-code.md",
+    "tested": "Read exit 17, restart events and an OOM 137 on Engine 29.10.2, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "Inspect tells you how the container ended. Events tell you the order. Read both before you recreate the service."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-34.jpg",
+    "alt": "Temporary kit cover for review. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 35, embedded DNS on a user-defined network",
+    "summary": "Read nameserver 127.0.0.11 and see which names each notes service can resolve.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Events, inspect and the exit code: the facts and commands from Lesson 34.",
+    "boards": [
+      {
+        "title": "Two endings",
+        "hint": "inspect State",
+        "headName": "Container",
+        "headRole": "Inspect",
+        "headWhere": "Meaning",
+        "rows": [
+          {
+            "name": "crasher",
+            "role": "Exit=17 OOM=false",
+            "where": "the process chose to exit 17"
+          },
+          {
+            "name": "oomdemo",
+            "role": "Exit=137 OOM=true",
+            "where": "137 is 128 plus signal 9"
+          }
+        ],
+        "note": "docker events returns only the last 256 events. on-failure:2 restarted crasher twice, then stopped."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "notes stayed up",
+      "items": [
+        {
+          "who": "Events",
+          "what": "die exitCode=17 appeared three times; the first two had restarting=true."
+        },
+        {
+          "who": "OOM",
+          "what": "python allocating 50 million characters under 16 MiB exited 137 with OOM true."
+        }
+      ],
+      "note": "Safety: throwaway containers only. Remove crasher and oomdemo when done."
+    },
+    "commandGroups": [
+      {
+        "title": "Diagnose",
+        "commands": [
+          {
+            "cmd": "docker inspect --format 'Status={{.State.Status}} Exit={{.State.ExitCode}} OOM={{.State.OOMKilled}}' crasher",
+            "note": "last state"
+          },
+          {
+            "cmd": "docker events --since 2m --until 1s --filter container=crasher",
+            "note": "history"
+          },
+          {
+            "cmd": "docker run --name oomdemo --memory 16m --memory-swap 16m python:3.14-slim python -c 'x=\"a\"*50_000_000'",
+            "note": "OOM"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use throwaway containers. Leave notes running. Answers are in the answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From memory.",
+        "exercises": [
+          {
+            "q": "What does inspect show that events do not?",
+            "a": "The last state: exit code, OOM flag, error.",
+            "lines": 2
+          },
+          {
+            "q": "How many events does docker events keep?",
+            "a": "The last 256.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run, then answer.",
+        "exercises": [
+          {
+            "q": "After the OOM run, what pair should inspect print?",
+            "a": "Exit 137 and OOM true.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Predict first.",
+        "exercises": [
+          {
+            "q": "docker events with no --since. What happens?",
+            "a": "It waits for new events.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 31. Every fact and command is copied from the lesson post.",
+  "slug": "containers-31",
+  "campaign": "containers-31",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 31,
+    "title": "Containers from Zero, part 31: the web process reads the secret file",
+    "shortTitle": "The web process reads the secret file",
+    "description": "Show that docker inspect prints the database password while it sits in DATABASE_URL, then teach the notes app to read /run/secrets/db_password and confirm inspect no longer lists the password.",
+    "url": "https://aitamer.news/posts/containers-from-zero-31-the-web-process-reads-the-secret-file/",
+    "source": "src/content/posts/containers-from-zero-31-the-web-process-reads-the-secret-file.md",
+    "tested": "Moved the notes password from DATABASE_URL into a Compose secret, Engine 29.10.2, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "A secret that lives in an environment variable is visible to docker inspect. Mount it as a file and teach the process to read that file."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-31.jpg",
+    "alt": "Temporary kit cover for review. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 32, lock Compose images to their digests",
+    "summary": "Write compose.digests.yaml and pin nginx and postgres to the digests this host pulled.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "The web process reads the secret file: the facts and commands from Lesson 31.",
+    "boards": [
+      {
+        "title": "The leak",
+        "hint": "inspect prints Config.Env",
+        "headName": "Where",
+        "headRole": "What the lab saw",
+        "headWhere": "Why it matters",
+        "rows": [
+          {
+            "name": "Before",
+            "role": "DATABASE_URL=postgresql://notes:local-dev-only-7c2f@db:5432/notes",
+            "where": "password in inspect"
+          },
+          {
+            "name": "After",
+            "role": "DATABASE_PASSWORD_FILE=/run/secrets/db_password",
+            "where": "path, not the value"
+          },
+          {
+            "name": "Secret file",
+            "role": "cat inside web printed local-dev-only-7c2f",
+            "where": "the process still needs the value"
+          }
+        ],
+        "note": "Compose mounts secrets at /run/secrets/<secret_name>. Environment variables can be printed in logs without your knowledge."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "notes still listed 1. First note",
+      "items": [
+        {
+          "who": "Leak",
+          "what": "inspect of notes-web-1 printed the password inside DATABASE_URL."
+        },
+        {
+          "who": "Fix",
+          "what": "web read /run/secrets/db_password and inspect listed the path only."
+        },
+        {
+          "who": "Check",
+          "what": "curl http://127.0.0.1:8080/notes.txt still listed 1. First note."
+        }
+      ],
+      "note": "Safety: the lab password is local-dev-only-7c2f. Do not reuse it. Keep db_password.txt out of git."
+    },
+    "commandGroups": [
+      {
+        "title": "Inspect and start",
+        "commands": [
+          {
+            "cmd": "docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' notes-web-1",
+            "note": "prints every env var"
+          },
+          {
+            "cmd": "docker compose up -d --build --wait web",
+            "note": "rebuild after the secret change"
+          },
+          {
+            "cmd": "docker compose exec web cat /run/secrets/db_password",
+            "note": "the mounted file"
+          },
+          {
+            "cmd": "curl http://127.0.0.1:8080/notes.txt",
+            "note": "app still reaches db"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use the notes project from part 31. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Where does Compose mount a secret inside the container?",
+            "a": "At /run/secrets/<secret_name>.",
+            "lines": 2
+          },
+          {
+            "q": "Why is a password in DATABASE_URL a problem even if the app works?",
+            "a": "docker inspect prints Config.Env, so anyone who can inspect the container can read the password.",
+            "lines": 2
+          },
+          {
+            "q": "What must the process do after the secret is mounted?",
+            "a": "Read the file and build its own connection string. Mounting alone does not change DATABASE_URL.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "After the lab, grep inspect output for local-dev-only. What should you see?",
+            "a": "Nothing. The password is no longer in the environment.",
+            "lines": 2
+          },
+          {
+            "q": "Run docker compose exec web cat /run/secrets/db_password. Why can this still print the password?",
+            "a": "The process needs the value. The gain is that inspect and a casual env dump no longer carry it.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first.",
+        "exercises": [
+          {
+            "q": "You mount the secret and leave DATABASE_URL in Compose. Does inspect still show the password?",
+            "a": "Yes. The leftover DATABASE_URL still interpolates POSTGRES_PASSWORD.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

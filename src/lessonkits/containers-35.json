@@ -1,0 +1,151 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 35. Every fact and command is copied from the lesson post.",
+  "slug": "containers-35",
+  "campaign": "containers-35",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 35,
+    "title": "Containers from Zero, part 35: embedded DNS on a user-defined network",
+    "shortTitle": "Embedded DNS on a user-defined network",
+    "description": "Read nameserver 127.0.0.11 inside the notes web container, resolve db on the back network, and see proxy and the default bridge fail to resolve names they do not share.",
+    "url": "https://aitamer.news/posts/containers-from-zero-35-embedded-dns-on-a-user-defined-network/",
+    "source": "src/content/posts/containers-from-zero-35-embedded-dns-on-a-user-defined-network.md",
+    "tested": "Resolved db from web and saw proxy miss db on Engine 29.10.2, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "On a user-defined network, names go to 127.0.0.11. A container can resolve only the names that share its network."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-35.jpg",
+    "alt": "Temporary kit cover for review. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 36, reservations, CPU weight and disk write caps",
+    "summary": "Read memory.low, cpu.weight and io.max after setting reservation, cpu-shares and a write cap.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Embedded DNS on a user-defined network: the facts and commands from Lesson 35.",
+    "boards": [
+      {
+        "title": "Lookups from this lab",
+        "hint": "addresses differ on your host",
+        "headName": "From",
+        "headRole": "Lookup",
+        "headWhere": "Result",
+        "rows": [
+          {
+            "name": "web",
+            "role": "getent hosts db",
+            "where": "172.18.0.2 db"
+          },
+          {
+            "name": "proxy",
+            "role": "getent hosts web",
+            "where": "172.19.0.2 web"
+          },
+          {
+            "name": "proxy",
+            "role": "getent hosts db",
+            "where": "198.18.128.7 db"
+          },
+          {
+            "name": "default bridge",
+            "role": "getent hosts defa",
+            "where": "198.18.128.8 defa"
+          }
+        ],
+        "note": "notes_back was Internal=true on 172.18.0.0/16. notes_front was Internal=false on 172.19.0.0/16."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "custom networks use 127.0.0.11",
+      "items": [
+        {
+          "who": "resolv.conf",
+          "what": "web listed nameserver 127.0.0.11 and options ndots:0."
+        },
+        {
+          "who": "Isolation",
+          "what": "proxy could resolve web and could not resolve db as a local name."
+        }
+      ],
+      "note": "Default-bridge containers cannot refer to each other by name."
+    },
+    "commandGroups": [
+      {
+        "title": "Resolve",
+        "commands": [
+          {
+            "cmd": "docker compose exec web cat /etc/resolv.conf",
+            "note": "expect 127.0.0.11"
+          },
+          {
+            "cmd": "docker compose exec web getent hosts db",
+            "note": "shared back network"
+          },
+          {
+            "cmd": "docker compose exec proxy getent hosts db",
+            "note": "should miss"
+          },
+          {
+            "cmd": "docker network inspect notes_back",
+            "note": "members and Internal"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use the notes project. Answers are in the answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "From memory.",
+        "exercises": [
+          {
+            "q": "What DNS server do containers on a custom network use?",
+            "a": "Docker's embedded DNS server at 127.0.0.11.",
+            "lines": 2
+          },
+          {
+            "q": "Can default-bridge containers resolve each other by name?",
+            "a": "No. They can use IP addresses. Names work on a user-defined network.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run, then answer.",
+        "exercises": [
+          {
+            "q": "Why did proxy getent hosts db print a 198.18 address?",
+            "a": "proxy does not share notes_back with db, so the name was not local and the lookup left the container.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Predict first.",
+        "exercises": [
+          {
+            "q": "You attach proxy to notes_back and look up db again. What should change?",
+            "a": "db should resolve to its back-network address.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
