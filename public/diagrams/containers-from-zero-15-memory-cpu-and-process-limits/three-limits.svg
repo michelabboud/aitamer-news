@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" role="img" aria-labelledby="t d">
+<title id="t">mem_limit, cpus and pids_limit on the notes web service</title>
+<desc id="d">Compose mem_limit 64m, cpus 0.50 and pids_limit 64. docker stats showed 28.04MiB / 64MiB and 1 PID. Inside the container memory.max was 67108864, cpu.max was 50000 100000, pids.max was 64.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.tb { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; fill: #2b3445; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .tb { fill: #e8eaf0; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="410" rx="12"/>
+
+<text class="th" x="24" y="32">Three caps Compose writes into the cgroup</text>
+<rect class="box" x="40" y="70" width="220" height="120" rx="10"/>
+<text class="tm" x="150" y="115" text-anchor="middle">mem_limit: 64m</text>
+<text class="ts" x="150" y="145" text-anchor="middle">memory.max 67108864</text>
+<rect class="box" x="290" y="70" width="220" height="120" rx="10"/>
+<text class="tm" x="400" y="115" text-anchor="middle">cpus: 0.50</text>
+<text class="ts" x="400" y="145" text-anchor="middle">cpu.max 50000 100000</text>
+<rect class="box" x="540" y="70" width="220" height="120" rx="10"/>
+<text class="tm" x="650" y="115" text-anchor="middle">pids_limit: 64</text>
+<text class="ts" x="650" y="145" text-anchor="middle">pids.max 64</text>
+<rect class="boxs" x="40" y="220" width="720" height="80" rx="10"/>
+<text class="ts" x="400" y="255" text-anchor="middle">docker stats --no-stream: web used 28.04MiB of 64MiB, 1 PID</text>
+<text class="ts" x="400" y="278" text-anchor="middle">db had no mem_limit, so LIMIT was the host memory, 15.63GiB</text>
+<rect class="boxn" x="40" y="320" width="720" height="60" rx="10"/>
+<text class="ts" x="400" y="355" text-anchor="middle">cpu.max quota period: 50000 microseconds every 100000 is half a CPU.</text>
+
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">From the proxy, db does not resolve to the database container</title>
+<desc id="d">getent hosts web on the proxy returned 172.20.0.2. getent hosts db returned 198.18.128.8, a public address, because db is not on notes_front. wget to db:5432 failed. web resolved db to 172.19.0.2.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.tb { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; fill: #2b3445; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .tb { fill: #e8eaf0; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="400" rx="12"/>
+
+<text class="th" x="24" y="32">Ask DNS, then try the connection</text>
+<rect class="boxs" x="40" y="70" width="340" height="160" rx="10"/>
+<text class="th" x="60" y="105">From web</text>
+<text class="tm" x="60" y="140">db - 172.19.0.2</text>
+<text class="tm" x="60" y="170">proxy - 172.20.0.3</text>
+<text class="ts" x="60" y="200">web is on both networks</text>
+<rect class="boxc" x="420" y="70" width="340" height="160" rx="10"/>
+<text class="th" x="440" y="105">From proxy</text>
+<text class="tm" x="440" y="140">web - 172.20.0.2</text>
+<text class="tm" x="440" y="170">db - 198.18.128.8</text>
+<text class="ts" x="440" y="200">not the container; wget fails</text>
+<rect class="boxn" x="40" y="260" width="720" height="110" rx="10"/>
+<text class="ts" x="400" y="305" text-anchor="middle">A name that is not on this network can still resolve on the public DNS.</text>
+<text class="ts" x="400" y="335" text-anchor="middle">The proof is the failed connection, plus db Internal=true.</text>
+
+</svg>

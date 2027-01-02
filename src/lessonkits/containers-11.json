@@ -1,0 +1,186 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 11. Every fact and command is copied from the lesson post.",
+  "slug": "containers-11",
+  "campaign": "containers-11",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 11,
+    "title": "Containers from Zero, part 11: a smaller image, with a multi-stage build",
+    "shortTitle": "A smaller image, with a multi-stage build",
+    "description": "Rebuild the notes app from the part 10 backup, compile psycopg in a build stage, and keep a slim runtime image. Stop at --target to inspect the build stage.",
+    "url": "https://aitamer.news/posts/containers-from-zero-11-a-smaller-image-with-a-multi-stage-build/",
+    "source": "src/content/posts/containers-from-zero-11-a-smaller-image-with-a-multi-stage-build.md",
+    "tested": "Built the multi-stage notes image, restored the backup, Engine 29.1.3, 23 Dec 2026",
+    "cluster": "one Docker Engine host",
+    "rule": "Compile in one stage, copy the result into a slim runtime, and leave the compiler behind."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-11.jpg",
+    "alt": "A cream paper workshop bench holds two stacked trays, the lower one keeping a compiler and the upper one holding only a small notes app, with a closed slate-blue shipping container in the left background, against torn-paper hills and layered blue water.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 12, tags, digests and a registry of your own",
+    "summary": "A local registry stores the notes image. A tag can move; a digest names one image.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Two Dockerfile stages, the restore from the part 10 backup, and the image sizes from Lesson 11.",
+    "boards": [
+      {
+        "title": "Two stages",
+        "hint": "FROM ... AS",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "build",
+            "role": "Compiler, headers, pip install into /install",
+            "where": "left behind"
+          },
+          {
+            "name": "runtime",
+            "role": "libpq5, copy /install and app.py",
+            "where": "the image Compose runs"
+          },
+          {
+            "name": "--target build",
+            "role": "Stops at the compiler stage",
+            "where": "610MB in this lab"
+          }
+        ],
+        "note": "Compile in one stage, copy the result into a slim runtime, and leave the compiler behind."
+      },
+      {
+        "title": "Sizes in the lab",
+        "hint": "docker image ls",
+        "headName": "Item",
+        "headRole": "What it is",
+        "headWhere": "In this lab",
+        "rows": [
+          {
+            "name": "single-stage",
+            "role": "part 7 image",
+            "where": "213MB"
+          },
+          {
+            "name": "runtime",
+            "role": "multi-stage notes-web",
+            "where": "198MB"
+          },
+          {
+            "name": "build stage",
+            "role": "--target build",
+            "where": "610MB"
+          }
+        ],
+        "note": "Commands and sizes come from the lesson lab on 23 December 2026."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "IDs and sizes differ on your machine",
+      "items": [
+        {
+          "who": "echo 'psycopg[c]==3.3.9'",
+          "what": "local install"
+        },
+        {
+          "who": "docker compose exec -T d",
+          "what": "restore"
+        },
+        {
+          "who": "docker build --target bu",
+          "what": "inspect build stage"
+        }
+      ],
+      "note": "Optional lab. Engine 29.1.3, Compose 2.40.3, 23 December 2026."
+    },
+    "commandGroups": [
+      {
+        "title": "Key commands",
+        "commands": [
+          {
+            "cmd": "echo 'psycopg[c]==3.3.9' > requirements.txt",
+            "note": "local install"
+          },
+          {
+            "cmd": "docker compose exec -T db psql -q -U notes -d notes < ~/notes-backup.sql",
+            "note": "restore"
+          },
+          {
+            "cmd": "docker build --target build -t notes-web:build .",
+            "note": "inspect build stage"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and sizes will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Why use psycopg[c] in this lesson?",
+            "a": "It builds the C package and links to system libpq; the compiler stays in the build stage.",
+            "lines": 2
+          },
+          {
+            "q": "What does COPY --from=build copy?",
+            "a": "The /install folder from the build stage.",
+            "lines": 2
+          },
+          {
+            "q": "What did --target build keep?",
+            "a": "The compiler stage, 610MB in this lab.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "After the lab, what does command -v gcc print in web?",
+            "a": "no-gcc",
+            "lines": 2
+          },
+          {
+            "q": "What does psycopg.pq.__impl__ print?",
+            "a": "c",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "If the runtime stage omits libpq5, what fails?",
+            "a": "import psycopg, because the compiled package needs the client library.",
+            "lines": 2
+          },
+          {
+            "q": "Does the restore delete ~/notes-backup.sql?",
+            "a": "No. The lab reads that file.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
