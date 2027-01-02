@@ -1,7 +1,7 @@
 ---
 title: "Google Antigravity starts 2027 with a reset of all Gemini quota"
 description: "Antigravity lead Varun Mohan announced a New Year reset of Gemini quota on Antigravity. A follow-up reply says the weekly refresh window is unchanged."
-pubDate: "2027-01-02T07:04:26Z"
+pubDate: "2027-01-02T07:11:45Z"
 section: tools
 subsection: agents
 tags:
