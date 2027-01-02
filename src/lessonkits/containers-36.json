@@ -1,0 +1,146 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 36. Every fact and command is copied from the lesson post.",
+  "slug": "containers-36",
+  "campaign": "containers-36",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 36,
+    "title": "Containers from Zero, part 36: reservations, CPU weight and disk write caps",
+    "shortTitle": "Reservations, CPU weight and disk write caps",
+    "description": "Set a memory reservation, CPU shares and a device write cap, then read memory.low, cpu.weight and io.max inside the container. Part 15 already set the hard caps.",
+    "url": "https://aitamer.news/posts/containers-from-zero-36-reservations-cpu-weight-and-disk-write-caps/",
+    "source": "src/content/posts/containers-from-zero-36-reservations-cpu-weight-and-disk-write-caps.md",
+    "tested": "Read memory.low 33554432, cpu.weight 59 and io.max wbps 1048576, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "A hard cap stops a container. A reservation, a CPU weight and a write cap change how it shares the host when the host is busy."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-36.jpg",
+    "alt": "Temporary kit cover for review. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 37, a production Compose overlay",
+    "summary": "Write compose.prod.yaml with pull_policy never and restart unless-stopped.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Reservations, CPU weight and disk write caps: the facts and commands from Lesson 36.",
+    "boards": [
+      {
+        "title": "Reservations, CPU weight and disk write caps",
+        "hint": "from the lab on 1 January 2027",
+        "headName": "Item",
+        "headRole": "Lab result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "memory.low",
+            "role": "33554432 from --memory-reservation 32m",
+            "where": "memory.high stayed max"
+          },
+          {
+            "name": "cpu.weight",
+            "role": "59 from --cpu-shares 512",
+            "where": "default weight is 100"
+          },
+          {
+            "name": "io.max",
+            "role": "wbps=1048576 from --device-write-bps 1mb",
+            "where": "device /dev/vdc on this VM"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "values differ on your host",
+      "items": [
+        {
+          "who": "memory.low",
+          "what": "33554432 from --memory-reservation 32m"
+        },
+        {
+          "who": "cpu.weight",
+          "what": "59 from --cpu-shares 512"
+        },
+        {
+          "who": "io.max",
+          "what": "wbps=1048576 from --device-write-bps 1mb"
+        }
+      ],
+      "note": "Safety notes are in the lesson."
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "findmnt -n -o SOURCE /",
+            "note": "host root device"
+          },
+          {
+            "cmd": "docker run --rm --memory 64m --memory-reservation 32m --cpu-shares 512 --device-write-bps /dev/vdc:1mb alpine:3.24 cat /sys/fs/cgroup/memory.low",
+            "note": "use your device"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use the notes host from Lesson 36. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Which cgroup file did --memory-reservation write on this lab host?",
+            "a": "memory.low, to 33554432. memory.high stayed max.",
+            "lines": 2
+          },
+          {
+            "q": "What is the default cpu.weight?",
+            "a": "100.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "cpu.weight printed 59. Which flag caused that?",
+            "a": "--cpu-shares 512.",
+            "lines": 2
+          },
+          {
+            "q": "io.max listed wbps=1048576. What rate is that?",
+            "a": "1 MiB per second.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first.",
+        "exercises": [
+          {
+            "q": "findmnt prints a different device. What do you change?",
+            "a": "The path in --device-write-bps.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

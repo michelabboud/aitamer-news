@@ -1,0 +1,150 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 40. Every fact and command is copied from the lesson post.",
+  "slug": "containers-40",
+  "campaign": "containers-40",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 40,
+    "title": "Containers from Zero, part 40: checkpoint, one production host",
+    "shortTitle": "Checkpoint, one production host",
+    "description": "Check the notes app, the secret path, the signed digest, the memory cap and disk use, then point at Kubernetes from Zero for work that needs more than one machine.",
+    "url": "https://aitamer.news/posts/containers-from-zero-40-checkpoint-one-production-host/",
+    "source": "src/content/posts/containers-from-zero-40-checkpoint-one-production-host.md",
+    "tested": "Checked notes, secret path, signature, memory.max and docker system df on 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "One host can run the notes app with a secret file, a verified digest and a memory cap. Scheduling across machines is the Kubernetes from Zero series."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-40.jpg",
+    "alt": "Temporary kit cover for review. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Kubernetes from Zero, part 1",
+    "summary": "What Kubernetes is and why it exists. This checkpoint does not start a cluster.",
+    "url": "https://aitamer.news/series/k8s-from-zero/",
+    "urlLabel": "Kubernetes from Zero"
+  },
+  "cheatsheet": {
+    "intro": "Checkpoint, one production host: the facts and commands from Lesson 40.",
+    "boards": [
+      {
+        "title": "Checkpoint, one production host",
+        "hint": "from the lab on 1 January 2027",
+        "headName": "Item",
+        "headRole": "Lab result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "notes",
+            "role": "1. First note",
+            "where": "curl through the proxy"
+          },
+          {
+            "name": "secret",
+            "role": "DATABASE_PASSWORD_FILE=/run/secrets/db_password",
+            "where": "no password in inspect"
+          },
+          {
+            "name": "memory.max",
+            "role": "67108864",
+            "where": "part 15 cap"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "values differ on your host",
+      "items": [
+        {
+          "who": "notes",
+          "what": "1. First note"
+        },
+        {
+          "who": "secret",
+          "what": "DATABASE_PASSWORD_FILE=/run/secrets/db_password"
+        },
+        {
+          "who": "memory.max",
+          "what": "67108864"
+        }
+      ],
+      "note": "Safety notes are in the lesson."
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "curl http://127.0.0.1:8080/notes.txt",
+            "note": "notes list"
+          },
+          {
+            "cmd": "cosign verify --key cosign.pub IMAGE@DIGEST",
+            "note": "part 33 digest"
+          },
+          {
+            "cmd": "docker system df",
+            "note": "disk"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use the notes host from Lesson 40. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Which lesson do you reopen if inspect still shows DATABASE_URL?",
+            "a": "Part 31.",
+            "lines": 2
+          },
+          {
+            "q": "Does this checkpoint start a cluster?",
+            "a": "No. Kubernetes from Zero part 3 is the local lab.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "memory.max printed 67108864. What cap is that?",
+            "a": "64 MiB, from part 15.",
+            "lines": 2
+          },
+          {
+            "q": "verify fails. What three things do you check?",
+            "a": "The digest, the public key, and the registry from part 33.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first.",
+        "exercises": [
+          {
+            "q": "Compose restarts a container on this host. Can it place a copy of web on another machine?",
+            "a": "No. That is cluster work, taught in Kubernetes from Zero.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

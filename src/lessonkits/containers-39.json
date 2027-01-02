@@ -1,0 +1,146 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 39. Every fact and command is copied from the lesson post.",
+  "slug": "containers-39",
+  "campaign": "containers-39",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 39,
+    "title": "Containers from Zero, part 39: watch disk, metrics and the daemon",
+    "shortTitle": "Watch disk, metrics and the daemon",
+    "description": "Read docker system df for images, volumes and build cache, fetch Prometheus metrics from 127.0.0.1:9323, and name the two directories Engine 29 uses for images and volumes.",
+    "url": "https://aitamer.news/posts/containers-from-zero-39-watch-disk-metrics-and-the-daemon/",
+    "source": "src/content/posts/containers-from-zero-39-watch-disk-metrics-and-the-daemon.md",
+    "tested": "Read docker system df and HTTP 200 from 127.0.0.1:9323/metrics, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "Watch disk with docker system df, and scrape daemon metrics on localhost. Image layers and volumes can live in two directories."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-39.jpg",
+    "alt": "Temporary kit cover for review. The lesson hero is still to be made.",
+    "credit": "\u00a9 https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: \u00a9 aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Next: Lesson 40, checkpoint, one production host",
+    "summary": "Run five checks, then open Kubernetes from Zero for work that needs more than one machine.",
+    "url": "https://aitamer.news/series/containers-from-zero/",
+    "urlLabel": "Series page"
+  },
+  "cheatsheet": {
+    "intro": "Watch disk, metrics and the daemon: the facts and commands from Lesson 39.",
+    "boards": [
+      {
+        "title": "Watch disk, metrics and the daemon",
+        "hint": "from the lab on 1 January 2027",
+        "headName": "Item",
+        "headRole": "Lab result",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Images",
+            "role": "6 images, 827.8MB",
+            "where": "lab host"
+          },
+          {
+            "name": "Volumes",
+            "role": "2 volumes, 118.1MB",
+            "where": "includes notes data"
+          },
+          {
+            "name": "metrics",
+            "role": "HTTP 200",
+            "where": "127.0.0.1:9323/metrics"
+          }
+        ]
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "values differ on your host",
+      "items": [
+        {
+          "who": "Images",
+          "what": "6 images, 827.8MB"
+        },
+        {
+          "who": "Volumes",
+          "what": "2 volumes, 118.1MB"
+        },
+        {
+          "who": "metrics",
+          "what": "HTTP 200"
+        }
+      ],
+      "note": "Safety notes are in the lesson."
+    },
+    "commandGroups": [
+      {
+        "title": "Commands",
+        "commands": [
+          {
+            "cmd": "docker system df",
+            "note": "disk summary"
+          },
+          {
+            "cmd": "curl -sS http://127.0.0.1:9323/metrics",
+            "note": "Prometheus text"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Use the notes host from Lesson 39. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does docker system df omit, and why?",
+            "a": "Networks, because they do not consume disk space.",
+            "lines": 2
+          },
+          {
+            "q": "Where do Engine 29 fresh installs keep image layers?",
+            "a": "/var/lib/containerd. Volumes stay in /var/lib/docker.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "curl to port 9323 returns connection refused. What is missing?",
+            "a": "metrics-addr, or a daemon reload after part 38.",
+            "lines": 2
+          },
+          {
+            "q": "Can the Docker metrics target scrape the notes app itself?",
+            "a": "No. The docs say you can only monitor Docker itself.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first.",
+        "exercises": [
+          {
+            "q": "df shows a large build cache. Does this lesson prune it?",
+            "a": "No. This lesson reads. Part 10 covered cleanup.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
