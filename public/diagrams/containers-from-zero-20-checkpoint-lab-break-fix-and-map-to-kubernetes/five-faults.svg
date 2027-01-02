@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t d">
+<title id="t">Five planted faults, one from each stretch of lessons 11 to 19</title>
+<desc id="d">Fault 1: runtime image missing libpq5. Fault 2: USER dropped so web runs as root. Fault 3: mem_limit 8m OOM. Fault 4: db joined the front network. Fault 5: latest tag moved, digest still names the good image.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.tc { font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; fill: #b9503a; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxd { fill: none; stroke: #8a93a3; stroke-width: 1.2; stroke-dasharray: 5 4; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; }
+.lnc { stroke: #d9674f; stroke-width: 2.2; fill: none; }
+.ah { fill: #6b7385; }
+.ahc { fill: #d9674f; }
+.panel { fill: #efe8da; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.tb { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; fill: #2b3445; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .tc { fill: #f09a86; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxd { stroke: #7d879a; }
+  .ln { stroke: #aab2c2; }
+  .lnc { stroke: #e8806b; }
+  .ah { fill: #aab2c2; }
+  .ahc { fill: #e8806b; }
+  .panel { fill: #232a38; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .tb { fill: #e8eaf0; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ahc" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="800" height="400" rx="12"/>
+
+<text class="th" x="24" y="32">Five faults, five places to look</text>
+<rect class="box" x="40" y="60" width="720" height="48" rx="10"/>
+<text class="ts" x="56" y="90">1 image: ImportError or missing libpq, lesson 11</text>
+<rect class="box" x="40" y="118" width="720" height="48" rx="10"/>
+<text class="ts" x="56" y="148">2 process: id shows uid 0, lesson 13</text>
+<rect class="box" x="40" y="176" width="720" height="48" rx="10"/>
+<text class="ts" x="56" y="206">3 limits: exit 137 OOMKilled, lesson 15</text>
+<rect class="box" x="40" y="234" width="720" height="48" rx="10"/>
+<text class="ts" x="56" y="264">4 network: proxy can open db:5432, lesson 17</text>
+<rect class="box" x="40" y="292" width="720" height="48" rx="10"/>
+<text class="ts" x="56" y="322">5 tag: latest is the wrong image, lesson 12 and 19</text>
+<text class="ts" x="40" y="370">Fix one fault at a time. Re-run the smoke test after each fix.</text>
+
+</svg>
