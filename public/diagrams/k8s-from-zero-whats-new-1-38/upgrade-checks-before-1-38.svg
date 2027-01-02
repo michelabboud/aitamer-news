@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 440" role="img" aria-labelledby="t d">
+<title id="t">Checks to run before a Kubernetes 1.38 upgrade</title>
+<desc id="d">Six checks before upgrading to 1.38: drop removed feature gates, search manifests for leading-zero or IPv4-mapped addresses, delete kubectl WebSocket opt-out variables, move kuberc files to v1, review LimitedSwap Pods that set pod-level memory, and note that IPVS stays deprecated with iptables still the default proxy mode.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.boxn { fill: #f3ead6; stroke: #c9a86a; stroke-width: 1.5; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .boxn { fill: #3a3326; stroke: #d9cbb0; }
+  .panel { fill: #232a38; }
+}
+</style>
+<rect class="bg" x="0" y="0" width="820" height="440" rx="12"/>
+<text class="th" x="24" y="32">Before you upgrade a cluster to 1.38</text>
+<text class="ts" x="24" y="56">Part 33 already covers one-minor-at-a-time upgrades. These checks are specific to 1.38.</text>
+<rect class="boxc" x="24" y="76" width="250" height="100" rx="10"/>
+<text class="tm" x="40" y="104">1. Feature gates</text>
+<text class="ts" x="40" y="128">Drop removed gates such as</text>
+<text class="ts" x="40" y="148">DynamicResourceAllocation</text>
+<text class="ts" x="40" y="168">from component config.</text>
+<rect class="boxb" x="286" y="76" width="250" height="100" rx="10"/>
+<text class="tm" x="302" y="104">2. IP addresses</text>
+<text class="ts" x="302" y="128">Search for leading zeros</text>
+<text class="ts" x="302" y="148">and ::ffff: mapped IPv4.</text>
+<text class="ts" x="302" y="168">New writes must be canonical.</text>
+<rect class="boxs" x="548" y="76" width="248" height="100" rx="10"/>
+<text class="tm" x="564" y="104">3. kubectl scripts</text>
+<text class="ts" x="564" y="128">Delete WebSocket opt-out</text>
+<text class="ts" x="564" y="148">environment variables.</text>
+<text class="ts" x="564" y="168">They no longer do anything.</text>
+<rect class="boxn" x="24" y="192" width="250" height="100" rx="10"/>
+<text class="tm" x="40" y="220">4. kuberc files</text>
+<text class="ts" x="40" y="244">Move Preference objects to</text>
+<text class="ts" x="40" y="264">kubectl.config.k8s.io/v1.</text>
+<text class="ts" x="40" y="284">Allowlist entries use command.</text>
+<rect class="box" x="286" y="192" width="250" height="100" rx="10"/>
+<text class="tm" x="302" y="220">5. LimitedSwap nodes</text>
+<text class="ts" x="302" y="244">Pod-level memory request</text>
+<text class="ts" x="302" y="264">equal to the limit means</text>
+<text class="ts" x="302" y="284">no swap for that Pod.</text>
+<rect class="panel" x="548" y="192" width="248" height="100" rx="10"/>
+<text class="tm" x="564" y="220">6. kube-proxy mode</text>
+<text class="ts" x="564" y="244">IPVS stays deprecated.</text>
+<text class="ts" x="564" y="264">1.38 default is still</text>
+<text class="ts" x="564" y="284">iptables.</text>
+<rect class="boxb" x="24" y="312" width="772" height="100" rx="10"/>
+<text class="t" x="40" y="344">Upgrade one minor at a time: 1.37 to 1.38.</text>
+<text class="ts" x="40" y="370">Existing stored objects with old IP values keep working until an update touches them.</text>
+<text class="ts" x="40" y="394">metrics.k8s.io/v1alpha1 and apidiscovery.k8s.io/v2beta1 are gone; clients must move.</text>
+</svg>

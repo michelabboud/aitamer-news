@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 420" role="img" aria-labelledby="t d">
+<title id="t">A Pod-level CPU and memory budget shared by two containers</title>
+<desc id="d">On the left, each container has its own CPU and memory request. On the right, the Pod also sets spec.resources, a shared budget for the whole Pod. The scheduler uses the Pod-level request. The kubelet enforces the Pod-level limit on the Pod cgroup. Containers can share unused capacity inside that budget.</desc>
+<style>
+.bg { fill: #f7f3ea; }
+.t { font-family: system-ui, sans-serif; font-size: 14px; fill: #2b3445; }
+.ts { font-family: system-ui, sans-serif; font-size: 12px; fill: #5a6377; }
+.th { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 700; fill: #2b3445; }
+.tm { font-family: ui-monospace, monospace; font-size: 12px; fill: #2b3445; }
+.box { fill: #ffffff; stroke: #8a93a3; stroke-width: 1.5; }
+.boxb { fill: #e3ecf7; stroke: #5b85b8; stroke-width: 1.5; }
+.boxa { fill: #dce8f5; stroke: #0078d4; stroke-width: 2; }
+.boxc { fill: #fbe3dc; stroke: #d9674f; stroke-width: 1.5; }
+.boxs { fill: #e5ede2; stroke: #6f8f68; stroke-width: 1.5; }
+.ln { stroke: #6b7385; stroke-width: 1.6; fill: none; marker-end: url(#ah); }
+.ah { fill: #6b7385; }
+.panel { fill: #efe8da; }
+@media (prefers-color-scheme: dark) {
+  .bg { fill: #1c2230; }
+  .t { fill: #e8eaf0; }
+  .ts { fill: #b3bacb; }
+  .th { fill: #f1f2f6; }
+  .tm { fill: #e8eaf0; }
+  .box { fill: #262e3f; stroke: #7d879a; }
+  .boxb { fill: #243650; stroke: #8fb3d9; }
+  .boxa { fill: #1a3a5c; stroke: #4da3ff; }
+  .boxc { fill: #4a2d2a; stroke: #e8806b; }
+  .boxs { fill: #2a3a2c; stroke: #9bb693; }
+  .ln { stroke: #aab2c2; }
+  .ah { fill: #aab2c2; }
+  .panel { fill: #232a38; }
+}
+</style>
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="820" height="420" rx="12"/>
+<text class="th" x="24" y="32">Pod-level resources: one budget for the whole Pod</text>
+<text class="t" x="24" y="62">Container requests only</text>
+<rect class="box" x="24" y="78" width="360" height="250" rx="10"/>
+<text class="tm" x="40" y="104">Pod web</text>
+<rect class="boxs" x="40" y="120" width="150" height="70" rx="10"/>
+<text class="tm" x="115" y="148" text-anchor="middle">app</text>
+<text class="ts" x="115" y="170" text-anchor="middle">cpu 50m, mem 32Mi</text>
+<rect class="boxs" x="210" y="120" width="150" height="70" rx="10"/>
+<text class="tm" x="285" y="148" text-anchor="middle">sidecar</text>
+<text class="ts" x="285" y="170" text-anchor="middle">cpu 50m, mem 32Mi</text>
+<rect class="panel" x="40" y="210" width="320" height="96" rx="10"/>
+<text class="ts" x="56" y="238">Scheduler adds the container requests.</text>
+<text class="ts" x="56" y="260">Each container keeps its own ceiling</text>
+<text class="ts" x="56" y="282">when a container limit is set.</text>
+<text class="t" x="436" y="62">Pod also sets spec.resources</text>
+<rect class="boxa" x="436" y="78" width="360" height="250" rx="10"/>
+<text class="tm" x="452" y="104">Pod web, shared budget</text>
+<rect class="boxb" x="452" y="118" width="328" height="44" rx="10"/>
+<text class="tm" x="616" y="146" text-anchor="middle">spec.resources: cpu 100m / 200m</text>
+<rect class="boxs" x="452" y="178" width="150" height="58" rx="10"/>
+<text class="tm" x="527" y="212" text-anchor="middle">app</text>
+<rect class="boxs" x="630" y="178" width="150" height="58" rx="10"/>
+<text class="tm" x="705" y="212" text-anchor="middle">sidecar</text>
+<text class="ts" x="452" y="262">Scheduler uses the Pod request.</text>
+<text class="ts" x="452" y="284">Kubelet caps the Pod cgroup.</text>
+<text class="ts" x="452" y="306">Containers share unused capacity.</text>
+<text class="ts" x="24" y="360">In-place Pod-level resize changes spec.resources on a running Pod through the resize subresource.</text>
+<text class="ts" x="24" y="384">Part 11 covered container requests and limits. Part 25 covered container in-place resize.</text>
+</svg>
