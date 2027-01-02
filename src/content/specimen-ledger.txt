@@ -1959,3 +1959,7 @@
 1956 arcee-neo-flash-base-neo-lite-base-open-weights
 1957 microsoft-trellis-3-unified-3d-generation-agents-research
 1958 zapier-looker-analytics-breach-exposed-workflow-credentials
+1959 google-antigravity-new-year-gemini-quota-reset-jan-1
+1960 new-york-raise-act-frontier-ai-safety-law-takes-effect
+1961 nous-research-hermes-marketplace-agent-catalog
+1962 spacexsi-grok-terms-allow-building-own-ai-models-products
