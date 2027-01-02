@@ -1,0 +1,262 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 23. Every fact and command is copied from the lesson post.",
+  "slug": "containers-23",
+  "campaign": "containers-23",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 23,
+    "title": "Containers from Zero, part 23: one image, two architectures",
+    "shortTitle": "One image, two architectures",
+    "description": "Inspect a multi-platform image index, build linux/amd64 and linux/arm64 variants of a small image, and see why a foreign binary needs emulation before it can run.",
+    "url": "https://aitamer.news/posts/containers-from-zero-23-one-image-two-architectures/",
+    "source": "src/content/posts/containers-from-zero-23-one-image-two-architectures.md",
+    "tested": "Built and ran amd64 and arm64 variants with Buildx 0.39.1, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "A multi-platform tag names an index. Each platform has its own manifest, and a foreign binary runs only when the host can emulate it."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-23.jpg",
+    "alt": "Temporary cover for this review draft. The lesson hero is still to be made.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Containers from Zero, part 24: a builder in a container",
+    "summary": "The next lesson in this review draft.",
+    "url": "https://aitamer.news/posts/containers-from-zero-24-a-builder-in-a-container/",
+    "urlLabel": "Containers from Zero, part 24: a builder in a container"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 23, with the results this lab recorded.",
+    "boards": [
+      {
+        "title": "One image, two architectures",
+        "hint": "from the lesson cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Host architecture",
+            "role": "`uname -m`",
+            "where": "`x86_64` on this lab"
+          },
+          {
+            "name": "Read an index",
+            "role": "`docker buildx imagetools inspect NAME`",
+            "where": "one manifest per platform"
+          },
+          {
+            "name": "Build two platforms",
+            "role": "`docker buildx build --platform linux/amd64,linux/arm64`",
+            "where": "needs a builder that can produce both"
+          },
+          {
+            "name": "Run one variant",
+            "role": "`docker run --platform linux/arm64 IMAGE`",
+            "where": "foreign binaries need emulation"
+          },
+          {
+            "name": "Register emulation",
+            "role": "`docker run --privileged --rm tonistiigi/binfmt --install arm64`",
+            "where": "privileged"
+          }
+        ],
+        "note": "IDs, digests and sizes differ on your machine. The checks named in the lesson should still hold."
+      },
+      {
+        "title": "Three runs",
+        "hint": "x86_64 host",
+        "headName": "Command",
+        "headRole": "Result",
+        "headWhere": "When",
+        "rows": [
+          {
+            "name": "uname -m",
+            "role": "x86_64",
+            "where": "host"
+          },
+          {
+            "name": "arm64 alpine before binfmt",
+            "role": "exec format error",
+            "where": "no emulator"
+          },
+          {
+            "name": "amd64 notes-arch:multi",
+            "role": "x86_64",
+            "where": "after the multi build"
+          },
+          {
+            "name": "arm64 notes-arch:multi",
+            "role": "aarch64",
+            "where": "after binfmt install"
+          },
+          {
+            "name": "python:3.14-slim index",
+            "role": "sha256:6d1ef73b…",
+            "where": "published index on this run"
+          }
+        ],
+        "note": "Recorded on 1 January 2027. Your output will use your own IDs and digests."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "Inspect",
+          "what": "python:3.14-slim listed linux/amd64, linux/arm64 and attestation manifests."
+        },
+        {
+          "who": "Before",
+          "what": "docker run --platform linux/arm64 alpine:3.24 uname -m printed exec format error."
+        },
+        {
+          "who": "Emulation",
+          "what": "tonistiigi/binfmt --install arm64 registered the emulator."
+        },
+        {
+          "who": "After",
+          "what": "The amd64 variant printed x86_64. The arm64 variant printed aarch64."
+        }
+      ],
+      "note": "Review draft. The lesson hero is still to be made."
+    },
+    "commandGroups": [
+      {
+        "title": "Read",
+        "commands": [
+          {
+            "cmd": "uname -m",
+            "note": "host architecture"
+          },
+          {
+            "cmd": "docker buildx imagetools inspect python:3.14-slim",
+            "note": "platform manifests"
+          }
+        ]
+      },
+      {
+        "title": "Build",
+        "commands": [
+          {
+            "cmd": "docker buildx build --platform linux/amd64,linux/arm64 -t notes-arch:multi .",
+            "note": "both variants"
+          },
+          {
+            "cmd": "docker buildx build --platform linux/amd64,linux/arm64 -t notes-arch:multi --load .",
+            "note": "after arm64 emulation is registered"
+          }
+        ]
+      },
+      {
+        "title": "Run",
+        "commands": [
+          {
+            "cmd": "docker run --privileged --rm tonistiigi/binfmt --install arm64",
+            "note": "register emulation"
+          },
+          {
+            "cmd": "docker run --rm --platform linux/arm64 notes-arch:multi cat /arch",
+            "note": "aarch64"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and digests will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "What does a multi-platform tag point at?",
+            "a": "An index of per-platform manifests.",
+            "lines": 2
+          },
+          {
+            "q": "What did the arm64 Alpine run print before emulation?",
+            "a": "exec format error.",
+            "lines": 2
+          },
+          {
+            "q": "What did it print after binfmt install?",
+            "a": "aarch64.",
+            "lines": 2
+          },
+          {
+            "q": "Why can this host keep a multi-platform image locally?",
+            "a": "The containerd image store supports multi-platform images.",
+            "lines": 2
+          },
+          {
+            "q": "Why did part 22 turn remap off?",
+            "a": "userns-remap turns that store off.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run uname -m. What did this lab print?",
+            "a": "x86_64.",
+            "lines": 2
+          },
+          {
+            "q": "Run docker buildx imagetools inspect python:3.14-slim. Name two platforms it lists.",
+            "a": "linux/amd64 and linux/arm64.",
+            "lines": 2
+          },
+          {
+            "q": "After the lab, run docker run --rm --platform linux/arm64 alpine:3.24 uname -m. What should it print?",
+            "a": "aarch64.",
+            "lines": 2
+          },
+          {
+            "q": "Run docker image ls notes-arch. Which tag should appear after --load?",
+            "a": "notes-arch:multi.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You build only linux/amd64 on this host. Do you need the arm64 emulator?",
+            "a": "No. The host already runs x86_64 binaries.",
+            "lines": 2
+          },
+          {
+            "q": "The container builder finishes an arm64 build, and you run it before binfmt install. What happens?",
+            "a": "The run fails with exec format error. Building and running are separate.",
+            "lines": 2
+          },
+          {
+            "q": "You inspect notes-arch:multi with imagetools and it tries to pull. Why?",
+            "a": "A local tag with no registry host is not a registry name.",
+            "lines": 2
+          },
+          {
+            "q": "userns-remap is still on. Can this host keep the multi-platform index in the containerd store?",
+            "a": "No. Remap turns that store off.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

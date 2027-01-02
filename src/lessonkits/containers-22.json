@@ -1,0 +1,266 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 22. Every fact and command is copied from the lesson post.",
+  "slug": "containers-22",
+  "campaign": "containers-22",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 22,
+    "title": "Containers from Zero, part 22: remap container root",
+    "shortTitle": "Remap container root",
+    "description": "Turn on userns-remap so container root becomes a high host UID, watch existing images disappear from docker image ls, then turn remap off and bring the notes images back.",
+    "url": "https://aitamer.news/posts/containers-from-zero-22-remap-container-root/",
+    "source": "src/content/posts/containers-from-zero-22-remap-container-root.md",
+    "tested": "Enabled userns-remap on Engine 29.10.2 and restored the daemon, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "userns-remap keeps the daemon as root and maps container IDs onto a subordinate range. Enabling it hides the images you already have."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-22.jpg",
+    "alt": "Temporary cover for this review draft. The lesson hero is still to be made.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Containers from Zero, part 23: one image, two architectures",
+    "summary": "The next lesson in this review draft.",
+    "url": "https://aitamer.news/posts/containers-from-zero-23-one-image-two-architectures/",
+    "urlLabel": "Containers from Zero, part 23: one image, two architectures"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 22, with the results this lab recorded.",
+    "boards": [
+      {
+        "title": "Remap container root",
+        "hint": "from the lesson cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "Enable remap",
+            "role": "`\"userns-remap\": \"default\"` in `daemon.json`",
+            "where": "then restart the daemon"
+          },
+          {
+            "name": "Confirm",
+            "role": "`docker info`",
+            "where": "security option `userns`"
+          },
+          {
+            "name": "See the mapped host UID",
+            "role": "`ps -o uid -p PID`",
+            "where": "first ID of the dockremap range"
+          },
+          {
+            "name": "Privileged container",
+            "role": "`--privileged --userns=host`",
+            "where": "remap otherwise refuses"
+          },
+          {
+            "name": "Undo",
+            "role": "remove the setting and restart",
+            "where": "earlier images return"
+          }
+        ],
+        "note": "IDs, digests and sizes differ on your machine. The checks named in the lesson should still hold."
+      },
+      {
+        "title": "Lab numbers",
+        "hint": "this host, 1 January 2027",
+        "headName": "Item",
+        "headRole": "Value",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "dockremap",
+            "role": "uid 101",
+            "where": "created by default remap"
+          },
+          {
+            "name": "subuid range",
+            "role": "100000:65536",
+            "where": "overlapped ubuntu on this host"
+          },
+          {
+            "name": "host UID of sleep",
+            "role": "100000",
+            "where": "first ID of the range"
+          },
+          {
+            "name": "storage during remap",
+            "role": "overlay2",
+            "where": "containerd store unavailable"
+          },
+          {
+            "name": "after undo",
+            "role": "containerd snapshotter",
+            "where": "notes images listed again"
+          }
+        ],
+        "note": "Recorded on 1 January 2027. Your output will use your own IDs and digests."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "Enable",
+          "what": "Security options included userns. docker image ls listed no images. Driver was overlay2."
+        },
+        {
+          "who": "IDs",
+          "what": "Inside, id printed uid=0. On the host, ps showed UID 100000."
+        },
+        {
+          "who": "Privileged",
+          "what": "docker run --privileged failed until --userns=host was added."
+        },
+        {
+          "who": "Undo",
+          "what": "After daemon.json was removed and the daemon restarted, notes-web was listed again."
+        }
+      ],
+      "note": "Review draft. The lesson hero is still to be made."
+    },
+    "commandGroups": [
+      {
+        "title": "Enable",
+        "commands": [
+          {
+            "cmd": "printf the userns-remap setting into daemon.json",
+            "note": "then restart the daemon"
+          },
+          {
+            "cmd": "docker info",
+            "note": "look for userns"
+          }
+        ]
+      },
+      {
+        "title": "Check",
+        "commands": [
+          {
+            "cmd": "id dockremap",
+            "note": "user Docker created"
+          },
+          {
+            "cmd": "ps -o uid -p PID",
+            "note": "mapped host UID"
+          },
+          {
+            "cmd": "docker image ls",
+            "note": "empty while remap is on"
+          }
+        ]
+      },
+      {
+        "title": "Undo",
+        "commands": [
+          {
+            "cmd": "remove the setting and restart",
+            "note": "earlier images return"
+          },
+          {
+            "cmd": "docker compose up -d --wait",
+            "note": "notes app again"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and digests will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Does userns-remap run the daemon as your user?",
+            "a": "No. The daemon still runs as root.",
+            "lines": 2
+          },
+          {
+            "q": "What happened to docker image ls after remap was enabled?",
+            "a": "It listed no images.",
+            "lines": 2
+          },
+          {
+            "q": "On this lab, which host UID ran the remapped sleep process?",
+            "a": "100000.",
+            "lines": 2
+          },
+          {
+            "q": "Why did the storage driver change to overlay2?",
+            "a": "The containerd image store is not available with user namespace remapping.",
+            "lines": 2
+          },
+          {
+            "q": "Why does the lab turn remap off before later parts?",
+            "a": "Later parts need the containerd image store and the notes images.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "With remap on, run docker info and name the security option that appears.",
+            "a": "userns.",
+            "lines": 2
+          },
+          {
+            "q": "Run id dockremap. What user did Docker create?",
+            "a": "dockremap.",
+            "lines": 2
+          },
+          {
+            "q": "Run docker run --rm --privileged alpine:3.24 true while remap is on. What happens?",
+            "a": "It fails: privileged mode is incompatible with user namespaces.",
+            "lines": 2
+          },
+          {
+            "q": "After remap is off, run docker image ls. Which notes image should be listed?",
+            "a": "notes-web.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You enable remap and then look for the notes images. Why are they missing?",
+            "a": "Enabling remap masks the existing image layers.",
+            "lines": 2
+          },
+          {
+            "q": "dockremap and your user share one subordinate range. What should you do?",
+            "a": "Stop and ask the machine owner. The documentation says ranges must not overlap.",
+            "lines": 2
+          },
+          {
+            "q": "You leave remap on and start part 23. What store does part 23 need?",
+            "a": "The containerd image store, which remap turns off.",
+            "lines": 2
+          },
+          {
+            "q": "You remove daemon.json and restart. Do images created while remap was on come back?",
+            "a": "No. Disabling remap hides whatever was created while remap was on.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}

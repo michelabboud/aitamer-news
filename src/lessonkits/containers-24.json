@@ -1,0 +1,258 @@
+{
+  "$comment": "Lesson-kit content for Containers from Zero, Lesson 24. Every fact and command is copied from the lesson post.",
+  "slug": "containers-24",
+  "campaign": "containers-24",
+  "lesson": {
+    "seriesSlug": "containers-from-zero",
+    "number": 24,
+    "title": "Containers from Zero, part 24: a builder in a container",
+    "shortTitle": "A builder in a container",
+    "description": "Create a Buildx builder that runs BuildKit in its own container, keep its cache in a volume, and see why a build with no --load or --push leaves the image only in that cache.",
+    "url": "https://aitamer.news/posts/containers-from-zero-24-a-builder-in-a-container/",
+    "source": "src/content/posts/containers-from-zero-24-a-builder-in-a-container.md",
+    "tested": "Created a docker-container builder and reused its cache, 1 Jan 2027",
+    "cluster": "one Docker Engine host",
+    "rule": "The default builder writes into the engine. A docker-container builder keeps its own cache, and you must say --load or --push to get the image out."
+  },
+  "series": {
+    "title": "Containers from Zero",
+    "url": "https://aitamer.news/series/containers-from-zero/"
+  },
+  "art": {
+    "file": "art/art-containers-24.jpg",
+    "alt": "Temporary cover for this review draft. The lesson hero is still to be made.",
+    "credit": "© https://aitamer.news",
+    "focus": "50% 50%"
+  },
+  "share": "Free to share with credit: © aitamer.news",
+  "next": {
+    "label": "Next in the series",
+    "title": "Containers from Zero, part 25: provenance travels with the push",
+    "summary": "The next lesson in this review draft.",
+    "url": "https://aitamer.news/posts/containers-from-zero-25-provenance-travels-with-the-push/",
+    "urlLabel": "Containers from Zero, part 25: provenance travels with the push"
+  },
+  "cheatsheet": {
+    "intro": "Commands and checks from Lesson 24, with the results this lab recorded.",
+    "boards": [
+      {
+        "title": "A builder in a container",
+        "hint": "from the lesson cheat sheet",
+        "headName": "Task",
+        "headRole": "Command",
+        "headWhere": "Note",
+        "rows": [
+          {
+            "name": "List builders",
+            "role": "`docker buildx ls`",
+            "where": "`*` is selected"
+          },
+          {
+            "name": "Create a container builder",
+            "role": "`docker buildx create --name NAME --driver docker-container --bootstrap`",
+            "where": "starts BuildKit"
+          },
+          {
+            "name": "Keep the result",
+            "role": "`--load` or `--push`",
+            "where": "otherwise cache only"
+          },
+          {
+            "name": "See cache",
+            "role": "rebuild and look for `CACHED`",
+            "where": "stored in the builder volume"
+          },
+          {
+            "name": "Remove the builder",
+            "role": "`docker buildx rm NAME`",
+            "where": "removes the state volume unless `--keep-state`"
+          }
+        ],
+        "note": "IDs, digests and sizes differ on your machine. The checks named in the lesson should still hold."
+      },
+      {
+        "title": "Builder state",
+        "hint": "arc3builder",
+        "headName": "Item",
+        "headRole": "Result",
+        "headWhere": "Where",
+        "rows": [
+          {
+            "name": "driver",
+            "role": "docker-container",
+            "where": "docker buildx ls"
+          },
+          {
+            "name": "cache volume",
+            "role": "buildx_buildkit_arc3builder0_state",
+            "where": "host"
+          },
+          {
+            "name": "build with no output",
+            "role": "warning; image stays in cache",
+            "where": "container driver"
+          },
+          {
+            "name": "second build",
+            "role": "CACHED",
+            "where": "same builder"
+          },
+          {
+            "name": "--load",
+            "role": "image appears in docker image ls",
+            "where": "engine"
+          }
+        ],
+        "note": "Recorded on 1 January 2027. Your output will use your own IDs and digests."
+      }
+    ],
+    "steps": {
+      "title": "What the lab showed",
+      "hint": "1 January 2027",
+      "items": [
+        {
+          "who": "Create",
+          "what": "docker buildx create --name arc3builder --driver docker-container --bootstrap started the builder."
+        },
+        {
+          "who": "No output",
+          "what": "A build with neither --load nor --push warned that the result remains only in the build cache."
+        },
+        {
+          "who": "Load",
+          "what": "--load imported the image into the engine."
+        },
+        {
+          "who": "Cache",
+          "what": "The second build printed CACHED for the repeated steps."
+        }
+      ],
+      "note": "Review draft. The lesson hero is still to be made."
+    },
+    "commandGroups": [
+      {
+        "title": "Create",
+        "commands": [
+          {
+            "cmd": "docker buildx create --name arc3builder --driver docker-container --bootstrap",
+            "note": "start BuildKit in a container"
+          },
+          {
+            "cmd": "docker buildx ls",
+            "note": "drivers and status"
+          }
+        ]
+      },
+      {
+        "title": "Build",
+        "commands": [
+          {
+            "cmd": "docker buildx build --builder arc3builder -t NAME .",
+            "note": "result stays in the builder"
+          },
+          {
+            "cmd": "docker buildx build --builder arc3builder --load -t NAME .",
+            "note": "hand the image to the engine"
+          }
+        ]
+      },
+      {
+        "title": "Remove",
+        "commands": [
+          {
+            "cmd": "docker buildx rm arc3builder",
+            "note": "removes the builder and, without --keep-state, its cache volume"
+          }
+        ]
+      }
+    ]
+  },
+  "homework": {
+    "intro": "Answer from the lesson. IDs and digests will differ. Answers are in the separate answer key.",
+    "sections": [
+      {
+        "title": "Recall",
+        "hint": "Answer from memory, then check the lesson.",
+        "exercises": [
+          {
+            "q": "Which builder does a plain docker build use?",
+            "a": "The default builder bundled with the daemon.",
+            "lines": 2
+          },
+          {
+            "q": "What warning appears when a container-driver build names no output?",
+            "a": "The result remains in the build cache. Use --push or --load.",
+            "lines": 2
+          },
+          {
+            "q": "Where does the container driver keep its cache?",
+            "a": "In a dedicated volume. On this lab it was buildx_buildkit_arc3builder0_state.",
+            "lines": 2
+          },
+          {
+            "q": "What did the second build print for the repeated steps?",
+            "a": "CACHED.",
+            "lines": 2
+          },
+          {
+            "q": "Why can 127.0.0.1 fail from this builder?",
+            "a": "The builder has its own network namespace unless it uses the host network.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Run this and explain",
+        "hint": "Run each command, then answer.",
+        "exercises": [
+          {
+            "q": "Run docker buildx ls. Which driver does arc3builder use?",
+            "a": "docker-container.",
+            "lines": 2
+          },
+          {
+            "q": "Build with --builder arc3builder and no --load. Where does the image stay?",
+            "a": "In the builder cache.",
+            "lines": 2
+          },
+          {
+            "q": "Build the same Dockerfile again on arc3builder. What word marks the reused steps?",
+            "a": "CACHED.",
+            "lines": 2
+          },
+          {
+            "q": "Run docker buildx build --builder arc3builder --load. Where can you then see the image?",
+            "a": "docker image ls on the engine.",
+            "lines": 2
+          }
+        ]
+      },
+      {
+        "title": "Predict the outcome",
+        "hint": "Write your prediction first. Then check the answer key.",
+        "exercises": [
+          {
+            "q": "You remove arc3builder without --keep-state. What happens to the cache volume?",
+            "a": "docker buildx rm removes the state volume too.",
+            "lines": 2
+          },
+          {
+            "q": "You expect docker image ls to show a build that had no --load. Why is it missing?",
+            "a": "The container driver keeps the result until you load or push.",
+            "lines": 2
+          },
+          {
+            "q": "The notes app is running. Does creating arc3builder stop it?",
+            "a": "No. The lab leaves the notes app up.",
+            "lines": 2
+          },
+          {
+            "q": "You push from arc3builder to 127.0.0.1:5000 on the default network. What failed on this lab?",
+            "a": "connection refused. The builder's loopback is the builder.",
+            "lines": 2
+          }
+        ]
+      }
+    ]
+  }
+}
